@@ -322,14 +322,14 @@ dialog p{color:var(--dust);margin-bottom:22px}
 .steps li{counter-increment:s;border-top:1px solid var(--line);padding-top:18px;color:var(--dust)}
 .steps li::before{content:counter(s,arabic-indic);font:700 44px/1 var(--display);color:var(--gold);display:block;margin-bottom:10px}
 .steps li b{color:var(--ivory);font-weight:500;display:block;font-size:19px;margin-bottom:4px}
-.hnotes{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 34px;margin-top:44px;padding-bottom:50px}.hnotes li{border-top:1px solid var(--line);padding-block:14px;color:var(--dust);font-size:15px}.hnotes b{display:block;font:700 22px var(--display);color:var(--gold)}
+.hgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;padding-block:10px 60px}
 .hc{background:none;border:0;padding:0;cursor:pointer;text-align:center;display:grid;gap:8px;align-content:start;transition:transform .3s}
 .hc:hover{transform:translateY(-8px)}
 .hc img{border-radius:5%;box-shadow:0 24px 40px -22px #000}
 .hc b{font:700 20px var(--display);margin-top:6px}
 .hc span{font-size:13px;color:var(--dust);line-height:1.6}
-@media(max-width:900px){.steps ol{grid-template-columns:1fr}.hnotes{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:520px){.hnotes{grid-template-columns:1fr}}
+@media(max-width:900px){.steps ol{grid-template-columns:1fr}.hgrid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.hgrid{grid-template-columns:repeat(2,1fr)}}
 </style>
 <div class="view" id="v-khammin" hidden>
 <header class="wrap nav">
@@ -370,21 +370,23 @@ dialog p{color:var(--dust);margin-bottom:22px}
 </section>
 <section class="cards" id="kcards">
   <div class="wrap">
-    <span class="eyebrow">37 سورة من جزء عمّ</span>
-    <h2 class="sec-h">كروت السور</h2>
-    <p class="sec-p">على كل كرت رسمة تدل على السورة، وعدد آياتها وترتيبها وحزبها وموضوعها. اسحب الحلقة لتديرها، وانقر على أي كرت لتكبّره.</p>
+    <span class="eyebrow">37 كرت سورة · 6 كروت مساعدة</span>
+    <h2 class="sec-h">الكروت</h2>
+    <p class="sec-p">كروت السور بظهرها الأخضر، وعلى كل واحد رسمة تدل على السورة ومعلوماتها. وكروت «الورقة الرابحة» بظهرها الأزرق. اسحب الحلقة لتديرها، وانقر على أي كرت لتكبّره.</p>
   </div>
   <div class="belt" id="kbelt">
     <div class="ring">
+      <button class="card" aria-label="كبّر كرت الضربة المزدوجة" data-src="img/q-h1.webp" data-back="img/q-hback.webp" data-alt="كرت الضربة المزدوجة"><img src="img/q-h1.webp" alt="كرت الضربة المزدوجة"><img class="b" src="img/q-hback.webp" alt=""></button>
       <button class="card" aria-label="كبّر كرت سورة الفيل" data-src="img/q-fil.webp" data-back="img/q-back.webp" data-alt="كرت سورة الفيل"><img src="img/q-fil.webp" alt="كرت سورة الفيل"><img class="b" src="img/q-back.webp" alt=""></button>
+      <button class="card" aria-label="كبّر كرت طرف الخيط" data-src="img/q-h2.webp" data-back="img/q-hback.webp" data-alt="كرت طرف الخيط"><img src="img/q-h2.webp" alt="كرت طرف الخيط"><img class="b" src="img/q-hback.webp" alt=""></button>
       <button class="card" aria-label="كبّر كرت سورة الفجر" data-src="img/q-fajr.webp" data-back="img/q-back.webp" data-alt="كرت سورة الفجر"><img src="img/q-fajr.webp" alt="كرت سورة الفجر"><img class="b" src="img/q-back.webp" alt=""></button>
+      <button class="card" aria-label="كبّر كرت السؤال الذهبي" data-src="img/q-h3.webp" data-back="img/q-hback.webp" data-alt="كرت السؤال الذهبي"><img src="img/q-h3.webp" alt="كرت السؤال الذهبي"><img class="b" src="img/q-hback.webp" alt=""></button>
       <button class="card" aria-label="كبّر كرت سورة القدر" data-src="img/q-qadr.webp" data-back="img/q-back.webp" data-alt="كرت سورة القدر"><img src="img/q-qadr.webp" alt="كرت سورة القدر"><img class="b" src="img/q-back.webp" alt=""></button>
-      <button class="card" aria-label="كبّر كرت سورة الفلق" data-src="img/q-falaq.webp" data-back="img/q-back.webp" data-alt="كرت سورة الفلق"><img src="img/q-falaq.webp" alt="كرت سورة الفلق"><img class="b" src="img/q-back.webp" alt=""></button>
-      <button class="card" aria-label="كبّر كرت سورة الشمس" data-src="img/q-shams.webp" data-back="img/q-back.webp" data-alt="كرت سورة الشمس"><img src="img/q-shams.webp" alt="كرت سورة الشمس"><img class="b" src="img/q-back.webp" alt=""></button>
-      <button class="card" aria-label="كبّر كرت سورة التين" data-src="img/q-tin.webp" data-back="img/q-back.webp" data-alt="كرت سورة التين"><img src="img/q-tin.webp" alt="كرت سورة التين"><img class="b" src="img/q-back.webp" alt=""></button>
-      <button class="card" aria-label="كبّر كرت سورة الإخلاص" data-src="img/q-ikhlas.webp" data-back="img/q-back.webp" data-alt="كرت سورة الإخلاص"><img src="img/q-ikhlas.webp" alt="كرت سورة الإخلاص"><img class="b" src="img/q-back.webp" alt=""></button>
+      <button class="card" aria-label="كبّر كرت بداية جديدة" data-src="img/q-h4.webp" data-back="img/q-hback.webp" data-alt="كرت بداية جديدة"><img src="img/q-h4.webp" alt="كرت بداية جديدة"><img class="b" src="img/q-hback.webp" alt=""></button>
       <button class="card" aria-label="كبّر كرت سورة الضحى" data-src="img/q-duha.webp" data-back="img/q-back.webp" data-alt="كرت سورة الضحى"><img src="img/q-duha.webp" alt="كرت سورة الضحى"><img class="b" src="img/q-back.webp" alt=""></button>
-      <button class="card" aria-label="كبّر كرت سورة الناس" data-src="img/q-nas.webp" data-back="img/q-back.webp" data-alt="كرت سورة الناس"><img src="img/q-nas.webp" alt="كرت سورة الناس"><img class="b" src="img/q-back.webp" alt=""></button>
+      <button class="card" aria-label="كبّر كرت لا تعليق" data-src="img/q-h5.webp" data-back="img/q-hback.webp" data-alt="كرت لا تعليق"><img src="img/q-h5.webp" alt="كرت لا تعليق"><img class="b" src="img/q-hback.webp" alt=""></button>
+      <button class="card" aria-label="كبّر كرت سورة التين" data-src="img/q-tin.webp" data-back="img/q-back.webp" data-alt="كرت سورة التين"><img src="img/q-tin.webp" alt="كرت سورة التين"><img class="b" src="img/q-back.webp" alt=""></button>
+      <button class="card" aria-label="كبّر كرت الارتداد" data-src="img/q-h6.webp" data-back="img/q-hback.webp" data-alt="كرت الارتداد"><img src="img/q-h6.webp" alt="كرت الارتداد"><img class="b" src="img/q-hback.webp" alt=""></button>
     </div>
   </div>
   <div class="beltbar">
@@ -404,30 +406,14 @@ dialog p{color:var(--dust);margin-bottom:22px}
   <span class="eyebrow">ستة كروت مساعدة</span>
   <h2 class="sec-h">الورقة الرابحة</h2>
   <p class="sec-p">كل لاعب يبدأ بكرتين منها، يلعب الواحد منهما في اللحظة المناسبة فيقلب الجولة. ظهرها أزرق لتُعرف من كروت السور.</p>
-</section>
-<section class="cards" style="padding-top:0">
-  <div class="belt" id="hbelt">
-    <div class="ring">
-      <button class="card" aria-label="كبّر كرت الضربة المزدوجة" data-src="img/q-h1.webp" data-back="img/q-hback.webp" data-alt="كرت الضربة المزدوجة"><img src="img/q-h1.webp" alt="كرت الضربة المزدوجة"><img class="b" src="img/q-hback.webp" alt=""></button>
-      <button class="card" aria-label="كبّر كرت طرف الخيط" data-src="img/q-h2.webp" data-back="img/q-hback.webp" data-alt="كرت طرف الخيط"><img src="img/q-h2.webp" alt="كرت طرف الخيط"><img class="b" src="img/q-hback.webp" alt=""></button>
-      <button class="card" aria-label="كبّر كرت السؤال الذهبي" data-src="img/q-h3.webp" data-back="img/q-hback.webp" data-alt="كرت السؤال الذهبي"><img src="img/q-h3.webp" alt="كرت السؤال الذهبي"><img class="b" src="img/q-hback.webp" alt=""></button>
-      <button class="card" aria-label="كبّر كرت بداية جديدة" data-src="img/q-h4.webp" data-back="img/q-hback.webp" data-alt="كرت بداية جديدة"><img src="img/q-h4.webp" alt="كرت بداية جديدة"><img class="b" src="img/q-hback.webp" alt=""></button>
-      <button class="card" aria-label="كبّر كرت لا تعليق" data-src="img/q-h5.webp" data-back="img/q-hback.webp" data-alt="كرت لا تعليق"><img src="img/q-h5.webp" alt="كرت لا تعليق"><img class="b" src="img/q-hback.webp" alt=""></button>
-      <button class="card" aria-label="كبّر كرت الارتداد" data-src="img/q-h6.webp" data-back="img/q-hback.webp" data-alt="كرت الارتداد"><img src="img/q-h6.webp" alt="كرت الارتداد"><img class="b" src="img/q-hback.webp" alt=""></button>
-    </div>
+  <div class="hgrid">
+    <button class="hc zc" data-src="img/q-h1.webp" data-back="img/q-hback.webp" data-alt="كرت الضربة المزدوجة" aria-label="كبّر كرت الضربة المزدوجة"><img src="img/q-h1.webp" alt="كرت الضربة المزدوجة"><b>الضربة المزدوجة</b><span>تسأل سؤالين في دور واحد.</span></button>
+    <button class="hc zc" data-src="img/q-h2.webp" data-back="img/q-hback.webp" data-alt="كرت طرف الخيط" aria-label="كبّر كرت طرف الخيط"><img src="img/q-h2.webp" alt="كرت طرف الخيط"><b>طرف الخيط</b><span>خصمك ملزم أن يعطيك معلومة صحيحة عن سورته، وهو من يختارها.</span></button>
+    <button class="hc zc" data-src="img/q-h3.webp" data-back="img/q-hback.webp" data-alt="كرت السؤال الذهبي" aria-label="كبّر كرت السؤال الذهبي"><img src="img/q-h3.webp" alt="كرت السؤال الذهبي"><b>السؤال الذهبي</b><span>تسأل سؤالاً مفتوحاً لا يُجاب عنه بنعم أو لا.</span></button>
+    <button class="hc zc" data-src="img/q-h4.webp" data-back="img/q-hback.webp" data-alt="كرت بداية جديدة" aria-label="كبّر كرت بداية جديدة"><img src="img/q-h4.webp" alt="كرت بداية جديدة"><b>بداية جديدة</b><span>تبدّل سورتك بسورة جديدة حين يقترب خصمك منها.</span></button>
+    <button class="hc zc" data-src="img/q-h5.webp" data-back="img/q-hback.webp" data-alt="كرت لا تعليق" aria-label="كبّر كرت لا تعليق"><img src="img/q-h5.webp" alt="كرت لا تعليق"><b>لا تعليق</b><span>ترفض الإجابة عن سؤال واحد.</span></button>
+    <button class="hc zc" data-src="img/q-h6.webp" data-back="img/q-hback.webp" data-alt="كرت الارتداد" aria-label="كبّر كرت الارتداد"><img src="img/q-h6.webp" alt="كرت الارتداد"><b>الارتداد</b><span>تردّ السؤال على صاحبه فيجيب هو عنه.</span></button>
   </div>
-  <div class="beltbar">
-    <button class="btn btn-red" id="hshuffle">اخلط الكروت</button>
-    <button class="btn btn-line" id="hhide" aria-pressed="false">اقلبها كلها</button>
-  </div>
-  <ul class="wrap hnotes">
-    <li><b>الضربة المزدوجة</b>تسأل سؤالين في دور واحد.</li>
-    <li><b>طرف الخيط</b>خصمك ملزم أن يعطيك معلومة صحيحة عن سورته، وهو من يختارها.</li>
-    <li><b>السؤال الذهبي</b>تسأل سؤالاً مفتوحاً لا يُجاب عنه بنعم أو لا.</li>
-    <li><b>بداية جديدة</b>تبدّل سورتك بسورة جديدة حين يقترب خصمك منها.</li>
-    <li><b>لا تعليق</b>ترفض الإجابة عن سؤال واحد.</li>
-    <li><b>الارتداد</b>تردّ السؤال على صاحبه فيجيب هو عنه.</li>
-  </ul>
 </section>
 <section class="wrap inbox" id="kbox">
   <img src="img/k-box-flat.webp" alt="علبة خمّن السورة من الأعلى مع الكروت والورقة المطوية">
@@ -613,7 +599,6 @@ function initRing(view, belt, shuffleBtn, hideBtn){
 }
 initRing(vGame, document.getElementById("belt"), document.getElementById("shuffleBtn"), document.getElementById("hideBtn"));
 initRing(vKh, document.getElementById("kbelt"), document.getElementById("kshuffle"), document.getElementById("khide"));
-initRing(vKh, document.getElementById("hbelt"), document.getElementById("hshuffle"), document.getElementById("hhide"));
 
 /* ===== الورقة المطوية ===== */
 const fold = document.getElementById("fold"), flatBtn = document.getElementById("flatBtn");
