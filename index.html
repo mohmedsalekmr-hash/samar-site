@@ -21,7 +21,7 @@
 :root{color-scheme:dark;--ink:#060606;--coal:#111010;--line:#262321;--ivory:#f1ece2;--dust:#9c958a;--red:#d7261e;
 --display:"Aref Ruqaa","Amiri","Traditional Arabic",serif;--body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{background:var(--ink);color:var(--ivory);font-family:var(--body);font-size:17px;line-height:1.8;overflow-x:hidden}
 img{max-width:100%;display:block}
 a{color:inherit}
@@ -49,7 +49,7 @@ button{font-family:inherit;color:inherit}
 
 <style>
 .view[hidden]{display:none}
-.hnav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:22px}
+.hnav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
 .hnav ul{display:flex;gap:28px;list-style:none;padding:0;font-size:15px;color:var(--dust)}
 .hnav ul a{text-decoration:none}.hnav ul a:hover{color:var(--ivory)}
 @media(max-width:640px){.hnav ul{display:none}}
@@ -211,7 +211,8 @@ button{font-family:inherit;color:inherit}
 
 <div class="view" id="v-saalik" hidden>
 <style>
-.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:20px}
+.nav,.hnav{position:sticky;top:0;z-index:40;background:#060606e6;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 0 0 100vmax #060606e6;clip-path:inset(0 -100vmax)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
 .brand,.back{font:700 32px/1 var(--display);text-decoration:none}.brand i,.back i{color:var(--red);font-style:normal}.back span{font:400 13px var(--body);color:var(--dust);margin-inline-start:8px}
 .nav ul{display:flex;gap:28px;list-style:none;padding:0;font-size:15px;color:var(--dust)}
 .nav ul a{text-decoration:none}.nav ul a:hover{color:var(--ivory)}
@@ -342,7 +343,7 @@ button{font-family:inherit;color:inherit}
 .fold figure:nth-child(even)::after{background:linear-gradient(90deg,#0006,#0000 60%,#fff1)}
 .fold.flat figure::after{opacity:0}
 </style>
-<section class="leaf" id="leaflet">
+<section class="leaf" id="leaflet" data-pre="l">
   <div class="wrap">
     <span class="eyebrow">ورقة مطوية داخل كل علبة</span>
     <h2 class="sec-h">الحكاية وطريقة اللعب</h2>
@@ -350,11 +351,11 @@ button{font-family:inherit;color:inherit}
     <div class="tabs" role="group" aria-label="وجه الورقة">
       <button data-side="a" aria-pressed="true">الحكاية والشخصيات</button>
       <button data-side="b" aria-pressed="false">طريقة اللعب</button>
-      <button id="flatBtn" aria-pressed="false">افرد الورقة</button>
+      <button data-flat aria-pressed="false">افرد الورقة</button>
     </div>
   </div>
   <div class="fold-scroll">
-    <div class="fold" id="fold">
+    <div class="fold">
       <figure><img src="img/la1.webp" alt="غلاف الورقة: شعار صعاليك"></figure>
       <figure><img src="img/la2.webp" alt="حكاية المدينة"></figure>
       <figure><img src="img/la3.webp" alt="الصالحون: مواطن صالح، شيخ الصالحين، آسي"></figure>
@@ -422,6 +423,7 @@ dialog p{color:var(--dust);margin-bottom:22px}
   <ul>
     <li><a href="#khammin" data-go="kcards">الكروت</a></li>
     <li><a href="#khammin" data-go="khow">طريقة اللعب</a></li>
+    <li><a href="#khammin" data-go="kleaflet">ورقة الشرح</a></li>
     <li><a href="#khammin" data-go="kbox">داخل العلبة</a></li>
   </ul>
   <button class="btn btn-line" data-order="quran" style="padding:9px 20px;font-size:14px">احجز نسختك</button>
@@ -500,6 +502,27 @@ dialog p{color:var(--dust);margin-bottom:22px}
     <button class="hc zc" data-src="img/q-h6.webp" data-back="img/q-hback.webp" data-alt="كرت الارتداد" aria-label="كبّر كرت الارتداد"><img src="img/q-h6.webp" alt="كرت الارتداد"><b>الارتداد</b><span>تردّ السؤال على صاحبه فيجيب هو عنه.</span></button>
   </div>
 </section>
+<section class="leaf" id="kleaflet" data-pre="k">
+  <div class="wrap">
+    <span class="eyebrow">ورقة مطوية داخل كل علبة</span>
+    <h2 class="sec-h">ورقة الشرح</h2>
+    <p class="sec-p">وجهٌ يعرّف باللعبة وكروت «الورقة الرابحة»، ووجهٌ يشرح اللعب خطوة خطوة.</p>
+    <div class="tabs" role="group" aria-label="وجه الورقة">
+      <button data-side="a" aria-pressed="true">اللعبة والكروت المساعدة</button>
+      <button data-side="b" aria-pressed="false">طريقة اللعب</button>
+      <button data-flat aria-pressed="false">افرد الورقة</button>
+    </div>
+  </div>
+  <div class="fold-scroll">
+    <div class="fold">
+      <figure><img src="img/ka1.webp" alt="غلاف ورقة خمّن السورة"></figure>
+      <figure><img src="img/ka2.webp" alt="فكرة اللعبة وما في العلبة"></figure>
+      <figure><img src="img/ka3.webp" alt="الورقة الرابحة: الضربة المزدوجة، طرف الخيط، السؤال الذهبي"></figure>
+      <figure><img src="img/ka4.webp" alt="الورقة الرابحة: بداية جديدة، لا تعليق، الارتداد"></figure>
+    </div>
+  </div>
+  <p class="hint">بدّل بين وجهَي الورقة، أو افردها لتقرأها</p>
+</section>
 <section class="wrap inbox" id="kbox">
   <img src="img/k-box-flat.webp" alt="علبة خمّن السورة من الأعلى مع الكروت والورقة المطوية">
   <div>
@@ -536,7 +559,7 @@ dialog p{color:var(--dust);margin-bottom:22px}
 .fld input{font:500 18px var(--body);color:var(--ivory);background:var(--coal);border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:14px;padding:14px 16px}
 .fld input:focus{outline:0;box-shadow:inset 0 0 0 1.5px var(--ivory)}
 .err{color:#ff8a80;font-size:14px;min-height:22px}
-.tstage{perspective:1400px;display:grid;place-items:center;min-height:460px;position:sticky;top:20px}
+.tstage{perspective:1400px;display:grid;place-items:center;min-height:460px;position:sticky;top:90px}
 .ticket{width:min(360px,84vw);background:var(--ivory);color:#111;border-radius:22px;padding:26px;transform-style:preserve-3d;transform:rotateY(-14deg) rotateX(5deg);transition:transform .9s cubic-bezier(.2,.9,.25,1),box-shadow .9s;box-shadow:0 40px 80px -30px #000;position:relative}
 .ticket::before,.ticket::after{content:"";position:absolute;top:62%;width:26px;height:26px;border-radius:50%;background:var(--ink)}
 .ticket::before{left:-13px}.ticket::after{right:-13px}
@@ -788,18 +811,20 @@ function initRing(view, belt, shuffleBtn, hideBtn, speed){
 initRing(vGame, document.getElementById("belt"), document.getElementById("shuffleBtn"), document.getElementById("hideBtn"));
 initRing(vKh, document.getElementById("kbelt"), document.getElementById("kshuffle"), document.getElementById("khide"), 6.5);
 
-/* ===== الورقة المطوية ===== */
-const fold = document.getElementById("fold"), flatBtn = document.getElementById("flatBtn");
-const alts = {
-  a:["غلاف الورقة: شعار صعاليك","حكاية المدينة","الصالحون: مواطن صالح، شيخ الصالحين، آسي","عسّاس، ثم الصعاليك: صعلوك وشيخ الصعاليك"],
-  b:["طريقة اللعب: قبل اللعب وعدد الصعاليك","الليل","النهار","من يفوز"]
+/* ===== الورقة المطوية (لكل لعبة ورقتها) ===== */
+const FOLD_ALT = {
+  la:["غلاف الورقة: شعار صعاليك","حكاية المدينة","الصالحون: مواطن صالح، شيخ الصالحين، آسي","عسّاس، ثم الصعاليك: صعلوك وشيخ الصعاليك"],
+  lb:["طريقة اللعب: قبل اللعب وعدد الصعاليك","الليل","النهار","من يفوز"],
+  ka:["غلاف ورقة خمّن السورة","فكرة اللعبة وما في العلبة","الورقة الرابحة: الضربة المزدوجة، طرف الخيط، السؤال الذهبي","الورقة الرابحة: بداية جديدة، لا تعليق، الارتداد"],
+  kb:["طريقة اللعب: قبل اللعب","دورك وأمثلة الأسئلة","التخمين","متى تلعب الورقة الرابحة"]
 };
-document.querySelectorAll("[data-side]").forEach(b => b.onclick = () => {
-  const s = b.dataset.side;
-  fold.querySelectorAll("img").forEach((im, i) => { im.src = "img/l" + s + (i + 1) + ".webp"; im.alt = alts[s][i]; });
-  document.querySelectorAll("[data-side]").forEach(o => o.setAttribute("aria-pressed", o === b));
+document.querySelectorAll(".leaf").forEach(sec => {
+  const pre = sec.dataset.pre, fold = sec.querySelector(".fold"), flatBtn = sec.querySelector("[data-flat]"), sides = sec.querySelectorAll("[data-side]");
+  sides.forEach(b => b.onclick = () => { const sd = b.dataset.side;
+    fold.querySelectorAll("img").forEach((im, i) => { im.src = "img/" + pre + sd + (i + 1) + ".webp"; im.alt = FOLD_ALT[pre + sd][i]; });
+    sides.forEach(o => o.setAttribute("aria-pressed", o === b)); });
+  flatBtn.onclick = () => { const on = fold.classList.toggle("flat"); flatBtn.setAttribute("aria-pressed", on); flatBtn.textContent = on ? "اطوِ الورقة" : "افرد الورقة"; };
 });
-flatBtn.onclick = () => { const on = fold.classList.toggle("flat"); flatBtn.setAttribute("aria-pressed", on); flatBtn.textContent = on ? "اطوِ الورقة" : "افرد الورقة"; };
 
 /* ===== ظهور الأقسام عند النزول، وميل بطاقات الألعاب ===== */
 (function(){
