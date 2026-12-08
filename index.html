@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سَمَر لألعاب الورق</title>
 <meta name="claude:search" content="متجر سَمَر لألعاب الورق العربية: صفحة رئيسية تعرض الألعاب، وصفحة للعبة صعاليك وهي لعبة خداع جماعية على نمط المافيا، وصفحة للعبة خمّن السورة وهي لعبة تخمين لسور جزء عمّ، وصفحة حجز فيها نموذج اسم ورقم هاتف وتذكرة تتحرك ثم رسالة واتساب جاهزة. واجهتها خلفية من صفوف كروت وعلب تتحرك ببطء تحت طبقة داكنة شفافة، وحلقة كروت ثلاثية الأبعاد تدور وتُسحب وتُخلط بزر، وكل كرت يُكبَّر عند النقر، و العلبة التي تدور عند النقر، والكروت الستة التي تنقلب عند النقر، والورقة المطوية بوجهيها: الحكاية والشخصيات ثم طريقة اللعب، مع سعر تقريبي بالدولار. صفحة سوداء بتفاصيل بيضاء وحمراء، وهي واجهة متجر بدون دفع حالياً.">
+<meta name="description" content="سَمَر: ألعاب ورق عربية تجمع الأصحاب والعائلة. صعاليك وخمّن السورة. احجز نسختك، والتوصيل داخل نواكشوط.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="سَمَر لألعاب الورق">
+<meta property="og:description" content="ألعاب ورق عربية تجمع الأصحاب والعائلة: صعاليك وخمّن السورة. احجز نسختك، والتوصيل داخل نواكشوط.">
+<meta property="og:image" content="https://samar-site-nine.vercel.app/og.jpg">
+<meta property="og:url" content="https://samar-site-nine.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -28,6 +37,11 @@ button{font-family:inherit;color:inherit}
 .sec-h{font-size:clamp(36px,5vw,60px);margin-bottom:10px}
 .sec-p{color:var(--dust);max-width:52ch;margin-bottom:34px}
 .hint{font-size:13px;color:var(--dust);text-align:center;margin-top:18px}
+.pre{opacity:0;transform:translateY(34px)}
+.rise{transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--dl,0s)}
+.curtain{position:fixed;inset:0;z-index:80;background:var(--cc,#d7261e);display:grid;place-items:center;transform:translateY(101%);pointer-events:none;font:700 clamp(54px,10vw,130px) var(--display);color:#fff}
+.curtain.go{animation:curtain .9s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes curtain{0%{transform:translateY(101%)}42%,58%{transform:translateY(0)}100%{transform:translateY(-101%)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -68,7 +82,7 @@ button{font-family:inherit;color:inherit}
 .duo small{grid-column:2;font:400 12px var(--body);color:#cfc8ba}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding-bottom:30px}
 .tile{border-radius:28px;background:var(--coal);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;position:relative;text-decoration:none;display:grid}
-.tile.big{grid-template-columns:1fr 1fr;align-items:center;transition:box-shadow .3s}
+.tile.big{grid-template-columns:1fr 1fr;align-items:center;transition:box-shadow .3s,transform .5s cubic-bezier(.2,.8,.2,1);transform:perspective(1300px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}.tile.big.live{transition:box-shadow .3s,transform .12s ease-out}
 .tile.big:hover{box-shadow:inset 0 0 0 1.5px var(--red)}
 .tile.big img.ph{height:100%;width:100%;object-fit:cover;min-height:340px;aspect-ratio:3/4;transition:transform .8s}
 .tile.big:hover img.ph{transform:scale(1.05)}
@@ -601,6 +615,8 @@ dialog p{color:var(--dust);margin-bottom:22px}
   <p class="ztip">انقر على الكرت لتقلبه · انقر خارجه للإغلاق</p>
 </div>
 
+<div class="curtain" id="curtain" aria-hidden="true"><span id="curtainT"></span></div>
+
 <dialog id="dlg" aria-labelledby="dlgT">
   <h3 id="dlgT"></h3>
   <p id="dlgP"></p>
@@ -658,7 +674,17 @@ function route(){
   vGame.hidden = h !== "#saalik"; vKh.hidden = h !== "#khammin"; vRes.hidden = h !== "#reserve";
   vHome.hidden = !(vGame.hidden && vKh.hidden && vRes.hidden);
 }
-addEventListener("hashchange", () => { route(); scrollTo(0, 0); });
+const curtain = document.getElementById("curtain"), CUR = {"#saalik": ["#d7261e", "صعاليك"], "#khammin": ["#1c8a5f", "خمّن السورة"], "#reserve": ["#f1ece2", "احجز نسختك"], "": ["#f1ece2", "سَمَر"]};
+let curView = location.hash;
+addEventListener("hashchange", () => {
+  const h = location.hash in CUR ? location.hash : "", was = curView in CUR ? curView : ""; curView = location.hash;
+  if (calm || h === was){ route(); if (h !== was) scrollTo(0, 0); return; }
+  const [c, t] = CUR[h]; curtain.style.setProperty("--cc", c); curtain.style.color = c === "#f1ece2" ? "#111" : "#fff";
+  document.getElementById("curtainT").textContent = t;
+  curtain.classList.remove("go"); void curtain.offsetWidth; curtain.classList.add("go");
+  setTimeout(() => { route(); scrollTo(0, 0); }, 400);
+  setTimeout(() => curtain.classList.remove("go"), 950);
+});
 route();
 document.querySelectorAll("[data-go]").forEach(a => a.addEventListener("click", e => {
   const want = a.getAttribute("href");
@@ -721,10 +747,10 @@ if (!calm){
 document.querySelectorAll(".zc").forEach(el => el.addEventListener("click", () => openZoom(el)));
 
 /* ===== حلقة الكروت: تدور من اليمين إلى اليسار، تُسحب، تُخلط ===== */
-function initRing(view, belt, shuffleBtn, hideBtn){
+function initRing(view, belt, shuffleBtn, hideBtn, speed){
   const bc = [...belt.querySelectorAll(".card")], N = bc.length, STEP = 360 / N;
   let order = bc.map((_, i) => i), rot = 0, vel = 0, g = 0, gTarget = 0, last = 0, allTurn = 0, allCur = 0, hold = false, px = 0, moved = 0, lastT = 0;
-  const BASE = calm ? 0 : -13;
+  const BASE = calm ? 0 : -(speed || 13);
   function frame(now){
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
     if (!view.hidden){
@@ -760,7 +786,7 @@ function initRing(view, belt, shuffleBtn, hideBtn){
   hideBtn.onclick = () => { allTurn += 180; const on = (allTurn / 180) % 2 === 1; hideBtn.setAttribute("aria-pressed", on); hideBtn.textContent = on ? "اكشفها كلها" : "اقلبها كلها"; };
 }
 initRing(vGame, document.getElementById("belt"), document.getElementById("shuffleBtn"), document.getElementById("hideBtn"));
-initRing(vKh, document.getElementById("kbelt"), document.getElementById("kshuffle"), document.getElementById("khide"));
+initRing(vKh, document.getElementById("kbelt"), document.getElementById("kshuffle"), document.getElementById("khide"), 6.5);
 
 /* ===== الورقة المطوية ===== */
 const fold = document.getElementById("fold"), flatBtn = document.getElementById("flatBtn");
@@ -774,6 +800,22 @@ document.querySelectorAll("[data-side]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[data-side]").forEach(o => o.setAttribute("aria-pressed", o === b));
 });
 flatBtn.onclick = () => { const on = fold.classList.toggle("flat"); flatBtn.setAttribute("aria-pressed", on); flatBtn.textContent = on ? "اطوِ الورقة" : "افرد الورقة"; };
+
+/* ===== ظهور الأقسام عند النزول، وميل بطاقات الألعاب ===== */
+(function(){
+  if (calm || !("IntersectionObserver" in window)) return;
+  const sel = ".sec-h,.sec-p,.eyebrow,.tile,.three>div,.path li,.faq details,.contact,.steps li,.hc,.inbox>*,.beltbar,.legend,.tabs";
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.remove("pre"); io.unobserve(e.target); } }), {rootMargin: "0px 0px -8% 0px"});
+  function arm(root){ let k = 0, lastTop = null;
+    root.querySelectorAll(sel).forEach(el => { if (el.closest(".hhero,.hero,.rv") || el.dataset.armed) return; el.dataset.armed = "1";
+      const r = el.getBoundingClientRect(); if (r.top < innerHeight * .92 && r.bottom > 0) return;
+      k = (lastTop !== null && Math.abs(r.top - lastTop) < 4) ? k + 1 : 0; lastTop = r.top;
+      el.style.setProperty("--dl", (k * .09) + "s"); el.classList.add("pre", "rise"); io.observe(el); }); }
+  const armAll = () => document.querySelectorAll(".view:not([hidden])").forEach(arm);
+  armAll(); addEventListener("hashchange", () => setTimeout(armAll, 480));
+  setTimeout(() => document.querySelectorAll(".pre").forEach(el => { const r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) el.classList.remove("pre"); }), 1500);
+})();
+document.querySelectorAll(".tile.big").forEach(t => tilt(t, 0, 7));
 </script>
 </body>
 </html>
