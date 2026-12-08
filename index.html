@@ -287,10 +287,10 @@ button{font-family:inherit;color:inherit}
 
 <style>
 .cards{padding-block:70px 40px;overflow:hidden}
-.belt{position:relative;height:calc(clamp(170px,19vw,250px) * 2.5 + 30px);perspective:1700px;perspective-origin:50% 42%;margin-top:10px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.belt{--cw:clamp(150px,19vw,250px);position:relative;height:calc(var(--cw) * 2.1 + 30px);perspective:1700px;perspective-origin:50% 42%;margin-top:10px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .belt.drag{cursor:grabbing}
 .ring{position:absolute;inset:0;transform-style:preserve-3d}
-.belt .card{position:absolute;top:50%;left:50%;width:clamp(170px,19vw,250px);aspect-ratio:520/726;margin:0;translate:-50% -50%;transform-style:preserve-3d;background:#000;border-radius:5%/3.6%;border:0;padding:0;cursor:pointer;will-change:transform}
+.belt .card{position:absolute;top:50%;left:50%;width:var(--cw);aspect-ratio:520/726;margin:0;translate:-50% -50%;transform-style:preserve-3d;background:#000;border-radius:5%/3.6%;border:0;padding:0;cursor:pointer;will-change:transform}
 .belt .card img{position:absolute;inset:0;width:100%;border-radius:5%;backface-visibility:hidden;box-shadow:0 30px 50px -26px #000,0 0 0 1px #ffffff1c;pointer-events:none;-webkit-user-drag:none}
 .belt .card img.b{transform:rotateY(180deg)}
 .belt::after{content:"";position:absolute;left:50%;bottom:4%;width:min(70%,760px);height:40px;translate:-50% 0;background:radial-gradient(closest-side,#ffffff12,#0000);pointer-events:none}
@@ -364,8 +364,8 @@ button{font-family:inherit;color:inherit}
     <div class="fold">
       <figure><img src="img/la1.webp" alt="غلاف الورقة: شعار صعاليك"></figure>
       <figure><img src="img/la2.webp" alt="حكاية المدينة"></figure>
-      <figure><img src="img/la3.webp" alt="الصالحون: مواطن صالح، شيخ الصالحين، آسي"></figure>
-      <figure><img src="img/la4.webp" alt="عسّاس، ثم الصعاليك: صعلوك وشيخ الصعاليك"></figure>
+      <figure><img src="img/la3.webp" alt="الصالحون: مواطن صالح، شيخ الصالحين، آسي، عسّاس"></figure>
+      <figure><img src="img/la4.webp" alt="الصعاليك: صعلوك وشيخ الصعاليك، ثم الراوي"></figure>
     </div>
   </div>
   <p class="hint">بدّل بين وجهَي الورقة، أو افردها لتقرأها</p>
@@ -787,12 +787,12 @@ function initRing(view, belt, shuffleBtn, hideBtn, speed){
       if (!hold){ vel += (want - vel) * Math.min(1, dt * 1.6); rot += vel * dt; }
       g += (gTarget - g) * Math.min(1, dt * 6);
       allCur += (allTurn - allCur) * Math.min(1, dt * 7);
-      const cw = bc[0].offsetWidth, R = Math.max(cw * 1.28, Math.min(belt.clientWidth * .42, cw * N / 4.5)), k = now / 1000;
+      const cw = bc[0].offsetWidth, R = Math.max(cw * N / 5.2, Math.min(belt.clientWidth * .42, cw * N / 4.5)), k = now / 1000;
       bc.forEach((el, i) => {
         const ang = order.indexOf(i) * STEP + rot, depth = Math.cos(ang * Math.PI / 180);
         const jit = Math.sin(k * 24 + i * 1.9) * g;
         const r = R * (1 - g) + jit * 14, bob = calm ? 0 : Math.sin(k * 1.1 + i * .9) * 7 * (1 - g);
-        el.style.transform = "translateZ(" + (-(R - 250) * (1 - g)).toFixed(1) + "px) rotateX(-5deg) rotateY(" + ang.toFixed(2) + "deg) translateZ(" + r.toFixed(1) + "px) translateY(" + (bob - g * i * 1.5).toFixed(1) + "px) rotateZ(" + (jit * 7).toFixed(2) + "deg) rotateY(" + allCur.toFixed(2) + "deg)";
+        el.style.transform = "translateZ(" + (-(R - cw * .6) * (1 - g)).toFixed(1) + "px) rotateX(-5deg) rotateY(" + ang.toFixed(2) + "deg) translateZ(" + r.toFixed(1) + "px) translateY(" + (bob - g * i * 1.5).toFixed(1) + "px) rotateZ(" + (jit * 7).toFixed(2) + "deg) rotateY(" + allCur.toFixed(2) + "deg)";
         const o = Math.min(1, .3 + .7 * (depth + 1) / 2 + g * .6).toFixed(2);
         el.firstElementChild.style.opacity = o; el.lastElementChild.style.opacity = o;
         el.style.visibility = el.dataset.gone ? "hidden" : "visible";
@@ -819,8 +819,8 @@ initRing(vKh, document.getElementById("kbelt"), document.getElementById("kshuffl
 
 /* ===== الورقة المطوية (لكل لعبة ورقتها) ===== */
 const FOLD_ALT = {
-  la:["غلاف الورقة: شعار صعاليك","حكاية المدينة","الصالحون: مواطن صالح، شيخ الصالحين، آسي","عسّاس، ثم الصعاليك: صعلوك وشيخ الصعاليك"],
-  lb:["طريقة اللعب: قبل اللعب وعدد الصعاليك","الليل","النهار","من يفوز"],
+  la:["غلاف الورقة: شعار صعاليك","حكاية المدينة","الصالحون: مواطن صالح، شيخ الصالحين، آسي، عسّاس","الصعاليك: صعلوك وشيخ الصعاليك، ثم الراوي"],
+  lb:["طريقة اللعب: قبل اللعب وعدد الصعاليك","الليل","النهار","من يفوز وما في العلبة"],
   ka:["غلاف ورقة خمّن السورة","فكرة اللعبة وما في العلبة","الورقة الرابحة: الضربة المزدوجة، طرف الخيط، السؤال الذهبي","الورقة الرابحة: بداية جديدة، لا تعليق، الارتداد"],
   kb:["طريقة اللعب: قبل اللعب","دورك وأمثلة الأسئلة","التخمين","متى تلعب الورقة الرابحة"]
 };
