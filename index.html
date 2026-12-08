@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سَمَر لألعاب الورق</title>
-<meta name="claude:search" content="متجر سَمَر لألعاب الورق العربية: صفحة رئيسية تعرض الألعاب، وصفحة للعبة صعاليك وهي لعبة خداع جماعية على نمط المافيا، وصفحة للعبة خمّن السورة وهي لعبة تخمين لسور جزء عمّ، وصفحة حجز فيها نموذج اسم ورقم هاتف وتذكرة تتحرك ثم رسالة واتساب جاهزة. واجهتها خلفية من صفوف كروت وعلب تتحرك ببطء تحت طبقة داكنة شفافة، وحلقة كروت ثلاثية الأبعاد تدور وتُسحب وتُخلط بزر، وكل كرت يُكبَّر عند النقر، و العلبة التي تدور عند النقر، والكروت الستة التي تنقلب عند النقر، والورقة المطوية بوجهيها: الحكاية والشخصيات ثم طريقة اللعب، مع سعر تقريبي بالدولار. صفحة سوداء بتفاصيل بيضاء وحمراء، وهي واجهة متجر بدون دفع حالياً.">
+<meta name="claude:search" content="متجر سَمَر لألعاب الورق العربية: صفحة رئيسية تعرض الألعاب، وصفحة للعبة صعاليك وهي لعبة خداع جماعية على نمط المافيا، وصفحة للعبة خمّن السورة وهي لعبة تخمين لسور جزء عمّ، وصفحة حجز فيها نموذج اسم ورقم هاتف وتذكرة تتحرك ثم يُحفظ الحجز. واجهتها خلفية من صفوف كروت وعلب تتحرك ببطء تحت طبقة داكنة شفافة، وحلقة كروت ثلاثية الأبعاد تدور وتُسحب وتُخلط بزر، وكل كرت يُكبَّر عند النقر، و العلبة التي تدور عند النقر، والكروت الستة التي تنقلب عند النقر، والورقة المطوية بوجهيها: الحكاية والشخصيات ثم طريقة اللعب، مع سعر تقريبي بالدولار. صفحة سوداء بتفاصيل بيضاء وحمراء، وهي واجهة متجر بدون دفع حالياً.">
 <meta name="description" content="سَمَر: ألعاب ورق عربية تجمع الأصحاب والعائلة. صعاليك وخمّن السورة. احجز نسختك، والتوصيل داخل نواكشوط.">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="favicon.png">
@@ -659,10 +659,10 @@ button.pk{cursor:pointer}button.pk:hover{transform:translateY(-10px) rotate(-1.5
       </form>
     </div>
     <div class="after" id="rafter" tabindex="-1">
-      <h2>تذكرتك جاهزة.</h2>
-      <p>بقيت خطوة واحدة ليصلنا حجزك: أرسله إلينا على واتساب. الرسالة مكتوبة، وما عليك إلا الضغط على «إرسال».</p>
+      <h2 id="rah">وصلنا حجزك.</h2>
+      <p id="rap">سنتصل بك على رقمك حين تصير النسخ جاهزة. إن أردت شيئاً قبل ذلك، راسلنا على واتساب.</p>
       <div class="cta">
-        <a class="btn wa" id="rwa" href="#" target="_blank" rel="noopener">أرسل الحجز عبر واتساب</a>
+        <a class="btn wa" id="rwa" href="#" target="_blank" rel="noopener">راسلنا على واتساب</a>
         <button class="btn btn-line" id="rnew" type="button">حجز آخر</button>
       </div>
       <p style="margin-top:22px;font-size:14px">أو اتصل بنا مباشرة: <span dir="ltr">30 45 47 77</span></p>
@@ -769,8 +769,17 @@ document.querySelectorAll("[data-go]").forEach(a => a.addEventListener("click", 
 }));
 
 /* ===== صفحة الحجز =====
-   الآن يُرسل الحجز برسالة واتساب جاهزة. عند ربط Supabase يُستبدل sendReservation() بإدراج صف في جدول الحجوزات. */
+   يُحفظ الحجز في جدول reservations على Supabase (الزائر يضيف فقط ولا يقرأ).
+   إن تعذّر الحفظ يُعرض طريق واتساب برسالة جاهزة. */
 const WHATSAPP = "22230454777";
+const SUPABASE_URL = "https://tpmxnxtyhhsrgoyoajyk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_VSGiA5iz1YCKkkUBDlEUqg_yhnJV68h";   // مفتاح عام، آمن في المتصفح
+async function saveReservation(r){
+  const res = await fetch(SUPABASE_URL + "/rest/v1/reservations", {method: "POST",
+    headers: {"apikey": SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "return=minimal"},
+    body: JSON.stringify(r)});
+  if (!res.ok) throw new Error("save failed " + res.status);
+}
 const GAMES = { saalik: {name: "صعاليك", img: "img/box-open.webp", pc: "#d7261e"}, quran: {name: "خمّن السورة", img: "img/k-box-open.webp", pc: "#1c8a5f"} };
 const rform = document.getElementById("rform"), rname = document.getElementById("rname"), rphone = document.getElementById("rphone"), rerr = document.getElementById("rerr"), tstage = document.getElementById("tstage");
 function curGame(){ return rform.elements.game.value; }
@@ -778,13 +787,23 @@ function syncTicket(){ const g = GAMES[curGame()];
   document.getElementById("tgame").textContent = g.name; document.getElementById("timg").src = g.img; vRes.style.setProperty("--pc", g.pc);
   document.getElementById("tname").textContent = rname.value.trim() || "—"; document.getElementById("tphone").textContent = rphone.value.trim() || "—"; }
 rform.addEventListener("input", syncTicket); rform.addEventListener("change", syncTicket);
-function sendReservation(r){ return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("السلام عليكم، أريد حجز نسخة من لعبة «" + r.game + "».\nالاسم: " + r.name + "\nالهاتف: " + r.phone + "\nالاستلام: نواكشوط"); }
-rform.addEventListener("submit", e => { e.preventDefault();
+function waLink(r){ return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("السلام عليكم، أريد حجز نسخة من لعبة «" + r.game + "».\nالاسم: " + r.name + "\nالهاتف: " + r.phone + "\nالاستلام: نواكشوط"); }
+const rbtn = rform.querySelector('button[type="submit"]');
+rform.addEventListener("submit", async e => { e.preventDefault();
   const name = rname.value.trim(), digits = rphone.value.replace(/\D/g, "");
   if (name.length < 2){ rerr.textContent = "اكتب اسمك."; rname.focus(); return; }
-  if (digits.length < 8){ rerr.textContent = "اكتب رقم هاتف صحيحاً من 8 أرقام."; rphone.focus(); return; }
-  rerr.textContent = "";
-  document.getElementById("rwa").href = sendReservation({game: GAMES[curGame()].name, name, phone: rphone.value.trim()});
+  if (digits.length < 8 || digits.length > 12){ rerr.textContent = "اكتب رقم هاتف صحيحاً من 8 أرقام."; rphone.focus(); return; }
+  rerr.textContent = ""; rbtn.disabled = true; rbtn.textContent = "جارٍ الحجز…";
+  let saved = true;
+  try { await saveReservation({game: curGame(), name, phone: digits}); } catch (err) { saved = false; }
+  rbtn.disabled = false; rbtn.textContent = "احجز";
+  const link = waLink({game: GAMES[curGame()].name, name, phone: rphone.value.trim()});
+  document.getElementById("rwa").href = saved ? "https://wa.me/" + WHATSAPP : link;
+  document.getElementById("rah").textContent = saved ? "وصلنا حجزك." : "بقيت خطوة واحدة.";
+  document.getElementById("rap").textContent = saved
+    ? "سنتصل بك على رقمك حين تصير النسخ جاهزة. إن أردت شيئاً قبل ذلك، راسلنا على واتساب."
+    : "تعذّر حفظ الحجز بسبب الاتصال. أرسله إلينا على واتساب: الرسالة مكتوبة، وما عليك إلا الضغط على «إرسال».";
+  document.getElementById("rwa").textContent = saved ? "راسلنا على واتساب" : "أرسل الحجز عبر واتساب";
   const sp = document.getElementById("spark"); sp.innerHTML = "";
   for (let i = 0; i < 18; i++){ const d = document.createElement("i"), a = i / 18 * 6.283, r = 130 + (i % 3) * 50; d.style.setProperty("--x", Math.cos(a) * r + "px"); d.style.setProperty("--y", Math.sin(a) * r + "px"); if (i % 2) d.style.background = "#f1ece2"; sp.appendChild(d); }
   tstage.classList.add("done"); vRes.classList.add("sent"); if (innerWidth <= 860) tstage.scrollIntoView({behavior: calm ? "auto" : "smooth", block: "center"}); document.getElementById("rafter").focus({preventScroll: true});
