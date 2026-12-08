@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سَمَر لألعاب الورق</title>
-<meta name="claude:search" content="متجر سَمَر لألعاب الورق العربية: صفحة رئيسية تعرض الألعاب، وصفحة للعبة صعاليك وهي لعبة خداع جماعية على نمط المافيا، وصفحة للعبة خمّن السورة وهي لعبة تخمين لسور جزء عمّ. تعرض مروحة كروت تُخلط تلقائياً، وحلقة كروت ثلاثية الأبعاد تدور وتُسحب وتُخلط بزر، وكل كرت يُكبَّر عند النقر، و العلبة التي تدور عند النقر، والكروت الستة التي تنقلب عند النقر، والورقة المطوية بوجهيها: الحكاية والشخصيات ثم طريقة اللعب، مع سعر تقريبي بالدولار. صفحة سوداء بتفاصيل بيضاء وحمراء، وهي واجهة متجر بدون دفع حالياً.">
+<meta name="claude:search" content="متجر سَمَر لألعاب الورق العربية: صفحة رئيسية تعرض الألعاب، وصفحة للعبة صعاليك وهي لعبة خداع جماعية على نمط المافيا، وصفحة للعبة خمّن السورة وهي لعبة تخمين لسور جزء عمّ، وصفحة حجز فيها نموذج اسم ورقم هاتف وتذكرة تتحرك ثم رسالة واتساب جاهزة. تعرض مروحة كروت تُخلط تلقائياً، وحلقة كروت ثلاثية الأبعاد تدور وتُسحب وتُخلط بزر، وكل كرت يُكبَّر عند النقر، و العلبة التي تدور عند النقر، والكروت الستة التي تنقلب عند النقر، والورقة المطوية بوجهيها: الحكاية والشخصيات ثم طريقة اللعب، مع سعر تقريبي بالدولار. صفحة سوداء بتفاصيل بيضاء وحمراء، وهي واجهة متجر بدون دفع حالياً.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -43,11 +43,25 @@ button{font-family:inherit;color:inherit}
 .hhero h1{font-size:clamp(40px,6.2vw,78px)}
 .hhero h1 em{font-style:normal;color:var(--red)}
 .hhero p{color:var(--dust);max-width:34ch;margin-block:18px 30px;font-size:19px}
-.stage{perspective:1400px;height:clamp(360px,46vw,540px);display:grid;place-items:end center;padding-inline-end:8%}
-.fan{position:relative;width:clamp(150px,19vw,230px);aspect-ratio:520/726;transform-style:preserve-3d;transform:rotateX(var(--rx,8deg)) rotateY(var(--ry,-10deg));transition:transform .25s ease-out;margin-bottom:6%}
-.fan img{position:absolute;inset:0;width:100%;border-radius:5%;transform-origin:50% 130%;transform:rotate(var(--a)) translateZ(var(--z));box-shadow:0 26px 50px -12px #000,0 0 0 1px #ffffff14;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .3s}
-.fan img.fly{transform:translate(-150%,-22%) rotate(-48deg) translateZ(90px);opacity:0}
-@media(max-width:820px){.hhero{grid-template-columns:1fr;padding-bottom:60px}.stage{order:-1;height:340px}}
+.hhero .eyebrow{display:block;margin-bottom:10px}
+.duo{display:flex;gap:26px;flex-wrap:wrap;margin-top:34px}
+.duo a{text-decoration:none;font:700 24px var(--display);display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
+.duo i{width:9px;height:9px;border-radius:50%}
+.duo small{grid-column:2;font:400 12px var(--body);color:var(--dust)}
+.show{position:relative;height:clamp(420px,50vw,600px);perspective:1500px;transform-style:preserve-3d}
+.show img{position:absolute;transition:transform .35s ease-out;will-change:transform}
+.sbox{width:46%;border-radius:20px;box-shadow:0 40px 80px -30px #000,0 0 0 1px #ffffff14}
+.s1{right:6%;top:6%;--r:5deg;transform:translate3d(calc(var(--px,0)*14px),calc(var(--py,0)*10px),0) rotate(var(--r))}
+.s2{left:6%;top:26%;--r:-6deg;transform:translate3d(calc(var(--px,0)*22px),calc(var(--py,0)*16px),40px) rotate(var(--r))}
+.sc{width:22%;border-radius:5%;box-shadow:0 26px 40px -18px #000,0 0 0 1px #ffffff1a;animation:bob 6s ease-in-out infinite}
+.c1{right:0;top:52%;--r:12deg;--d:38px;animation-delay:-1s}
+.c2{left:40%;top:0;--r:-8deg;--d:30px;animation-delay:-2.4s}
+.c3{right:30%;top:64%;--r:-5deg;--d:46px;animation-delay:-3.6s}
+.c4{left:0;top:8%;--r:-14deg;--d:26px;animation-delay:-.4s}
+.c5{left:22%;top:70%;--r:9deg;--d:52px;animation-delay:-4.8s}
+.sc{transform:translate3d(calc(var(--px,0)*var(--d)),calc(var(--py,0)*var(--d)*.7),80px) rotate(var(--r));translate:0 var(--b,0)}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -14px}}
+@media(max-width:820px){.hhero{grid-template-columns:1fr;padding-bottom:60px}.show{order:-1;height:380px}}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding-bottom:30px}
 .tile{border-radius:28px;background:var(--coal);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;position:relative;text-decoration:none;display:grid}
 .tile.big{grid-template-columns:1fr 1fr;align-items:center;transition:box-shadow .3s}
@@ -62,10 +76,22 @@ button{font-family:inherit;color:inherit}
 .tile.soon h3{font-size:40px;color:#6f6a62}
 .tag2{font-size:12px;background:var(--red);color:#fff;border-radius:999px;padding:2px 12px;display:inline-block;margin-bottom:12px}
 @media(max-width:1000px){.tiles{grid-template-columns:1fr}}@media(max-width:560px){.tile.big{grid-template-columns:1fr}.tile.big img.ph{aspect-ratio:4/3;order:-1}}
-.about{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end;padding-block:70px}
-.about h2{font-size:clamp(32px,4.4vw,52px)}
-.about p{color:var(--dust);max-width:46ch}
-@media(max-width:760px){.about{grid-template-columns:1fr}}
+.why,.get,.faq{padding-block:70px 10px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.three div{border-top:1px solid var(--line);padding-top:18px;color:var(--dust)}
+.three b,.path b{display:block;font:700 26px var(--display);color:var(--ivory);margin-bottom:6px}
+.path{list-style:none;padding:0;counter-reset:p;display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:26px}
+.path li{counter-increment:p;color:var(--dust);background:var(--coal);box-shadow:inset 0 0 0 1px var(--line);border-radius:22px;padding:24px}
+.path li::before{content:counter(p,arabic-indic);font:700 46px/1 var(--display);color:var(--red);display:block;margin-bottom:12px}
+.faq details{border-top:1px solid var(--line);padding-block:16px}
+.faq summary{cursor:pointer;font:700 24px var(--display);list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:"+";color:var(--red);font-family:var(--body);font-weight:300}
+.faq details[open] summary::after{content:"−"}
+.faq p{color:var(--dust);margin-top:8px;max-width:60ch}
+.contact{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;padding-block:80px 70px}
+.tel a{font:700 clamp(40px,6vw,72px)/1 var(--display);text-decoration:none;font-variant-numeric:tabular-nums}
+.tel small{display:block;color:var(--dust);margin-top:8px}
+@media(max-width:820px){.three,.path{grid-template-columns:1fr}}
 </style>
 <div class="view" id="v-home">
 <header class="wrap hnav">
@@ -74,26 +100,32 @@ button{font-family:inherit;color:inherit}
     <li><a href="#home" data-go="games">الألعاب</a></li>
     <li><a href="#khammin">خمّن السورة</a></li>
     <li><a href="#home" data-go="about">عن سَمَر</a></li>
+    <li><a href="#home" data-go="get">الطلب والتوصيل</a></li>
   </ul>
-  <a class="btn btn-line" href="#saalik" style="padding:9px 20px;font-size:14px">لعبة صعاليك</a>
+  <a class="btn btn-line" href="#reserve" style="padding:9px 20px;font-size:14px">احجز نسختك</a>
 </header>
 <section class="wrap hhero" id="hhero">
   <div>
+    <span class="eyebrow">ألعاب ورق عربية · صُنعت في نواكشوط</span>
     <h1>ألعاب ورق لليالي <em>السَّمَر</em></h1>
-    <p>كروت عربية مرسومة بعناية، تُخرجها حين يجتمع الأصحاب وتبدأ الحكايات.</p>
+    <p>لعبتان مرسومتان بعناية: واحدة للخداع والضحك بين الأصحاب، وواحدة تحفظ بها العائلة سور جزء عمّ.</p>
     <div class="cta">
-      <a class="btn btn-red" href="#saalik">ادخل إلى صعاليك</a>
-      <a class="btn btn-line" href="#home" data-go="games">كل الألعاب</a>
+      <a class="btn btn-red" href="#reserve">احجز نسختك</a>
+      <a class="btn btn-line" href="#home" data-go="games">شاهد اللعبتين</a>
+    </div>
+    <div class="duo">
+      <a href="#saalik"><i style="background:var(--red)"></i>صعاليك<small>خداع جماعي · 6–15 لاعباً</small></a>
+      <a href="#khammin"><i style="background:#1c8a5f"></i>خمّن السورة<small>تخمين · لاعبان فأكثر</small></a>
     </div>
   </div>
-  <div class="stage" aria-hidden="true">
-    <div class="fan" id="fan">
-      <img src="img/c-rawi.webp" alt="">
-      <img src="img/c-cit.webp" alt="">
-      <img src="img/c-shsal.webp" alt="">
-      <img src="img/c-saal.webp" alt="">
-      <img src="img/c-back.webp" alt="">
-    </div>
+  <div class="show" id="show" aria-hidden="true">
+    <img class="sbox s1" src="img/box-open.webp" alt="">
+    <img class="sbox s2" src="img/k-box-front.webp" alt="">
+    <img class="sc c1" src="img/c-saal.webp" alt="">
+    <img class="sc c2" src="img/q-fajr.webp" alt="">
+    <img class="sc c3" src="img/c-shsal.webp" alt="">
+    <img class="sc c4" src="img/q-fil.webp" alt="">
+    <img class="sc c5" src="img/q-h3.webp" alt="">
   </div>
 </section>
 <section class="wrap" id="games">
@@ -118,9 +150,36 @@ button{font-family:inherit;color:inherit}
     </a>
   </div>
 </section>
-<section class="wrap about" id="about">
-  <h2>صُنعت في نواكشوط، لتُلعب في كل مجلس.</h2>
-  <p>سَمَر مشروع صغير يصمّم ألعاب ورق عربية: رسوم هادئة، خطوط واضحة، وقواعد تُشرح في دقيقة. نبدأ بلعبتين: صعاليك وخمّن السورة، والقادم أكثر.</p>
+<section class="wrap why" id="about">
+  <span class="eyebrow">عن سَمَر</span>
+  <h2 class="sec-h">صُنعت في نواكشوط، لتُلعب في كل مجلس.</h2>
+  <p class="sec-p">سَمَر مشروع صغير يصمّم ألعاب ورق عربية. نبدأ بلعبتين، والقادم أكثر.</p>
+  <div class="three">
+    <div><b>مرسومة بعناية</b>كل كرت رسمة خاصة به، بألوان هادئة وخط عربي واضح.</div>
+    <div><b>عربية في كل شيء</b>الأسماء والحكايات واللباس من عندنا، وليست ترجمة للعبة أجنبية.</div>
+    <div><b>تُشرح في دقيقة</b>قواعد قصيرة وورقة شرح داخل كل علبة، فيبدأ اللعب فوراً.</div>
+  </div>
+</section>
+<section class="wrap get" id="get">
+  <span class="eyebrow">الطلب والتوصيل</span>
+  <h2 class="sec-h">كيف تحصل على لعبتك</h2>
+  <ol class="path">
+    <li><b>احجز نسختك</b>اختر اللعبة واكتب اسمك ورقم هاتفك.</li>
+    <li><b>نتواصل معك</b>نتصل بك حين تصير النسخ جاهزة لنؤكد الطلب.</li>
+    <li><b>تستلم في نواكشوط</b>التوصيل حالياً داخل العاصمة نواكشوط فقط.</li>
+  </ol>
+  <a class="btn btn-red" href="#reserve" style="margin-top:30px">احجز نسختك</a>
+</section>
+<section class="wrap faq" id="faq">
+  <h2 class="sec-h">أسئلة شائعة</h2>
+  <details><summary>متى تتوفر الألعاب؟</summary><p>النسخ قيد الطباعة. احجز الآن وسنتصل بك فور توفرها.</p></details>
+  <details><summary>كم السعر؟</summary><p>السعر التقريبي 10 دولارات لصعاليك و12 دولاراً لخمّن السورة، ويُؤكَّد عند التواصل معك.</p></details>
+  <details><summary>هل توصّلون خارج نواكشوط؟</summary><p>ليس الآن. التوصيل حالياً داخل نواكشوط فقط.</p></details>
+  <details><summary>لمن تصلح كل لعبة؟</summary><p>صعاليك لجلسات الأصحاب، من 6 إلى 15 لاعباً ومن عمر 14 سنة. وخمّن السورة للعائلة، للاعبين فأكثر ومن عمر 9 سنوات.</p></details>
+</section>
+<section class="wrap contact" id="contact">
+  <div><span class="eyebrow">تواصل معنا</span><h2 class="sec-h" style="margin:0">عندك سؤال؟ كلّمنا.</h2></div>
+  <div class="tel"><a href="tel:+22230454777" dir="ltr">30 45 47 77</a><small>نواكشوط · موريتانيا</small></div>
 </section>
 </div>
 
@@ -433,9 +492,95 @@ dialog p{color:var(--dust);margin-bottom:22px}
 </section>
 </div>
 
+<style>
+.rv{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,70px);align-items:start;padding-block:30px 90px}
+.rv h1{font-size:clamp(40px,5.4vw,68px);line-height:1.5}
+.rv>div>p{color:var(--dust);margin-block:12px 28px;max-width:40ch}
+.pick2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.pick2 label{position:relative;cursor:pointer;border-radius:20px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);background:var(--coal);display:block;transition:box-shadow .25s,transform .25s}
+.pick2 input{position:absolute;opacity:0}
+.pick2 img{aspect-ratio:4/3;object-fit:cover;width:100%;opacity:.55;transition:opacity .3s}
+.pick2 span{display:block;padding:12px 16px;font:700 24px var(--display)}
+.pick2 small{display:block;font:400 12px var(--body);color:var(--dust)}
+.pick2 label:has(input:checked){box-shadow:inset 0 0 0 2px var(--pc);transform:translateY(-4px)}
+.pick2 label:has(input:checked) img{opacity:1}
+.pick2 label:has(input:focus-visible){outline:2px solid var(--pc);outline-offset:3px}
+.fld{display:grid;gap:6px;margin-bottom:16px}
+.fld label{font-size:14px;color:var(--dust)}
+.fld input{font:500 18px var(--body);color:var(--ivory);background:var(--coal);border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:14px;padding:14px 16px}
+.fld input:focus{outline:0;box-shadow:inset 0 0 0 1.5px var(--ivory)}
+.err{color:#ff8a80;font-size:14px;min-height:22px}
+.tstage{perspective:1400px;display:grid;place-items:center;min-height:460px;position:sticky;top:20px}
+.ticket{width:min(360px,84vw);background:var(--ivory);color:#111;border-radius:22px;padding:26px;transform-style:preserve-3d;transform:rotateY(-14deg) rotateX(5deg);transition:transform .9s cubic-bezier(.2,.9,.25,1),box-shadow .9s;box-shadow:0 40px 80px -30px #000;position:relative}
+.ticket::before,.ticket::after{content:"";position:absolute;top:62%;width:26px;height:26px;border-radius:50%;background:var(--ink)}
+.ticket::before{left:-13px}.ticket::after{right:-13px}
+.ticket .tk-top{font:700 34px var(--display)}
+.ticket .tk-top small{display:block;font:400 12px var(--body);color:#6b655c}
+.ticket img{border-radius:14px;margin-block:14px;aspect-ratio:4/3;object-fit:cover;width:100%}
+.ticket dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;border-top:2px dashed #cfc8ba;padding-top:16px;margin-top:6px;font-size:15px}
+.ticket dt{color:#6b655c}.ticket dd{font-weight:600;margin:0;text-align:end;overflow-wrap:anywhere}
+.stamp{position:absolute;inset-inline-start:18px;top:38%;font:700 30px var(--display);color:var(--red);border:3px solid var(--red);border-radius:12px;padding:2px 16px;transform:rotate(-14deg) scale(2.4);opacity:0}
+.done .ticket{transform:rotateY(346deg) rotateX(0deg);box-shadow:0 50px 120px -30px #000,0 0 0 6px #ffffff10}
+.done .stamp{animation:stamp .5s .75s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stamp{to{opacity:1;transform:rotate(-14deg) scale(1)}}
+.spark{position:absolute;inset:0;pointer-events:none}
+.spark i{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;background:var(--pc,#d7261e);opacity:0}
+.done .spark i{animation:burst 1s .8s ease-out forwards}
+@keyframes burst{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.2)}}
+.after{display:none}
+.done~* .x{}
+#v-reserve.sent .formbox{display:none}#v-reserve.sent .after{display:block}
+.after h2{font-size:clamp(34px,4.4vw,52px);margin-bottom:10px}
+.after p{color:var(--dust);margin-bottom:22px;max-width:42ch}
+.wa{background:#1fa855;color:#fff}
+@media(max-width:860px){.rv{grid-template-columns:1fr}.tstage{position:static;order:-1;min-height:420px}}
+</style>
+<div class="view" id="v-reserve" hidden style="--pc:#d7261e">
+<header class="wrap hnav">
+  <a class="brand" href="#home">سَمَر<i>.</i></a>
+  <a class="btn btn-line" href="#home" style="padding:9px 20px;font-size:14px">→ كل الألعاب</a>
+</header>
+<section class="wrap rv">
+  <div>
+    <div class="formbox">
+      <h1>احجز نسختك</h1>
+      <p>اختر اللعبة واكتب اسمك ورقم هاتفك. نتصل بك حين تصير النسخ جاهزة.</p>
+      <form id="rform" novalidate>
+        <div class="pick2" role="radiogroup" aria-label="اختر اللعبة">
+          <label style="--pc:#d7261e"><input type="radio" name="game" id="g-saalik" value="saalik" checked><img src="img/box-open.webp" alt=""><span>صعاليك<small>$10 تقريباً</small></span></label>
+          <label style="--pc:#1c8a5f"><input type="radio" name="game" id="g-quran" value="quran"><img src="img/k-box-open.webp" alt=""><span>خمّن السورة<small>$12 تقريباً</small></span></label>
+        </div>
+        <div class="fld"><label for="rname">الاسم</label><input id="rname" name="name" autocomplete="name" maxlength="60" placeholder="اسمك الكامل"></div>
+        <div class="fld"><label for="rphone">رقم الهاتف</label><input id="rphone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="14" dir="ltr" placeholder="30 00 00 00" style="text-align:end"></div>
+        <div class="err" id="rerr" role="alert"></div>
+        <button class="btn btn-red" type="submit" style="background:var(--pc)">احجز</button>
+      </form>
+    </div>
+    <div class="after" id="rafter" tabindex="-1">
+      <h2>تذكرتك جاهزة.</h2>
+      <p>بقيت خطوة واحدة ليصلنا حجزك: أرسله إلينا على واتساب. الرسالة مكتوبة، وما عليك إلا الضغط على «إرسال».</p>
+      <div class="cta">
+        <a class="btn wa" id="rwa" href="#" target="_blank" rel="noopener">أرسل الحجز عبر واتساب</a>
+        <button class="btn btn-line" id="rnew" type="button">حجز آخر</button>
+      </div>
+      <p style="margin-top:22px;font-size:14px">أو اتصل بنا مباشرة: <span dir="ltr">30 45 47 77</span></p>
+    </div>
+  </div>
+  <div class="tstage" id="tstage">
+    <div class="ticket" aria-live="polite">
+      <div class="tk-top"><span id="tgame">صعاليك</span><small>تذكرة حجز · سَمَر لألعاب الورق</small></div>
+      <img id="timg" src="img/box-open.webp" alt="">
+      <dl><dt>الاسم</dt><dd id="tname">—</dd><dt>الهاتف</dt><dd id="tphone" dir="ltr">—</dd><dt>الاستلام</dt><dd>نواكشوط</dd></dl>
+      <span class="stamp">محجوزة</span>
+      <div class="spark" id="spark"></div>
+    </div>
+  </div>
+</section>
+</div>
+
 <footer class="wrap">
   <span>© 2026 سَمَر لألعاب الورق · نواكشوط</span>
-  <span>السعر تقريبي ومؤقت · الحجز عبر الموقع يُفتح قريباً</span>
+  <span>الأسعار تقريبية ومؤقتة · التوصيل داخل نواكشوط · <bdi dir="ltr">30 45 47 77</bdi></span>
 </footer>
 
 <div class="zoom" id="zoom" hidden role="dialog" aria-modal="true" aria-label="الكرت مكبّراً">
@@ -459,13 +604,7 @@ const PRODUCTS = [
   { id: "quran",  name: "خمّن السورة", priceUSD: 12, available: false }
 ];
 async function getProducts(){ return PRODUCTS; }
-function startOrder(p){
-  const d = document.getElementById("dlg");
-  document.getElementById("dlgT").textContent = p.name;
-  document.getElementById("dlgP").textContent = "الحجز المسبق يُفتح قريباً، بسعر تقريبي " + p.priceUSD + " دولاراً. التوصيل داخل نواكشوط.";
-  if (d.showModal) d.showModal(); else d.setAttribute("open","");
-}
-document.getElementById("dlgX").onclick = () => document.getElementById("dlg").close();
+function startOrder(p){ const r = document.getElementById(p.id === "quran" ? "g-quran" : "g-saalik"); r.checked = true; r.dispatchEvent(new Event("change", {bubbles: true})); location.hash = "#reserve"; }
 getProducts().then(list => {
   const by = id => list.find(p => p.id === (id || "saalik")) || list[0];
   document.querySelectorAll("[data-price]").forEach(el => el.innerHTML = "$" + by(el.dataset.price).priceUSD + "<small>سعر تقريبي مؤقت</small>");
@@ -501,9 +640,11 @@ initSpin(document.getElementById("kspin"), document.getElementById("kdots"), [["
 
 /* ===== التنقل بين الصفحتين ===== */
 const vHome = document.getElementById("v-home"), vGame = document.getElementById("v-saalik"), vKh = document.getElementById("v-khammin");
+const vRes = document.getElementById("v-reserve");
 function route(){
   const h = location.hash;
-  vGame.hidden = h !== "#saalik"; vKh.hidden = h !== "#khammin"; vHome.hidden = !(vGame.hidden && vKh.hidden);
+  vGame.hidden = h !== "#saalik"; vKh.hidden = h !== "#khammin"; vRes.hidden = h !== "#reserve";
+  vHome.hidden = !(vGame.hidden && vKh.hidden && vRes.hidden);
 }
 addEventListener("hashchange", () => { route(); scrollTo(0, 0); });
 route();
@@ -513,20 +654,37 @@ document.querySelectorAll("[data-go]").forEach(a => a.addEventListener("click", 
   setTimeout(() => document.getElementById(a.dataset.go).scrollIntoView({behavior: calm ? "auto" : "smooth"}), 60);
 }));
 
-/* ===== مروحة الصفحة الرئيسية: الكرت الأمامي يطير يساراً ويعود إلى الخلف ===== */
-const fan = document.getElementById("fan"); let fanOrder = [...fan.children];
-const SLOT = [[28,0],[14,12],[0,24],[-14,36],[-28,48]];
-function layFan(){ fanOrder.forEach((im, i) => { im.style.setProperty("--a", SLOT[i][0] + "deg"); im.style.setProperty("--z", SLOT[i][1] + "px"); im.style.zIndex = i; }); }
-layFan();
-(function(){ const h = document.getElementById("hhero"); if (calm) return;
+/* ===== واجهة الصفحة الرئيسية: العلبتان والكروت تتحرك مع المؤشر ===== */
+(function(){ const h = document.getElementById("hhero"), sh = document.getElementById("show"); if (calm) return;
   h.addEventListener("pointermove", e => { const r = h.getBoundingClientRect();
-    fan.style.setProperty("--ry", (-10 + ((e.clientX - r.left) / r.width - .5) * 26) + "deg");
-    fan.style.setProperty("--rx", (8 - ((e.clientY - r.top) / r.height - .5) * 16) + "deg"); });
-  setInterval(() => { if (vHome.hidden || document.hidden) return;
-    const top = fanOrder[fanOrder.length - 1]; top.classList.add("fly");
-    setTimeout(() => { fanOrder.unshift(fanOrder.pop()); layFan(); top.classList.remove("fly"); }, 520);
-  }, 2600);
+    sh.style.setProperty("--px", (((e.clientX - r.left) / r.width - .5) * 2).toFixed(3));
+    sh.style.setProperty("--py", (((e.clientY - r.top) / r.height - .5) * 2).toFixed(3)); });
+  h.addEventListener("pointerleave", () => { sh.style.setProperty("--px", 0); sh.style.setProperty("--py", 0); });
 })();
+
+/* ===== صفحة الحجز =====
+   الآن يُرسل الحجز برسالة واتساب جاهزة. عند ربط Supabase يُستبدل sendReservation() بإدراج صف في جدول الحجوزات. */
+const WHATSAPP = "22230454777";
+const GAMES = { saalik: {name: "صعاليك", img: "img/box-open.webp", pc: "#d7261e"}, quran: {name: "خمّن السورة", img: "img/k-box-open.webp", pc: "#1c8a5f"} };
+const rform = document.getElementById("rform"), rname = document.getElementById("rname"), rphone = document.getElementById("rphone"), rerr = document.getElementById("rerr"), tstage = document.getElementById("tstage");
+function curGame(){ return rform.elements.game.value; }
+function syncTicket(){ const g = GAMES[curGame()];
+  document.getElementById("tgame").textContent = g.name; document.getElementById("timg").src = g.img; vRes.style.setProperty("--pc", g.pc);
+  document.getElementById("tname").textContent = rname.value.trim() || "—"; document.getElementById("tphone").textContent = rphone.value.trim() || "—"; }
+rform.addEventListener("input", syncTicket); rform.addEventListener("change", syncTicket);
+function sendReservation(r){ return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("السلام عليكم، أريد حجز نسخة من لعبة «" + r.game + "».\nالاسم: " + r.name + "\nالهاتف: " + r.phone + "\nالاستلام: نواكشوط"); }
+rform.addEventListener("submit", e => { e.preventDefault();
+  const name = rname.value.trim(), digits = rphone.value.replace(/\D/g, "");
+  if (name.length < 2){ rerr.textContent = "اكتب اسمك."; rname.focus(); return; }
+  if (digits.length < 8){ rerr.textContent = "اكتب رقم هاتف صحيحاً من 8 أرقام."; rphone.focus(); return; }
+  rerr.textContent = "";
+  document.getElementById("rwa").href = sendReservation({game: GAMES[curGame()].name, name, phone: rphone.value.trim()});
+  const sp = document.getElementById("spark"); sp.innerHTML = "";
+  for (let i = 0; i < 18; i++){ const d = document.createElement("i"), a = i / 18 * 6.283, r = 130 + (i % 3) * 50; d.style.setProperty("--x", Math.cos(a) * r + "px"); d.style.setProperty("--y", Math.sin(a) * r + "px"); if (i % 2) d.style.background = "#f1ece2"; sp.appendChild(d); }
+  tstage.classList.add("done"); vRes.classList.add("sent"); document.getElementById("rafter").focus({preventScroll: true});
+});
+document.getElementById("rnew").onclick = () => { tstage.classList.remove("done"); vRes.classList.remove("sent"); rform.reset(); syncTicket(); };
+syncTicket();
 
 /* ===== التكبير: مشترك بين كل الكروت ===== */
 const zoom = document.getElementById("zoom"), zcard = document.getElementById("zcard"), zf = document.getElementById("zf"), zb = zcard.querySelector(".b");
