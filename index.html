@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سَمَر لألعاب الورق</title>
+<meta name="claude:search" content="متجر سَمَر لألعاب الورق العربية: صفحة رئيسية تعرض الألعاب، وصفحة للعبة صعاليك، وهي لعبة خداع جماعية على نمط المافيا. تعرض مروحة كروت تُخلط تلقائياً، وحلقة كروت ثلاثية الأبعاد تدور وتُسحب وتُخلط بزر، وكل كرت يُكبَّر عند النقر، و العلبة التي تدور عند النقر، والكروت الستة التي تنقلب عند النقر، والورقة المطوية بوجهيها: الحكاية والشخصيات ثم طريقة اللعب، مع سعر تقريبي بالدولار. صفحة سوداء بتفاصيل بيضاء وحمراء، وهي واجهة متجر بدون دفع حالياً.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* الخطة: عالم واحد أسود هو عالم اللعبة. الأبيض للنص والأحمر لتفصيل واحد في كل مشهد. كل قطعة حقيقية من اللعبة (علبة، كرت، ورقة) تُلمس وتدور في فراغ ثلاثي الأبعاد. */
+:root{color-scheme:dark;--ink:#060606;--coal:#111010;--line:#262321;--ivory:#f1ece2;--dust:#9c958a;--red:#d7261e;
+--display:"Aref Ruqaa","Amiri","Traditional Arabic",serif;--body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--ivory);font-family:var(--body);font-size:17px;line-height:1.8;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.25;text-wrap:balance}
+.wrap{max-width:1180px;margin-inline:auto;padding-inline:clamp(16px,4vw,40px)}
+:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+button{font-family:inherit;color:inherit}
+.btn{font:600 16px var(--body);border:0;border-radius:999px;padding:13px 28px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-red{background:var(--red);color:#fff}
+.btn-line{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.eyebrow{font-size:13px;color:var(--dust);letter-spacing:.04em}
+.sec-h{font-size:clamp(36px,5vw,60px);margin-bottom:10px}
+.sec-p{color:var(--dust);max-width:52ch;margin-bottom:34px}
+.hint{font-size:13px;color:var(--dust);text-align:center;margin-top:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.view[hidden]{display:none}
+.hnav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:22px}
+.hnav ul{display:flex;gap:28px;list-style:none;padding:0;font-size:15px;color:var(--dust)}
+.hnav ul a{text-decoration:none}.hnav ul a:hover{color:var(--ivory)}
+@media(max-width:640px){.hnav ul{display:none}}
+.hhero{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:24px;padding-block:28px 90px}
+.hhero h1{font-size:clamp(40px,6.2vw,78px)}
+.hhero h1 em{font-style:normal;color:var(--red)}
+.hhero p{color:var(--dust);max-width:34ch;margin-block:18px 30px;font-size:19px}
+.stage{perspective:1400px;height:clamp(360px,46vw,540px);display:grid;place-items:end center;padding-inline-end:8%}
+.fan{position:relative;width:clamp(150px,19vw,230px);aspect-ratio:520/726;transform-style:preserve-3d;transform:rotateX(var(--rx,8deg)) rotateY(var(--ry,-10deg));transition:transform .25s ease-out;margin-bottom:6%}
+.fan img{position:absolute;inset:0;width:100%;border-radius:5%;transform-origin:50% 130%;transform:rotate(var(--a)) translateZ(var(--z));box-shadow:0 26px 50px -12px #000,0 0 0 1px #ffffff14;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.fan img.fly{transform:translate(-150%,-22%) rotate(-48deg) translateZ(90px);opacity:0}
+@media(max-width:820px){.hhero{grid-template-columns:1fr;padding-bottom:60px}.stage{order:-1;height:340px}}
+.tiles{display:grid;grid-template-columns:1.6fr 1fr;gap:24px;padding-bottom:30px}
+.tile{border-radius:28px;background:var(--coal);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;position:relative;text-decoration:none;display:grid}
+.tile.big{grid-template-columns:1fr 1fr;align-items:center;transition:box-shadow .3s}
+.tile.big:hover{box-shadow:inset 0 0 0 1.5px var(--red)}
+.tile.big img.ph{height:100%;width:100%;object-fit:cover;min-height:340px;transition:transform .8s}
+.tile.big:hover img.ph{transform:scale(1.05)}
+.tile .tx{padding:clamp(24px,4vw,44px)}
+.tile .lg{width:min(260px,80%);mix-blend-mode:lighten;margin-bottom:8px}
+.tile p{color:var(--dust);margin-block:8px 22px;max-width:34ch}
+.tile.soon{place-content:center;text-align:center;padding:40px 24px;min-height:340px}
+.tile.soon h3{font-size:40px;color:#6f6a62}
+.tag2{font-size:12px;background:var(--red);color:#fff;border-radius:999px;padding:2px 12px;display:inline-block;margin-bottom:12px}
+@media(max-width:860px){.tiles{grid-template-columns:1fr}.tile.big{grid-template-columns:1fr}}
+.about{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end;padding-block:70px}
+.about h2{font-size:clamp(32px,4.4vw,52px)}
+.about p{color:var(--dust);max-width:46ch}
+@media(max-width:760px){.about{grid-template-columns:1fr}}
+</style>
+<div class="view" id="v-home">
+<header class="wrap hnav">
+  <a class="brand" href="#home">سَمَر<i>.</i></a>
+  <ul>
+    <li><a href="#home" data-go="games">الألعاب</a></li>
+    <li><a href="#home" data-go="about">عن سَمَر</a></li>
+  </ul>
+  <a class="btn btn-line" href="#saalik" style="padding:9px 20px;font-size:14px">لعبة صعاليك</a>
+</header>
+<section class="wrap hhero" id="hhero">
+  <div>
+    <h1>ألعاب ورق لليالي <em>السَّمَر</em></h1>
+    <p>كروت عربية مرسومة بعناية، تُخرجها حين يجتمع الأصحاب وتبدأ الحكايات.</p>
+    <div class="cta">
+      <a class="btn btn-red" href="#saalik">ادخل إلى صعاليك</a>
+      <a class="btn btn-line" href="#home" data-go="games">كل الألعاب</a>
+    </div>
+  </div>
+  <div class="stage" aria-hidden="true">
+    <div class="fan" id="fan">
+      <img src="img/c-rawi.webp" alt="">
+      <img src="img/c-cit.webp" alt="">
+      <img src="img/c-shsal.webp" alt="">
+      <img src="img/c-saal.webp" alt="">
+      <img src="img/c-back.webp" alt="">
+    </div>
+  </div>
+</section>
+<section class="wrap" id="games">
+  <span class="eyebrow">الألعاب</span>
+  <h2 class="sec-h">اختر لعبتك</h2>
+  <div class="tiles" style="margin-top:26px">
+    <a class="tile big" href="#saalik">
+      <div class="tx">
+        <img class="lg" src="img/logo.webp" alt="صعاليك">
+        <p>لعبة خداع عربية على نمط المافيا. كلُّهم أبرياء… حتى يحلَّ الليل.</p>
+        <span class="btn btn-red">ادخل إلى اللعبة</span>
+      </div>
+      <img class="ph" src="img/box-open.webp" alt="علبة صعاليك مفتوحة">
+    </a>
+    <div class="tile soon">
+      <div><span class="tag2">قريباً</span><h3>خمّن السورة</h3><p style="margin-inline:auto">لعبة تخمين لسور جزء عمّ.</p></div>
+    </div>
+  </div>
+</section>
+<section class="wrap about" id="about">
+  <h2>صُنعت في نواكشوط، لتُلعب في كل مجلس.</h2>
+  <p>سَمَر مشروع صغير يصمّم ألعاب ورق عربية: رسوم هادئة، خطوط واضحة، وقواعد تُشرح في دقيقة. نبدأ بصعاليك، والقادم أكثر.</p>
+</section>
+</div>
+
+<div class="view" id="v-saalik" hidden>
+<style>
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:20px}
+.brand,.back{font:700 32px/1 var(--display);text-decoration:none}.brand i,.back i{color:var(--red);font-style:normal}.back span{font:400 13px var(--body);color:var(--dust);margin-inline-start:8px}
+.nav ul{display:flex;gap:28px;list-style:none;padding:0;font-size:15px;color:var(--dust)}
+.nav ul a{text-decoration:none}.nav ul a:hover{color:var(--ivory)}
+@media(max-width:700px){.nav ul{display:none}}
+</style>
+<header class="wrap nav">
+  <a href="#home" class="back" aria-label="العودة إلى سَمَر">سَمَر<i>.</i> <span>→ كل الألعاب</span></a>
+  <ul>
+    <li><a href="#saalik" data-go="cards">الكروت</a></li>
+    <li><a href="#saalik" data-go="leaflet">الحكاية وطريقة اللعب</a></li>
+    <li><a href="#saalik" data-go="box">داخل العلبة</a></li>
+  </ul>
+  <button class="btn btn-line" data-order style="padding:9px 20px;font-size:14px">احجز نسختك</button>
+</header>
+
+<style>
+.hero{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:clamp(20px,5vw,70px);padding-block:20px 90px}
+.hero .logo{width:min(520px,82%);mix-blend-mode:lighten;margin-bottom:6px}
+.hero h1{font-size:clamp(30px,4.2vw,52px);font-weight:400}
+.hero h1 b{color:var(--red);font-weight:700}
+.hero p{color:var(--dust);max-width:40ch;margin-block:16px 26px;font-size:18px}
+.meta{display:flex;gap:26px;margin-bottom:28px;font-variant-numeric:tabular-nums}
+.meta div{font:700 30px/1 var(--display)}
+.meta small{display:block;font:400 12px var(--body);color:var(--dust);margin-top:8px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.price{font:700 34px/1 var(--display);margin-inline-end:6px}
+.price small{font:400 12px var(--body);color:var(--dust);display:block;margin-top:6px}
+.boxstage{perspective:1500px;display:grid;place-items:center}
+.spin{width:min(400px,78vw);aspect-ratio:900/1205;position:relative;transform-style:preserve-3d;background:none;border:0;padding:0;cursor:pointer;
+ transform:rotateX(var(--rx,4deg)) rotateY(calc(var(--ry,-10deg) + var(--turn,0deg)));transition:transform .9s cubic-bezier(.25,.9,.3,1)}
+.spin.live{transition:transform .2s ease-out}
+.spin img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:22px;backface-visibility:hidden;box-shadow:0 40px 80px -30px #000,0 0 0 1px #ffffff14}
+.spin img.b{transform:rotateY(180deg)}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:20px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#3a3633;transition:background .3s}
+.dots i.on{background:var(--red)}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.boxstage{order:-1}.hero{padding-bottom:60px}}
+</style>
+<section class="wrap hero" id="hero">
+  <div>
+    <img class="logo" src="img/logo.webp" alt="صعاليك">
+    <h1>كلُّهم أبرياء… <b>حتى يحلَّ الليل</b></h1>
+    <p>لعبة خداع عربية لليالي السَّمَر. في الليل يتحرك الصعاليك، وفي النهار يتّهم الجميعُ الجميع، ومدينةٌ كاملة لا تعرف من تصدّق.</p>
+    <div class="meta">
+      <div>6–15<small>لاعباً</small></div>
+      <div>+14<small>سنة</small></div>
+      <div>20<small>دقيقة</small></div>
+    </div>
+    <div class="cta">
+      <div class="price" data-price></div>
+      <button class="btn btn-red" data-order>احجز نسختك</button>
+      <a class="btn btn-line" href="#saalik" data-go="cards">شاهد الكروت</a>
+    </div>
+  </div>
+  <div>
+    <div class="boxstage">
+      <button class="spin" id="spin" aria-label="أدِر العلبة">
+        <img class="f" src="img/box-front.webp" alt="علبة صعاليك من الأمام">
+        <img class="b" src="img/box-open.webp" alt="علبة صعاليك مفتوحة">
+      </button>
+    </div>
+    <div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+    <p class="hint">انقر على العلبة لتديرها</p>
+  </div>
+</section>
+
+<style>
+.cards{padding-block:70px 40px;overflow:hidden}
+.belt{position:relative;height:clamp(400px,46vw,560px);perspective:1700px;perspective-origin:50% 42%;margin-top:10px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.belt.drag{cursor:grabbing}
+.ring{position:absolute;inset:0;transform-style:preserve-3d}
+.belt .card{position:absolute;top:50%;left:50%;width:clamp(170px,19vw,250px);aspect-ratio:520/726;margin:0;translate:-50% -50%;transform-style:preserve-3d;background:#000;border-radius:5%/3.6%;border:0;padding:0;cursor:pointer;will-change:transform}
+.belt .card img{position:absolute;inset:0;width:100%;border-radius:5%;backface-visibility:hidden;box-shadow:0 30px 50px -26px #000,0 0 0 1px #ffffff1c;pointer-events:none;-webkit-user-drag:none}
+.belt .card img.b{transform:rotateY(180deg)}
+.belt::after{content:"";position:absolute;left:50%;bottom:4%;width:min(70%,760px);height:40px;translate:-50% 0;background:radial-gradient(closest-side,#ffffff12,#0000);pointer-events:none}
+.zoom{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#000000d9;backdrop-filter:blur(6px);opacity:0;transition:opacity .45s;perspective:1600px}
+.zoom[hidden]{display:none}
+.zoom.on{opacity:1}
+.zcard{position:relative;height:min(78vh,720px);aspect-ratio:520/726;max-width:86vw;background:none;border:0;padding:0;cursor:pointer;transform-style:preserve-3d;
+ transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fs,1)) rotateX(var(--rx,0deg)) rotateY(calc(var(--ry,0deg) + var(--turn,0deg)));transition:transform .65s cubic-bezier(.2,.9,.25,1)}
+.zcard.live{transition:transform .18s ease-out}
+.zcard img{position:absolute;inset:0;width:100%;height:100%;border-radius:5%;backface-visibility:hidden;box-shadow:0 50px 120px -30px #000,0 0 0 1px #ffffff26}
+.zcard img.b{transform:rotateY(180deg)}
+.zx{position:absolute;top:18px;inset-inline-start:18px;font:500 14px var(--body);background:#ffffff14;border:0;border-radius:999px;padding:8px 18px;cursor:pointer}
+.ztip{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:13px;color:var(--dust)}
+.beltbar{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px}
+.legend{display:flex;flex-wrap:wrap;padding-inline:16px;gap:8px 22px;justify-content:center;font-size:14px;color:var(--dust);margin-top:18px}
+.legend b{color:var(--ivory);font-weight:500}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ivory);margin-inline-end:8px}.legend .r i{background:var(--red)}
+</style>
+<section class="cards" id="cards">
+  <div class="wrap">
+    <span class="eyebrow">ستة أدوار وراوٍ · فريقان</span>
+    <h2 class="sec-h">الكروت</h2>
+    <p class="sec-p">كل لاعب يأخذ كرتاً واحداً ولا يُريه لأحد. اسحب الحلقة لتديرها، وانقر على أي كرت لتكبّره وتقلبه، أو اخلطها كما يفعل الراوي.</p>
+  </div>
+  <div class="belt" id="belt">
+    <div class="ring" id="ring">
+      <button class="card" aria-label="كبّر كرت مواطن صالح" data-src="img/c-cit.webp" data-alt="كرت مواطن صالح: لا سلاح له إلا صوته"><img src="img/c-cit.webp" alt="كرت مواطن صالح: لا سلاح له إلا صوته"><img class="b" src="img/c-back.webp" alt=""></button>
+      <button class="card" aria-label="كبّر كرت صعلوك" data-src="img/c-saal.webp" data-alt="كرت صعلوك: يغدر ليلاً ويُنكر نهاراً"><img src="img/c-saal.webp" alt="كرت صعلوك: يغدر ليلاً ويُنكر نهاراً"><img class="b" src="img/c-back.webp" alt=""></button>
+      <button class="card" aria-label="كبّر كرت شيخ الصالحين" data-src="img/c-shsal.webp" data-alt="كرت شيخ الصالحين: إذا كشف عن نفسه صار صوته بصوتين"><img src="img/c-shsal.webp" alt="كرت شيخ الصالحين: إذا كشف عن نفسه صار صوته بصوتين"><img class="b" src="img/c-back.webp" alt=""></button>
+      <button class="card" aria-label="كبّر كرت آسي" data-src="img/c-asi.webp" data-alt="كرت آسي: ينقذ في كل ليلة روحاً واحدة"><img src="img/c-asi.webp" alt="كرت آسي: ينقذ في كل ليلة روحاً واحدة"><img class="b" src="img/c-back.webp" alt=""></button>
+      <button class="card" aria-label="كبّر كرت راوي" data-src="img/c-rawi.webp" data-alt="كرت راوي: يُنيم المدينة ويوقظها، ولا ينحاز لأحد"><img src="img/c-rawi.webp" alt="كرت راوي: يُنيم المدينة ويوقظها، ولا ينحاز لأحد"><img class="b" src="img/c-back.webp" alt=""></button>
+      <button class="card" aria-label="كبّر كرت شيخ الصعاليك" data-src="img/c-shsaal.webp" data-alt="كرت شيخ الصعاليك: يراه العسّاس بريئاً"><img src="img/c-shsaal.webp" alt="كرت شيخ الصعاليك: يراه العسّاس بريئاً"><img class="b" src="img/c-back.webp" alt=""></button>
+      <button class="card" aria-label="كبّر كرت عسّاس" data-src="img/c-assas.webp" data-alt="كرت عسّاس: يسهر الليل ليكشف حقيقة واحد"><img src="img/c-assas.webp" alt="كرت عسّاس: يسهر الليل ليكشف حقيقة واحد"><img class="b" src="img/c-back.webp" alt=""></button>
+    </div>
+  </div>
+  <div class="beltbar">
+    <button class="btn btn-red" id="shuffleBtn">اخلط الكروت</button>
+    <button class="btn btn-line" id="hideBtn" aria-pressed="false">اقلبها كلها</button>
+  </div>
+  <div class="legend"><span><i></i><b>الصالحون</b> مواطن، شيخ الصالحين، آسي، عسّاس</span><span class="r"><i></i><b>الصعاليك</b> صعلوك، شيخ الصعاليك</span><span><b>الراوي</b> يدير الجلسة</span></div>
+</section>
+
+<style>
+.leaf{padding-block:70px;background:linear-gradient(#0000,#0d0c0c 18%,#0d0c0c 82%,#0000)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:34px}
+.tabs button{font:500 15px var(--body);background:none;border:0;color:var(--dust);box-shadow:inset 0 0 0 1px var(--line);border-radius:999px;padding:8px 20px;cursor:pointer}
+.tabs button[aria-pressed=true]{color:var(--ivory);box-shadow:inset 0 0 0 1.5px var(--red)}
+.fold-scroll{overflow-x:auto;padding-block:30px 40px;scrollbar-width:thin}
+.fold{display:flex;perspective:2200px;min-width:760px;justify-content:center;padding-inline:3%}
+.fold figure{flex:1;min-width:0;position:relative;transition:transform .8s cubic-bezier(.3,.9,.3,1);margin-inline:-1.2%}
+.fold figure:nth-child(odd){transform:rotateY(18deg)}
+.fold figure:nth-child(even){transform:rotateY(-18deg)}
+.fold.flat figure{transform:none;margin-inline:0}
+.fold figure img{width:100%;box-shadow:0 30px 50px -30px #000}
+.fold figure::after{content:"";position:absolute;inset:0;pointer-events:none;transition:opacity .8s}
+.fold figure:nth-child(odd)::after{background:linear-gradient(90deg,#fff1,#0000 40%,#0005)}
+.fold figure:nth-child(even)::after{background:linear-gradient(90deg,#0006,#0000 60%,#fff1)}
+.fold.flat figure::after{opacity:0}
+</style>
+<section class="leaf" id="leaflet">
+  <div class="wrap">
+    <span class="eyebrow">ورقة مطوية داخل كل علبة</span>
+    <h2 class="sec-h">الحكاية وطريقة اللعب</h2>
+    <p class="sec-p">وجهٌ يحكي حكاية المدينة ويعرّف بالشخصيات، ووجهٌ يشرح اللعب من أول ليلة إلى آخر تصويت.</p>
+    <div class="tabs" role="group" aria-label="وجه الورقة">
+      <button data-side="a" aria-pressed="true">الحكاية والشخصيات</button>
+      <button data-side="b" aria-pressed="false">طريقة اللعب</button>
+      <button id="flatBtn" aria-pressed="false">افرد الورقة</button>
+    </div>
+  </div>
+  <div class="fold-scroll">
+    <div class="fold" id="fold">
+      <figure><img src="img/la1.webp" alt="غلاف الورقة: شعار صعاليك"></figure>
+      <figure><img src="img/la2.webp" alt="حكاية المدينة"></figure>
+      <figure><img src="img/la3.webp" alt="الصالحون: مواطن صالح، شيخ الصالحين، آسي"></figure>
+      <figure><img src="img/la4.webp" alt="عسّاس، ثم الصعاليك: صعلوك وشيخ الصعاليك"></figure>
+    </div>
+  </div>
+  <p class="hint">بدّل بين وجهَي الورقة، أو افردها لتقرأها</p>
+</section>
+
+<style>
+.inbox{padding-block:80px;display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(24px,5vw,60px);align-items:center}
+.inbox img{border-radius:22px;box-shadow:0 0 0 1px #ffffff12}
+.inbox ul{list-style:none;padding:0;margin-block:8px 28px}
+.inbox li{display:flex;justify-content:space-between;gap:16px;padding-block:13px;border-bottom:1px solid var(--line)}
+.inbox li b{font:700 22px var(--display);color:var(--ivory)}
+.inbox li span{color:var(--dust)}
+@media(max-width:860px){.inbox{grid-template-columns:1fr}}
+footer{border-top:1px solid var(--line);padding-block:26px;color:var(--dust);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+dialog{background:var(--coal);color:var(--ivory);border:1px solid var(--line);border-radius:22px;padding:30px;max-width:min(420px,90vw);margin:auto}
+dialog::backdrop{background:#000c}
+dialog h3{font-size:30px;margin-bottom:8px}
+dialog p{color:var(--dust);margin-bottom:22px}
+</style>
+<section class="wrap inbox" id="box">
+  <img src="img/box-flat.webp" alt="علبة صعاليك من الأعلى مع الكروت والورقة المطوية">
+  <div>
+    <span class="eyebrow">علبة درج منزلق · أسود مطفي</span>
+    <h2 class="sec-h">داخل العلبة</h2>
+    <ul>
+      <li><b>16 كرتاً</b><span>تكفي حتى 15 لاعباً وراوياً</span></li>
+      <li><b>ورقة مطوية</b><span>الحكاية، الشخصيات، طريقة اللعب</span></li>
+      <li><b>شريط أحمر</b><span>تسحب به الدرج</span></li>
+    </ul>
+    <div class="cta">
+      <div class="price" data-price></div>
+      <button class="btn btn-red" data-order>احجز نسختك</button>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<footer class="wrap">
+  <span>© 2026 سَمَر لألعاب الورق · نواكشوط</span>
+  <span>السعر تقريبي ومؤقت · الحجز عبر الموقع يُفتح قريباً</span>
+</footer>
+
+<div class="zoom" id="zoom" hidden role="dialog" aria-modal="true" aria-label="الكرت مكبّراً">
+  <button class="zcard" id="zcard" aria-label="اقلب الكرت"><img id="zf" src="img/c-cit.webp" alt=""><img class="b" src="img/c-back.webp" alt="ظهر الكرت"></button>
+  <button class="zx" id="zx">إغلاق ✕</button>
+  <p class="ztip">انقر على الكرت لتقلبه · انقر خارجه للإغلاق</p>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <h3 id="dlgT"></h3>
+  <p id="dlgP"></p>
+  <button class="btn btn-red" id="dlgX">حسناً</button>
+</dialog>
+
+<script>
+/* ===== طبقة البيانات =====
+   المنتجات في مكان واحد. عند ربط قاعدة البيانات لاحقاً يُستبدل getProducts()
+   بطلب من Supabase، وتُستبدل startOrder() ببوابة الدفع، دون تغيير بقية الصفحة. */
+const PRODUCTS = [ { id: "saalik", name: "صعاليك", priceUSD: 10, available: false } ];
+async function getProducts(){ return PRODUCTS; }
+function startOrder(p){
+  const d = document.getElementById("dlg");
+  document.getElementById("dlgT").textContent = p.name;
+  document.getElementById("dlgP").textContent = "الحجز المسبق يُفتح قريباً، بسعر تقريبي " + p.priceUSD + " دولارات.";
+  if (d.showModal) d.showModal(); else d.setAttribute("open","");
+}
+document.getElementById("dlgX").onclick = () => document.getElementById("dlg").close();
+getProducts().then(list => {
+  const p = list[0];
+  document.querySelectorAll("[data-price]").forEach(el => el.innerHTML = "$" + p.priceUSD + "<small>سعر تقريبي مؤقت</small>");
+  document.querySelectorAll("[data-order]").forEach(b => b.onclick = () => startOrder(p));
+});
+
+/* ===== الميل مع المؤشر ===== */
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+function tilt(el, baseY, range){
+  if (calm) return;
+  el.addEventListener("pointermove", e => {
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    el.classList.add("live");
+    el.style.setProperty("--ry", (baseY + x * range) + "deg");
+    el.style.setProperty("--rx", (-y * range * .8) + "deg");
+  });
+  el.addEventListener("pointerleave", () => { el.classList.remove("live"); el.style.removeProperty("--ry"); el.style.removeProperty("--rx"); });
+}
+
+/* ===== العلبة: كل نقرة نصف دورة تُظهر صورة جديدة ===== */
+const spin = document.getElementById("spin"), dots = [...document.getElementById("dots").children];
+const views = [["img/box-front.webp","علبة صعاليك من الأمام"],["img/box-open.webp","علبة صعاليك مفتوحة"],["img/box-back.webp","علبة صعاليك من الخلف"]];
+let step = 0;
+tilt(spin, -10, 22);
+spin.onclick = () => {
+  step++;
+  const next = views[step % views.length];
+  const face = spin.querySelector(step % 2 ? ".b" : ".f");
+  face.src = next[0]; face.alt = next[1];
+  spin.classList.remove("live");
+  spin.style.setProperty("--turn", (step * 180) + "deg");
+  dots.forEach((d, i) => d.classList.toggle("on", i === step % views.length));
+};
+
+/* ===== التنقل بين الصفحتين ===== */
+const vHome = document.getElementById("v-home"), vGame = document.getElementById("v-saalik");
+function route(){
+  const game = location.hash === "#saalik";
+  vHome.hidden = game; vGame.hidden = !game;
+}
+addEventListener("hashchange", () => { route(); scrollTo(0, 0); });
+route();
+document.querySelectorAll("[data-go]").forEach(a => a.addEventListener("click", e => {
+  const want = a.getAttribute("href");
+  if (location.hash === want || (want === "#home" && location.hash !== "#saalik")) e.preventDefault();
+  setTimeout(() => document.getElementById(a.dataset.go).scrollIntoView({behavior: calm ? "auto" : "smooth"}), 60);
+}));
+
+/* ===== مروحة الصفحة الرئيسية: الكرت الأمامي يطير يساراً ويعود إلى الخلف ===== */
+const fan = document.getElementById("fan"); let fanOrder = [...fan.children];
+const SLOT = [[28,0],[14,12],[0,24],[-14,36],[-28,48]];
+function layFan(){ fanOrder.forEach((im, i) => { im.style.setProperty("--a", SLOT[i][0] + "deg"); im.style.setProperty("--z", SLOT[i][1] + "px"); im.style.zIndex = i; }); }
+layFan();
+(function(){ const h = document.getElementById("hhero"); if (calm) return;
+  h.addEventListener("pointermove", e => { const r = h.getBoundingClientRect();
+    fan.style.setProperty("--ry", (-10 + ((e.clientX - r.left) / r.width - .5) * 26) + "deg");
+    fan.style.setProperty("--rx", (8 - ((e.clientY - r.top) / r.height - .5) * 16) + "deg"); });
+  setInterval(() => { if (vHome.hidden || document.hidden) return;
+    const top = fanOrder[fanOrder.length - 1]; top.classList.add("fly");
+    setTimeout(() => { fanOrder.unshift(fanOrder.pop()); layFan(); top.classList.remove("fly"); }, 520);
+  }, 2600);
+})();
+
+/* ===== حلقة الكروت: تدور من اليمين إلى اليسار، تُسحب، تُخلط، وكل كرت يُكبَّر ===== */
+const belt = document.getElementById("belt"), bc = [...belt.querySelectorAll(".card")], N = bc.length, STEP = 360 / N;
+let order = bc.map((_, i) => i), rot = 0, vel = 0, g = 0, gTarget = 0, last = 0, allTurn = 0, allCur = 0, hold = false, zoomOpen = false;
+const BASE = calm ? 0 : -13;                       // درجة في الثانية: الأمام يتحرك يساراً
+function frame(now){
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  if (!vGame.hidden){
+    const want = (hold || zoomOpen || g > .02) ? 0 : BASE;
+    if (!hold){ vel += (want - vel) * Math.min(1, dt * 1.6); rot += vel * dt; }
+    g += (gTarget - g) * Math.min(1, dt * 6);
+    allCur += (allTurn - allCur) * Math.min(1, dt * 7);
+    const cw = bc[0].offsetWidth, R = Math.max(cw * 1.28, Math.min(belt.clientWidth * .42, cw * N / 4.5)), k = now / 1000;
+    bc.forEach((el, i) => {
+      const ang = order.indexOf(i) * STEP + rot, rad = ang * Math.PI / 180, depth = Math.cos(rad);
+      const jit = Math.sin(k * 24 + i * 1.9) * g;
+      const r = R * (1 - g) + jit * 14, bob = calm ? 0 : Math.sin(k * 1.1 + i * .9) * 7 * (1 - g);
+      el.style.transform = "rotateX(-5deg) rotateY(" + ang.toFixed(2) + "deg) translateZ(" + r.toFixed(1) + "px) translateY(" + (bob - g * i * 1.5).toFixed(1) + "px) rotateZ(" + (jit * 7).toFixed(2) + "deg) rotateY(" + allCur.toFixed(2) + "deg)";
+      const o = Math.min(1, .3 + .7 * (depth + 1) / 2 + g * .6).toFixed(2);
+      el.firstElementChild.style.opacity = o; el.lastElementChild.style.opacity = o;
+      el.style.visibility = el.dataset.gone ? "hidden" : "visible";
+    });
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* السحب بالقصور الذاتي */
+let px = 0, moved = 0, lastT = 0;
+belt.addEventListener("pointerdown", e => { hold = true; moved = 0; px = e.clientX; lastT = performance.now(); belt.classList.add("drag"); });
+addEventListener("pointermove", e => { if (!hold) return;
+  const dx = e.clientX - px, now = performance.now(), dt = Math.max(1, now - lastT) / 1000;
+  px = e.clientX; lastT = now; moved += Math.abs(dx); rot += dx * .22; vel = vel * .6 + (dx * .22 / dt) * .4; });
+addEventListener("pointerup", () => { if (!hold) return; hold = false; belt.classList.remove("drag"); vel = Math.max(-260, Math.min(260, vel)); });
+
+/* التكبير */
+const zoom = document.getElementById("zoom"), zcard = document.getElementById("zcard"), zf = document.getElementById("zf");
+let zSrc = null, zTurn = 0;
+function fromRect(el){ const r = el.getBoundingClientRect(), z = zcard.getBoundingClientRect();
+  zcard.style.setProperty("--fx", (r.left + r.width / 2 - innerWidth / 2) + "px");
+  zcard.style.setProperty("--fy", (r.top + r.height / 2 - innerHeight / 2) + "px");
+  zcard.style.setProperty("--fs", Math.max(.1, r.height / zcard.offsetHeight)); }
+function openZoom(el){
+  zSrc = el; zTurn = 0; zf.src = el.dataset.src; zf.alt = el.dataset.alt;
+  zoom.hidden = false; zoomOpen = true; zcard.style.transition = "none"; zcard.style.setProperty("--turn", "0deg");
+  fromRect(el); el.dataset.gone = "1"; void zcard.offsetWidth; zcard.style.transition = "";
+  zoom.classList.add("on"); ["--fx","--fy"].forEach(p => zcard.style.setProperty(p, "0px")); zcard.style.setProperty("--fs", 1); zcard.focus();
+}
+function closeZoom(){
+  if (!zSrc) return; const el = zSrc; zSrc = null;
+  zcard.classList.remove("live"); zcard.style.removeProperty("--rx"); zcard.style.removeProperty("--ry"); zcard.style.setProperty("--turn", "0deg");
+  fromRect(el); zoom.classList.remove("on");
+  setTimeout(() => { zoom.hidden = true; zoomOpen = false; delete el.dataset.gone; el.focus({preventScroll: true}); }, calm ? 0 : 520);
+}
+bc.forEach(el => el.addEventListener("click", () => { if (moved < 8) openZoom(el); }));
+zcard.onclick = e => { e.stopPropagation(); zTurn += 180; zcard.classList.remove("live"); zcard.style.setProperty("--turn", zTurn + "deg"); };
+zoom.onclick = closeZoom; document.getElementById("zx").onclick = e => { e.stopPropagation(); closeZoom(); };
+addEventListener("keydown", e => { if (e.key === "Escape") closeZoom(); });
+if (!calm){
+  zoom.addEventListener("pointermove", e => { if (!zSrc) return; const r = zcard.getBoundingClientRect();
+    zcard.classList.add("live");
+    zcard.style.setProperty("--ry", (((e.clientX - r.left) / r.width - .5) * 18).toFixed(1) + "deg");
+    zcard.style.setProperty("--rx", (-((e.clientY - r.top) / r.height - .5) * 14).toFixed(1) + "deg"); });
+}
+
+/* الخلط وقلب الكل */
+document.getElementById("shuffleBtn").onclick = () => {
+  if (gTarget) return; gTarget = 1;
+  setTimeout(() => { for (let i = N - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; } rot -= 40; }, 800);
+  setTimeout(() => { gTarget = 0; vel = -120; }, 1400);
+};
+const hideBtn = document.getElementById("hideBtn");
+hideBtn.onclick = () => { allTurn += 180; const on = (allTurn / 180) % 2 === 1; hideBtn.setAttribute("aria-pressed", on); hideBtn.textContent = on ? "اكشفها كلها" : "اقلبها كلها"; };
+
+/* ===== الورقة المطوية ===== */
+const fold = document.getElementById("fold"), flatBtn = document.getElementById("flatBtn");
+const alts = {
+  a:["غلاف الورقة: شعار صعاليك","حكاية المدينة","الصالحون: مواطن صالح، شيخ الصالحين، آسي","عسّاس، ثم الصعاليك: صعلوك وشيخ الصعاليك"],
+  b:["طريقة اللعب: قبل اللعب وعدد الصعاليك","الليل","النهار","من يفوز"]
+};
+document.querySelectorAll("[data-side]").forEach(b => b.onclick = () => {
+  const s = b.dataset.side;
+  fold.querySelectorAll("img").forEach((im, i) => { im.src = "img/l" + s + (i + 1) + ".webp"; im.alt = alts[s][i]; });
+  document.querySelectorAll("[data-side]").forEach(o => o.setAttribute("aria-pressed", o === b));
+});
+flatBtn.onclick = () => { const on = fold.classList.toggle("flat"); flatBtn.setAttribute("aria-pressed", on); flatBtn.textContent = on ? "اطوِ الورقة" : "افرد الورقة"; };
+</script>
+</body>
+</html>
