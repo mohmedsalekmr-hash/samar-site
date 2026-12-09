@@ -46,6 +46,15 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .grid a{color:inherit}
 .acts{display:flex;gap:8px;flex-wrap:wrap;padding-top:4px;border-top:1px solid var(--line)}
 .note{font-size:13px;color:var(--amber)}
+.ai{border-radius:12px;padding:10px 12px;font-size:13.5px;display:grid;gap:4px;background:#ffffff08;box-shadow:inset 0 0 0 1px var(--line)}
+.ai b{font-size:14px}.ai.match{box-shadow:inset 0 0 0 1.5px var(--green)}.ai.match b{color:#6fdca2}
+.ai.mismatch,.ai.not_receipt{box-shadow:inset 0 0 0 1.5px #ff6b62}.ai.mismatch b,.ai.not_receipt b{color:#ff8a80}
+.ai.unclear{box-shadow:inset 0 0 0 1.5px var(--amber)}.ai.unclear b{color:var(--amber)}
+.ai ul{margin:0;padding-inline-start:18px}.ai .kv{color:var(--dust)}.ai .kv span{color:var(--ivory)}
+.chat{background:var(--coal);border-radius:18px;padding:14px 16px;box-shadow:inset 0 0 0 1px var(--line);display:grid;gap:8px}
+.chat .m{max-width:85%;padding:8px 12px;border-radius:14px;font-size:14px;white-space:pre-wrap;line-height:1.6}
+.chat .m.user{justify-self:start;background:#ffffff14}.chat .m.assistant{justify-self:end;background:#d7261e22;color:#f6d9d6}
+.chat .h{display:flex;justify-content:space-between;color:var(--dust);font-size:12.5px}
 .empty{text-align:center;color:var(--dust);padding:40px 0}
 .rc{position:fixed;inset:0;background:#000d;display:grid;place-items:center;z-index:9;padding:16px}
 .rc[hidden]{display:none}.rc img{max-width:100%;max-height:86dvh;border-radius:12px}
@@ -79,6 +88,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
       <button type="button" data-f="todo" aria-pressed="false">لم تُسلَّم بعد</button>
       <button type="button" data-f="delivered" aria-pressed="false">سُلِّمت</button>
       <button type="button" data-f="all" aria-pressed="false">الكل</button>
+      <button type="button" data-f="chats" aria-pressed="false">محادثات المساعد</button>
     </div>
     <div class="list" id="list"></div>
   </div>
@@ -128,7 +138,26 @@ async function load(){
   document.title = (aw ? `(${aw}) ` : "") + "سَمَر · الطلبات";
   render();
 }
+const VERDICT = {match: "✓ الإيصال يطابق الطلب", mismatch: "⚠️ انتبه: الإيصال لا يطابق", unclear: "؟ الإيصال غير واضح", not_receipt: "⚠️ الصورة ليست إيصالاً"};
+function aiBlock(o){
+  const a = o.ai_check; if (!a) return o.receipt_path && o.pay_status === "awaiting" ? `<div class="ai unclear"><span class="kv">يُقرأ الإيصال الآن… اضغط «تحديث» بعد قليل.</span></div>` : "";
+  const kv = [["المبلغ", a.amount != null ? a.amount + (a.currency ? " " + a.currency : "") : null], ["رقم العملية", a.transaction_id], ["من", a.sender], ["إلى", a.receiver], ["التاريخ", a.date], ["المحفظة", a.wallet]]
+    .filter(x => x[1]).map(x => `<span class="kv">${x[0]}: <span dir="auto">${esc(x[1])}</span></span>`).join(" · ");
+  return `<div class="ai ${esc(a.verdict)}"><b>🤖 ${VERDICT[a.verdict] || esc(a.verdict)}</b>${kv ? `<div>${kv}</div>` : ""}
+    ${a.flags && a.flags.length ? `<ul>${a.flags.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+    ${a.note ? `<span class="kv">${esc(a.note)}</span>` : ""}<span class="kv" style="font-size:12px">قراءة آلية للمساعدة فقط، تأكّد من تطبيق المحفظة قبل الضغط على «وصل المبلغ».</span></div>`;
+}
+let chats = null;
+async function renderChats(){
+  $("list").innerHTML = `<div class="empty">جارٍ التحميل…</div>`;
+  try { const j = await api({action: "chats"}); chats = j.messages || []; } catch { $("list").innerHTML = `<div class="empty">تعذّر التحميل.</div>`; return; }
+  const by = new Map(); chats.slice().reverse().forEach(m => { if (!by.has(m.session_id)) by.set(m.session_id, []); by.get(m.session_id).push(m); });
+  const groups = [...by.values()].sort((a, b) => new Date(b[b.length - 1].created_at) - new Date(a[a.length - 1].created_at));
+  const tok = chats.reduce((s, m) => s + (m.tokens_in || 0) * 0.0000001 + (m.tokens_out || 0) * 0.0000005, 0);
+  $("list").innerHTML = `<div class="empty" style="padding:6px 0">${groups.length} محادثة · ${chats.filter(m => m.role === "user").length} سؤال · التكلفة التقريبية ${tok.toFixed(3)} دولار</div>` + (groups.length ? groups.map(g => `<div class="chat"><div class="h"><span>زائر ${esc(g[0].session_id.slice(-5))}</span><span>${when(g[g.length - 1].created_at)}</span></div>${g.map(m => `<div class="m ${m.role}">${esc(m.content.replace(/\[\[زر:[^\]]+\]\]/g, "").trim())}</div>`).join("")}</div>`).join("") : `<div class="empty">لا توجد محادثات بعد.</div>`);
+}
 function render(){
+  if (filter === "chats"){ renderChats(); return; }
   const f = {awaiting: o => o.pay_status === "awaiting" && o.status !== "cancelled",
              todo: o => !["delivered", "cancelled"].includes(o.status) && o.pay_status !== "rejected",
              delivered: o => o.status === "delivered", all: () => true}[filter];
@@ -148,9 +177,10 @@ function render(){
         ${o.txn_ref ? `<div><span>رقم العملية: </span><b dir="ltr">${esc(o.txn_ref)}</b></div>` : ""}
         ${o.payer_phone && o.payer_phone !== o.phone ? `<div><span>دفع من: </span><b dir="ltr">${phoneFmt(o.payer_phone)}</b></div>` : ""}
       </div>
+      ${aiBlock(o)}
       ${o.admin_note ? `<div class="note">${esc(o.admin_note)}</div>` : ""}
       <div class="acts">
-        ${o.receipt_path ? `<button class="btn" data-a="receipt">صورة الإيصال</button>` : ""}
+        ${o.receipt_path ? `<button class="btn" data-a="receipt">صورة الإيصال</button><button class="btn" data-a="recheck">${o.ai_check ? "أعِد قراءة الإيصال" : "اقرأ الإيصال بالذكاء الاصطناعي"}</button>` : ""}
         ${o.pay_status === "awaiting" ? `<button class="btn green" data-a="paid">وصل المبلغ ✓</button><button class="btn" data-a="rejected">لم يصل</button>` : ""}
         ${o.pay_status === "rejected" ? `<button class="btn" data-a="awaiting">أعِده للتحقق</button>` : ""}
         ${o.status === "new" ? `<button class="btn" data-a="called">تم الاتصال</button>` : ""}
@@ -162,6 +192,7 @@ $("tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return;
   $("tabs").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); render(); };
 $("list").onclick = async e => { const b = e.target.closest("button[data-a]"); if (!b) return;
   const id = +b.closest(".o").dataset.id, a = b.dataset.a;
+  if (a === "recheck"){ b.disabled = true; b.textContent = "يقرأ الإيصال…"; try { const j = await api({action: "recheck", id}); const i = orders.findIndex(o => o.id === id); if (i > -1) orders[i] = j.order; render(); } catch { b.disabled = false; b.textContent = "تعذّرت القراءة، أعد المحاولة"; } return; }
   if (a === "receipt"){ b.disabled = true; try { const j = await api({action: "receipt", id}); $("rcimg").src = j.url; $("rc").hidden = false; } catch { alertMsg("تعذّر فتح الإيصال."); } b.disabled = false; return; }
   if (a === "cancelled" && !confirm("إلغاء هذا الطلب؟")) return;
   const patch = {awaiting: {pay_status: "awaiting"}, paid: {pay_status: "paid"}, rejected: {pay_status: "rejected"},
@@ -174,7 +205,7 @@ function alertMsg(m){ const d = document.createElement("div"); d.className = "no
 $("rcx").onclick = () => { $("rc").hidden = true; $("rcimg").src = ""; };
 $("rc").onclick = e => { if (e.target === $("rc")) $("rcx").onclick(); };
 // تحديث تلقائي كل 30 ثانية ما دامت الصفحة مفتوحة
-setInterval(() => { if (KEY && !document.hidden && $("rc").hidden) load().catch(() => {}); }, 30000);
+setInterval(() => { if (KEY && !document.hidden && $("rc").hidden && filter !== "chats") load().catch(() => {}); }, 30000);
 if (KEY) load().catch(() => {}); else $("login").hidden = false;
 </script>
 </body>

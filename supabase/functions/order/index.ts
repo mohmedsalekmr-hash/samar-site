@@ -20,6 +20,74 @@ function secretKey(): string {
 }
 const db = createClient(Deno.env.get("SUPABASE_URL")!, secretKey(), { auth: { persistSession: false } });
 
+
+// ===== قارئ الإيصالات بالذكاء الاصطناعي =====
+// يقرأ صورة الإيصال ويقارنها بالطلب. لا يؤكد أي دفع وحده: يكتب ملاحظة يراها صاحب المتجر في صفحة الإدارة.
+const WALLET_NAMES: Record<string, string> = { bankily: "Bankily / بنكيلي", masrvi: "Masrvi / مصرفي", sedad: "Sedad / السداد" };
+const SHOP_NUMBER = "30454777";
+async function checkReceipt(code: string) {
+  const KEY = Deno.env.get("ANTHROPIC_API_KEY");
+  if (!KEY) return;
+  const { data: o } = await db.from("reservations").select("id, order_code, amount, pay_method, txn_ref, receipt_path").eq("order_code", code).single();
+  if (!o?.receipt_path) return;
+  const file = await db.storage.from("receipts").download(o.receipt_path);
+  if (file.error || !file.data) return;
+  const buf = new Uint8Array(await file.data.arrayBuffer());
+  let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+  const ext = o.receipt_path.split(".").pop();
+  const media = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+  const prompt = `This is a screenshot or photo a customer uploaded as proof of a mobile-wallet payment in Mauritania (apps like Bankily, Masrvi, Sedad). Amounts are usually in MRU (new ouguiya, "أوقية", "UM").
+Extract what is actually visible. Never guess a value you cannot read; use null.
+Reply with ONLY a JSON object, no other text:
+{"is_receipt": true|false, "wallet": string|null, "status_success": true|false|null, "amount": number|null, "currency": string|null, "transaction_id": string|null, "sender": string|null, "receiver": string|null, "date": string|null, "note_ar": "one short Arabic sentence describing what the image shows"}
+- is_receipt: true only if it is a payment/transfer confirmation or transaction detail.
+- status_success: whether the transfer is shown as successful/completed.
+- receiver / sender: phone numbers or names as shown (keep digits only for numbers).`;
+  let ai: any = null, usage: any = null;
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 500,
+        messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: media, data: btoa(bin) } }, { type: "text", text: prompt }] }] }),
+    });
+    const j = await r.json();
+    if (!r.ok) { console.error("receipt ai", r.status, JSON.stringify(j?.error ?? j)); return; }
+    usage = j.usage;
+    const txt = (j.content ?? []).map((c: any) => c.text ?? "").join("");
+    ai = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
+  } catch (e) { console.error("receipt parse", e); return; }
+
+  const digits = (v: unknown) => String(v ?? "").replace(/\D/g, "");
+  const flags: string[] = [];
+  let verdict = "match";
+  if (!ai.is_receipt) { verdict = "not_receipt"; flags.push("الصورة لا تبدو إيصال دفع"); }
+  else {
+    if (ai.status_success === false) { verdict = "mismatch"; flags.push("العملية لا تظهر ناجحة"); }
+    if (ai.amount == null) { if (verdict === "match") verdict = "unclear"; flags.push("لم يُقرأ المبلغ"); }
+    else if (Number(ai.amount) !== Number(o.amount)) {
+      verdict = "mismatch";
+      flags.push(Number(ai.amount) === Number(o.amount) * 10 ? `المبلغ ${ai.amount}: قد يكون بالأوقية القديمة (= ${o.amount} جديدة)` : `المبلغ في الإيصال ${ai.amount} والمطلوب ${o.amount}`);
+    }
+    const rec = digits(ai.receiver);
+    if (rec.length >= 8 && !rec.endsWith(SHOP_NUMBER) && !rec.includes(SHOP_NUMBER)) { verdict = "mismatch"; flags.push(`المستلم ${ai.receiver} وليس رقمك`); }
+    else if (!rec) flags.push("رقم المستلم غير ظاهر");
+    const tx = String(ai.transaction_id ?? "").trim();
+    if (tx && o.txn_ref && digits(tx) && digits(o.txn_ref) && digits(tx) !== digits(o.txn_ref)) flags.push(`رقم العملية المكتوب ${o.txn_ref} يختلف عن الإيصال ${tx}`);
+    if (tx) {
+      const { data: dup } = await db.from("reservations").select("order_code").neq("order_code", code).eq("ai_check->>transaction_id", tx).limit(1);
+      if (dup?.length) { verdict = "mismatch"; flags.push(`نفس رقم العملية استُعمل في الطلب ${dup[0].order_code}`); }
+    }
+    if (ai.wallet && o.pay_method && !String(ai.wallet).toLowerCase().includes(o.pay_method.slice(0, 4)) && !String(ai.wallet).includes(WALLET_NAMES[o.pay_method]?.split(" / ")[1] ?? "~")) flags.push(`المحفظة في الإيصال: ${ai.wallet}`);
+  }
+  await db.from("reservations").update({
+    ai_check: { verdict, flags, wallet: ai.wallet ?? null, amount: ai.amount ?? null, currency: ai.currency ?? null, transaction_id: ai.transaction_id ?? null,
+                sender: ai.sender ?? null, receiver: ai.receiver ?? null, date: ai.date ?? null, note: ai.note_ar ?? null,
+                tokens: usage ? (usage.input_tokens ?? 0) + (usage.output_tokens ?? 0) : null },
+    ai_checked_at: new Date().toISOString(),
+  }).eq("order_code", code);
+}
+
 const digits = (v: unknown) => String(v ?? "").replace(/\D/g, "");
 const clean = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 
@@ -77,6 +145,7 @@ Deno.serve(async (req) => {
       if (receipt) {
         const up = await db.storage.from("receipts").upload(row.receipt_path as string, receipt, { contentType: mime });
         if (up.error) await db.from("reservations").update({ receipt_path: null, admin_note: "تعذّر حفظ صورة الإيصال" }).eq("order_code", code);
+        else { const job = checkReceipt(code).catch((e) => console.error(e)); try { (globalThis as any).EdgeRuntime?.waitUntil(job); } catch { /* */ } }
       }
       return json({ code, amount, pay_status: row.pay_status });
     }

@@ -855,6 +855,57 @@ button.pk{cursor:pointer}button.pk:hover{transform:translateY(-10px) rotate(-1.5
 </div>
 
 <style>
+/* ===== مساعد سَمَر ===== */
+.bot-fab{position:fixed;z-index:45;left:20px;bottom:20px;display:flex;align-items:center;gap:10px;border:0;cursor:pointer;background:#111;color:var(--ivory);border-radius:999px;padding:8px 18px 8px 8px;box-shadow:inset 0 0 0 1px #ffffff22,0 18px 40px -12px #000;font:600 15px var(--body);transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .25s}
+.bot-fab:hover{transform:translateY(-3px)}
+.bot-fab .av{position:relative;width:44px;height:44px;border-radius:50%;background:var(--red);display:grid;place-items:center;font:700 22px/1 var(--display);color:#fff}
+.bot-fab .av::after{content:"";position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 2px #d7261e88;animation:botring 2.4s ease-out infinite}
+@keyframes botring{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.35);opacity:0}}
+.bot-fab.hide{opacity:0;pointer-events:none;transform:scale(.8)}
+.bot{position:fixed;z-index:46;left:20px;bottom:20px;width:min(390px,calc(100vw - 40px));height:min(600px,calc(100dvh - 40px));display:flex;flex-direction:column;background:#0d0c0c;border-radius:26px;box-shadow:inset 0 0 0 1px var(--line),0 40px 90px -20px #000;overflow:hidden;transform-origin:left bottom;opacity:0;transform:translateY(16px) scale(.94);pointer-events:none;transition:opacity .3s,transform .45s cubic-bezier(.2,1,.3,1)}
+.bot.on{opacity:1;transform:none;pointer-events:auto}
+.bot-h{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:linear-gradient(#161414,#0d0c0c)}
+.bot-h .av{width:40px;height:40px;border-radius:50%;background:var(--red);display:grid;place-items:center;font:700 20px/1 var(--display);color:#fff;flex:none}
+.bot-h b{display:block;font:700 18px/1.3 var(--display)}.bot-h small{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--dust)}
+.bot-h small i{width:7px;height:7px;border-radius:50%;background:#2fa36b}
+.bot-h .x{margin-inline-start:auto;border:0;background:#ffffff12;border-radius:999px;width:36px;height:36px;cursor:pointer;color:var(--ivory);font-size:18px}
+.bot-b{flex:1;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.bm{max-width:86%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.75;white-space:pre-wrap;word-wrap:break-word;animation:bmin .35s cubic-bezier(.2,1,.3,1)}
+@keyframes bmin{from{opacity:0;transform:translateY(8px)}}
+.bm.a{align-self:flex-start;background:#1a1818;border-bottom-right-radius:6px}
+.bm.u{align-self:flex-end;background:var(--red);color:#fff;border-bottom-left-radius:6px}
+.bm b{font-weight:700}.bm.a b{color:#fff}
+.bm .li{display:block;padding-inline-start:14px;position:relative}.bm .li::before{content:"•";position:absolute;inset-inline-start:0;color:var(--red)}
+.bacts{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-start;max-width:90%;animation:bmin .35s .1s both}
+.bacts button{border:0;cursor:pointer;border-radius:999px;padding:9px 16px;font:600 14px var(--body);background:var(--ivory);color:#111;transition:transform .2s}
+.bacts button:hover{transform:translateY(-2px)}.bacts button.wa{background:#25d366;color:#062}
+.bsug{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.bsug button{border:0;cursor:pointer;border-radius:999px;padding:8px 14px;font:500 13.5px var(--body);background:transparent;color:var(--ivory);box-shadow:inset 0 0 0 1px #ffffff2a}
+.bsug button:hover{box-shadow:inset 0 0 0 1px var(--ivory)}
+.btyp{align-self:flex-start;background:#1a1818;border-radius:18px;padding:14px 16px;display:flex;gap:5px}
+.btyp i{width:7px;height:7px;border-radius:50%;background:var(--dust);animation:bdot 1.1s infinite}.btyp i:nth-child(2){animation-delay:.15s}.btyp i:nth-child(3){animation-delay:.3s}
+@keyframes bdot{30%{transform:translateY(-5px);background:var(--ivory)}}
+.bot-f{display:flex;align-items:flex-end;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--line)}
+.bot-f textarea{flex:1;resize:none;max-height:110px;min-height:46px;background:var(--coal);border:0;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);padding:12px 14px;color:var(--ivory);font:16px/1.5 var(--body);outline:none}
+.bot-f textarea:focus{box-shadow:inset 0 0 0 1.5px var(--ivory)}
+.bot-f button{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;display:grid;place-items:center;transition:opacity .2s}
+.bot-f button:disabled{opacity:.4;cursor:default}
+.bot-note{text-align:center;font-size:11.5px;color:#7d776f;padding:0 12px 10px}
+@media (max-width:560px){
+  .bot-fab{left:14px;bottom:14px;padding:6px 14px 6px 6px;font-size:14px}.bot-fab .av{width:40px;height:40px}
+  .bot{left:0;bottom:0;width:100vw;height:100dvh;border-radius:0;transform-origin:center bottom}
+}
+@media (prefers-reduced-motion:reduce){.bot,.bot-fab,.bm,.bacts{transition:none;animation:none}.bot-fab .av::after{animation:none}}
+</style>
+<button class="bot-fab" id="botFab" type="button" aria-controls="bot" aria-expanded="false"><span class="av" aria-hidden="true">س</span>اسأل مساعد سَمَر</button>
+<section class="bot" id="bot" role="dialog" aria-label="مساعد سَمَر" aria-hidden="true">
+  <div class="bot-h"><span class="av" aria-hidden="true">س</span><div><b>مساعد سَمَر</b><small><i></i>يجيب عن الألعاب والطلب والتوصيل</small></div><button class="x" id="botX" type="button" aria-label="إغلاق">✕</button></div>
+  <div class="bot-b" id="botB" aria-live="polite"></div>
+  <form class="bot-f" id="botF"><textarea id="botIn" rows="1" maxlength="500" placeholder="اكتب سؤالك…" aria-label="سؤالك"></textarea><button type="submit" id="botGo" aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></form>
+  <div class="bot-note">مساعد آلي، قد يخطئ أحياناً. للتأكيد راسلنا على واتساب.</div>
+</section>
+
+<style>
 /* ===== ورقة الدفع ===== */
 .pay{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#000000e6;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .35s}
 .pay[hidden]{display:none}.pay.on{opacity:1}
@@ -1172,6 +1223,73 @@ async function sendOrder(btn, errEl){
 }
 ps("ps2").addEventListener("submit", e => { e.preventDefault(); sendOrder(ps("pgo"), ps("perr")); });
 ps("pgocod").onclick = () => sendOrder(ps("pgocod"), ps("perr2"));
+/* ===== مساعد سَمَر (Claude Haiku 5.5 عبر دالة chat على Supabase) =====
+   المحادثة تبقى في ذاكرة الصفحة (وفي sessionStorage إن أمكن)، والمفتاح لا يصل إلى المتصفح. */
+(() => {
+  const fab = document.getElementById("botFab"), box = document.getElementById("bot"), body = document.getElementById("botB"),
+        form = document.getElementById("botF"), inp = document.getElementById("botIn"), go = document.getElementById("botGo");
+  let session, hist = [], busy = false, opened = false;
+  try { session = sessionStorage.getItem("samar_bot_s"); hist = JSON.parse(sessionStorage.getItem("samar_bot_h") || "[]"); } catch {}
+  if (!session){ session = "s" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); try { sessionStorage.setItem("samar_bot_s", session); } catch {} }
+  const save = () => { try { sessionStorage.setItem("samar_bot_h", JSON.stringify(hist.slice(-20))); } catch {} };
+  const ACT = {
+    "احجز_صعاليك": ["اطلب صعاليك", () => { location.hash = "#reserve"; setTimeout(() => { const r = document.getElementById("g-saalik"); if (r){ r.checked = true; r.dispatchEvent(new Event("change", {bubbles: true})); } }, 600); }],
+    "احجز_السورة": ["احجز خمّن السورة", () => { location.hash = "#reserve"; setTimeout(() => { const r = document.getElementById("g-quran"); if (r){ r.checked = true; r.dispatchEvent(new Event("change", {bubbles: true})); } }, 600); }],
+    "المتجر": ["افتح المتجر", () => { const a = document.querySelector('a[data-go="shop"]'); if (a) a.click(); else location.hash = "#saalik"; }],
+    "صعاليك": ["صفحة صعاليك", () => { location.hash = "#saalik"; }],
+    "السورة": ["صفحة خمّن السورة", () => { location.hash = "#khammin"; }],
+    "واتساب": ["راسلنا على واتساب", () => { open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("السلام عليكم، عندي سؤال عن ألعاب سَمَر"), "_blank", "noopener"); }, "wa"],
+  };
+  const esc = t => t.replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const fmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").split("\n").map(l => /^\s*[-•]\s+/.test(l) ? `<span class="li">${l.replace(/^\s*[-•]\s+/, "")}</span>` : l).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  function bubble(role, text, anim = true){
+    const keys = [...text.matchAll(/\[\[زر:([^\]]+)\]\]/g)].map(m => m[1].trim()).filter(k => ACT[k]);
+    const clean = text.replace(/\[\[زر:[^\]]+\]\]/g, "").trim();
+    const d = document.createElement("div"); d.className = "bm " + (role === "user" ? "u" : "a"); if (!anim) d.style.animation = "none";
+    d.innerHTML = role === "user" ? esc(clean) : fmt(clean); body.appendChild(d);
+    if (keys.length){ const a = document.createElement("div"); a.className = "bacts"; if (!anim) a.style.animation = "none";
+      [...new Set(keys)].slice(0, 2).forEach(k => { const [label, fn, cls] = ACT[k], b = document.createElement("button"); b.type = "button"; b.textContent = label; if (cls) b.className = cls;
+        b.onclick = () => { fn(); if (innerWidth <= 560) toggle(false); }; a.appendChild(b); }); body.appendChild(a); }
+    body.scrollTop = body.scrollHeight;
+  }
+  function welcome(){
+    bubble("assistant", "أهلاً بك في سَمَر 👋\nأنا مساعد الموقع. اسألني عن لعبتَي **صعاليك** و**خمّن السورة**، أو ملابس صعاليك، أو الأسعار والدفع والتوصيل.", false);
+    const s = document.createElement("div"); s.className = "bsug";
+    ["ما هي لعبة صعاليك؟", "كم الأسعار؟", "كيف أدفع؟", "أي مقاس هودي يناسبني؟"].forEach(q => { const b = document.createElement("button"); b.type = "button"; b.textContent = q; b.onclick = () => { s.remove(); send(q); }; s.appendChild(b); });
+    body.appendChild(s);
+  }
+  function toggle(on){
+    opened = on; box.classList.toggle("on", on); box.setAttribute("aria-hidden", String(!on)); fab.classList.toggle("hide", on); fab.setAttribute("aria-expanded", String(on));
+    if (on){ if (!body.childElementCount){ welcome(); hist.forEach(m => bubble(m.role, m.content, false)); } if (innerWidth > 560) setTimeout(() => inp.focus({preventScroll: true}), 250); else if (innerWidth <= 560) document.documentElement.style.overflow = "hidden"; }
+    else { if (innerWidth <= 560) document.documentElement.style.overflow = ""; fab.focus({preventScroll: true}); }
+  }
+  async function send(q){
+    q = q.trim(); if (!q || busy) return;
+    const sug = body.querySelector(".bsug"); if (sug) sug.remove();
+    busy = true; go.disabled = true; bubble("user", q); hist.push({role: "user", content: q}); save();
+    const t = document.createElement("div"); t.className = "btyp"; t.innerHTML = "<i></i><i></i><i></i>"; body.appendChild(t); body.scrollTop = body.scrollHeight;
+    let reply;
+    try {
+      const r = await fetch(SUPABASE_URL + "/functions/v1/chat", {method: "POST", headers: {"apikey": SUPABASE_KEY, "Content-Type": "application/json"}, body: JSON.stringify({session, messages: hist.slice(-12)})});
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 429) reply = "وصلت إلى حدّ الأسئلة لهذا اليوم 🙏 لأي سؤال آخر راسلنا على واتساب وسنردّ عليك.\n[[زر:واتساب]]";
+      else if (!r.ok || !j.reply) throw new Error(j.error || r.status);
+      else reply = j.reply;
+    } catch { reply = "تعذّر الاتصال الآن. جرّب بعد لحظة، أو راسلنا مباشرة على واتساب.\n[[زر:واتساب]]"; hist.pop(); }
+    t.remove(); bubble("assistant", reply);
+    if (hist.length && hist[hist.length - 1].role === "user") { hist.push({role: "assistant", content: reply}); save(); }
+    busy = false; go.disabled = false; if (innerWidth > 560) inp.focus({preventScroll: true});
+  }
+  fab.onclick = () => toggle(true);
+  document.getElementById("botX").onclick = () => toggle(false);
+  addEventListener("keydown", e => { if (e.key === "Escape" && opened && payEl.hidden && mz.hidden) toggle(false); });
+  form.addEventListener("submit", e => { e.preventDefault(); const q = inp.value; inp.value = ""; inp.style.height = ""; send(q); });
+  inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); form.requestSubmit(); } });
+  inp.addEventListener("input", () => { inp.style.height = "auto"; inp.style.height = Math.min(inp.scrollHeight, 110) + "px"; });
+  // يختفي الزر أثناء نوافذ الدفع والمتجر
+  new MutationObserver(() => { if (!opened) fab.classList.toggle("hide", !payEl.hidden || !mz.hidden); }).observe(document.body, {subtree: true, attributes: true, attributeFilter: ["hidden"]});
+})();
+
 
 const GAMES = { saalik: {name: "صعاليك", img: "img/box-open.webp", pc: "#d7261e"}, quran: {name: "خمّن السورة", img: "img/k-box-open.webp", pc: "#1c8a5f"} };
 const rform = document.getElementById("rform"), rname = document.getElementById("rname"), rphone = document.getElementById("rphone"), rerr = document.getElementById("rerr"), tstage = document.getElementById("tstage");
