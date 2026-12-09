@@ -441,10 +441,10 @@ dialog p{color:var(--dust);margin-bottom:22px}
 .m3d{width:min(100%,460px);aspect-ratio:928/1152;position:relative;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 36%,#2c2c2c,#0a0a0a 75%);box-shadow:0 40px 70px -35px #000,0 0 0 1px #ffffff12;touch-action:none;cursor:grab}
 .m3d[hidden]{display:none}.m3d:active{cursor:grabbing}
 .m3d canvas{display:block;width:100%!important;height:100%!important}
-.m3d-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .7s;z-index:1}.m3d-poster.off{opacity:0;pointer-events:none}
-.m3d-load{position:absolute;inset:auto 0 18px;display:flex;justify-content:center;align-items:center;gap:10px;color:#ddd;font-size:13px;transition:opacity .5s;z-index:2;text-shadow:0 1px 6px #000}
+.m3d-load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;color:var(--dust);font-size:13px;transition:opacity .6s;z-index:2}
+.m3d-load b{font:700 34px/1 var(--body);color:var(--ivory);font-variant-numeric:tabular-nums}
+.m3d-load .bar{width:160px;height:3px;border-radius:3px;background:#ffffff1f;overflow:hidden}.m3d-load .bar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
 .m3d-load.off{opacity:0;pointer-events:none}
-.m3d-load i{width:18px;height:18px;border-radius:50%;border:2px solid #ffffff22;border-top-color:var(--red);animation:spin3 .9s linear infinite}
 @keyframes spin3{to{transform:rotate(360deg)}}
 .m3d-tip{font-size:12.5px;color:var(--dust);text-align:center;margin:0}
 .mflip[hidden]{display:none}
@@ -776,7 +776,7 @@ button.pk{cursor:pointer}button.pk:hover{transform:translateY(-10px) rotate(-1.5
     <button class="zx" id="mzx" type="button">إغلاق ✕</button>
     <div class="mstage">
       <button class="mflip" id="mflip" type="button" aria-label="اقلب القطعة لترى الجهة الأخرى"><img class="mf" id="mfi" alt=""><img class="mb" id="mbi" alt=""></button>
-      <div class="m3d" id="m3d" hidden aria-label="القطعة ثلاثية الأبعاد: اسحب لتديرها، وقرّب لترى التطريز"><img class="m3d-poster" id="m3dposter" alt=""><div class="m3d-load" id="m3dload"><i></i><span>يجهّز القطعة ثلاثية الأبعاد…</span></div></div>
+      <div class="m3d" id="m3d" hidden aria-label="القطعة ثلاثية الأبعاد: اسحب لتديرها، وقرّب لترى التطريز"><div class="m3d-load" id="m3dload"><b id="m3dpct">0%</b><span class="bar"><i id="m3dbar"></i></span><span>يجهّز القطعة ثلاثية الأبعاد</span></div></div>
       <div class="mside" id="mside" role="group" aria-label="زاوية العرض"></div>
       <p class="m3d-tip" id="m3dtip" hidden>اسحب لتدير القطعة · قرّب بإصبعين أو بعجلة الفأرة حتى ترى الخيط</p>
     </div>
@@ -939,9 +939,9 @@ const MERCH = [
   {design: "shsal",  item: "hood", char: "شيخ الصالحين", price: 1200, col: "black"}
 ];
 const ITEM = {
-  tee:  {name: "تيشيرت", kind: "تيشيرت · قطن ثقيل · قصّة واسعة", hidden: "عبارة الشخصية مطبوعة صغيرة داخل الرقبة",
+  tee:  {name: "تيشيرت", kind: "تيشيرت · قطن ثقيل · قصّة واسعة",
          sizes: [["S",58,70],["M",60,72],["L",62,74],["XL",64,76],["XXL",66,78]]},
-  hood: {name: "هودي", kind: "هودي · قطن ثقيل · قصّة واسعة", hidden: "عبارة الشخصية مطبوعة صغيرة على المعصم",
+  hood: {name: "هودي", kind: "هودي · قطن ثقيل · قصّة واسعة",
          sizes: [["S",62,68],["M",64,70],["L",66,72],["XL",68,74],["XXL",70,76]]}
 };
 const COLOR_AR = {black: "أسود", white: "أبيض"};
@@ -973,10 +973,11 @@ function dropViewer(){ vToken++; if (viewer){ try { viewer.dispose(); } catch(e)
 function show2D(){ dropViewer(); m3d.hidden = true; m3dtip.hidden = true; mflip.hidden = false; buildSides(false); }
 function show3D(){
   dropViewer(); const tok = vToken; mflip.hidden = true; m3d.hidden = false; m3dtip.hidden = false; m3dload.classList.remove("off");
-  const poster = document.getElementById("m3dposter"); poster.src = mimg(cur, mcol, "b"); poster.classList.remove("off");   // صورة فورية حتى يجهز النموذج
+  const pct = document.getElementById("m3dpct"), bar = document.getElementById("m3dbar"); let shown = 0;
+  const setP = f => { shown = Math.max(shown, f); pct.textContent = Math.round(shown * 100) + "%"; bar.style.width = shown * 100 + "%"; }; setP(0.02);
   buildSides(true); msideEl.querySelector('[data-side="back"]').classList.add("on");
-  import("./m3d/garment3d.js").then(mod => mod.createHoodieViewer(m3d, {base: "m3d/", item: cur.item, design: cur.design, color: mcol}))
-    .then(v => { if (tok !== vToken){ v.dispose(); return; } viewer = v; v.view("back", true); m3dload.classList.add("off"); setTimeout(() => poster.classList.add("off"), 150); })
+  import("./m3d/garment3d.js").then(mod => mod.createHoodieViewer(m3d, {base: "m3d/", item: cur.item, design: cur.design, color: mcol, onProgress: setP}))
+    .then(v => { if (tok !== vToken){ v.dispose(); return; } viewer = v; v.view("back", true); setP(1); setTimeout(() => m3dload.classList.add("off"), 200); })
     .catch(err => { console.warn("3D غير متاح، نعرض الصور", err); if (tok === vToken){ show2D(); setSide(1); } });
 }
 function setColor(col, animate){
@@ -996,7 +997,7 @@ function openMerch(i, fromEl){
   document.getElementById("mkind").textContent = it.kind;
   document.getElementById("mtitle").textContent = `${it.name} ${cur.char}`;
   document.getElementById("mprice").innerHTML = `${cur.price} <small>أوقية · سعر تقريبي</small>`;
-  document.getElementById("mdet").innerHTML = [`${cur.char} مطرّز كبيراً على الظهر`, "شعار سَمَر مطرّز صغيراً على الصدر", it.hidden, "التوصيل داخل نواكشوط"].map(t => `<li>${t}</li>`).join("");
+  document.getElementById("mdet").innerHTML = [`${cur.char} مطرّز كبيراً على الظهر`, "شعار سَمَر مطرّز صغيراً على الصدر", "التوصيل داخل نواكشوط"].map(t => `<li>${t}</li>`).join("");
   mguide.innerHTML = `<table><tr><th>المقاس</th><th>عرض الصدر</th><th>الطول</th></tr>${it.sizes.map(r => `<tr><td>${r[0]}</td><td>${r[1]} سم</td><td>${r[2]} سم</td></tr>`).join("")}</table>
     <p>القياسات تقريبية والقطعة ممدودة على سطح مستوٍ. القصّة واسعة عن قصد، فإن أردتها أقرب إلى الجسم اختر مقاساً أصغر.</p>`;
   mguide.hidden = true; document.getElementById("mgt").setAttribute("aria-expanded", "false");

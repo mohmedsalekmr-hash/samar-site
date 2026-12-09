@@ -14,7 +14,7 @@ const GARMENTS = {
          views: {detail: {pos: [-0.62, 0.16, 0.06], target: [-0.16, 0.12, 0.0]}, macro: {pos: [-0.42, 0.2, 0.03], target: [-0.18, 0.18, 0.0]}}},
 };
 const ASPECT = {shsaal: 1.499, shsal: 1.6392};
-const FABRIC = {black: '#0d0d0d', white: '#e9e3d6'};
+const FABRIC = {black: '#0a0a0a', white: '#f2eee6'};
 const VIEWS = {
   front: {pos: [2.15, 0.10, 0.0], target: [0, -0.02, 0]},
   side:  {pos: [1.25, 0.15, 1.75], target: [0, -0.02, 0]},
@@ -35,7 +35,7 @@ export async function createHoodieViewer(el, opts = {}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 2 : 2.5));
   renderer.setSize(el.clientWidth, el.clientHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;   // يحافظ على الألوان كما هي
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   el.appendChild(renderer.domElement);
 
@@ -69,7 +69,11 @@ export async function createHoodieViewer(el, opts = {}) {
   }, undefined, rej));
 
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-  const [gltf, fleece] = await Promise.all([loader.loadAsync(base + (opts.model || G.model)), loadTex('tex/fleece-n.webp', false)]);
+  const prog = opts.onProgress || (() => {});
+  const [gltf, fleece] = await Promise.all([
+    loader.loadAsync(base + (opts.model || G.model), e => { if (e.total) prog(Math.min(0.85, e.loaded / e.total * 0.85)); }),
+    loadTex('tex/fleece-n.webp', false)]);
+  prog(0.9);
   fleece.wrapS = fleece.wrapT = THREE.RepeatWrapping; fleece.repeat.set(G.fabric.repeat, G.fabric.repeat);
   let mesh; gltf.scene.traverse(o => { if (o.isMesh && !mesh) mesh = o; });
   // النموذج مضغوط (إحداثيات مكمّمة): نعيدها أرقاماً عادية ونثبّت موضعه، ليصح الضوء والتطريز
