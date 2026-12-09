@@ -882,9 +882,10 @@ button.pk{cursor:pointer}button.pk:hover{transform:translateY(-10px) rotate(-1.5
 .bsug{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
 .bsug button{border:0;cursor:pointer;border-radius:999px;padding:8px 14px;font:500 13.5px var(--body);background:transparent;color:var(--ivory);box-shadow:inset 0 0 0 1px #ffffff2a}
 .bsug button:hover{box-shadow:inset 0 0 0 1px var(--ivory)}
-.btyp{align-self:flex-start;background:#1a1818;border-radius:18px;padding:14px 16px;display:flex;gap:5px}
-.btyp i{width:7px;height:7px;border-radius:50%;background:var(--dust);animation:bdot 1.1s infinite}.btyp i:nth-child(2){animation-delay:.15s}.btyp i:nth-child(3){animation-delay:.3s}
-@keyframes bdot{30%{transform:translateY(-5px);background:var(--ivory)}}
+.btyp{align-self:flex-start;background:#1a1818;border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:9px;perspective:200px}
+.btyp i{position:relative;width:13px;height:18px;border-radius:3px;background:#0b0b0b;box-shadow:inset 0 0 0 1.5px var(--ivory);animation:bdot 1.2s ease-in-out infinite}
+.btyp i::after{content:"";position:absolute;left:3px;top:3px;width:4px;height:4px;background:var(--red);transform:rotate(45deg)}.btyp i:nth-child(2){animation-delay:.15s}.btyp i:nth-child(3){animation-delay:.3s}
+@keyframes bdot{0%,60%,100%{transform:translateY(0) rotateY(0)}30%{transform:translateY(-6px) rotateY(180deg)}}
 .bot-f{display:flex;align-items:flex-end;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--line)}
 .bot-f textarea{flex:1;resize:none;max-height:110px;min-height:46px;background:var(--coal);border:0;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);padding:12px 14px;color:var(--ivory);font:16px/1.5 var(--body);outline:none}
 .bot-f textarea:focus{box-shadow:inset 0 0 0 1.5px var(--ivory)}
