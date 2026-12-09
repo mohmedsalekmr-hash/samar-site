@@ -1326,7 +1326,7 @@ ps("pgocod").onclick = () => sendOrder(ps("pgocod"), ps("perr2"));
   function toggle(on){
     opened = on; box.classList.toggle("on", on); box.setAttribute("aria-hidden", String(!on)); fab.classList.toggle("hide", on); fab.setAttribute("aria-expanded", String(on));
     if (on){ if (!body.childElementCount){ welcome(); hist.forEach(m => bubble(m.role, m.content, false)); } if (innerWidth > 560) setTimeout(() => inp.focus({preventScroll: true}), 250); else if (innerWidth <= 560) document.documentElement.style.overflow = "hidden"; }
-    else { if (innerWidth <= 560) document.documentElement.style.overflow = ""; fab.focus({preventScroll: true}); }
+    else { if (innerWidth <= 560) document.documentElement.style.overflow = ""; box.style.top = box.style.height = box.style.bottom = ""; fab.focus({preventScroll: true}); }
   }
   async function send(q){
     q = q.trim(); if (!q || busy) return;
@@ -1345,7 +1345,18 @@ ps("pgocod").onclick = () => sendOrder(ps("pgocod"), ps("perr2"));
     if (hist.length && hist[hist.length - 1].role === "user") { hist.push({role: "assistant", content: reply}); save(); }
     busy = false; go.disabled = false; if (innerWidth > 560) inp.focus({preventScroll: true});
   }
-  fab.onclick = () => toggle(true);
+  // على الهاتف: اجعل النافذة بحجم الجزء الظاهر فوق لوحة المفاتيح، حتى يبقى العنوان والرسائل ظاهرين
+  const vv = window.visualViewport;
+  const fit = () => {
+    if (!vv || !opened || innerWidth > 560){ box.style.top = box.style.height = box.style.bottom = ""; return; }
+    const atEnd = body.scrollHeight - body.scrollTop - body.clientHeight < 40;
+    box.style.bottom = "auto"; box.style.top = vv.offsetTop + "px"; box.style.height = vv.height + "px";
+    if (atEnd || document.activeElement === inp) body.scrollTop = body.scrollHeight;
+  };
+  if (vv){ vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
+  inp.addEventListener("focus", () => { setTimeout(fit, 50); setTimeout(fit, 350); });
+  inp.addEventListener("blur", () => setTimeout(fit, 100));
+  fab.onclick = () => { toggle(true); fit(); };
   document.getElementById("botX").onclick = () => toggle(false);
   addEventListener("keydown", e => { if (e.key === "Escape" && opened && payEl.hidden && mz.hidden) toggle(false); });
   form.addEventListener("submit", e => { e.preventDefault(); const q = inp.value; inp.value = ""; inp.style.height = ""; send(q); });
