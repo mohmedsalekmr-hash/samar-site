@@ -727,10 +727,10 @@ button.pk{cursor:pointer}button.pk:hover{transform:translateY(-10px) rotate(-1.5
 </div>
 
 <style>
-.rv{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,70px);align-items:start;padding-block:30px 90px}
+.rv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:start;padding-block:30px 90px}
 .rv h1{font-size:clamp(40px,5.4vw,68px);line-height:1.5}
 .rv>div>p{color:var(--dust);margin-block:12px 28px;max-width:40ch}
-.pick2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.pick2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:22px}
 .pick2 label{position:relative;cursor:pointer;border-radius:20px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);background:var(--coal);display:block;transition:box-shadow .25s,transform .25s}
 .pick2 input{position:absolute;opacity:0}
 .pick2 img{aspect-ratio:4/3;object-fit:cover;width:100%;opacity:.55;transition:opacity .3s}
@@ -772,7 +772,7 @@ button.pk{cursor:pointer}button.pk:hover{transform:translateY(-10px) rotate(-1.5
 .after h2{font-size:clamp(34px,4.4vw,52px);margin-bottom:10px}
 .after p{color:var(--dust);margin-bottom:22px;max-width:42ch}
 .wa{background:#1fa855;color:#fff}
-@media(max-width:860px){.rv{grid-template-columns:1fr}.tstage{position:static;min-height:420px}}
+@media(max-width:860px){.rv{grid-template-columns:minmax(0,1fr)}.tstage{position:static;min-height:420px}}
 </style>
 <div class="view" id="v-reserve" hidden style="--pc:#d7261e">
 <header class="wrap hnav">
@@ -907,17 +907,21 @@ button.pk{cursor:pointer}button.pk:hover{transform:translateY(-10px) rotate(-1.5
 @keyframes mapop{from{opacity:0;transform:scale(.5) translateY(10px)}}
 .brow.last .ma{animation:mapop .5s cubic-bezier(.2,1.5,.4,1) both,masway 3s ease-in-out .5s infinite}
 @keyframes masway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-2px)}}
-.bacts{margin-inline-start:72px}
-.btyp{align-items:center;gap:10px;padding:8px 14px 8px 8px}
+.bacts{margin-inline-start:0}
+
 .btyp img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 0 1.5px #ffffff70) drop-shadow(0 0 14px #d7261e40);animation:mathink 1.4s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes mathink{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-3px)}}
 .btyp span{display:flex;gap:5px;color:var(--dust);font-size:13px;align-items:center}
 @media (prefers-reduced-motion:reduce){.bot-fab .mas img,.brow .ma,.btyp img{animation:none}}
-.bcards{display:grid;gap:8px;margin-inline-start:72px;max-width:300px;animation:bmin .4s .1s both}
+.bcards{display:grid;gap:8px;align-self:flex-start;width:min(300px,90%);max-width:300px;animation:bmin .4s .1s both}
 .bcard{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:12px;background:#1a1818;border-radius:16px;padding:8px 10px 8px 8px;box-shadow:inset 0 0 0 1px #ffffff14}
 .bcard img{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#0d0c0c}
 .bcard b{display:block;font-size:14.5px;line-height:1.35}.bcard small{color:var(--dust);font-size:13px}
 .bcard button{border:0;cursor:pointer;border-radius:999px;padding:8px 14px;font:600 13.5px var(--body);background:var(--red);color:#fff;white-space:nowrap}
+/* حماية من أي تمرير أفقي على الهاتف */
+html,body{overflow-x:hidden;max-width:100%}@supports (overflow:clip){html,body{overflow-x:clip}}
+.pick2 label span,.pick2 small{overflow-wrap:anywhere}
+.fld{min-width:0}.fld input,.fld textarea{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
 .bot-note{text-align:center;font-size:11.5px;color:#7d776f;padding:0 12px 10px}
 @media (max-width:560px){
   .bot-fab{left:14px;bottom:14px;padding:6px 14px 6px 6px;font-size:14px}.bot-fab .av{width:40px;height:40px}
@@ -925,9 +929,9 @@ button.pk{cursor:pointer}button.pk:hover{transform:translateY(-10px) rotate(-1.5
 }
 @media (prefers-reduced-motion:reduce){.bot,.bot-fab,.bm,.bacts{transition:none;animation:none}.bot-fab .av::after{animation:none}}
 </style>
-<button class="bot-fab" id="botFab" type="button" aria-controls="bot" aria-expanded="false"><span class="mas" aria-hidden="true"><img src="img/bot-wave.webp" alt=""></span>اسأل مساعد سَمَر</button>
+<button class="bot-fab" id="botFab" type="button" aria-controls="bot" aria-expanded="false"><span class="av" aria-hidden="true">س</span>اسأل مساعد سَمَر</button>
 <section class="bot" id="bot" role="dialog" aria-label="مساعد سَمَر" aria-hidden="true">
-  <div class="bot-h"><span class="hav" aria-hidden="true"><img id="botHead" src="img/bot-talk.webp" alt=""></span><div><b>مساعد سَمَر</b><small><i></i>يجيب عن الألعاب والطلب والتوصيل</small></div><button class="x" id="botX" type="button" aria-label="إغلاق">✕</button></div>
+  <div class="bot-h"><span class="av" aria-hidden="true">س</span><div><b>مساعد سَمَر</b><small><i></i>يجيب عن الألعاب والطلب والتوصيل</small></div><button class="x" id="botX" type="button" aria-label="إغلاق">✕</button></div>
   <div class="bot-b" id="botB" aria-live="polite"></div>
   <form class="bot-f" id="botF"><textarea id="botIn" rows="1" maxlength="500" placeholder="اكتب سؤالك…" aria-label="سؤالك"></textarea><button type="submit" id="botGo" aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></form>
   <div class="bot-note">مساعد آلي، قد يخطئ أحياناً. للتأكيد راسلنا على واتساب.</div>
@@ -1283,8 +1287,6 @@ ps("pgocod").onclick = () => sendOrder(ps("pgocod"), ps("perr2"));
     return [`افتح ال${it === "تيشيرت" ? "تيشيرت" : "هودي"} بمقاس ${sz}`, () => shop(MI[key], sz)]; }
   const esc = t => t.replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const fmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").split("\n").map(l => /^\s*[-•]\s+/.test(l) ? `<span class="li">${l.replace(/^\s*[-•]\s+/, "")}</span>` : l).join("\n").replace(/\n{3,}/g, "\n\n").trim();
-  const head = document.getElementById("botHead");
-  ["wave","think","talk","yay","sorry"].forEach(n => { const i = new Image(); i.src = "img/bot-" + n + ".webp"; });
   function bubble(role, text, anim = true, pose0 = null){
     const keys = [...text.matchAll(/\[\[زر:([^\]]+)\]\]/g)].map(m => m[1].trim()).filter(k => ACT[k]);
     const prods = [...text.matchAll(/\[\[منتج:([^\]]+)\]\]/g)].map(m => PROD(m[1].trim())).filter(Boolean).slice(0, 2);
@@ -1297,9 +1299,7 @@ ps("pgocod").onclick = () => sendOrder(ps("pgocod"), ps("perr2"));
       // وضعية الشخصية حسب الرد: ترحيب، فرح عند زر الطلب، اعتذار عند الخطأ، وكلام في الباقي
       const pose = pose0 || (prods.length || sizes.length || keys.some(k => k.startsWith("احجز") || k === "المتجر") ? "yay" : keys.includes("واتساب") && /تعذّر|حدّ|أعتذر|لا أستطيع|آسف/.test(clean) ? "sorry" : /أعتذر|آسف|لا أستطيع/.test(clean) ? "sorry" : "talk");
       body.querySelectorAll(".brow.last").forEach(r => r.classList.remove("last"));
-      const row = document.createElement("div"); row.className = "brow last";
-      const im = document.createElement("img"); im.className = "ma"; im.alt = ""; im.src = "img/bot-" + pose + ".webp"; if (!anim) im.style.animation = "none";
-      row.append(im, d); body.appendChild(row); head.src = "img/bot-" + pose + ".webp";
+      body.appendChild(d);
     }
     if (prods.length){ const g = document.createElement("div"); g.className = "bcards"; if (!anim) g.style.animation = "none";
       prods.forEach(p => { const c = document.createElement("div"); c.className = "bcard";
@@ -1312,7 +1312,7 @@ ps("pgocod").onclick = () => sendOrder(ps("pgocod"), ps("perr2"));
     body.scrollTop = body.scrollHeight;
   }
   function welcome(){
-    bubble("assistant", "أهلاً بك في سَمَر 👋\nأنا كرت سَمَر، مساعد الموقع. اسألني عن لعبتَي **صعاليك** و**خمّن السورة**، أو ملابس صعاليك، أو الأسعار والدفع والتوصيل.", true, "wave");
+    bubble("assistant", "أهلاً بك في سَمَر 👋\nأنا مساعد الموقع. اسألني عن لعبتَي **صعاليك** و**خمّن السورة**، أو ملابس صعاليك، أو الأسعار والدفع والتوصيل.", true, "wave");
     const s = document.createElement("div"); s.className = "bsug";
     ["ما هي لعبة صعاليك؟", "كم الأسعار؟", "كيف أدفع؟", "أي مقاس هودي يناسبني؟"].forEach(q => { const b = document.createElement("button"); b.type = "button"; b.textContent = q; b.onclick = () => { s.remove(); send(q); }; s.appendChild(b); });
     body.appendChild(s);
@@ -1326,7 +1326,7 @@ ps("pgocod").onclick = () => sendOrder(ps("pgocod"), ps("perr2"));
     q = q.trim(); if (!q || busy) return;
     const sug = body.querySelector(".bsug"); if (sug) sug.remove();
     busy = true; go.disabled = true; bubble("user", q); hist.push({role: "user", content: q}); save();
-    const t = document.createElement("div"); t.className = "btyp"; t.innerHTML = '<img src="img/bot-think.webp" alt=""><span>يفكّر<i></i><i></i><i></i></span>'; body.appendChild(t); body.scrollTop = body.scrollHeight; head.src = "img/bot-think.webp";
+    const t = document.createElement("div"); t.className = "btyp"; t.innerHTML = "<i></i><i></i><i></i>"; body.appendChild(t); body.scrollTop = body.scrollHeight;
     let reply;
     try {
       const r = await fetch(SUPABASE_URL + "/functions/v1/chat", {method: "POST", headers: {"apikey": SUPABASE_KEY, "Content-Type": "application/json"}, body: JSON.stringify({session, messages: hist.slice(-12)})});
