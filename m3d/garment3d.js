@@ -13,8 +13,8 @@ const GARMENTS = {
   tee:  {model: 'tee.glb',    back: {top: 0.36,  width: 0.32}, logo: {y: 0.30,  z: -0.17,  width: 0.085}, fabric: {repeat: 16, bump: 0.18, sheen: 0.45},
          views: {detail: {pos: [-0.62, 0.16, 0.06], target: [-0.16, 0.12, 0.0]}, macro: {pos: [-0.42, 0.2, 0.03], target: [-0.18, 0.18, 0.0]}}},
 };
-const ASPECT = {shsaal: 1.499, shsal: 1.6392};
-const FABRIC = {black: '#0a0a0a', white: '#f2eee6'};
+const ASPECT = {shsaal: 1.4321, shsal: 1.571};
+const FABRIC = {black: '#121212', white: '#f2eee6'};
 const VIEWS = {
   front: {pos: [2.15, 0.10, 0.0], target: [0, -0.02, 0]},
   side:  {pos: [1.25, 0.15, 1.75], target: [0, -0.02, 0]},
@@ -23,6 +23,28 @@ const VIEWS = {
   logo:  {pos: [0.55, 0.13, -0.17], target: [0.2, 0.115, -0.165]},
   macro: {pos: [-0.42, -0.02, 0.03], target: [-0.18, -0.04, 0.0]},
 };
+
+
+// تقسيم كل مثلث إلى أربعة (مرتين) حتى يكفي عدد النقاط لرفع التطريز فعلياً عن القماش
+function subdivide(geo, levels) {
+  let g = geo.index ? geo.toNonIndexed() : geo;
+  for (let l = 0; l < levels; l++) {
+    const names = Object.keys(g.attributes), src = {}, dst = {};
+    for (const n of names) { src[n] = g.attributes[n]; dst[n] = new Float32Array(src[n].count * 4 * src[n].itemSize); }
+    const tri = src.position.count / 3;
+    for (let t = 0; t < tri; t++) for (const n of names) {
+      const a = src[n], s = a.itemSize, A = [], B = [], C = [];
+      for (let c = 0; c < s; c++) { A.push(a.getComponent(t*3, c)); B.push(a.getComponent(t*3+1, c)); C.push(a.getComponent(t*3+2, c)); }
+      const mid = (p, q) => p.map((v, i) => (v + q[i]) / 2), ab = mid(A, B), bc = mid(B, C), ca = mid(C, A);
+      const out = [A, ab, ca, ab, B, bc, ca, bc, C, ab, bc, ca], arr = dst[n];
+      out.forEach((v, k) => { for (let c = 0; c < s; c++) arr[(t*12 + k)*s + c] = v[c]; });
+    }
+    const ng = new THREE.BufferGeometry();
+    for (const n of names) ng.setAttribute(n, new THREE.BufferAttribute(dst[n], src[n].itemSize));
+    g = ng;
+  }
+  return g;
+}
 
 export async function createHoodieViewer(el, opts = {}) {
   const base = opts.base || '';
@@ -42,11 +64,11 @@ export async function createHoodieViewer(el, opts = {}) {
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.55;
-  const key = new THREE.DirectionalLight(0xfff3e6, 2.6); key.position.set(1.6, 2.4, 1.4);
+  scene.environmentIntensity = 0.8;
+  const key = new THREE.DirectionalLight(0xfff3e6, 3.0); key.position.set(1.6, 2.4, 1.4);
   key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.bias = -0.0004;
   Object.assign(key.shadow.camera, {left: -0.8, right: 0.8, top: 0.8, bottom: -0.8, near: 0.5, far: 6});
-  const rim = new THREE.DirectionalLight(0xdfe8ff, 1.4); rim.position.set(-2.0, 1.2, -1.6);
+  const rim = new THREE.DirectionalLight(0xdfe8ff, 2.2); rim.position.set(-2.0, 1.2, -1.6);
   const fill = new THREE.DirectionalLight(0xffffff, 0.5); fill.position.set(-1, 0.4, 2.2);
   scene.add(key, rim, fill);
 
@@ -116,25 +138,25 @@ export async function createHoodieViewer(el, opts = {}) {
   async function texSet(ch, col) {
     const k = ch + col + sfx; if (texCache[k]) return texCache[k];
     const tone = col === 'black' ? 'light' : 'dark';
-    const [map, nrm] = await Promise.all([loadTex(`tex/emb-${ch}-${tone}${sfx}.webp`, true), loadTex(`tex/emb-${ch}-n${sfx}.webp`, false)]);
-    return (texCache[k] = {map, nrm});
+    const [map, nrm, hgt] = await Promise.all([loadTex(`tex/emb-${ch}-${tone}${sfx}.webp`, true), loadTex(`tex/emb-${ch}-n${sfx}.webp`, false), loadTex(`tex/emb-${ch}-h${sfx}.webp`, false)]);
+    return (texCache[k] = {map, nrm, hgt});
   }
-  function threadMaterial(map, nrm, col) {
+  function threadMaterial(map, nrm, col, hgt) {
     return new THREE.MeshPhysicalMaterial({
-      map, normalMap: nrm, normalScale: new THREE.Vector2(col === 'black' ? 2.1 : 1.6, col === 'black' ? 2.1 : 1.6), transparent: true, alphaTest: 0.35, depthWrite: false,
+      map, normalMap: nrm, displacementMap: hgt || null, displacementScale: hgt ? 0.0026 : 0, displacementBias: hgt ? 0.0004 : 0, normalScale: new THREE.Vector2(col === 'black' ? 2.1 : 1.6, col === 'black' ? 2.1 : 1.6), transparent: true, alphaTest: 0.35, depthWrite: false,
       roughness: col === 'black' ? 0.5 : 0.42, metalness: 0, sheen: 0.6, sheenRoughness: 0.35, sheenColor: new THREE.Color('#ffffff'),
       polygonOffset: true, polygonOffsetFactor: -6, side: THREE.FrontSide,
     });
   }
   async function placeDesign() {
-    const {map, nrm} = await texSet(design, color);
+    const {map, nrm, hgt} = await texSet(design, color);
     const w = BACK.width, h = w * ASPECT[design];
     const cy = BACK.top - h / 2;
     const p = surface(new THREE.Vector3(-1.5, cy, 0), new THREE.Vector3(1, 0, 0));
     const pos = new THREE.Vector3(p.x + 0.04, cy, 0);
-    const size = new THREE.Vector3(w, h, 0.22); const geo = new DecalGeometry(patch(pos, new THREE.Vector3(w, h, 0)), pos, new THREE.Euler(0, -Math.PI / 2, 0), size);
+    const size = new THREE.Vector3(w, h, 0.22); const geo = subdivide(new DecalGeometry(patch(pos, new THREE.Vector3(w, h, 0)), pos, new THREE.Euler(0, -Math.PI / 2, 0), size), 2);
     if (decals.back) { scene.remove(decals.back); decals.back.geometry.dispose(); decals.back.material.dispose(); }
-    decals.back = new THREE.Mesh(geo, threadMaterial(map, nrm, color)); decals.back.receiveShadow = true; scene.add(decals.back);
+    decals.back = new THREE.Mesh(geo, threadMaterial(map, nrm, color, hgt)); decals.back.receiveShadow = true; decals.back.castShadow = true; scene.add(decals.back);
   }
   async function placeLogo() {
     const tone = color === 'black' ? 'light' : 'dark';
@@ -186,7 +208,7 @@ const warmed = new Set();
 export function preload(base, list) {
   for (const [item, design, color] of list) {
     const tone = color === 'black' ? 'light' : 'dark';
-    const urls = [GARMENTS[item].model, 'tex/fleece-n.webp', `tex/emb-${design}-${tone}-m.webp`, `tex/emb-${design}-n-m.webp`, `tex/logo-${tone}.webp`, 'tex/logo-n.webp'];
+    const urls = [GARMENTS[item].model, 'tex/fleece-n.webp', `tex/emb-${design}-${tone}-m.webp`, `tex/emb-${design}-n-m.webp`, `tex/emb-${design}-h-m.webp`, `tex/logo-${tone}.webp`, 'tex/logo-n.webp'];
     for (const u of urls) if (!warmed.has(u)) { warmed.add(u); fetch(base + u).catch(() => {}); }
   }
 }
