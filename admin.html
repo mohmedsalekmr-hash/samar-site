@@ -154,7 +154,7 @@ async function renderChats(){
   const by = new Map(); chats.slice().reverse().forEach(m => { if (!by.has(m.session_id)) by.set(m.session_id, []); by.get(m.session_id).push(m); });
   const groups = [...by.values()].sort((a, b) => new Date(b[b.length - 1].created_at) - new Date(a[a.length - 1].created_at));
   const tok = chats.reduce((s, m) => s + (m.tokens_in || 0) * 0.0000001 + (m.tokens_out || 0) * 0.0000005, 0);
-  $("list").innerHTML = `<div class="empty" style="padding:6px 0">${groups.length} محادثة · ${chats.filter(m => m.role === "user").length} سؤال · التكلفة التقريبية ${tok.toFixed(3)} دولار</div>` + (groups.length ? groups.map(g => `<div class="chat"><div class="h"><span>زائر ${esc(g[0].session_id.slice(-5))}</span><span>${when(g[g.length - 1].created_at)}</span></div>${g.map(m => `<div class="m ${m.role}">${esc(m.content.replace(/\[\[زر:[^\]]+\]\]/g, "").trim())}</div>`).join("")}</div>`).join("") : `<div class="empty">لا توجد محادثات بعد.</div>`);
+  $("list").innerHTML = `<div class="empty" style="padding:6px 0">${groups.length} محادثة · ${chats.filter(m => m.role === "user").length} سؤال · التكلفة التقريبية ${tok.toFixed(3)} دولار</div>` + (groups.length ? groups.map(g => `<div class="chat"><div class="h"><span>زائر ${esc(g[0].session_id.slice(-5))}</span><span>${when(g[g.length - 1].created_at)}</span></div>${g.map(m => `<div class="m ${m.role}">${esc(m.content.replace(/\[\[(زر|منتج|مقاس):[^\]]+\]\]/g, "").trim())}</div>`).join("")}</div>`).join("") : `<div class="empty">لا توجد محادثات بعد.</div>`);
 }
 function render(){
   if (filter === "chats"){ renderChats(); return; }

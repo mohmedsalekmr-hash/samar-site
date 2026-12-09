@@ -890,6 +890,34 @@ button.pk{cursor:pointer}button.pk:hover{transform:translateY(-10px) rotate(-1.5
 .bot-f textarea:focus{box-shadow:inset 0 0 0 1.5px var(--ivory)}
 .bot-f button{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;display:grid;place-items:center;transition:opacity .2s}
 .bot-f button:disabled{opacity:.4;cursor:default}
+
+/* الشخصية: كرت سَمَر */
+.bot-fab{padding:8px 18px 8px 10px}
+.bot-fab .mas{position:relative;width:46px;height:46px;flex:none}
+.bot-fab .mas img{position:absolute;left:50%;bottom:-6px;width:78px;height:78px;transform:translateX(-50%);transform-origin:50% 100%;filter:drop-shadow(0 0 1.5px #ffffff80) drop-shadow(0 8px 10px #000a);animation:masbob 3.2s ease-in-out infinite}
+.bot-fab .mas::before{content:"";position:absolute;inset:-2px;border-radius:50%;background:radial-gradient(circle,#d7261e55,#d7261e00 70%);animation:botring 2.4s ease-out infinite}
+.bot-fab:hover .mas img{animation:maswave .9s ease-in-out}
+@keyframes masbob{0%,100%{transform:translateX(-50%) translateY(0) rotate(-2deg)}50%{transform:translateX(-50%) translateY(-4px) rotate(2deg)}}
+@keyframes maswave{0%,100%{transform:translateX(-50%) rotate(0)}25%{transform:translateX(-50%) rotate(-8deg)}75%{transform:translateX(-50%) rotate(8deg)}}
+.bot-h .hav{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 70%,#3a1513,#160d0c);flex:none;overflow:hidden;position:relative;box-shadow:inset 0 0 0 1px #ffffff1a}
+.bot-h .hav img{position:absolute;left:50%;top:2px;width:70px;transform:translateX(-50%);transition:opacity .25s}
+.brow{display:flex;align-items:flex-end;gap:8px;align-self:flex-start;max-width:94%}
+.brow .bm{max-width:100%}
+.brow .ma{width:64px;height:64px;flex:none;object-fit:contain;filter:drop-shadow(0 0 1.5px #ffffff70) drop-shadow(0 0 14px #d7261e40);transform-origin:50% 100%;animation:mapop .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes mapop{from{opacity:0;transform:scale(.5) translateY(10px)}}
+.brow.last .ma{animation:mapop .5s cubic-bezier(.2,1.5,.4,1) both,masway 3s ease-in-out .5s infinite}
+@keyframes masway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-2px)}}
+.bacts{margin-inline-start:72px}
+.btyp{align-items:center;gap:10px;padding:8px 14px 8px 8px}
+.btyp img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 0 1.5px #ffffff70) drop-shadow(0 0 14px #d7261e40);animation:mathink 1.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes mathink{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-3px)}}
+.btyp span{display:flex;gap:5px;color:var(--dust);font-size:13px;align-items:center}
+@media (prefers-reduced-motion:reduce){.bot-fab .mas img,.brow .ma,.btyp img{animation:none}}
+.bcards{display:grid;gap:8px;margin-inline-start:72px;max-width:300px;animation:bmin .4s .1s both}
+.bcard{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:12px;background:#1a1818;border-radius:16px;padding:8px 10px 8px 8px;box-shadow:inset 0 0 0 1px #ffffff14}
+.bcard img{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#0d0c0c}
+.bcard b{display:block;font-size:14.5px;line-height:1.35}.bcard small{color:var(--dust);font-size:13px}
+.bcard button{border:0;cursor:pointer;border-radius:999px;padding:8px 14px;font:600 13.5px var(--body);background:var(--red);color:#fff;white-space:nowrap}
 .bot-note{text-align:center;font-size:11.5px;color:#7d776f;padding:0 12px 10px}
 @media (max-width:560px){
   .bot-fab{left:14px;bottom:14px;padding:6px 14px 6px 6px;font-size:14px}.bot-fab .av{width:40px;height:40px}
@@ -897,9 +925,9 @@ button.pk{cursor:pointer}button.pk:hover{transform:translateY(-10px) rotate(-1.5
 }
 @media (prefers-reduced-motion:reduce){.bot,.bot-fab,.bm,.bacts{transition:none;animation:none}.bot-fab .av::after{animation:none}}
 </style>
-<button class="bot-fab" id="botFab" type="button" aria-controls="bot" aria-expanded="false"><span class="av" aria-hidden="true">س</span>اسأل مساعد سَمَر</button>
+<button class="bot-fab" id="botFab" type="button" aria-controls="bot" aria-expanded="false"><span class="mas" aria-hidden="true"><img src="img/bot-wave.webp" alt=""></span>اسأل مساعد سَمَر</button>
 <section class="bot" id="bot" role="dialog" aria-label="مساعد سَمَر" aria-hidden="true">
-  <div class="bot-h"><span class="av" aria-hidden="true">س</span><div><b>مساعد سَمَر</b><small><i></i>يجيب عن الألعاب والطلب والتوصيل</small></div><button class="x" id="botX" type="button" aria-label="إغلاق">✕</button></div>
+  <div class="bot-h"><span class="hav" aria-hidden="true"><img id="botHead" src="img/bot-talk.webp" alt=""></span><div><b>مساعد سَمَر</b><small><i></i>يجيب عن الألعاب والطلب والتوصيل</small></div><button class="x" id="botX" type="button" aria-label="إغلاق">✕</button></div>
   <div class="bot-b" id="botB" aria-live="polite"></div>
   <form class="bot-f" id="botF"><textarea id="botIn" rows="1" maxlength="500" placeholder="اكتب سؤالك…" aria-label="سؤالك"></textarea><button type="submit" id="botGo" aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></form>
   <div class="bot-note">مساعد آلي، قد يخطئ أحياناً. للتأكيد راسلنا على واتساب.</div>
@@ -1240,20 +1268,51 @@ ps("pgocod").onclick = () => sendOrder(ps("pgocod"), ps("perr2"));
     "السورة": ["صفحة خمّن السورة", () => { location.hash = "#khammin"; }],
     "واتساب": ["راسلنا على واتساب", () => { open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("السلام عليكم، عندي سؤال عن ألعاب سَمَر"), "_blank", "noopener"); }, "wa"],
   };
+  // بطاقات المنتجات وأزرار المقاس
+  const shop = (i, size) => { const open = () => { openMerch(i); if (size) setTimeout(() => { const b = [...document.querySelectorAll(".msize button")].find(x => x.textContent.trim() === size); if (b) b.click(); }, 450); };
+    if (location.hash !== "#saalik"){ location.hash = "#saalik"; setTimeout(open, 900); } else open(); };
+  const MI = {"تيشيرت_شيخ_الصعاليك": 0, "هودي_شيخ_الصعاليك": 1, "تيشيرت_شيخ_الصالحين": 2, "هودي_شيخ_الصالحين": 3};
+  const PROD = k => {
+    if (k === "صعاليك") return {img: GAMES.saalik.img, name: "لعبة صعاليك", price: 400, label: "اطلب", go: ACT["احجز_صعاليك"][1]};
+    if (k === "السورة") return {img: GAMES.quran.img, name: "لعبة خمّن السورة", price: 500, label: "احجز", go: ACT["احجز_السورة"][1]};
+    if (k in MI){ const m = MERCH[MI[k]]; return {img: mimg(m, m.col, "b"), name: `${ITEM[m.item].name} ${m.char}`, price: m.price, label: "اطلب", go: () => shop(MI[k])}; }
+    return null; };
+  function sizeBtn(spec, now){ const [it, sz] = spec.split(":").map(x => x.trim()); if (!/^(S|M|L|XL|XXL)$/.test(sz || "")) return null;
+    const ctx = hist.slice(-6).map(m => m.content).join(" ") + " " + (now || ""), des = /الصالحين/.test(ctx) && !/الصعاليك/.test(ctx.slice(ctx.lastIndexOf("الصالحين"))) ? "شيخ_الصالحين" : "شيخ_الصعاليك";
+    const key = (it === "تيشيرت" ? "تيشيرت_" : "هودي_") + des; if (!(key in MI)) return null;
+    return [`افتح ال${it === "تيشيرت" ? "تيشيرت" : "هودي"} بمقاس ${sz}`, () => shop(MI[key], sz)]; }
   const esc = t => t.replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const fmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").split("\n").map(l => /^\s*[-•]\s+/.test(l) ? `<span class="li">${l.replace(/^\s*[-•]\s+/, "")}</span>` : l).join("\n").replace(/\n{3,}/g, "\n\n").trim();
-  function bubble(role, text, anim = true){
+  const head = document.getElementById("botHead");
+  ["wave","think","talk","yay","sorry"].forEach(n => { const i = new Image(); i.src = "img/bot-" + n + ".webp"; });
+  function bubble(role, text, anim = true, pose0 = null){
     const keys = [...text.matchAll(/\[\[زر:([^\]]+)\]\]/g)].map(m => m[1].trim()).filter(k => ACT[k]);
-    const clean = text.replace(/\[\[زر:[^\]]+\]\]/g, "").trim();
+    const prods = [...text.matchAll(/\[\[منتج:([^\]]+)\]\]/g)].map(m => PROD(m[1].trim())).filter(Boolean).slice(0, 2);
+    const sizes = [...text.matchAll(/\[\[مقاس:([^\]]+)\]\]/g)].map(m => sizeBtn(m[1], text)).filter(Boolean).slice(0, 1);
+    const clean = text.replace(/\[\[(زر|منتج|مقاس):[^\]]+\]\]/g, "").trim();
     const d = document.createElement("div"); d.className = "bm " + (role === "user" ? "u" : "a"); if (!anim) d.style.animation = "none";
-    d.innerHTML = role === "user" ? esc(clean) : fmt(clean); body.appendChild(d);
-    if (keys.length){ const a = document.createElement("div"); a.className = "bacts"; if (!anim) a.style.animation = "none";
-      [...new Set(keys)].slice(0, 2).forEach(k => { const [label, fn, cls] = ACT[k], b = document.createElement("button"); b.type = "button"; b.textContent = label; if (cls) b.className = cls;
+    d.innerHTML = role === "user" ? esc(clean) : fmt(clean);
+    if (role === "user") body.appendChild(d);
+    else {
+      // وضعية الشخصية حسب الرد: ترحيب، فرح عند زر الطلب، اعتذار عند الخطأ، وكلام في الباقي
+      const pose = pose0 || (prods.length || sizes.length || keys.some(k => k.startsWith("احجز") || k === "المتجر") ? "yay" : keys.includes("واتساب") && /تعذّر|حدّ|أعتذر|لا أستطيع|آسف/.test(clean) ? "sorry" : /أعتذر|آسف|لا أستطيع/.test(clean) ? "sorry" : "talk");
+      body.querySelectorAll(".brow.last").forEach(r => r.classList.remove("last"));
+      const row = document.createElement("div"); row.className = "brow last";
+      const im = document.createElement("img"); im.className = "ma"; im.alt = ""; im.src = "img/bot-" + pose + ".webp"; if (!anim) im.style.animation = "none";
+      row.append(im, d); body.appendChild(row); head.src = "img/bot-" + pose + ".webp";
+    }
+    if (prods.length){ const g = document.createElement("div"); g.className = "bcards"; if (!anim) g.style.animation = "none";
+      prods.forEach(p => { const c = document.createElement("div"); c.className = "bcard";
+        c.innerHTML = `<img src="${p.img}" alt=""><span><b>${esc(p.name)}</b><small>${p.price} أوقية</small></span><button type="button">${p.label}</button>`;
+        c.querySelector("button").onclick = () => { p.go(); if (innerWidth <= 560) toggle(false); }; g.appendChild(c); }); body.appendChild(g); }
+    const btns = [...new Set(keys)].map(k => ACT[k]).concat(sizes).slice(0, 2);
+    if (btns.length){ const a = document.createElement("div"); a.className = "bacts"; if (!anim) a.style.animation = "none";
+      btns.forEach(([label, fn, cls]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; if (cls) b.className = cls;
         b.onclick = () => { fn(); if (innerWidth <= 560) toggle(false); }; a.appendChild(b); }); body.appendChild(a); }
     body.scrollTop = body.scrollHeight;
   }
   function welcome(){
-    bubble("assistant", "أهلاً بك في سَمَر 👋\nأنا مساعد الموقع. اسألني عن لعبتَي **صعاليك** و**خمّن السورة**، أو ملابس صعاليك، أو الأسعار والدفع والتوصيل.", false);
+    bubble("assistant", "أهلاً بك في سَمَر 👋\nأنا كرت سَمَر، مساعد الموقع. اسألني عن لعبتَي **صعاليك** و**خمّن السورة**، أو ملابس صعاليك، أو الأسعار والدفع والتوصيل.", true, "wave");
     const s = document.createElement("div"); s.className = "bsug";
     ["ما هي لعبة صعاليك؟", "كم الأسعار؟", "كيف أدفع؟", "أي مقاس هودي يناسبني؟"].forEach(q => { const b = document.createElement("button"); b.type = "button"; b.textContent = q; b.onclick = () => { s.remove(); send(q); }; s.appendChild(b); });
     body.appendChild(s);
@@ -1267,7 +1326,7 @@ ps("pgocod").onclick = () => sendOrder(ps("pgocod"), ps("perr2"));
     q = q.trim(); if (!q || busy) return;
     const sug = body.querySelector(".bsug"); if (sug) sug.remove();
     busy = true; go.disabled = true; bubble("user", q); hist.push({role: "user", content: q}); save();
-    const t = document.createElement("div"); t.className = "btyp"; t.innerHTML = "<i></i><i></i><i></i>"; body.appendChild(t); body.scrollTop = body.scrollHeight;
+    const t = document.createElement("div"); t.className = "btyp"; t.innerHTML = '<img src="img/bot-think.webp" alt=""><span>يفكّر<i></i><i></i><i></i></span>'; body.appendChild(t); body.scrollTop = body.scrollHeight; head.src = "img/bot-think.webp";
     let reply;
     try {
       const r = await fetch(SUPABASE_URL + "/functions/v1/chat", {method: "POST", headers: {"apikey": SUPABASE_KEY, "Content-Type": "application/json"}, body: JSON.stringify({session, messages: hist.slice(-12)})});

@@ -44,6 +44,21 @@ const SYSTEM = `أنت «مساعد سَمَر»، مساعد موقع «سَم�
 [[زر:واتساب]] يفتح محادثة واتساب مع صاحب الموقع.
 استعمل زر الطلب حين يُبدي الزائر رغبة في الشراء أو يسأل كيف يطلب، وزر واتساب حين لا تعرف الجواب أو يريد إنساناً.
 
+# بطاقات المنتجات
+حين يسأل الزائر عن منتج محدد أو تقترحه عليه، أضف في آخر ردك بطاقة المنتج بهذه الصيغة الحرفية (بطاقة أو اثنتان كحد أقصى)، فتظهر له صورته وسعره وزر طلبه:
+[[منتج:صعاليك]]  [[منتج:السورة]]
+[[منتج:هودي_شيخ_الصعاليك]]  [[منتج:هودي_شيخ_الصالحين]]  [[منتج:تيشيرت_شيخ_الصعاليك]]  [[منتج:تيشيرت_شيخ_الصالحين]]
+إذا عرضت بطاقة منتج فلا تضف زر طلب لنفس المنتج.
+
+# مساعد المقاس
+إذا اقترحت مقاساً لقطعة ملابس، أضف في آخر ردك هذه الصيغة ليظهر زر يفتح المتجر على القطعة والمقاس مباشرة:
+[[مقاس:هودي:L]] أو [[مقاس:تيشيرت:M]] (المقاسات: S, M, L, XL, XXL).
+اسأل عن الطول والوزن إن لم يذكرهما، وقدّر بحذر.
+
+# متابعة الطلب
+إذا أراد الزائر معرفة حالة طلبه، اطلب منه رقم الطلب (مثل S-1234) ورقم الهاتف الذي طلب به معاً في رسالة واحدة.
+إذا وصلتك «معلومة من النظام» عن الطلب فأخبره بحالته بلطف وباختصار. إذا قالت إن الطلب غير موجود أو الرقم لا يطابق، فاطلب منه التأكد أو مراسلتنا على واتساب. لا تخترع أبداً حالة طلب.
+
 # عن سَمَر
 مشروع صغير من نواكشوط يصمّم ألعاب ورق عربية: الأسماء والحكايات واللباس من عندنا وليست ترجمة للعبة أجنبية. كل كرت رسمة خاصة به. القواعد تُشرح في دقيقة، وفي كل علبة ورقة مطوية تشرح اللعب.
 التواصل: الهاتف وواتساب 30 45 47 77.
@@ -60,7 +75,7 @@ const SYSTEM = `أنت «مساعد سَمَر»، مساعد موقع «سَم�
 - طرق الدفع: بنكيلي أو مصرفي أو السداد، بإرسال المبلغ إلى الرقم 30 45 47 77 من تطبيق المحفظة، ثم يكتب رقم العملية أو يرفع صورة الإيصال في الموقع. أو الدفع نقداً عند الاستلام داخل نواكشوط.
 - بعد الطلب يحصل على رقم طلب مثل S-1234، ونتحقق من الدفع ونتصل به على رقمه.
 - لا يمكنك أنت إتمام الطلب أو الدفع داخل المحادثة؛ أعطه زر الطلب.
-- لا يمكنك معرفة حالة طلب سابق؛ إن سأل عن طلبه فاطلب منه مراسلتنا على واتساب مع رقم الطلب.
+- لمتابعة طلب سابق: انظر قسم «متابعة الطلب».
 
 # التوصيل
 داخل العاصمة نواكشوط فقط حالياً. لا توصيل خارج نواكشوط الآن. نتصل بالزبون لنتفق على موعد التوصيل.
@@ -97,6 +112,23 @@ async function sha(s: string) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 32);
 }
+const STATUS_AR: Record<string, string> = { new: "استلمنا الطلب", called: "تواصلنا مع الزبون", delivered: "تم التسليم", cancelled: "الطلب ملغى" };
+const PAY_AR: Record<string, string> = { awaiting: "الدفع قيد التحقق", paid: "الدفع مؤكَّد", rejected: "لم نجد الدفع", cod: "الدفع عند الاستلام", none: "حجز بدون دفع" };
+const ITEM_AR: Record<string, string> = { tee: "تيشيرت", hoodie: "هودي" };
+const DES_AR: Record<string, string> = { shsaal: "شيخ الصعاليك", shsal: "شيخ الصالحين" };
+async function orderNote(msgs: { role: string; content: string }[]) {
+  // يبحث في آخر رسائل الزائر عن رقم طلب ورقم هاتف، ولا يكشف الحالة إلا إذا تطابق الاثنان
+  const userText = msgs.filter((m) => m.role === "user").slice(-3).map((m) => m.content).join(" ");
+  const code = userText.match(/S\s*-?\s*(\d{4})/i);
+  if (!code) return null;
+  const oc = "S-" + code[1];
+  const phones = (userText.replace(/[\s.-]/g, "").match(/[234]\d{7}/g) ?? []);
+  if (!phones.length) return `معلومة من النظام: الزائر ذكر الطلب ${oc} دون رقم الهاتف؛ اطلب منه رقم الهاتف الذي طلب به للتحقق.`;
+  const { data } = await db.from("reservations").select("order_code, phone, status, pay_status, kind, game, item, design, size, color, amount, created_at").eq("order_code", oc).maybeSingle();
+  if (!data || !phones.includes(String(data.phone))) return `معلومة من النظام: لا يوجد طلب ${oc} بهذا الرقم. لا تكشف أي تفاصيل.`;
+  const what = data.kind === "merch" ? `${ITEM_AR[data.item] ?? data.item} ${DES_AR[data.design] ?? ""} مقاس ${data.size}` : (data.game === "quran" ? "لعبة خمّن السورة" : "لعبة صعاليك");
+  return `معلومة من النظام (موثوقة): الطلب ${oc}: ${what}، ${data.amount} أوقية. الحالة: ${STATUS_AR[data.status] ?? data.status}. الدفع: ${PAY_AR[data.pay_status] ?? data.pay_status}. تاريخ الطلب: ${String(data.created_at).slice(0, 10)}.`;
+}
 const since = () => new Date(Date.now() - 86400000).toISOString();
 
 Deno.serve(async (req) => {
@@ -128,6 +160,8 @@ Deno.serve(async (req) => {
   if ((s1.count ?? 0) >= LIMIT_SESSION || (s2.count ?? 0) >= LIMIT_IP_DAY || (s3.count ?? 0) >= LIMIT_ALL_DAY)
     return json({ error: "limit" }, 429);
 
+  const note = await orderNote(msgs).catch(() => null);
+  const sendMsgs = note ? [...msgs.slice(0, -1), { role: "user", content: last.content + "\n\n[" + note + "]" }] : msgs;
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
@@ -135,7 +169,7 @@ Deno.serve(async (req) => {
       model: "claude-haiku-5-5",
       max_tokens: 900,
       system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
-      messages: msgs,
+      messages: sendMsgs,
     }),
   });
   const j = await r.json().catch(() => ({}));
