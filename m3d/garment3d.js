@@ -92,6 +92,7 @@ export async function createHoodieViewer(el, opts = {}) {
   controls.minPolarAngle = 0.35; controls.maxPolarAngle = 2.35;
   controls.autoRotate = !opts.capture; controls.autoRotateSpeed = opts.spin || 0.9;
   controls.enabled = opts.interactive !== false;   // في الصفحة الرئيسية: يدور وحده فقط ولا يأخذ اللمس
+  if (opts.interactive === false) { renderer.domElement.style.pointerEvents = 'none'; renderer.domElement.style.touchAction = 'auto'; }
   controls.addEventListener('start', () => { controls.autoRotate = false; tween = null; });
 
   // الأرضية: ظل ناعم فقط
@@ -185,7 +186,7 @@ export async function createHoodieViewer(el, opts = {}) {
   // حركة الكاميرا بين الزوايا
   let tween = null;
   function view(name, instant) {
-    const v = (G.views && G.views[name]) || VIEWS[name]; if (!v) return; controls.autoRotate = false;
+    const v = (G.views && G.views[name]) || VIEWS[name]; if (!v) return; if (!instant) controls.autoRotate = false;   // الضبط الأولي لا يوقف الدوران
     const from = {p: camera.position.clone(), t: controls.target.clone()}, to = {p: new THREE.Vector3(...v.pos), t: new THREE.Vector3(...v.target)};
     if (instant) { camera.position.copy(to.p); controls.target.copy(to.t); controls.update(); return; }
     tween = {from, to, t0: performance.now(), dur: 1100};
