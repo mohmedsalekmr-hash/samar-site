@@ -919,6 +919,11 @@ button.pk{cursor:pointer}button.pk:hover{transform:translateY(-10px) rotate(-1.5
 .bcard img{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#0d0c0c}
 .bcard b{display:block;font-size:14.5px;line-height:1.35}.bcard small{color:var(--dust);font-size:13px}
 .bcard button{border:0;cursor:pointer;border-radius:999px;padding:8px 14px;font:600 13.5px var(--body);background:var(--red);color:#fff;white-space:nowrap}
+/* الهاتف: السعر في سطر، والزرّان جنباً إلى جنب بنفس العرض */
+@media(max-width:560px){.cta:has(> .price){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
+.cta:has(> .price) > .price{grid-column:1/-1;margin-bottom:4px}
+.cta:has(> .price) > .btn{width:100%;justify-content:center;text-align:center;padding-inline:12px;white-space:nowrap}
+#v-khammin.locked .cta:has(> .price) > .btn-red{grid-column:1/-1}}
 /* حماية من أي تمرير أفقي على الهاتف */
 html,body{overflow-x:hidden;max-width:100%}@supports (overflow:clip){html,body{overflow-x:clip}}
 .pick2 label span,.pick2 small{overflow-wrap:anywhere}
