@@ -45,6 +45,7 @@ button{font-family:inherit;color:inherit}
 @keyframes curtain{0%{transform:translateY(101%)}42%,58%{transform:translateY(0)}100%{transform:translateY(-101%)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 
@@ -437,6 +438,16 @@ dialog p{color:var(--dust);margin-bottom:22px}
 .mflip.live{transition:transform .18s ease-out}
 .mflip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 40px 70px -35px #000,0 0 0 1px #ffffff12;transition:opacity .35s,filter .35s}
 .mflip img.mb{transform:rotateY(180deg)}
+.m3d{width:min(100%,460px);aspect-ratio:928/1152;position:relative;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 36%,#2c2c2c,#0a0a0a 75%);box-shadow:0 40px 70px -35px #000,0 0 0 1px #ffffff12;touch-action:none;cursor:grab}
+.m3d[hidden]{display:none}.m3d:active{cursor:grabbing}
+.m3d canvas{display:block;width:100%!important;height:100%!important}
+.m3d-load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;color:var(--dust);font-size:14px;transition:opacity .5s}
+.m3d-load.off{opacity:0;pointer-events:none}
+.m3d-load i{width:34px;height:34px;border-radius:50%;border:2px solid #ffffff22;border-top-color:var(--red);animation:spin3 .9s linear infinite}
+@keyframes spin3{to{transform:rotate(360deg)}}
+.m3d-tip{font-size:12.5px;color:var(--dust);text-align:center;margin:0}
+.mflip[hidden]{display:none}
+
 .mflip.swap img{opacity:.25;filter:blur(6px)}
 .mside,.mcol,.msize{display:flex;gap:8px;flex-wrap:wrap}
 .mside button,.mcol button,.msize button{font:500 14px var(--body);color:var(--ivory);background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;transition:box-shadow .2s,background .2s}
@@ -467,6 +478,7 @@ dialog p{color:var(--dust);margin-bottom:22px}
  .mzbox{grid-template-columns:1fr;width:100vw;max-height:94dvh;border-radius:26px 26px 0 0;overflow:auto;align-items:start;padding:14px 16px 24px}
  .minfo{max-height:none;overflow:visible}
  .mflip{width:min(76vw,360px)}
+ .m3d{width:min(88vw,400px)}
  .mform2{grid-template-columns:1fr}
 }
 </style>
@@ -763,7 +775,9 @@ button.pk{cursor:pointer}button.pk:hover{transform:translateY(-10px) rotate(-1.5
     <button class="zx" id="mzx" type="button">إغلاق ✕</button>
     <div class="mstage">
       <button class="mflip" id="mflip" type="button" aria-label="اقلب القطعة لترى الجهة الأخرى"><img class="mf" id="mfi" alt=""><img class="mb" id="mbi" alt=""></button>
-      <div class="mside" role="group" aria-label="الجهة"><button type="button" data-side="f" class="on">الأمام</button><button type="button" data-side="b">الظهر</button></div>
+      <div class="m3d" id="m3d" hidden aria-label="الهودي ثلاثي الأبعاد: اسحب لتديره، وقرّب لترى التطريز"><div class="m3d-load" id="m3dload"><i></i><span>يجهّز القطعة ثلاثية الأبعاد…</span></div></div>
+      <div class="mside" id="mside" role="group" aria-label="زاوية العرض"></div>
+      <p class="m3d-tip" id="m3dtip" hidden>اسحب لتدير القطعة · قرّب بإصبعين أو بعجلة الفأرة حتى ترى الخيط</p>
     </div>
     <div class="minfo">
       <span class="eyebrow" id="mkind"></span>
@@ -942,10 +956,30 @@ const mz = document.getElementById("mz"), mflip = document.getElementById("mflip
 const mform = document.getElementById("mform"), mdone = document.getElementById("mdone"), merr = document.getElementById("merr"), mguide = document.getElementById("mguide");
 let cur = null, mcol = "black", mside = 0, msz = null, mFrom = null;
 
+const msideEl = document.getElementById("mside"), m3d = document.getElementById("m3d"), m3dload = document.getElementById("m3dload"), m3dtip = document.getElementById("m3dtip");
+let viewer = null, vToken = 0;
+const SIDES2D = [["f","الأمام"],["b","الظهر"]], SIDES3D = [["front","الأمام"],["side","الجانب"],["back","الظهر"],["detail","قرّب على التطريز"]];
+function buildSides(three){
+  msideEl.innerHTML = (three ? SIDES3D : SIDES2D).map(([k,t]) => `<button type="button" data-side="${k}">${t}</button>`).join("");
+  msideEl.querySelectorAll("button").forEach(b => b.onclick = () => {
+    if (three){ msideEl.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); if (viewer) viewer.view(b.dataset.side); }
+    else setSide(b.dataset.side === "b" ? 1 : 0);
+  });
+}
 function setSide(b){ mside = b; mflip.style.setProperty("--turn", b ? "180deg" : "0deg");
-  mz.querySelectorAll(".mside button").forEach(x => x.classList.toggle("on", (x.dataset.side === "b") === !!b)); }
+  msideEl.querySelectorAll("button").forEach(x => x.classList.toggle("on", (x.dataset.side === "b") === !!b)); }
+function dropViewer(){ vToken++; if (viewer){ try { viewer.dispose(); } catch(e){} viewer = null; } }
+function show2D(){ dropViewer(); m3d.hidden = true; m3dtip.hidden = true; mflip.hidden = false; buildSides(false); }
+function show3D(){
+  dropViewer(); const tok = vToken; mflip.hidden = true; m3d.hidden = false; m3dtip.hidden = false; m3dload.classList.remove("off");
+  buildSides(true); msideEl.querySelector('[data-side="back"]').classList.add("on");
+  import("./m3d/hoodie3d.js").then(mod => mod.createHoodieViewer(m3d, {base: "m3d/", design: cur.design, color: mcol}))
+    .then(v => { if (tok !== vToken){ v.dispose(); return; } viewer = v; v.view("back", true); m3dload.classList.add("off"); })
+    .catch(err => { console.warn("3D غير متاح، نعرض الصور", err); if (tok === vToken){ show2D(); setSide(1); } });
+}
 function setColor(col, animate){
   mcol = col; mz.querySelectorAll(".mcol button").forEach(x => x.classList.toggle("on", x.dataset.col === col));
+  if (viewer && animate) viewer.setColor(col);
   const f = mimg(cur, col, "f"), b = mimg(cur, col, "b");
   mfi.alt = `${ITEM[cur.item].name} ${cur.char} ${COLOR_AR[col]} من الأمام`; mbi.alt = `من الظهر`;
   if (!animate){ mfi.src = f; mbi.src = b; return; }
@@ -965,8 +999,10 @@ function openMerch(i, fromEl){
     <p>القياسات تقريبية والقطعة ممدودة على سطح مستوٍ. القصّة واسعة عن قصد، فإن أردتها أقرب إلى الجسم اختر مقاساً أصغر.</p>`;
   mguide.hidden = true; document.getElementById("mgt").setAttribute("aria-expanded", "false");
   mform.hidden = false; mdone.hidden = true; merr.textContent = ""; setSize(null);
-  setColor(cur.col, false); setSide(1);
+  setColor(cur.col, false);
   mz.hidden = false; document.documentElement.style.overflow = "hidden";
+  if (cur.item === "hood"){ show3D(); requestAnimationFrame(() => mz.classList.add("on")); document.getElementById("mzx").focus({preventScroll: true}); return; }
+  show2D(); setSide(1);
   // الحركة: القطعة تطير من بطاقتها إلى مكانها
   const src = fromEl.querySelector(".mimg"); mflip.style.transition = "none";
   ["--fx","--fy"].forEach(p => mflip.style.setProperty(p, "0px")); mflip.style.setProperty("--fs", 1);
@@ -978,11 +1014,10 @@ function openMerch(i, fromEl){
 }
 function closeMerch(){
   if (mz.hidden) return; mz.classList.remove("on"); mflip.classList.remove("live"); mflip.style.removeProperty("--rx"); mflip.style.removeProperty("--ry");
-  setTimeout(() => { mz.hidden = true; document.documentElement.style.overflow = ""; if (mFrom) mFrom.focus({preventScroll: true}); }, calm ? 0 : 400);
+  setTimeout(() => { mz.hidden = true; dropViewer(); document.documentElement.style.overflow = ""; if (mFrom) mFrom.focus({preventScroll: true}); }, calm ? 0 : 400);
 }
 mgrid.addEventListener("click", e => { const c = e.target.closest(".mc"); if (c) openMerch(+c.dataset.i, c); });
 mflip.onclick = () => setSide(mside ? 0 : 1);
-mz.querySelectorAll(".mside button").forEach(b => b.onclick = () => setSide(b.dataset.side === "b" ? 1 : 0));
 mz.querySelectorAll(".mcol button").forEach(b => b.onclick = () => { if (b.dataset.col !== mcol) setColor(b.dataset.col, true); });
 mz.querySelectorAll(".msize button").forEach(b => b.onclick = () => setSize(b.textContent));
 document.getElementById("mgt").onclick = e => { mguide.hidden = !mguide.hidden; e.currentTarget.setAttribute("aria-expanded", String(!mguide.hidden)); };
@@ -1010,9 +1045,9 @@ mform.addEventListener("submit", async e => { e.preventDefault();
   document.getElementById("mdh").textContent = saved ? "وصلنا طلبك." : "بقيت خطوة واحدة.";
   document.getElementById("mdp").textContent = saved ? `${what}. سنتصل بك على رقمك لتأكيد الطلب والتوصيل داخل نواكشوط.` : "تعذّر حفظ الطلب بسبب الاتصال. أرسله إلينا على واتساب: الرسالة مكتوبة، وما عليك إلا الضغط على «إرسال».";
   const wa = document.getElementById("mwa"); wa.href = "https://wa.me/" + WHATSAPP + (saved ? "" : "?text=" + encodeURIComponent(msg)); wa.textContent = saved ? "راسلنا على واتساب" : "أرسل الطلب عبر واتساب";
-  mform.hidden = true; mdone.hidden = false; mdone.focus({preventScroll: true}); setSide(1);
+  mform.hidden = true; mdone.hidden = false; mdone.focus({preventScroll: true}); if (viewer) viewer.view("back"); else setSide(1);
 });
-document.getElementById("mnew").onclick = () => { mform.reset(); mform.hidden = false; mdone.hidden = true; setSize(null); setSide(1); };
+document.getElementById("mnew").onclick = () => { mform.reset(); mform.hidden = false; mdone.hidden = true; setSize(null); if (!viewer) setSide(1); };
 
 /* ===== التكبير: مشترك بين كل الكروت ===== */
 const zoom = document.getElementById("zoom"), zcard = document.getElementById("zcard"), zf = document.getElementById("zf"), zb = zcard.querySelector(".b");
