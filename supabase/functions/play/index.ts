@@ -30,10 +30,14 @@ type P = { id: string; name: string; seat: number; is_host: boolean; alive: bool
 type Room = { id: string; code: string; version: number; phase: string; pub: any; priv: any };
 
 async function loadRoom(id: string) {
-  const { data: room } = await db.from("play_rooms").select("*").eq("id", id).single();
-  const { data: players } = await db.from("play_players").select("id,name,seat,is_host,alive,role,last_role,ready,night,vote,log").eq("room_id", id).order("seat");
+  const [{ data: room }, { data: players }] = await Promise.all([
+    db.from("play_rooms").select("*").eq("id", id).single(),
+    db.from("play_players").select("id,name,seat,is_host,alive,role,last_role,ready,night,vote,log").eq("room_id", id).order("seat"),
+  ]);
   return { room: room as Room, players: (players ?? []) as P[] };
 }
+// عمل في الخلفية لا ينتظره اللاعب
+const later = (p: PromiseLike<unknown>) => { const q = Promise.resolve(p); try { (globalThis as any).EdgeRuntime?.waitUntil(q); } catch { /* */ } };
 // يحفظ الغرفة فقط إذا لم يغيّرها أحد في نفس اللحظة
 async function saveRoom(room: Room, patch: Partial<Room>) {
   const { data } = await db.from("play_rooms").update({ ...patch, version: room.version + 1, updated_at: new Date().toISOString() })
@@ -202,7 +206,7 @@ Deno.serve(async (req) => {
   if (!/^[0-9a-f]{48}$/.test(token)) return json({ error: "token" }, 401);
   const { data: meRow } = await db.from("play_players").select("id,room_id").eq("token_hash", await sha(token)).maybeSingle();
   if (!meRow) return json({ error: "token" }, 401);
-  await db.from("play_players").update({ seen_at: new Date().toISOString() }).eq("id", meRow.id);
+  later(db.from("play_players").update({ seen_at: new Date().toISOString() }).eq("id", meRow.id));
 
   let firstPhase = "";
   for (let attempt = 0; attempt < 4; attempt++) {
