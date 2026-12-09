@@ -90,7 +90,8 @@ export async function createHoodieViewer(el, opts = {}) {
   controls.target.set(...VIEWS.back.target); controls.enableDamping = true; controls.dampingFactor = 0.08;
   controls.minDistance = 0.22; controls.maxDistance = 3.2; controls.zoomToCursor = true; controls.enablePan = true;
   controls.minPolarAngle = 0.35; controls.maxPolarAngle = 2.35;
-  controls.autoRotate = !opts.capture; controls.autoRotateSpeed = 0.9;
+  controls.autoRotate = !opts.capture; controls.autoRotateSpeed = opts.spin || 0.9;
+  controls.enabled = opts.interactive !== false;   // في الصفحة الرئيسية: يدور وحده فقط ولا يأخذ اللمس
   controls.addEventListener('start', () => { controls.autoRotate = false; tween = null; });
 
   // الأرضية: ظل ناعم فقط
@@ -211,6 +212,8 @@ export async function createHoodieViewer(el, opts = {}) {
     async setColor(c) { if (c === color) return; color = c; applyLight(c); cloth.color.set(FABRIC[c]); cloth.sheenColor.set(c === 'black' ? '#2c2c2c' : '#ffffff'); await Promise.all([placeDesign(), placeLogo()]); },
     async setDesign(ch) { if (ch === design) return; design = ch; await placeDesign(); },
     renderOnce() { controls.update(); renderer.render(scene, camera); },
+    pause() { running = false; },
+    resume() { if (!running) { running = true; requestAnimationFrame(frame); } },
     dispose() { running = false; ro.disconnect(); controls.dispose(); renderer.dispose(); pmrem.dispose(); el.removeChild(renderer.domElement); },
   };
 }
