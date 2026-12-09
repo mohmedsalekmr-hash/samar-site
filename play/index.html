@@ -135,6 +135,27 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 @keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .flow div b{display:block;font-size:15.5px}
 .flow .ic{width:40px;height:40px}
+/* المقدمة */
+.intro{position:fixed;inset:0;z-index:80;background:#050505;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .6s ease}
+.intro.out{opacity:0;pointer-events:none}
+.intro .wrap{position:relative;width:min(300px,74vw);aspect-ratio:900/429}
+.intro .ink{position:absolute;inset:0;width:100%;height:100%;clip-path:inset(0 0 0 100%);-webkit-clip-path:inset(0 0 0 100%)}
+.intro.go .ink{animation:write 1.7s cubic-bezier(.45,.05,.35,1) .15s forwards}
+@keyframes write{to{clip-path:inset(0 0 0 0);-webkit-clip-path:inset(0 0 0 0)}}
+.intro .pen{position:absolute;top:8%;bottom:8%;width:3px;right:0;border-radius:3px;background:#fff;box-shadow:0 0 12px 4px #ff3b2fcc,0 0 40px 10px #d7261e66;opacity:0}
+.intro.go .pen{animation:pen 1.7s cubic-bezier(.45,.05,.35,1) .15s forwards}
+@keyframes pen{0%{right:0;opacity:0}8%{opacity:1}92%{opacity:1}100%{right:100%;opacity:0}}
+.intro .glow{position:absolute;inset:-40% -20%;background:radial-gradient(closest-side,#d7261e55,transparent 70%);opacity:0;transform:scale(.6)}
+.intro.go .glow{animation:glow 1.4s ease-out 1.85s forwards}
+@keyframes glow{30%{opacity:1;transform:scale(1.05)}100%{opacity:.5;transform:scale(1)}}
+.intro.go .wrap{animation:thud .5s cubic-bezier(.3,1.6,.5,1) 1.85s both}
+@keyframes thud{0%{transform:scale(1)}35%{transform:scale(1.06)}100%{transform:scale(1)}}
+.intro .tag{font:500 15px var(--body);color:#a39c91;opacity:0;letter-spacing:.02em}
+.intro.go .tag{animation:appear .8s ease 2.3s forwards}
+.intro .tap{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 60px);display:flex;flex-direction:column;align-items:center;gap:12px;color:#a39c91;font-size:14px;transition:opacity .3s}
+.intro.go .tap{opacity:0}
+.intro .tap i{width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 #d7261e88;animation:ping 1.6s ease-out infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 #d7261e99}100%{box-shadow:0 0 0 22px #d7261e00}}
 [hidden]{display:none!important}
 .tbar{position:fixed;z-index:35;left:0;right:0;bottom:0;background:#120f0fef;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid #d7261e55;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);display:flex;gap:6px;overflow-x:auto;align-items:center}
 .tbar button{flex:none;font-size:13px;border-radius:999px;padding:6px 12px;background:#1f1b1b;box-shadow:inset 0 0 0 1px #333}
@@ -148,6 +169,11 @@ body.testing .bar{bottom:calc(env(safe-area-inset-bottom) + 64px)}
 </style>
 </head>
 <body>
+<div class="intro" id="intro" role="button" aria-label="المس الشاشة لتدخل">
+  <div class="wrap"><div class="glow"></div><img class="ink" src="/img/logo-alpha.webp" alt="صعاليك"><span class="pen"></span></div>
+  <div class="tag">كلُّهم أبرياء… حتى يحلَّ الليل</div>
+  <div class="tap"><i></i>المس الشاشة لتدخل المدينة</div>
+</div>
 <div id="app"></div>
 <div class="tbar" id="tbar" hidden></div>
 <script>
@@ -651,12 +677,53 @@ function testBar(){
 const PRE = Object.values(IMG).concat("/img/logo.webp").map(src => { const i = new Image(); i.decoding = "async"; i.src = src; if (i.decode) i.decode().catch(() => {}); return i; });
 // يحفظ ملفات اللعبة في الهاتف، فتفتح بسرعة في المرات القادمة
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/play/sw.js", {scope: "/play/"}).catch(() => {}));
+
+/* ---------- المقدمة: كتابة «صعاليك» مع صوت يُصنع داخل الهاتف ---------- */
+let AC = null;
+function introSound(){
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    AC.resume && AC.resume();
+    const t0 = AC.currentTime + .12, out = AC.createGain(); out.gain.value = .9; out.connect(AC.destination);
+    const noise = dur => { const b = AC.createBuffer(1, AC.sampleRate * dur, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = AC.createBufferSource(); s.buffer = b; return s; };
+    // 1) خربشة القلم: ضجيج مصفّى بنبضات كأنها ضربات حروف
+    const pen = noise(1.8), bp = AC.createBiquadFilter(), pg = AC.createGain();
+    bp.type = "bandpass"; bp.frequency.value = 3200; bp.Q.value = 1.4;
+    pen.connect(bp); bp.connect(pg); pg.connect(out);
+    pg.gain.setValueAtTime(0, t0);
+    const strokes = [0, .22, .38, .62, .8, 1.02, 1.2, 1.4];
+    strokes.forEach((k, i) => { const a = t0 + k, l = (strokes[i + 1] ?? 1.7) - k; pg.gain.linearRampToValueAtTime(.16 + Math.random() * .08, a + .03); pg.gain.linearRampToValueAtTime(.03, a + l * .85); bp.frequency.setValueAtTime(2600 + Math.random() * 1400, a); });
+    pg.gain.linearRampToValueAtTime(0, t0 + 1.75);
+    pen.start(t0); pen.stop(t0 + 1.8);
+    // 2) ضربة عميقة عند اكتمال الكلمة
+    const hit = t0 + 1.72, bo = AC.createOscillator(), bg = AC.createGain();
+    bo.type = "sine"; bo.frequency.setValueAtTime(110, hit); bo.frequency.exponentialRampToValueAtTime(42, hit + .5);
+    bg.gain.setValueAtTime(0, hit); bg.gain.linearRampToValueAtTime(.9, hit + .01); bg.gain.exponentialRampToValueAtTime(.001, hit + 1.4);
+    bo.connect(bg); bg.connect(out); bo.start(hit); bo.stop(hit + 1.5);
+    const th = noise(.4), lp = AC.createBiquadFilter(), tg = AC.createGain(); lp.type = "lowpass"; lp.frequency.value = 500;
+    tg.gain.setValueAtTime(.5, hit); tg.gain.exponentialRampToValueAtTime(.001, hit + .35); th.connect(lp); lp.connect(tg); tg.connect(out); th.start(hit); th.stop(hit + .4);
+    // 3) أثر غامض: نغمتان منخفضتان متنافرتان تتلاشيان
+    [[73.4, 0], [77.8, .06], [146.8, .1]].forEach(([f, d]) => { const o = AC.createOscillator(), g = AC.createGain(), f2 = AC.createBiquadFilter(); o.type = "sawtooth"; o.frequency.value = f; f2.type = "lowpass"; f2.frequency.value = 600; g.gain.setValueAtTime(0, hit + d); g.gain.linearRampToValueAtTime(.06, hit + d + .3); g.gain.exponentialRampToValueAtTime(.001, hit + 3.2); o.connect(f2); f2.connect(g); g.connect(out); o.start(hit + d); o.stop(hit + 3.3); });
+    // 4) لمعة العينين الحمراوين
+    const e = AC.createOscillator(), eg = AC.createGain(); e.type = "sine"; e.frequency.value = 1568; eg.gain.setValueAtTime(0, hit + .35); eg.gain.linearRampToValueAtTime(.07, hit + .37); eg.gain.exponentialRampToValueAtTime(.001, hit + 1.6); e.connect(eg); eg.connect(out); e.start(hit + .35); e.stop(hit + 1.7);
+  } catch {}
+}
+function runIntro(next){
+  const el = $("intro"); let started = false, done = false;
+  const finish = () => { if (done) return; done = true; el.classList.add("out"); setTimeout(() => { el.remove(); next && next(); }, 600); try { sessionStorage.setItem("samar_intro", "1"); } catch {} };
+  el.onclick = () => {
+    if (!started) { started = true; unlockAudio(); introSound(); el.classList.add("go"); if (navigator.vibrate) setTimeout(() => navigator.vibrate(60), 1870); setTimeout(finish, 3900); }
+    else if (el.classList.contains("go")) finish(); // لمسة ثانية تتخطى المقدمة
+  };
+}
 window.qrReady = () => { if (S?.phase === "lobby" && S.me?.host) render(); };
 const hashCode = (location.hash.match(/\d{4}/) || [])[0];
 if (sess && hashCode && sess.code !== hashCode) store(null);
 render();
 if (sess?.token) refresh();
-if (!sess?.token && !ls("samar_tut_seen") && !hashCode) openTut();
+const afterIntro = () => { if (!sess?.token && !ls("samar_tut_seen") && !hashCode) openTut(); };
+let introSeen = false; try { introSeen = !!sessionStorage.getItem("samar_intro"); } catch {}
+if (introSeen) { $("intro").remove(); afterIntro(); } else runIntro(afterIntro);
 </script>
 </body>
 </html>
