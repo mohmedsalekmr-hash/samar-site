@@ -97,11 +97,20 @@ h1{font:700 32px/1.3 var(--display);text-align:center}
 .peekbig img{width:min(340px,86vw);border-radius:22px}
 .fade{animation:fade .4s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.tbar{position:fixed;z-index:35;left:0;right:0;bottom:0;background:#120f0fef;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid #d7261e55;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);display:flex;gap:6px;overflow-x:auto;align-items:center}
+.tbar button{flex:none;font-size:13px;border-radius:999px;padding:6px 12px;background:#1f1b1b;box-shadow:inset 0 0 0 1px #333}
+.tbar button.on{background:var(--ivory);color:#111;box-shadow:none;font-weight:600}
+.tbar button.dead{opacity:.45;text-decoration:line-through}
+.tbar .go{background:var(--red);color:#fff;box-shadow:none;font-weight:600}
+.tbar small{flex:none;color:var(--dust);font-size:11px}
+body.testing .scr{padding-bottom:calc(env(safe-area-inset-bottom) + 80px)}
+body.testing .bar{bottom:calc(env(safe-area-inset-bottom) + 66px)}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div class="tbar" id="tbar" hidden></div>
 <div class="narr hide" id="narr" role="status"><b>الراوي</b><span id="narrT"></span></div>
 <script>
 const FN = "https://tpmxnxtyhhsrgoyoajyk.supabase.co/functions/v1/play";
@@ -407,7 +416,7 @@ function render(){
     const hide = () => document.querySelectorAll(".peekbig").forEach(x => x.remove());
     b.addEventListener("pointerdown", show); ["pointerup", "pointercancel", "pointerleave"].forEach(ev => b.addEventListener(ev, hide));
   }
-  wire();
+  wire(); testBar();
 }
 function wire(){
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
@@ -469,9 +478,63 @@ async function join(body){
   try {
     const j = await api(body);
     store({token: j.token, code: j.code, room: j.room});
-    history.replaceState(null, "", "/play/#" + j.code);
+    history.replaceState(null, "", "/play/" + location.search + "#" + j.code);
     pending = false; await refresh();
   } catch (e) { err = MSG[e.code] || "تعذّر الاتصال، حاول مرة أخرى"; pending = false; render(); }
+}
+
+/* ---------- وضع التجربة: هاتف واحد يلعب بكل اللاعبين ---------- */
+const TEST = /[?&]test/.test(location.search);
+const TKEY = "samar_play_test_v1";
+function tLoad(){ try { return JSON.parse(localStorage.getItem(TKEY)) || []; } catch { return []; } }
+function tSave(v){ try { localStorage.setItem(TKEY, JSON.stringify(v)); } catch {} }
+const pick = a => a[Math.floor(Math.random() * a.length)];
+async function addBots(){
+  const have = S.players.length, names = ["أحمد", "فاطمة", "سالم", "عيشة", "يحيى", "مريم", "خديجة", "إبراهيم", "زينب"];
+  const list = tLoad().filter(t => t.code === S.code);
+  for (const n of names) {
+    if (have + list.length >= 7) break;
+    if (S.players.some(p => p.name === n) || list.some(t => t.name === n)) continue;
+    try { const j = await api({act: "join", code: S.code, name: n}); list.push({name: n, token: j.token, code: S.code}); } catch {}
+  }
+  tSave([...tLoad().filter(t => t.code !== S.code), ...list]); refresh();
+}
+function tAll(){ return [{name: (S && S.players.find(p => p.host)?.name) || "أنا", token: tLoad().find(t => t.code === sess?.code && t.host)?.token || null, host: true}, ...tLoad().filter(t => t.code === sess?.code && !t.host)]; }
+function switchTo(token){ if (!token || token === sess.token) return; store({...sess, token}); S = null; sel = {}; render(); refresh(); }
+// كل لاعب تجريبي غير الذي تراه الآن يتصرف وحده تصرفاً عشوائياً صحيحاً
+async function moveOthers(){
+  const others = tAll().filter(t => t.token && t.token !== sess.token);
+  for (const t of [...others, ...others]) { // مرتين: الثانية تكمل ما فشل في الأولى
+    let v; try { v = await api({act: "state", token: t.token}); } catch { continue; }
+    const m = v.me, ph = v.phase, al = v.players.filter(p => p.alive), oth = al.filter(p => p.id !== m.id);
+    try {
+      if (ph === "cards" && !v.players.find(p => p.id === m.id).ready) await api({act: "ready", token: t.token});
+      else if (ph === "night" && m.alive && !m.night) {
+        if (BAD(m.role)) { const team = new Set((m.team || []).map(x => x.id)); const tg = oth.filter(p => !team.has(p.id)); const k = pick(tg).id; const mu = oth.filter(p => p.id !== k && p.id !== m.lastMute); await api({act: "night", token: t.token, kill: k, mute: mu.length ? pick(mu).id : null}); }
+        else if (m.role === "asi") await api({act: "night", token: t.token, save: pick(al.filter(p => p.id !== m.lastSave)).id});
+        else if (m.role === "assas") await api({act: "night", token: t.token, check: pick(oth).id});
+        else await api({act: "night", token: t.token, doubt: pick(oth).id});
+      } else if (ph === "talk" && v.pub.talk.order[v.pub.talk.idx] === m.id) await api({act: "done", token: t.token});
+    } catch {}
+  }
+  refresh();
+}
+function testBar(){
+  const bar = $("tbar");
+  if (!TEST || !sess?.token || !S) { bar.hidden = true; document.body.classList.remove("testing"); return; }
+  // نحفظ رمز المضيف أول مرة
+  const list = tLoad();
+  if (me().host && !list.some(t => t.token === sess.token)) { list.push({name: me().name, token: sess.token, code: S.code, host: true}); tSave(list); }
+  const all = tLoad().filter(t => t.code === S.code).sort((a, b) => (b.host ? 1 : 0) - (a.host ? 1 : 0));
+  const pl = n => S.players.find(p => p.name === n);
+  bar.hidden = false; document.body.classList.add("testing");
+  bar.innerHTML = (S.phase === "lobby" && me().host && S.players.length < 6 ? `<button class="go" id="tAdd">أضف لاعبين تجريبيين</button>` : "")
+    + (S.phase !== "lobby" && S.phase !== "end" && all.length > 1 ? `<button class="go" id="tMove">حرّك الباقين</button>` : "")
+    + `<small>العب بدور:</small>`
+    + all.map(t => `<button data-tk="${t.token}" class="${t.token === sess.token ? "on" : ""} ${pl(t.name) && !pl(t.name).alive ? "dead" : ""}">${esc(t.name)}</button>`).join("");
+  bar.querySelectorAll("[data-tk]").forEach(b => b.onclick = () => switchTo(b.dataset.tk));
+  const a = $("tAdd"); if (a) a.onclick = () => { a.disabled = true; addBots(); };
+  const mv = $("tMove"); if (mv) mv.onclick = () => { mv.disabled = true; mv.textContent = "…"; moveOthers(); };
 }
 // من يمسح رمز غرفة أخرى يدخلها بدل غرفته القديمة
 const hashCode = (location.hash.match(/\d{4}/) || [])[0];
