@@ -441,9 +441,10 @@ dialog p{color:var(--dust);margin-bottom:22px}
 .m3d{width:min(100%,460px);aspect-ratio:928/1152;position:relative;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 36%,#2c2c2c,#0a0a0a 75%);box-shadow:0 40px 70px -35px #000,0 0 0 1px #ffffff12;touch-action:none;cursor:grab}
 .m3d[hidden]{display:none}.m3d:active{cursor:grabbing}
 .m3d canvas{display:block;width:100%!important;height:100%!important}
-.m3d-load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;color:var(--dust);font-size:14px;transition:opacity .5s}
+.m3d-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .7s;z-index:1}.m3d-poster.off{opacity:0;pointer-events:none}
+.m3d-load{position:absolute;inset:auto 0 18px;display:flex;justify-content:center;align-items:center;gap:10px;color:#ddd;font-size:13px;transition:opacity .5s;z-index:2;text-shadow:0 1px 6px #000}
 .m3d-load.off{opacity:0;pointer-events:none}
-.m3d-load i{width:34px;height:34px;border-radius:50%;border:2px solid #ffffff22;border-top-color:var(--red);animation:spin3 .9s linear infinite}
+.m3d-load i{width:18px;height:18px;border-radius:50%;border:2px solid #ffffff22;border-top-color:var(--red);animation:spin3 .9s linear infinite}
 @keyframes spin3{to{transform:rotate(360deg)}}
 .m3d-tip{font-size:12.5px;color:var(--dust);text-align:center;margin:0}
 .mflip[hidden]{display:none}
@@ -775,7 +776,7 @@ button.pk{cursor:pointer}button.pk:hover{transform:translateY(-10px) rotate(-1.5
     <button class="zx" id="mzx" type="button">إغلاق ✕</button>
     <div class="mstage">
       <button class="mflip" id="mflip" type="button" aria-label="اقلب القطعة لترى الجهة الأخرى"><img class="mf" id="mfi" alt=""><img class="mb" id="mbi" alt=""></button>
-      <div class="m3d" id="m3d" hidden aria-label="الهودي ثلاثي الأبعاد: اسحب لتديره، وقرّب لترى التطريز"><div class="m3d-load" id="m3dload"><i></i><span>يجهّز القطعة ثلاثية الأبعاد…</span></div></div>
+      <div class="m3d" id="m3d" hidden aria-label="القطعة ثلاثية الأبعاد: اسحب لتديرها، وقرّب لترى التطريز"><img class="m3d-poster" id="m3dposter" alt=""><div class="m3d-load" id="m3dload"><i></i><span>يجهّز القطعة ثلاثية الأبعاد…</span></div></div>
       <div class="mside" id="mside" role="group" aria-label="زاوية العرض"></div>
       <p class="m3d-tip" id="m3dtip" hidden>اسحب لتدير القطعة · قرّب بإصبعين أو بعجلة الفأرة حتى ترى الخيط</p>
     </div>
@@ -972,9 +973,10 @@ function dropViewer(){ vToken++; if (viewer){ try { viewer.dispose(); } catch(e)
 function show2D(){ dropViewer(); m3d.hidden = true; m3dtip.hidden = true; mflip.hidden = false; buildSides(false); }
 function show3D(){
   dropViewer(); const tok = vToken; mflip.hidden = true; m3d.hidden = false; m3dtip.hidden = false; m3dload.classList.remove("off");
+  const poster = document.getElementById("m3dposter"); poster.src = mimg(cur, mcol, "b"); poster.classList.remove("off");   // صورة فورية حتى يجهز النموذج
   buildSides(true); msideEl.querySelector('[data-side="back"]').classList.add("on");
-  import("./m3d/hoodie3d.js").then(mod => mod.createHoodieViewer(m3d, {base: "m3d/", design: cur.design, color: mcol}))
-    .then(v => { if (tok !== vToken){ v.dispose(); return; } viewer = v; v.view("back", true); m3dload.classList.add("off"); })
+  import("./m3d/garment3d.js").then(mod => mod.createHoodieViewer(m3d, {base: "m3d/", item: cur.item, design: cur.design, color: mcol}))
+    .then(v => { if (tok !== vToken){ v.dispose(); return; } viewer = v; v.view("back", true); m3dload.classList.add("off"); setTimeout(() => poster.classList.add("off"), 150); })
     .catch(err => { console.warn("3D غير متاح، نعرض الصور", err); if (tok === vToken){ show2D(); setSide(1); } });
 }
 function setColor(col, animate){
@@ -1001,8 +1003,7 @@ function openMerch(i, fromEl){
   mform.hidden = false; mdone.hidden = true; merr.textContent = ""; setSize(null);
   setColor(cur.col, false);
   mz.hidden = false; document.documentElement.style.overflow = "hidden";
-  if (cur.item === "hood"){ show3D(); requestAnimationFrame(() => mz.classList.add("on")); document.getElementById("mzx").focus({preventScroll: true}); return; }
-  show2D(); setSide(1);
+  show3D(); requestAnimationFrame(() => mz.classList.add("on")); document.getElementById("mzx").focus({preventScroll: true}); return;
   // الحركة: القطعة تطير من بطاقتها إلى مكانها
   const src = fromEl.querySelector(".mimg"); mflip.style.transition = "none";
   ["--fx","--fy"].forEach(p => mflip.style.setProperty(p, "0px")); mflip.style.setProperty("--fs", 1);
@@ -1017,6 +1018,10 @@ function closeMerch(){
   setTimeout(() => { mz.hidden = true; dropViewer(); document.documentElement.style.overflow = ""; if (mFrom) mFrom.focus({preventScroll: true}); }, calm ? 0 : 400);
 }
 mgrid.addEventListener("click", e => { const c = e.target.closest(".mc"); if (c) openMerch(+c.dataset.i, c); });
+// تحميل مسبق: حين يقترب الزائر من المتجر نجهّز المكتبة والنماذج في الخلفية، فيفتح العرض ثلاثي الأبعاد بسرعة
+new IntersectionObserver((en, ob) => { if (!en.some(x => x.isIntersecting)) return; ob.disconnect();
+  import("./m3d/garment3d.js").then(m => m.preload("m3d/", MERCH.map(x => [x.item, x.design, x.col]))).catch(() => {});
+}, {rootMargin: "600px"}).observe(document.getElementById("shop"));
 mflip.onclick = () => setSide(mside ? 0 : 1);
 mz.querySelectorAll(".mcol button").forEach(b => b.onclick = () => { if (b.dataset.col !== mcol) setColor(b.dataset.col, true); });
 mz.querySelectorAll(".msize button").forEach(b => b.onclick = () => setSize(b.textContent));

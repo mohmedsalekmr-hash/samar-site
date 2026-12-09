@@ -7,9 +7,12 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {DecalGeometry} from 'three/addons/geometries/DecalGeometry.js';
 
-// أبعاد الطباعة بوحدات النموذج (ارتفاع الهودي = 1). الأمام نحو +x والظهر نحو -x.
-const BACK = {top: 0.125, width: 0.30};
-const LOGO = {y: 0.115, z: -0.165, width: 0.085};
+// أبعاد الطباعة بوحدات النموذج (ارتفاع القطعة = 1). الأمام نحو +x والظهر نحو -x.
+const GARMENTS = {
+  hood: {model: 'hoodie.glb', back: {top: 0.125, width: 0.30}, logo: {y: 0.115, z: -0.165, width: 0.085}, fabric: {repeat: 10, bump: 0.28, sheen: 1}},
+  tee:  {model: 'tee.glb',    back: {top: 0.36,  width: 0.32}, logo: {y: 0.30,  z: -0.17,  width: 0.085}, fabric: {repeat: 16, bump: 0.18, sheen: 0.45},
+         views: {detail: {pos: [-0.62, 0.16, 0.06], target: [-0.16, 0.12, 0.0]}, macro: {pos: [-0.42, 0.2, 0.03], target: [-0.18, 0.18, 0.0]}}},
+};
 const ASPECT = {shsaal: 1.499, shsal: 1.6392};
 const FABRIC = {black: '#0d0d0d', white: '#e9e3d6'};
 const VIEWS = {
@@ -23,8 +26,9 @@ const VIEWS = {
 
 export async function createHoodieViewer(el, opts = {}) {
   const base = opts.base || '';
+  const G = GARMENTS[opts.item || 'hood']; const BACK = G.back, LOGO = G.logo;
   const small = opts.small ?? (Math.min(innerWidth, innerHeight) < 820 || (navigator.deviceMemory || 8) < 4);
-  const sfx = small ? '-m' : '';
+  let sfx = '-m'; let hiLoaded = false;
   let design = opts.design || 'shsaal', color = opts.color || 'black';
 
   const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: !!opts.capture});
@@ -65,8 +69,8 @@ export async function createHoodieViewer(el, opts = {}) {
   }, undefined, rej));
 
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-  const [gltf, fleece] = await Promise.all([loader.loadAsync(base + (opts.model || 'hoodie.glb')), loadTex('tex/fleece-n.webp', false)]);
-  fleece.wrapS = fleece.wrapT = THREE.RepeatWrapping; fleece.repeat.set(10, 10);
+  const [gltf, fleece] = await Promise.all([loader.loadAsync(base + (opts.model || G.model)), loadTex('tex/fleece-n.webp', false)]);
+  fleece.wrapS = fleece.wrapT = THREE.RepeatWrapping; fleece.repeat.set(G.fabric.repeat, G.fabric.repeat);
   let mesh; gltf.scene.traverse(o => { if (o.isMesh && !mesh) mesh = o; });
   // النموذج مضغوط (إحداثيات مكمّمة): نعيدها أرقاماً عادية ونثبّت موضعه، ليصح الضوء والتطريز
   gltf.scene.updateMatrixWorld(true);
@@ -82,8 +86,8 @@ export async function createHoodieViewer(el, opts = {}) {
   mesh.geometry = geo; mesh.position.set(0, 0, 0); mesh.rotation.set(0, 0, 0); mesh.scale.set(1, 1, 1);
   let p = mesh.parent; while (p) { p.position.set(0, 0, 0); p.rotation.set(0, 0, 0); p.scale.set(1, 1, 1); p = p.parent; }
   const cloth = new THREE.MeshPhysicalMaterial({
-    color: FABRIC[color], roughness: 0.93, metalness: 0, normalMap: fleece, normalScale: new THREE.Vector2(0.28, 0.28),
-    sheen: 1, sheenRoughness: 0.6, sheenColor: new THREE.Color(color === 'black' ? '#2c2c2c' : '#ffffff'), side: THREE.DoubleSide,
+    color: FABRIC[color], roughness: 0.93, metalness: 0, normalMap: fleece, normalScale: new THREE.Vector2(G.fabric.bump, G.fabric.bump),
+    sheen: G.fabric.sheen, sheenRoughness: 0.6, sheenColor: new THREE.Color(color === 'black' ? '#2c2c2c' : '#ffffff'), side: THREE.DoubleSide,
   });
   mesh.material = cloth; mesh.castShadow = true; mesh.receiveShadow = true;
   scene.add(gltf.scene); gltf.scene.updateMatrixWorld(true);
@@ -92,10 +96,21 @@ export async function createHoodieViewer(el, opts = {}) {
   const ray = new THREE.Raycaster();
   function surface(from, dir) { ray.set(from, dir); const h = ray.intersectObject(mesh, false)[0]; return h ? h.point : null; }
 
+  // لتسريع وضع التطريز: نأخذ فقط المثلثات القريبة من مكانه بدل النموذج كله
+  function patch(center, size) {
+    const pos = mesh.geometry.getAttribute('position'), idx = mesh.geometry.index.array, nrm = mesh.geometry.getAttribute('normal');
+    const hx = size.x * 0.75, hy = size.y * 0.75, keep = [];
+    for (let i = 0; i < idx.length; i += 3) {
+      const a = idx[i];
+      if (Math.abs(pos.getY(a) - center.y) < hy && Math.abs(pos.getZ(a) - center.z) < hx && Math.abs(pos.getX(a) - center.x) < 0.25) keep.push(idx[i], idx[i + 1], idx[i + 2]);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', pos); g.setAttribute('normal', nrm); g.setIndex(keep);
+    const m = new THREE.Mesh(g); m.updateMatrixWorld(true); return m;
+  }
   const decals = {back: null, logo: null};
   const texCache = {};
   async function texSet(ch, col) {
-    const k = ch + col; if (texCache[k]) return texCache[k];
+    const k = ch + col + sfx; if (texCache[k]) return texCache[k];
     const tone = col === 'black' ? 'light' : 'dark';
     const [map, nrm] = await Promise.all([loadTex(`tex/emb-${ch}-${tone}${sfx}.webp`, true), loadTex(`tex/emb-${ch}-n${sfx}.webp`, false)]);
     return (texCache[k] = {map, nrm});
@@ -113,7 +128,7 @@ export async function createHoodieViewer(el, opts = {}) {
     const cy = BACK.top - h / 2;
     const p = surface(new THREE.Vector3(-1.5, cy, 0), new THREE.Vector3(1, 0, 0));
     const pos = new THREE.Vector3(p.x + 0.04, cy, 0);
-    const geo = new DecalGeometry(mesh, pos, new THREE.Euler(0, -Math.PI / 2, 0), new THREE.Vector3(w, h, 0.22));
+    const size = new THREE.Vector3(w, h, 0.22); const geo = new DecalGeometry(patch(pos, new THREE.Vector3(w, h, 0)), pos, new THREE.Euler(0, -Math.PI / 2, 0), size);
     if (decals.back) { scene.remove(decals.back); decals.back.geometry.dispose(); decals.back.material.dispose(); }
     decals.back = new THREE.Mesh(geo, threadMaterial(map, nrm, color)); decals.back.receiveShadow = true; scene.add(decals.back);
   }
@@ -122,7 +137,7 @@ export async function createHoodieViewer(el, opts = {}) {
     const [map, nrm] = await Promise.all([loadTex(`tex/logo-${tone}.webp`, true), loadTex('tex/logo-n.webp', false)]);
     const w = LOGO.width, h = w * 0.7684;
     const p = surface(new THREE.Vector3(1.5, LOGO.y, LOGO.z), new THREE.Vector3(-1, 0, 0));
-    const geo = new DecalGeometry(mesh, new THREE.Vector3(p.x - 0.03, LOGO.y, LOGO.z), new THREE.Euler(0, Math.PI / 2, 0), new THREE.Vector3(w, h, 0.16));
+    const lp = new THREE.Vector3(p.x - 0.03, LOGO.y, LOGO.z); const geo = new DecalGeometry(patch(lp, new THREE.Vector3(w, h, 0)), lp, new THREE.Euler(0, Math.PI / 2, 0), new THREE.Vector3(w, h, 0.16));
     if (decals.logo) { scene.remove(decals.logo); decals.logo.geometry.dispose(); decals.logo.material.dispose(); }
     decals.logo = new THREE.Mesh(geo, threadMaterial(map, nrm, color)); scene.add(decals.logo);
   }
@@ -131,7 +146,7 @@ export async function createHoodieViewer(el, opts = {}) {
   // حركة الكاميرا بين الزوايا
   let tween = null;
   function view(name, instant) {
-    const v = VIEWS[name]; if (!v) return; controls.autoRotate = false;
+    const v = (G.views && G.views[name]) || VIEWS[name]; if (!v) return; controls.autoRotate = false;
     const from = {p: camera.position.clone(), t: controls.target.clone()}, to = {p: new THREE.Vector3(...v.pos), t: new THREE.Vector3(...v.target)};
     if (instant) { camera.position.copy(to.p); controls.target.copy(to.t); controls.update(); return; }
     tween = {from, to, t0: performance.now(), dur: 1100};
@@ -146,6 +161,7 @@ export async function createHoodieViewer(el, opts = {}) {
       if (k >= 1) tween = null;
     }
     controls.update(); renderer.render(scene, camera);
+    if (!hiLoaded && camera.position.distanceTo(controls.target) < 1.05) { hiLoaded = true; sfx = ''; placeDesign(); }   // قرّب → الدقة العالية
   }
   requestAnimationFrame(frame);
   const ro = new ResizeObserver(() => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
@@ -159,4 +175,14 @@ export async function createHoodieViewer(el, opts = {}) {
     renderOnce() { controls.update(); renderer.render(scene, camera); },
     dispose() { running = false; ro.disconnect(); controls.dispose(); renderer.dispose(); pmrem.dispose(); el.removeChild(renderer.domElement); },
   };
+}
+
+// تحميل مسبق في الخلفية: المكتبة والنموذج والخامات الخفيفة، حتى يفتح العارض فوراً
+const warmed = new Set();
+export function preload(base, list) {
+  for (const [item, design, color] of list) {
+    const tone = color === 'black' ? 'light' : 'dark';
+    const urls = [GARMENTS[item].model, 'tex/fleece-n.webp', `tex/emb-${design}-${tone}-m.webp`, `tex/emb-${design}-n-m.webp`, `tex/logo-${tone}.webp`, 'tex/logo-n.webp'];
+    for (const u of urls) if (!warmed.has(u)) { warmed.add(u); fetch(base + u).catch(() => {}); }
+  }
 }
