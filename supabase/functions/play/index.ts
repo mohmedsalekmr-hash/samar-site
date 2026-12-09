@@ -73,12 +73,13 @@ function talkOrder(players: P[], day: number, muted: string | null) {
 const majority = (players: P[]) => Math.floor(players.filter((p) => p.alive).length / 2) + 1;
 
 // ===== انتقالات اللعبة =====
+// كل انتقال يحجز الغرفة أولاً (بفحص النسخة)، ثم يغيّر اللاعبين. هكذا لا يحدث الانتقال مرتين إذا ضغط هاتفان معاً
 async function startCards(room: Room, players: P[]) {
   const roles = deal(players);
-  for (let i = 0; i < players.length; i++) {
-    await db.from("play_players").update({ role: roles[i], last_role: players[i].role ?? players[i].last_role, alive: true, ready: false, night: null, vote: null, log: [] }).eq("id", players[i].id);
-  }
-  return saveRoom(room, { phase: "cards", pub: { day: 0, game: (room.pub.game ?? 0) + 1 }, priv: {} });
+  if (!(await saveRoom(room, { phase: "cards", pub: { day: 0, game: (room.pub.game ?? 0) + 1, dealing: true }, priv: {} }))) return false;
+  await Promise.all(players.map((p, i) => db.from("play_players").update({ role: roles[i], last_role: p.role ?? p.last_role, alive: true, ready: false, night: null, vote: null, log: [] }).eq("id", p.id)));
+  await db.from("play_rooms").update({ pub: { day: 0, game: (room.pub.game ?? 0) + 1 }, version: room.version + 2 }).eq("id", room.id).eq("version", room.version + 1);
+  return true;
 }
 async function startNight(room: Room, players: P[]) {
   await db.from("play_players").update({ night: null, vote: null }).eq("room_id", room.id);
@@ -106,15 +107,14 @@ async function resolveNight(room: Room, players: P[]) {
   if (mute === kill && !saved) mute = null; // من خرج لا يُسكَت
   if (mute && mute === room.priv.lastMute) mute = null;
   let victim: P | undefined;
-  if (kill && !saved) {
-    victim = players.find((p) => p.id === kill);
-    if (victim) { await db.from("play_players").update({ alive: false }).eq("id", victim.id); victim.alive = false; }
-  }
+  if (kill && !saved) { victim = players.find((p) => p.id === kill); if (victim) victim.alive = false; }
   const w = winner(players);
   const news = { victim: victim ? { id: victim.id, name: victim.name, role: victim.role } : null, saved, savedName: saved ? players.find((p) => p.id === kill)?.name : null };
   const priv = { ...room.priv, lastMute: mute, lastSave: save };
-  if (w) return saveRoom(room, { phase: "end", priv, pub: { ...room.pub, news, winner: w, deadline: null } });
-  return saveRoom(room, { phase: "morning", priv, pub: { ...room.pub, news, muted: mute, deadline: now() + MORNING_S * 1000 } });
+  const ok = w ? await saveRoom(room, { phase: "end", priv, pub: { ...room.pub, news, winner: w, deadline: null } })
+    : await saveRoom(room, { phase: "morning", priv, pub: { ...room.pub, news, muted: mute, deadline: now() + MORNING_S * 1000 } });
+  if (ok && victim) await db.from("play_players").update({ alive: false }).eq("id", victim.id);
+  return ok;
 }
 async function startTalk(room: Room, players: P[], round: number) {
   const order = talkOrder(players, room.pub.day ?? 1, room.pub.muted);
@@ -131,12 +131,13 @@ async function nextSpeaker(room: Room, players: P[]) {
   return saveRoom(room, { phase: "vote", pub: { ...room.pub, talk: null, deadline: null } });
 }
 async function exitPlayer(room: Room, players: P[], who: P, how: string) {
-  await db.from("play_players").update({ alive: false }).eq("id", who.id);
   who.alive = false;
   const out = { id: who.id, name: who.name, role: who.role, how };
   const w = winner(players);
-  if (w) return saveRoom(room, { phase: "end", pub: { ...room.pub, out, winner: w, deadline: null } });
-  return saveRoom(room, { phase: "reveal", pub: { ...room.pub, out, deadline: now() + REVEAL_S * 1000 } });
+  const ok = w ? await saveRoom(room, { phase: "end", pub: { ...room.pub, out, winner: w, deadline: null } })
+    : await saveRoom(room, { phase: "reveal", pub: { ...room.pub, out, deadline: now() + REVEAL_S * 1000 } });
+  if (ok) await db.from("play_players").update({ alive: false }).eq("id", who.id);
+  return ok;
 }
 
 // ===== ما يراه كل لاعب =====
@@ -203,9 +204,13 @@ Deno.serve(async (req) => {
   if (!meRow) return json({ error: "token" }, 401);
   await db.from("play_players").update({ seen_at: new Date().toISOString() }).eq("id", meRow.id);
 
+  let firstPhase = "";
   for (let attempt = 0; attempt < 4; attempt++) {
     const { room, players } = await loadRoom(meRow.room_id);
     const me = players.find((p) => p.id === meRow.id)!;
+    // هاتف آخر حرّك اللعبة في نفس اللحظة: نعيد الحالة الجديدة بدل رسالة خطأ
+    if (attempt === 0) firstPhase = room.phase;
+    else if (act !== "state" && room.phase !== firstPhase) return json(view(room, players, me));
     const alive = players.filter((p) => p.alive);
     const isAlive = (id: unknown) => typeof id === "string" && alive.some((p) => p.id === id);
     const ph = room.phase, pub = room.pub ?? {};
