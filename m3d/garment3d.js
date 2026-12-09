@@ -14,7 +14,7 @@ const GARMENTS = {
          views: {detail: {pos: [-0.62, 0.16, 0.06], target: [-0.16, 0.12, 0.0]}, macro: {pos: [-0.42, 0.2, 0.03], target: [-0.18, 0.18, 0.0]}}},
 };
 const ASPECT = {shsaal: 1.4321, shsal: 1.571};
-const FABRIC = {black: '#121212', white: '#f2eee6'};
+const FABRIC = {black: '#121212', white: '#ece7dd'};
 const VIEWS = {
   front: {pos: [2.15, 0.10, 0.0], target: [0, -0.02, 0]},
   side:  {pos: [1.25, 0.15, 1.75], target: [0, -0.02, 0]},
@@ -65,14 +65,26 @@ export async function createHoodieViewer(el, opts = {}) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.8;
-  const key = new THREE.DirectionalLight(0xfff3e6, 3.0); key.position.set(1.6, 2.4, 1.4);
-  key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.bias = -0.0004;
-  Object.assign(key.shadow.camera, {left: -0.8, right: 0.8, top: 0.8, bottom: -0.8, near: 0.5, far: 6});
-  const rim = new THREE.DirectionalLight(0xdfe8ff, 2.2); rim.position.set(-2.0, 1.2, -1.6);
-  const fill = new THREE.DirectionalLight(0xffffff, 0.5); fill.position.set(-1, 0.4, 2.2);
-  scene.add(key, rim, fill);
+  // إضاءة استوديو تتبع الكاميرا: الجهة التي تراها مضاءة دائماً بنفس الطريقة
+  // مفتاح جانبي مائل (يُظهر بروز الغرز)، تعبئة ناعمة من الجهة الأخرى، وضوء حافة خلف القطعة
+  const key = new THREE.DirectionalLight(0xfff4e8, 3.0);
+  key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.002;
+  Object.assign(key.shadow.camera, {left: -0.8, right: 0.8, top: 0.8, bottom: -0.8, near: 0.3, far: 8});
+  const fill = new THREE.DirectionalLight(0xf2f5ff, 0.8);
+  const rim = new THREE.DirectionalLight(0xe6edff, 2.0);
+  const top = new THREE.DirectionalLight(0xffffff, 0.6);
+  key.position.set(1.7, 1.5, 0.9); fill.position.set(-1.8, 0.2, 1.2); rim.position.set(-0.8, 1.4, -2.4); top.position.set(0, 3, 0.3);
+  const camera0 = new THREE.PerspectiveCamera(30, el.clientWidth / el.clientHeight, 0.02, 20);
+  camera0.add(key, fill, rim, top); scene.add(camera0);
+  const LIGHT = {   // إعدادات لكل لون قماش
+    black: {exposure: 1.12, env: 0.85, key: 3.4, fill: 1.0, rim: 2.6, top: 0.7},
+    white: {exposure: 0.8,  env: 0.42, key: 2.3, fill: 0.35, rim: 1.1, top: 0.25},
+  };
+  function applyLight(c) { const L = LIGHT[c];
+    renderer.toneMappingExposure = L.exposure; scene.environmentIntensity = L.env;
+    key.intensity = L.key; fill.intensity = L.fill; rim.intensity = L.rim; top.intensity = L.top; }
 
-  const camera = new THREE.PerspectiveCamera(30, el.clientWidth / el.clientHeight, 0.02, 20);
+  const camera = camera0;
   camera.position.set(...VIEWS.back.pos);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.set(...VIEWS.back.target); controls.enableDamping = true; controls.dampingFactor = 0.08;
@@ -115,7 +127,7 @@ export async function createHoodieViewer(el, opts = {}) {
     color: FABRIC[color], roughness: 0.93, metalness: 0, normalMap: fleece, normalScale: new THREE.Vector2(G.fabric.bump, G.fabric.bump),
     sheen: G.fabric.sheen, sheenRoughness: 0.6, sheenColor: new THREE.Color(color === 'black' ? '#2c2c2c' : '#ffffff'), side: THREE.DoubleSide,
   });
-  mesh.material = cloth; mesh.castShadow = true; mesh.receiveShadow = true;
+  mesh.material = cloth; applyLight(color); mesh.castShadow = true; mesh.receiveShadow = true;
   scene.add(gltf.scene); gltf.scene.updateMatrixWorld(true);
 
   // نقطة على السطح عبر شعاع، لتثبيت التطريز على القماش بالضبط
@@ -196,7 +208,7 @@ export async function createHoodieViewer(el, opts = {}) {
 
   return {
     view,
-    async setColor(c) { if (c === color) return; color = c; cloth.color.set(FABRIC[c]); cloth.sheenColor.set(c === 'black' ? '#2c2c2c' : '#ffffff'); await Promise.all([placeDesign(), placeLogo()]); },
+    async setColor(c) { if (c === color) return; color = c; applyLight(c); cloth.color.set(FABRIC[c]); cloth.sheenColor.set(c === 'black' ? '#2c2c2c' : '#ffffff'); await Promise.all([placeDesign(), placeLogo()]); },
     async setDesign(ch) { if (ch === design) return; design = ch; await placeDesign(); },
     renderOnce() { controls.update(); renderer.render(scene, camera); },
     dispose() { running = false; ro.disconnect(); controls.dispose(); renderer.dispose(); pmrem.dispose(); el.removeChild(renderer.domElement); },
