@@ -113,7 +113,7 @@ button{font-family:inherit;color:inherit}
 .tile.soon{place-content:center;text-align:center;padding:40px 24px;min-height:340px}
 .tile.soon h3{font-size:40px;color:#6f6a62}
 .tag2{font-size:12px;background:var(--red);color:#fff;border-radius:999px;padding:2px 12px;display:inline-block;margin-bottom:12px}
-@media(max-width:1000px){.tiles{grid-template-columns:1fr}}@media(max-width:560px){.tile.big{grid-template-columns:1fr}.tile.big img.ph{aspect-ratio:4/3;order:-1}}
+@media(max-width:1000px){.tiles{grid-template-columns:1fr}}@media(max-width:560px){.tile.big{grid-template-columns:1fr;align-items:start;transform:none!important}.tile.big img.ph{aspect-ratio:4/3;order:-1;height:auto;min-height:0;display:block;transition:none}.tile.big:hover img.ph{transform:none}.tile.big .tx{padding-top:28px}}
 .why,.get,.faq{padding-block:70px 10px}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
 .three div{border-top:1px solid var(--line);padding-top:18px;color:var(--dust)}
@@ -1399,7 +1399,7 @@ const RAMADAN = Date.UTC(2027, 1, 8, 0, 0, 0);
   armAll(); addEventListener("hashchange", () => setTimeout(armAll, 480));
   setTimeout(() => document.querySelectorAll(".pre").forEach(el => { const r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) el.classList.remove("pre"); }), 1500);
 })();
-document.querySelectorAll(".tile.big").forEach(t => tilt(t, 0, 7));
+if (matchMedia("(hover:hover)").matches) document.querySelectorAll(".tile.big").forEach(t => tilt(t, 0, 7));   // على اللمس يسبب الإمالة تداخل الصورة مع النص في Safari
 /* ===== قسم الملابس في الرئيسية: هودي وتيشيرت ثلاثيا الأبعاد يدوران بلا خلفية =====
    يبدآن حين يقترب الزائر من القسم، ويتوقفان حين يبتعد عنه، حتى لا يُرهقا الجهاز. */
 (() => {
