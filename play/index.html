@@ -439,7 +439,7 @@ function vHome(){
   else if (mode === "phones") form = `<div style="display:flex;flex-direction:column;gap:10px;margin-top:auto">
       <button class="btn b-red" id="mHost">أنشئ غرفة</button>
       <button class="btn b-line" id="mJoin">ادخل غرفة صديقك</button>
-      ${TEST ? `<button class="btn b-line" id="mSolo" style="box-shadow:inset 0 0 0 1px #d7261e88">تجربة: العب وحدك مع لاعبين آليين</button>` : ""}
+      <button class="btn b-line" id="mSolo" style="box-shadow:inset 0 0 0 1px #d7261e88">جرّبها وحدك مع 6 لاعبين آليين</button>
       <button class="btn b-sm" id="mHome" style="color:var(--dust)">رجوع</button></div>`;
   else form = `<form id="fGo" style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
       ${code ? `<div class="pill" style="align-self:center;color:var(--ivory)"><span style="color:#2fa36b">●</span> غرفة <b dir="ltr" style="letter-spacing:2px">${code}</b></div>` : ""}
