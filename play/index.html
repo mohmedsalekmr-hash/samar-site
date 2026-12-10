@@ -195,6 +195,7 @@ const GOAL = r => BAD(r) ? "هدفك: أن يصير عدد الصعاليك مث
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const KEY = "samar_play_v1";
+let cardOpen = false;
 let S = null, sess = load(), sel = {}, skew = 0, lastKey = "", holding = false, pending = false, err = "", homeMode = "", seenCard = false, flipT;
 
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
@@ -233,20 +234,36 @@ function apply(j, force){
   const prev = S; S = j; skew = j.now - Date.now();
   if (!prev || prev.phase !== j.phase || prev.pub?.day !== j.pub?.day) { sel = {}; err = ""; onPhase(prev, j); }
   if (holding && !force) return;
-  if (!force && prev && prev.version === j.version && j.phase === "cards") return; // لا نقلب الكرت بإعادة رسم بلا تغيير
   render();
 }
 async function refresh(){ if (!sess?.token) return; try { apply(await api({act: "state", token: sess.token})); } catch (e) { if (e.status === 401) { store(null); S = null; render(); } } }
 let lastPoll = 0;
+const PEEK = "https://tpmxnxtyhhsrgoyoajyk.supabase.co/rest/v1/rpc/play_peek";
+// كل أقل من ثانية: نظرة خفيفة على حالة الغرفة العامة (0.2 ثانية). إذا تغيّر شيء نرسمه فوراً،
+// ثم نجلب معلومات اللاعب الخاصة (كرته، رفاقه، جواب العسّاس) في الخلفية.
+function applyPeek(j){
+  if (!S || !j || j.version <= S.version) return false;
+  const prev = S, me0 = S.me;
+  const meNow = j.players.find(p => p.id === me0.id);
+  const me1 = {...me0, alive: meNow ? meNow.alive : me0.alive};
+  if (j.phase !== prev.phase) { if (j.phase === "night") me1.night = null; if (j.phase === "cards" && prev.phase !== "cards") { me1.role = null; me1.team = null; } }
+  S = {...S, version: j.version, phase: j.phase, pub: j.pub, players: j.players, me: me1};
+  if (prev.phase !== j.phase || prev.pub?.day !== j.pub?.day) { sel = {}; err = ""; onPhase(prev, S); }
+  if (!holding && !pending) render();
+  return true;
+}
+let peeking = false;
 setInterval(async () => {
-  if (!sess?.room || document.hidden) return;
+  if (!sess?.room || document.hidden || peeking) return;
   const dl = S?.pub?.deadline, late = dl && Date.now() + skew > dl + 300;
+  peeking = true;
   try {
-    const r = await fetch(`${REST}?id=eq.${sess.room}&select=version`, {headers: {apikey: PK}});
-    const v = (await r.json())?.[0]?.version;
-    if (!S || v !== S.version || late || Date.now() - lastPoll > 8000) { lastPoll = Date.now(); refresh(); }
-  } catch {}
-}, 1000);
+    const r = await fetch(PEEK, {method: "POST", headers: {apikey: PK, "content-type": "application/json"}, body: JSON.stringify({rid: sess.room})});
+    const j = await r.json();
+    const changed = applyPeek(j);
+    if (!S || changed || late || Date.now() - lastPoll > 8000) { lastPoll = Date.now(); refresh(); }
+  } catch {} finally { peeking = false; }
+}, 800);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 setInterval(() => {
@@ -262,7 +279,7 @@ function onPhase(prev, j){
   const k = j.phase === "end" ? "end_" + j.pub.winner : j.phase;
   if (j.me?.host && audioOk && ["night", "morning", "talk", "vote", "reveal", "end"].includes(j.phase)) { const a = new Audio(`/play/voice/${k}.mp3`); a.play().catch(() => {}); }
   if (navigator.vibrate && ["night", "morning", "vote", "end"].includes(j.phase)) navigator.vibrate(80);
-  if (j.phase === "cards") seenCard = false;
+  if (j.phase === "cards") { seenCard = false; cardOpen = false; }
   scrollTo(0, 0);
 }
 
@@ -278,7 +295,7 @@ function hd(ic, title, right = ""){ return `<div class="hd"><div class="t"><span
 const guide = t => `<div class="guide"><b>الراوي</b><span>${t}</span></div>`;
 const spect = () => !me().alive && S.phase !== "end" ? `<div class="guide" style="box-shadow:inset 0 0 0 1px #555"><b style="color:var(--dust)">خرجت</b><span>أنت الآن مشاهد. تابع بصمت ولا تكشف شيئاً تعرفه.</span></div>` : "";
 const err_ = () => `<div class="err">${esc(err)}</div>`;
-const flipCard = (role) => `<div class="flipbox${BAD(role) ? " glow-r" : ""}" id="flip" role="button" aria-label="اضغط لتقلب كرتك"><div class="flip"><div class="face"><img src="${IMG.back}" alt=""><span class="tapme">اضغط لترى كرتك</span></div><div class="face front"><img src="${IMG[role]}" alt="${RA[role]}"></div></div></div>`;
+const flipCard = (role) => `<div class="flipbox${BAD(role) ? " glow-r" : ""}${cardOpen ? " open" : ""}" id="flip" role="button" aria-label="اضغط لتقلب كرتك"><div class="flip"><div class="face"><img src="${IMG.back}" alt=""><span class="tapme">اضغط لترى كرتك</span></div><div class="face front"><img src="${IMG[role]}" alt="${RA[role]}"></div></div></div>`;
 const openCard = (role, w) => `<div class="flipbox open" style="width:${w}"><div class="flip"><div class="face"><img src="${IMG.back}" alt=""></div><div class="face front"><img src="${IMG[role]}" alt="${RA[role]}"></div></div></div>`;
 
 /* ---------- الشاشات ---------- */
@@ -571,12 +588,12 @@ function wire(){
   const fl = $("flip");
   if (fl) fl.onclick = () => {
     const open = !fl.classList.contains("open");
-    fl.classList.toggle("open", open); clearTimeout(flipT);
+    fl.classList.toggle("open", open); cardOpen = open; clearTimeout(flipT);
     if (open) {
       const isFirst = !seenCard; seenCard = true;
       $("roleInfo").style.visibility = "visible";
       if (isFirst) { const b = $("bReady"); if (b && !b.textContent.includes("✓")) { b.disabled = false; b.textContent = "فهمت دوري، أنا جاهز"; } if (BAD(me().role)) $("cardScr").classList.add("bg-red"); if (navigator.vibrate) navigator.vibrate(40); }
-      flipT = setTimeout(() => fl.classList.remove("open"), 8000);
+      flipT = setTimeout(() => { cardOpen = false; $("flip")?.classList.remove("open"); }, 8000);
     }
   };
   on("bMy", () => {
