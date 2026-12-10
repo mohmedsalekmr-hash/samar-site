@@ -208,7 +208,17 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 .wg img{width:100%;border-radius:10px}
 .wg b{font-size:14px;display:flex;align-items:center;gap:3px}.wg b svg{color:var(--red)}
 .wg span{font-size:11.5px;color:var(--dust)}
-.wg.small{grid-template-columns:repeat(4,1fr);gap:10px 8px}
+.wg.small{grid-template-columns:repeat(3,1fr);gap:16px 12px}
+.wg.small b{font-size:16px}.wg.small span{font-size:13px}
+.wg .open{cursor:pointer}
+.cardfull{position:fixed;inset:0;z-index:80;background:#000f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;animation:fade .2s ease}
+.cardfull img{width:min(270px,66vw,calc(50dvh * .716));border-radius:18px;box-shadow:0 0 60px -10px #ffffff33}
+.cardfull .tm{border-radius:999px;padding:4px 14px;font-size:13px;font-weight:600}
+.cardfull .info{background:#151313;border-radius:16px;padding:12px 16px;max-width:360px;text-align:right;font-size:14px;line-height:1.8;color:#d6cfc4}
+.cardfull .info b{color:#fff}
+.kickbar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:46;max-width:500px;margin:0 auto;background:#1d0e0c;border:1.5px solid var(--red);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 20px 40px #000c;animation:fade .3s}
+.kickbar p{font-size:14px;line-height:1.6}
+.kickbar .row2{display:flex;gap:8px}.kickbar .btn{min-height:42px;font-size:15px}
 .wg .dead img{opacity:.45;filter:grayscale(.6)}
 .sheetbg{position:fixed;inset:0;z-index:50;background:#000b;display:flex;align-items:flex-end;animation:fade .2s ease}
 .sheet2{width:100%;max-width:520px;margin:0 auto;background:#141212;border-radius:26px 26px 0 0;padding:12px 18px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;gap:12px;max-height:86dvh;overflow-y:auto}
@@ -679,9 +689,9 @@ function vEnd(){
 }
 function vPlayersTab(){
   const host = me().host && S.phase !== "end";
-  const g = S.players.slice().sort((a, b) => (b.alive - a.alive) || a.seat - b.seat).map(p => `<div class="${p.alive ? "" : "dead"}"><img src="${p.alive && p.role !== "shsal" ? IMG.back : IMG[p.role] || IMG.back}" alt=""><b>${(S.pub.muted || []).includes(p.id) && p.alive ? I.mute(13) : ""} ${you(p.id)}</b><span>${p.alive ? (p.role === "shsal" ? "شيخ الصالحين" : "في المدينة") : RA[p.role] || "خرج"}</span>${host && p.alive && p.id !== me().id ? `<button class="kick" data-kickg="${p.id}">أخرِجه</button>` : ""}</div>`).join("");
+  const g = S.players.slice().sort((a, b) => (b.alive - a.alive) || a.seat - b.seat).map(p => `<div class="${p.alive ? "" : "dead"}${p.role ? " open" : ""}" ${p.role ? `data-full="${p.role}" data-who="${esc(p.id === me().id ? "أنت" : p.name)}"` : ""}><img src="${p.alive && p.role !== "shsal" ? IMG.back : IMG[p.role] || IMG.back}" alt=""><b>${(S.pub.muted || []).includes(p.id) && p.alive ? I.mute(13) : ""} ${you(p.id)}</b><span>${p.alive ? (p.role === "shsal" ? "شيخ الصالحين" : "في المدينة") : RA[p.role] || "خرج"}</span>${host && p.alive && p.id !== me().id ? `<button class="kick" data-kickg="${p.id}">اطلب إخراجه</button>` : ""}</div>`).join("");
   return scr("", `<div class="head"><b>اللاعبون</b><span class="pill">${alive().length} من ${S.players.length} في المدينة</span></div><div class="wg small">${g}</div>
-    ${host ? `<p class="note c">انقطع الإنترنت عن أحدهم؟ أنت المضيف: تستطيع أن تُخرجه</p>` : ""}
+    <p class="note c">اضغط على كرت مكشوف لتعرف قدرته${host ? " · انقطع الإنترنت عن أحدهم؟ اطلب إخراجه، ويخرج إذا وافق نصف اللاعبين" : ""}</p>
     <div class="gbar"><button class="btn b-line b-sm" id="mLeave" style="color:#ff6a5f">${I.door(18)} اخرج من الغرفة</button></div>`);
 }
 function rulesHTML(){
@@ -689,14 +699,43 @@ function rulesHTML(){
   return sec(I.moon(20), "الليل · 30 ثانية", "الكل يمسك هاتفه ويختار اسماً. الصعلوك يغدر، وشيخ الصعاليك يُسكت، والآسي ينقذ، والعسّاس يسأل، والمواطن يختار من يشكّ فيه. ومن لا يختار يُسكَت في النهار، وإذا تكرر ليلتين يخرج.")
     + sec(I.sun(20), "النهار", "كلام مفتوح بأصواتكم، ومن ينتهي يقول «باس». ثم يضغط الجميع «جاهز للتصويت».")
     + sec(I.hand(20), "التصويت · 30 ثانية · إجباري", "من تأخر يُنبَّه ويأخذ 10 ثوانٍ، وتظهر أسماء من لم يصوّت للجميع. ومن لا يصوّت يُحسب صوته على نفسه (مرة واحدة في اللعبة). وتستطيع أن تصوّت على نفسك مرة واحدة.")
-    + sec(I.users(20), "التبرير والتصويت الأخير", "من عليه أكثر الأصوات يبرّر ثم يضغط «انتهيت»، ثم يصوّت الجميع من جديد. من برّر مرة لا يبرّر ثانية. وإذا تعادل من برّروا: تصويت أخير بينهم فقط وهم لا يصوّتون. وإذا تعادلوا فيه لا يخرج أحد.")
+    + sec(I.users(20), "التبرير والتصويت الأخير", "من عليه أكثر الأصوات يبرّر ثم يضغط «انتهيت»، ثم يصوّت الجميع من جديد. من برّر مرة لا يبرّر ثانية. وبعد تبريرين يذهب الأمر مباشرة إلى الحسم. وإذا تعادل من برّروا: تصويت أخير بينهم فقط وهم لا يصوّتون. وإذا تعادلوا فيه لا يخرج أحد.")
     + sec(I.mute(20), "الإسكات", "المُسكَت لا يتكلم ولا يبرّر، لكنه يصوّت.")
+    + sec(I.door(20), "إذا انقطع أحدهم", "يطلب المضيف إخراجه من صفحة «اللاعبون»، ويخرج فقط إذا وافق نصف اللاعبين على الأقل خلال دقيقة.")
     + sec(I.crown(20), "شيخ الصالحين", "إذا كشف نفسه للجميع صار صوته بصوتين.")
     + sec(I.trophy(20), "الفوز", "الصالحون: بإخراج كل الصعاليك. الصعاليك: إذا صار عددهم مثل عدد الصالحين.")
     + `<div class="sec">${I.users(20)}<div><b>الأدوار حسب العدد</b><p>3: صعلوك ومواطنان · 4: صعلوك وآسٍ ومواطنان · 5: صعلوك وآسٍ وعسّاس ومواطنان (الصعلوك الوحيد يغدر ويُسكت) · من 6: شيخ الصعاليك وصعاليك، وآسٍ وعسّاس وشيخ الصالحين ومواطنون.</p></div></div>`
     + `<div class="rolesrow">${["shsaal", "saal", "asi", "assas", "shsal", "cit"].map(r => `<div><img src="${IMG[r]}" alt=""><span>${RA[r]}</span></div>`).join("")}</div>`;
 }
 const vRulesTab = () => scr("", `<div class="head"><b>قواعد اللعبة</b></div>${rulesHTML()}`);
+
+/* ---------- كرت بملء الشاشة: قدرته وفريقه ---------- */
+const RINFO = {
+  cit: ["الصالحون", "لا قدرة له إلا صوته وعقله. في الليل يختار من يشكّ فيه، وأكثر من شُكّ فيه يُعلَن في الصباح."],
+  shsal: ["الصالحون", "إذا كشف نفسه للجميع صار صوته في التصويت بصوتين. لكنه يصير هدفاً سهلاً للصعاليك."],
+  asi: ["الصالحون", "كل ليلة ينقذ واحداً من الغدر، ويمكن أن ينقذ من يشاء، لكن لا ينجح إنقاذ نفس الشخص ليلتين متتاليتين."],
+  assas: ["الصالحون", "كل ليلة يسأل عن لاعب واحد فيعرف: صالح أم صعلوك. لكن شيخ الصعاليك يظهر له صالحاً."],
+  saal: ["الصعاليك", "يعرف رفاقه. كل ليلة يغدرون معاً بلاعب. وفي النهار يتظاهر بأنه بريء."],
+  shsaal: ["الصعاليك", "رئيس الصعاليك: كل ليلة يختار من يُسكت في النهار التالي. والعسّاس يراه صالحاً."],
+};
+function showRole(r, who){
+  const d = document.createElement("div"); d.className = "cardfull";
+  const bad = BAD(r);
+  d.innerHTML = `<img src="${IMG[r]}" alt="${RA[r]}"><b style="font:700 30px var(--display)">${RA[r]}</b>${who ? `<span class="note">${who}</span>` : ""}<span class="tm" style="background:${bad ? "#4a0e0b;color:#ff8a80" : "#123d27;color:#7be0a8"}">فريق ${RINFO[r][0]}</span><div class="info">${RINFO[r][1]}</div><span class="note" style="margin-top:6px">اضغط في أي مكان للإغلاق</span>`;
+  d.onclick = () => d.remove(); document.body.appendChild(d);
+}
+// طلب إخراج لاعب: يظهر لكل اللاعبين في أعلى الشاشة
+function kickBar(){
+  const k = S?.pub?.kickReq; $("kickbar")?.remove();
+  if (!k || !S.me.alive || S.phase === "lobby") return;
+  const elig = S.players.filter(p => p.alive && p.id !== k.id).length, need = Math.max(1, Math.ceil(elig / 2));
+  const d = document.createElement("div"); d.id = "kickbar"; d.className = "kickbar";
+  const mine = k.yes.includes(S.me.id) ? "yes" : k.no.includes(S.me.id) ? "no" : "";
+  d.innerHTML = S.me.id === k.id ? `<p>طلب المضيف إخراجك من اللعبة (ربما ظنّ أن الإنترنت انقطع عنك). إذا لم يوافق نصف اللاعبين تبقى.</p>`
+    : `<p><b>${esc(k.name)}</b>: طلب المضيف إخراجه (ربما انقطع عنه الإنترنت). يخرج إذا وافق ${need}. وافق حتى الآن ${k.yes.length}.</p>
+    <div class="row2"><button class="btn ${mine === "yes" ? "b-red" : "b-line"} b-sm" data-kv="1">${mine === "yes" ? "وافقتُ ✓" : "أوافق"}</button><button class="btn ${mine === "no" ? "b-ivory" : "b-line"} b-sm" data-kv="0">${mine === "no" ? "رفضتُ" : "لا أوافق"}</button></div>`;
+  document.body.appendChild(d);
+}
 
 /* ---------- نوافذ صغيرة ---------- */
 function sheet(html){
@@ -771,6 +810,8 @@ function render(){
   else html = ({lobby: vLobby, cards: vCards, day: vDay, vote: vVote, out: vOut, night: vNight, dawn: vDawn, end: vEnd}[S.phase] || vLobby)();
   const key = (S?.phase || "home" + homeMode) + (S?.pub?.day || "");
   app.innerHTML = html;
+  kickBar();
+  if (S?.pub?.kickNote && ls("samar_kn") !== S.code + S.pub.kickNote.name + S.pub.day) { ls("samar_kn", S.code + S.pub.kickNote.name + S.pub.day); const t = document.createElement("div"); t.className = "tipbg"; t.innerHTML = `<div class="tip">${I.door(20)}<div><b>${esc(S.pub.kickNote.name)}</b><p>${S.pub.kickNote.ok ? "خرج من اللعبة بموافقة اللاعبين" : "بقي في اللعبة: لم يوافق نصف اللاعبين"}</p></div></div>`; document.body.appendChild(t); setTimeout(() => t.remove(), 5000); }
   if (S && tab === 0 && S.phase !== "lobby") tipFor(S.phase === "vote" ? "vote" : S.phase);
   if (key !== lastKey) { app.firstElementChild?.classList.add("fade"); lastKey = key; }
   wire();
@@ -827,8 +868,10 @@ function wire(){
   on("bDefDone", () => act("defdone"));
   on("bHelp", helpSheet);
   on("mLeave", leaveSheet);
+  document.querySelectorAll("[data-full]").forEach(b => b.onclick = e => { if (e.target.closest("[data-kickg]")) return; showRole(b.dataset.full, b.dataset.who); });
+  document.querySelectorAll("[data-kv]").forEach(b => b.onclick = () => act("kickvote", {yes: b.dataset.kv === "1"}));
   document.querySelectorAll("[data-kickg]").forEach(b => b.onclick = () => {
-    const id = b.dataset.kickg, d = sheet(`<b class="sh-t">${I.door(20)} تُخرج ${esc(nameOf(id))}؟</b><p class="sub" style="line-height:1.8">يخرج من اللعبة ويُكشف كرته للجميع. استعمل هذا إذا انقطع عنه الإنترنت أو ترك اللعبة.</p><button class="btn b-red" id="kYes">نعم، أخرِجه</button><button class="btn b-line b-sm" data-close>لا</button>`);
+    const id = b.dataset.kickg, d = sheet(`<b class="sh-t">${I.door(20)} تطلب إخراج ${esc(nameOf(id))}؟</b><p class="sub" style="line-height:1.8">يظهر الطلب لكل اللاعبين، ويخرج فقط إذا وافق نصفهم على الأقل خلال دقيقة، ويُكشف كرته. استعمله إذا انقطع عنه الإنترنت أو ترك اللعبة.</p><button class="btn b-red" id="kYes">نعم، اطلب إخراجه</button><button class="btn b-line b-sm" data-close>لا</button>`);
     d.querySelector("[data-close]").onclick = closeSheet;
     $("kYes").onclick = () => { closeSheet(); act("kick", {id}); };
   });
