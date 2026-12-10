@@ -156,10 +156,10 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 .gtop .pic{color:var(--red);display:grid}
 .gtop .tools{display:flex;gap:6px;align-items:center}
 .ib{width:40px;height:40px;border-radius:50%;border:0;background:#151313;color:var(--red);display:grid;place-items:center}
-.hcard{align-self:center;width:min(250px,62vw,calc(42dvh * .716));touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:pointer;transition:transform .15s}
+.hcard{align-self:center;width:min(300px,76vw,calc(52dvh * .716));touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:pointer;transition:transform .15s}
 .hcard:active{transform:scale(.97)}
 .hcard img{width:100%;display:block;border-radius:18px;box-shadow:0 30px 60px -20px #000,0 0 0 1px #ffffff14;pointer-events:none;-webkit-user-drag:none}
-.hcard.small{width:min(140px,36vw,calc(22dvh * .716))}
+.hcard.small{width:min(170px,44vw,calc(28dvh * .716))}
 .hhint{display:flex;align-items:center;justify-content:center;gap:6px;color:#8d857b;font-size:12.5px;margin-top:-4px}
 .hhint svg{color:var(--red);animation:tapf 1.6s ease-in-out infinite}
 @keyframes tapf{0%,100%{transform:translateY(0)}40%{transform:translateY(-4px)}55%{transform:translateY(1px) scale(.92)}}
@@ -231,6 +231,8 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 .pk-mate span.bad{color:#ff6a5f;font-weight:600}.pk-mate span.good{color:#7be0a8;font-weight:600}
 .pk-mate em{font-style:normal;color:#ff8a80;font-size:13px;width:100%}
 .pk-mate.out{opacity:.5}
+.warn{display:flex;align-items:center;gap:8px;justify-content:center;background:var(--red);color:#fff;border-radius:14px;padding:10px 14px;font-weight:600;animation:pulse 1s ease-in-out infinite}
+.scr.warnbg{background:radial-gradient(90% 50% at 50% 30%,#3a0b08 0%,#060606 70%)}
 .peekbig{position:fixed;inset:0;z-index:40;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px}
 .peekbig img{width:min(260px,62vw);border-radius:20px}
 .install{display:flex;gap:12px;align-items:center;background:#141111;border-radius:16px;padding:12px 14px;font-size:13.5px;line-height:1.6;box-shadow:inset 0 0 0 1px #2b2524}
@@ -547,19 +549,22 @@ function voteCard(p, voters, cls = ""){
 const votersOf = (id, src) => Object.entries(src).filter(([, t]) => t === id).map(([v]) => v);
 function vVote(){
   const m = me(), v = S.pub.vote || {}, al = alive();
-  if (v.stage === 0) {
-    const prev = S.pub.prev || {}, cands = v.cands.map(P).filter(Boolean);
-    const mu = cands.filter(p => (S.pub.muted || []).includes(p.id));
+  if (v.stage === "def") {
+    const prev = S.pub.prev || {}, cands = v.cands.map(P).filter(Boolean), names = cands.map(p => p.id === m.id ? "أنت" : esc(p.name));
     return scr("", topBar(I.hand(20), "التبرير") + deadNote() + `<div class="vg ${cands.length < 3 ? "two" : ""}">${cands.map(p => voteCard(p, votersOf(p.id, prev), "top")).join("")}</div>
-      <div class="strip col c"><b class="big">${cands.length > 1 ? `${cands.map(p => p.id === me().id ? "أنت" : esc(p.name)).join(" و")} متعادلون` : cands[0]?.id === me().id ? "عليك أكثر الأصوات" : `على ${esc(cands[0]?.name)} أكثر الأصوات`}</b><span class="note" style="font-size:14px">${cands.length > 1 ? "يبرّر كلٌّ منهم بصوته، ثم تصويت أخير بينهم فقط" : "يبرّر بصوته، ثم تصويت أخير: يخرج أم لا"}${mu.length ? ` · ${mu.map(p => esc(p.name)).join("، ")} مُسكَت فلا يبرر` : ""}</span></div>${err_()}
+      <div class="strip col c"><b class="big">${cands.some(p => p.id === m.id) ? "دورك: برّر بصوتك" : `${names.join(" و")} ${cands.length > 1 ? "يبرّرون" : "يبرّر"} الآن`}</b><span class="note" style="font-size:14px">بعد التبرير يصوّت الجميع من جديد، ويمكن لكل واحد أن يغيّر صوته</span></div>${err_()}
       <div class="gbar">${m.alive ? `<button class="btn b-ivory" id="bDefDone">انتهى التبرير، صوّتوا</button>` : ""}</div>`);
   }
+  const lock = v.stage === "lock", inLock = lock && v.cands.includes(m.id);
   const ballots = Object.fromEntries(S.players.filter(p => p.alive && p.v).map(p => [p.id, p.v]));
-  const list = v.stage === 2 ? v.cands.map(P).filter(Boolean).concat([{id: "none", name: "لا أحد"}]) : al;
-  const done = Object.keys(ballots).length;
-  return scr("", topBar(I.hand(20), v.stage === 2 ? "التصويت الأخير" : `التصويت · اليوم ${S.pub.day}`, `<span class="pill">صوّت ${done} من ${al.length}</span>`) + deadNote()
-    + `<p class="sub">${m.alive ? "اضغط على كرت لترى من صوّت عليه، وصوّت أو غيّر صوتك" : "الكل يرى من صوّت على من"}</p>
-    <div class="vg ${list.length <= 3 ? "two" : list.length > 6 ? "four" : ""}">${list.map(p => voteCard(p, votersOf(p.id, ballots), m.vote === p.id ? "on" : "")).join("")}</div>${shsalNote()}${err_()}`);
+  const list = lock ? v.cands.map(P).filter(Boolean) : al;
+  const elig = al.filter(p => !(lock && v.cands.includes(p.id))), done = elig.filter(p => ballots[p.id]).length;
+  const mustVote = m.alive && !inLock && !m.vote;
+  return scr(v.warn && mustVote ? "warnbg" : "", topBar(I.hand(20), lock ? "القفل" : "التصويت", timer(S.pub.deadline)) + deadNote()
+    + (v.warn && mustVote ? `<div class="warn">${I.hand(18)}<span>لم تصوّت بعد! بقيت لك 10 ثوانٍ</span></div>` : "")
+    + `<p class="sub">${inLock ? "أنت في القفل: لا تصوّت. الباقون يختارون بينكم" : lock ? "تعادلوا مرة أخرى: صوّت بينهم فقط" : m.alive ? "اضغط على من تريد إخراجه" : "الكل يرى من صوّت على من"}</p>
+    <div class="vg ${list.length <= 3 ? "two" : list.length > 6 ? "four" : ""}">${list.map(p => voteCard(p, votersOf(p.id, ballots), m.vote === p.id ? "on" : "")).join("")}</div>
+    <div class="note c">صوّت ${done} من ${elig.length}</div>${shsalNote()}${err_()}`);
 }
 function vOut(){
   const o = S.pub.out;
@@ -568,17 +573,15 @@ function vOut(){
       <p class="c" style="font-size:17px">كان <b style="color:${BAD(o.role) ? "#ff5a4f" : "#7be0a8"}">${RA[o.role]}</b></p>
       ${o.voters?.length ? `<div class="chips">${o.voters.map(n => `<span>${esc(n)}</span>`).join("")}</div><div class="note c">صوّتوا عليه</div>` : ""}`
       : `<h1 style="margin-top:40px">لم يخرج أحد اليوم</h1><p class="sub">تعادلت الأصوات، فبقي الشك في كل العيون</p>`)
-    + `<div class="gbar">${me().alive ? `<button class="btn b-red" id="bTonight">${I.moon(18)} إلى الليل</button>` : ""}<div class="note c">يحلّ الليل وحده بعد <span data-dl="${S.pub.deadline}">${left(S.pub.deadline)}</span></div></div>`);
+    + `<div class="gbar"><div class="note c">يحلّ الليل بعد <span data-dl="${S.pub.deadline}">${left(S.pub.deadline)}</span></div></div>`);
 }
 function vNight(){
   const m = me();
   if (!m.alive) return scr("bg-night", topBar(I.moon(20), "الليل", timer(S.pub.deadline)) + deadNote() + `<div class="gnote c">المدينة نائمة… انتظر الصباح</div>`);
-  const sent = m.night?.t, cur = sel.t ?? sent, locked = m.task === "check" && sent;
+  const cur = sel.t ?? m.night?.t, locked = m.task === "check" && m.night?.t;
   const names = alive().filter(p => p.id !== m.id).map(p => `<button class="nm2 ${cur === p.id ? "on" : ""}" data-t="${p.id}" ${locked ? "disabled" : ""}>${esc(p.name)}</button>`).join("");
-  const doneN = S.players.filter(p => p.alive && p.done).length;
   return scr("bg-night", topBar(I.moon(20), "الليل", timer(S.pub.deadline)) + holdCard("small") + `<div class="nl">${names}</div>${err_()}
-    <div class="gbar"><button class="btn b-ivory" id="bNight" ${!cur || pending || locked || (sent && cur === sent) ? "disabled" : ""}>${sent && cur === sent ? `${I.check(18)} تمّ` : "تمّ"}</button>
-    <div class="note c">انتهى ${doneN} من ${alive().length}</div></div>`);
+    <div class="gbar"><div class="note c">${cur ? `اخترت ${esc(nameOf(cur))}${locked ? "" : " · يمكنك أن تغيّر حتى ينتهي الوقت"}` : "اضغط على اسم"}</div></div>`);
 }
 function vDawn(){
   const n = S.pub.news || {}, v = n.victim, extra = [];
@@ -588,7 +591,7 @@ function vDawn(){
   return scr("dawn", `<div class="dwrap"><div class="note c" style="font-size:15px">طلع الصباح…</div>
     ${v ? `<div class="dflip">${openCard(v.role, "min(210px,52vw,calc(34dvh * .716))")}</div><h1 style="font-size:36px">غدروا بـ${esc(v.name)}</h1><p class="sub" style="color:#ddd">كان ${RA[v.role]}</p>` : `<h1 style="font-size:34px;margin-top:20px">لم يمت أحد الليلة</h1><p class="sub">حاول الصعاليك… ولم ينجحوا</p>`}
     ${extra.length ? `<div class="news">${extra.join("")}</div>` : ""}</div>
-    <div class="gbar">${me().alive ? `<button class="btn b-ivory" id="bToday">${I.sun(18)} إلى النهار</button>` : ""}<div class="note c">يطلع النهار وحده بعد <span data-dl="${S.pub.deadline}">${left(S.pub.deadline)}</span></div></div>`);
+    <div class="gbar"><div class="note c">يبدأ النهار بعد <span data-dl="${S.pub.deadline}">${left(S.pub.deadline)}</span></div></div>`);
 }
 function vEnd(){
   const w = S.pub.winner, team = S.players.filter(p => w === "saalik" ? BAD(p.role) : !BAD(p.role));
@@ -632,9 +635,9 @@ function menuSheet(){
   };
 }
 function voteSheet(id){
-  const v = S.pub.vote || {}, m = me(), p = id === "none" ? {id: "none", name: "لا أحد"} : P(id);
+  const v = S.pub.vote || {}, m = me(), p = P(id);
   const ballots = Object.fromEntries(S.players.filter(x => x.alive && x.v).map(x => [x.id, x.v])), voters = votersOf(id, ballots);
-  const mine = m.vote === id, can = m.alive && v.stage !== 0 && id !== m.id;
+  const mine = m.vote === id, can = m.alive && v.stage !== "def" && id !== m.id && !(v.stage === "lock" && v.cands.includes(m.id));
   const d = sheet(`<div class="vs-head"><img src="${IMG.back}" alt=""><div><b class="sh-t" style="margin:0">${esc(id === m.id ? "أنت" : p.name)}</b><span class="note">${voters.length ? `عليه ${voters.length} ${voters.length === 1 ? "صوت" : "أصوات"}` : "لا أصوات عليه بعد"}</span></div></div>
     ${voters.length ? `<div class="chips">${voters.map(x => `<span>${esc(x === m.id ? "أنت" : nameOf(x))}</span>`).join("")}</div>` : ""}
     ${can ? `<button class="btn ${mine ? "b-line" : "b-red"}" id="vsGo">${mine ? "ألغِ صوتي" : m.vote ? `انقل صوتي إلى ${esc(p.name)}` : `صوّت على ${esc(p.name)}`}</button>` : id === m.id ? `<p class="note c">لا يمكنك أن تصوّت على نفسك</p>` : ""}
@@ -742,8 +745,7 @@ function wire(){
   on("bPlayers", playersSheet);
   on("bMenu", menuSheet);
   document.querySelectorAll("[data-vc]").forEach(b => b.onclick = () => voteSheet(b.dataset.vc));
-  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { sel.t = b.dataset.t; render(); });
-  on("bNight", () => { const t = sel.t; if (!t) return; act("night", {t}, s => { s.me.night = {t}; const p = s.players.find(x => x.id === s.me.id); if (p) p.done = true; }); });
+  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { const t = b.dataset.t; sel.t = t; act("night", {t}, s => { s.me.night = {t}; const p = s.players.find(x => x.id === s.me.id); if (p) p.done = true; }); });
   on("bAgain", () => act("start"));
 }
 function quit(){ store(null); S = null; homeMode = ""; history.replaceState(null, "", "/play/" + location.search); render(); }
