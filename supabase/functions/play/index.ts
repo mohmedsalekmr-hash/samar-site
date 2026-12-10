@@ -16,7 +16,7 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, secretKey(), { auth: { pe
 
 const MIN = 6, MAX = 15;
 const NIGHT_S = 75, MORNING_S = 25, REVEAL_S = 15;
-const ROOMS_PER_HOUR = 15, AI_PER_ROOM = 220;
+const ROOMS_PER_HOUR = 15, AI_PER_ROOM = 0; // لا ذكاء اصطناعي: لا رصيد يُصرف
 const BOT_NAMES = ["أحمد", "فاطمة", "سالم", "عيشة", "مريم", "يحيى", "خديجة", "إبراهيم", "زينب", "المختار", "آمنة", "الشيخ"];
 const BAD = (r?: string | null) => r === "saal" || r === "shsaal";
 const now = () => Date.now();
@@ -323,19 +323,10 @@ async function botTick(room: Room, players: P[]): Promise<boolean> {
   if (room.phase === "talk" && pub.talk) { cur = pub.talk.order[pub.talk.idx]; kind = "say"; round = pub.talk.round; }
   if (room.phase === "vote" && pub.vote?.stage === "def") { cur = pub.vote.def.order[pub.vote.def.idx]; kind = "def"; round = 9; }
   if (cur) {
-    const bot = bots.find((b) => b.id === cur);
-    if (!bot) return false;
-    const said = (pub.log ?? []).find((e: any) => e.day === pub.day && e.id === bot.id && e.round === round);
-    if (!said) {
-      if (pub.writing && now() - pub.writing < 20000) return false;
-      // نحجز الدور أولاً حتى لا يكتب سؤالان في نفس الوقت
-      if (!(await saveRoom(room, { pub: { ...pub, writing: now() } }))) return false;
-      const text = await botSay({ ...room, pub }, players, bot, kind);
-      const fresh = (await loadRoom(room.id)).room;
-      return saveRoom(fresh, { pub: { ...fresh.pub, writing: null, ai: (fresh.pub.ai ?? 0) + 1, log: addLog(fresh.pub, { day: pub.day, round, kind, id: bot.id, name: bot.name, text, at: now() }) } });
-    }
-    const readMs = Math.min(8000, 2000 + said.text.length * 40);
-    if (now() - said.at < readMs) return false;
+    // الآليون (في التجربة فقط) لا يكتبون شيئاً: يأخذون دورهم بضع ثوانٍ ثم يمرّرونه
+    if (!bots.some((b) => b.id === cur)) return false;
+    const since = kind === "def" ? pub.vote.def.since : pub.talk.since;
+    if (now() - since < 3000 + rand(2500)) return false;
     return kind === "def" ? nextDefender(room) : nextSpeaker(room, players);
   }
   if (room.phase === "vote" && (pub.vote?.stage === 1 || pub.vote?.stage === 2)) {
