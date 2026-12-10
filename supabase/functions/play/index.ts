@@ -119,12 +119,12 @@ async function afterBallots(room: Room, players: P[]) {
   room.pub = { ...room.pub, prev };
   const nobody = () => saveRoom(room, { phase: "out", pub: { ...room.pub, vote: null, out: null, since: now(), deadline: now() + AUTO_S * 1000 } });
   if (!top.length) return nobody();
-  if (top.length === 1 && (v.stage === "lock" || (v.J ?? []).includes(top[0]))) return exitPlayer(room, players, players.find((p) => p.id === top[0])!, "vote", prev);
-  if (v.stage === "lock") return nobody();
+  // من برّر مرة (أو مُسكَت) ثم جاءته أكثر الأصوات يخرج مباشرة. من لم يبرّر بعد يبرّر أولاً ثم نعيد التصويت
   const justified = new Set([...(v.J ?? []), ...(room.pub.muted ?? [])]);
+  if (top.length === 1 && (v.stage === "lock" || justified.has(top[0]))) return exitPlayer(room, players, players.find((p) => p.id === top[0])!, "vote", prev);
+  if (v.stage === "lock") return nobody();
   const fresh = top.filter((id) => !justified.has(id));
-  if (fresh.length && (v.defs ?? 0) < 2) return startVote(room, "def", fresh, [...(v.J ?? []), ...fresh]);
-  if (top.length === 1) return exitPlayer(room, players, players.find((p) => p.id === top[0])!, "vote", prev);
+  if (fresh.length) return startVote(room, "def", fresh, [...(v.J ?? []), ...fresh]);
   return startVote(room, "lock", top, v.J ?? []);
 }
 async function exitPlayer(room: Room, players: P[], who: P, how: string, prev: Record<string, string> = {}) {

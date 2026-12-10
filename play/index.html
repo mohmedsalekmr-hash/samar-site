@@ -610,7 +610,7 @@ const HELP = {
   cards: "اضغط مطولاً على كرتك لترى شخصيتك. إذا كنت صعلوكاً سترى رفاقك أيضاً. عندما يرى الجميع كروتهم يبدأ النهار.",
   day: "تكلّموا بأصواتكم. عندما تنتهي اضغط «جاهز للتصويت». يبدأ التصويت عندما يضغطه الجميع.",
   vote: "اضغط على كرت من تريد إخراجه، وضغطة ثانية تلغي صوتك. تحت كل كرت أسماء من صوّتوا عليه.",
-  def: "من عليه أكثر الأصوات يبرّر بصوته، ثم يضغط «انتهيت». بعدها يصوّت الجميع من جديد.",
+  def: "من عليه أكثر الأصوات يبرّر بصوته مرة واحدة، ثم يضغط «انتهيت». بعدها يصوّت الجميع من جديد، وإذا جاءته أكثر الأصوات مرة أخرى يخرج مباشرة.",
   lock: "تعادل من برّروا، فالتصويت الآن بينهم فقط، وهم لا يصوّتون.",
   night: "اضغط على اسم. ثبّت إصبعك على كرتك لترى ماذا يطلب منك دورك. ينتهي الليل بعد 30 ثانية.",
   out: "هذا من أخرجته المدينة. يحلّ الليل بعد ثوانٍ.", dawn: "هذا ما حدث في الليل. يبدأ النهار بعد ثوانٍ.", end: "انتهت اللعبة. يستطيع المضيف أن يبدأ جولة جديدة.",
@@ -643,12 +643,12 @@ function vVote(){
       <p class="sub">بعد التبرير يصوّت الجميع من جديد، ويمكن لكل واحد أن يغيّر صوته</p>${err_()}
       <div class="gbar">${mine ? `<button class="btn b-ivory" id="bDefDone">${I.check(18)} انتهيت من التبرير</button>` : hostLate ? `<button class="lnk" id="bDefDone">لم يضغط؟ ابدأ التصويت</button>` : ""}</div>`);
   }
-  const lock = v.stage === "lock", inLock = lock && v.cands.includes(m.id);
+  const lock = v.stage === "lock", fin = v.stage === "final", inLock = lock && v.cands.includes(m.id);
   const ballots = Object.fromEntries(S.players.filter(p => p.alive && p.v).map(p => [p.id, p.v]));
-  const list = lock ? v.cands.map(P).filter(Boolean) : al;
+  const list = lock || fin ? v.cands.map(P).filter(Boolean) : al;
   const elig = al.filter(p => !(lock && v.cands.includes(p.id))), late = elig.filter(p => !ballots[p.id]).map(p => p.id);
-  const mustVote = m.alive && !inLock && !m.vote, selfOk = !m.selfUsed && !lock;
-  const title = inLock ? "أنت في التصويت الأخير: لا تصوّت" : lock ? `تصويت أخير بين ${list.map(p => you(p.id)).join(" و")}` : m.alive ? (m.vote ? `صوّتّ على ${you(m.vote)}` : "اضغط على من تريد إخراجه") : "الكل يرى من صوّت على من";
+  const mustVote = m.alive && !inLock && !m.vote, selfOk = (!m.selfUsed && !lock && !fin) || (fin && v.cands.includes(m.id));
+  const title = inLock ? "أنت في التصويت الأخير: لا تصوّت" : lock ? `تصويت أخير بين ${list.map(p => you(p.id)).join(" و")}` : fin ? "التصويت الحاسم: بين من برّروا فقط" : m.alive ? (m.vote ? `صوّتّ على ${you(m.vote)}` : "اضغط على من تريد إخراجه") : "الكل يرى من صوّت على من";
   return scr(v.warn && late.length ? "ph-warn" : "ph-vote", steps() + head(title, `<span class="pill t">${timer(S.pub.deadline)}</span>`) + deadNote()
     + (v.warn && late.length ? `<div class="warn">${I.clock(18)}<span>${late.includes(m.id) ? "لم تصوّت بعد! صوّت الآن" : `يجب أن يصوّت: ${late.map(you).join("، ")}`}</span></div>` : "")
     + `<div class="vg ${list.length <= 3 ? "two" : list.length > 6 ? "four" : ""}">${list.map(p => voteCard(p, votersOf(p.id, ballots), m.vote === p.id ? "on" : "", !m.alive || inLock || (p.id === m.id && !selfOk))).join("")}</div>
@@ -699,8 +699,8 @@ function rulesHTML(){
   return sec(I.moon(20), "الليل · 30 ثانية", "الكل يمسك هاتفه ويختار اسماً. الصعلوك يغدر، وشيخ الصعاليك يُسكت، والآسي ينقذ، والعسّاس يسأل، والمواطن يختار من يشكّ فيه. ومن لا يختار يُسكَت في النهار، وإذا تكرر ليلتين يخرج.")
     + sec(I.sun(20), "النهار", "كلام مفتوح بأصواتكم، ومن ينتهي يقول «باس». ثم يضغط الجميع «جاهز للتصويت».")
     + sec(I.hand(20), "التصويت · 30 ثانية · إجباري", "من تأخر يُنبَّه ويأخذ 10 ثوانٍ، وتظهر أسماء من لم يصوّت للجميع. ومن لا يصوّت يُحسب صوته على نفسه (مرة واحدة في اللعبة). وتستطيع أن تصوّت على نفسك مرة واحدة.")
-    + sec(I.users(20), "التبرير والتصويت الأخير", "من عليه أكثر الأصوات يبرّر ثم يضغط «انتهيت»، ثم يصوّت الجميع من جديد. من برّر مرة لا يبرّر ثانية. وبعد تبريرين يذهب الأمر مباشرة إلى الحسم. وإذا تعادل من برّروا: تصويت أخير بينهم فقط وهم لا يصوّتون. وإذا تعادلوا فيه لا يخرج أحد.")
-    + sec(I.mute(20), "الإسكات", "المُسكَت لا يتكلم ولا يبرّر، لكنه يصوّت.")
+    + sec(I.users(20), "التبرير والتصويت الأخير", "من عليه أكثر الأصوات يبرّر ثم يضغط «انتهيت»، ثم يصوّت الجميع من جديد. كل واحد يبرّر مرة واحدة فقط في اليوم: إذا جاءته أكثر الأصوات بعد تبريره يخرج مباشرة. والمُسكَت لا يبرّر، فإذا جاءته أكثر الأصوات يخرج مباشرة. وإذا تعادل شخص برّر مع شخص لم يبرّر، يبرّر الثاني فقط ثم نعيد التصويت. وإذا تعادل من برّروا: تصويت أخير بينهم فقط وهم لا يصوّتون. وإذا تعادلوا فيه لا يخرج أحد.")
+    + sec(I.mute(20), "الإسكات", "المُسكَت لا يتكلم ولا يبرّر، لكنه يصوّت. وإذا جاءته أكثر الأصوات يخرج مباشرة.")
     + sec(I.door(20), "إذا انقطع أحدهم", "يطلب المضيف إخراجه من صفحة «اللاعبون»، ويخرج فقط إذا وافق نصف اللاعبين على الأقل خلال دقيقة.")
     + sec(I.crown(20), "شيخ الصالحين", "إذا كشف نفسه للجميع صار صوته بصوتين.")
     + sec(I.trophy(20), "الفوز", "الصالحون: بإخراج كل الصعاليك. الصعاليك: إذا صار عددهم مثل عدد الصالحين.")
@@ -747,7 +747,7 @@ function sheet(html){
 }
 const closeSheet = () => $("sheet")?.remove();
 function helpSheet(){
-  const v = S.pub.vote || {}, k = S.phase === "vote" ? (v.stage === "def" ? "def" : v.stage === "lock" ? "lock" : "vote") : S.phase;
+  const v = S.pub.vote || {}, k = S.phase === "vote" ? (v.stage === "def" ? "def" : v.stage === "lock" ? "lock" : v.stage === "final" ? "final" : "vote") : S.phase;
   const d = sheet(`<b class="sh-t">${I.bulb(20)} ماذا أفعل الآن؟</b><p class="sub" style="font-size:15.5px;line-height:1.9;color:#ddd">${HELP[k] || ""}</p><button class="btn b-line b-sm" id="hRules">كل القواعد</button><button class="btn b-ivory b-sm" data-close>فهمت</button>`);
   d.querySelector("[data-close]").onclick = closeSheet;
   $("hRules").onclick = () => { closeSheet(); tab = 2; render(); };
