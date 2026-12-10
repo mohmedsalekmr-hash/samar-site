@@ -233,6 +233,39 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 .pk-mate.out{opacity:.5}
 .warn{display:flex;align-items:center;gap:8px;justify-content:center;background:var(--red);color:#fff;border-radius:14px;padding:10px 14px;font-weight:600;animation:pulse 1s ease-in-out infinite}
 .scr.warnbg{background:radial-gradient(90% 50% at 50% 30%,#3a0b08 0%,#060606 70%)}
+.scr.g{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+.ph-night{background:radial-gradient(100% 55% at 50% 0%,#141a33 0%,#07080d 65%,#060606 100%)}
+.ph-day{background:radial-gradient(100% 55% at 50% 0%,#2e2412 0%,#0d0b08 65%,#060606 100%)}
+.ph-vote{background:radial-gradient(100% 55% at 50% 0%,#2a0d0b 0%,#0b0606 65%,#060606 100%)}
+.ph-warn{background:radial-gradient(100% 60% at 50% 0%,#5a110c 0%,#120606 65%,#060606 100%)}
+.ph-red{background:radial-gradient(90% 55% at 50% 40%,#3a0b08 0%,#0b0505 55%,#060606 100%)}
+.steps2{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#6d665e}
+.steps2 span{padding:3px 11px;border-radius:999px;background:#161414}
+.steps2 span.on{background:var(--red);color:#fff;font-weight:600}
+.steps2 i{width:10px;height:1px;background:#3a3533}
+.head{display:flex;align-items:center;gap:10px;min-height:44px}
+.head b{flex:1;font:700 23px/1.35 var(--display)}
+.head .pill.t{padding:4px 10px}
+.qm{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--red);background:none;color:var(--red);display:grid;place-items:center;font:700 17px var(--body);flex:none}
+.wait{text-align:center;font-size:13.5px;color:var(--dust)}
+.wait b{color:#e8e2d8;font-weight:600}
+.gnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0b0a0acc;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid #1f1c1a;display:flex;justify-content:space-around;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px)}
+.gnav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font:500 12px var(--body);color:#8d857b;min-width:84px;padding:4px}
+.gnav button svg{color:#8d857b}
+.gnav button.on{color:var(--ivory)}.gnav button.on svg{color:var(--red)}
+.vc .who{font-size:11px;color:#ff9b93;line-height:1.4;min-height:15px;text-align:center;margin-top:1px}
+.vc .nm{margin-top:6px}
+.vc:disabled{opacity:1}
+.tipbg{position:fixed;inset:0;z-index:70;background:#000a;display:flex;align-items:center;justify-content:center;padding:24px;animation:fade .25s ease}
+.tip{background:#f1ece2;color:#111;border-radius:22px;padding:20px;max-width:360px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;box-shadow:0 30px 60px #000}
+.tip svg{color:var(--red)}.tip b{font:700 22px var(--display)}.tip p{font-size:15px;line-height:1.8}
+.tip .btn{background:#111;color:#fff;margin-top:6px}
+.sec{background:#141212;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.sec svg{color:var(--red);flex:none;margin-top:3px}
+.sec b{display:block;font-size:15px;margin-bottom:2px}.sec p{font-size:13.5px;color:#bdb5aa;line-height:1.75}
+.rolesrow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.rolesrow div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--dust);text-align:center}
+.rolesrow img{width:100%;border-radius:6px}
 .peekbig{position:fixed;inset:0;z-index:40;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px}
 .peekbig img{width:min(260px,62vw);border-radius:20px}
 .install{display:flex;gap:12px;align-items:center;background:#141111;border-radius:16px;padding:12px 14px;font-size:13.5px;line-height:1.6;box-shadow:inset 0 0 0 1px #2b2524}
@@ -344,7 +377,7 @@ async function api(body){
   if (!r.ok) { const e = new Error(j.error || r.status); e.code = j.error; e.status = r.status; throw e; }
   return j;
 }
-const MSG = {no_room: "لا توجد غرفة بهذا الرمز", started: "بدأت اللعبة في هذه الغرفة، انتظر الجولة القادمة", full: "الغرفة ممتلئة (15 لاعباً)", name_taken: "هذا الاسم موجود في الغرفة، أضف حرفاً يميّزه", name: "اكتب اسمك (حرفان على الأقل)", min: "تحتاجون 6 لاعبين على الأقل", not_you: "ليس دورك الآن", phase: "تغيّرت المرحلة، حاول مرة أخرى", save: "لا ينقذ الآسي نفس الشخص ليلتين متتاليتين", kill: "اختر من تغدرون به", too_many: "أنشأت غرفاً كثيرة هذه الساعة، انتظر قليلاً", seat_busy: "هذا الاسم يلعب الآن من هاتف آخر", said: "كتبت كلامك من قبل"};
+const MSG = {no_room: "لا توجد غرفة بهذا الرمز", started: "بدأت اللعبة في هذه الغرفة، انتظر الجولة القادمة", full: "الغرفة ممتلئة (15 لاعباً)", name_taken: "هذا الاسم موجود في الغرفة، أضف حرفاً يميّزه", name: "اكتب اسمك (حرفان على الأقل)", min: "تحتاجون 3 لاعبين على الأقل", locked: "أنت في التصويت الأخير: لا تصوّت", not_you: "ليس دورك الآن", phase: "تغيّرت المرحلة، حاول مرة أخرى", save: "لا ينقذ الآسي نفس الشخص ليلتين متتاليتين", kill: "اختر من تغدرون به", too_many: "أنشأت غرفاً كثيرة هذه الساعة، انتظر قليلاً", seat_busy: "هذا الاسم يلعب الآن من هاتف آخر", said: "كتبت كلامك من قبل"};
 // optim: تغيير فوري على الشاشة قبل رد الخادم، حتى يشعر اللاعب أن الزر استجاب في نفس اللحظة
 async function act(a, extra = {}, optim){
   if (pending) return; pending = true; err = "";
@@ -404,7 +437,7 @@ function unlockAudio(){ if (audioOk) return; audioOk = true; try { const a = new
 function onPhase(prev, j){
   if (!prev) return;
   if (navigator.vibrate && ["night", "dawn", "vote", "end"].includes(j.phase)) navigator.vibrate(60);
-  closeSheet();
+  closeSheet(); $("tipbox")?.remove(); tab = 0;
   scrollTo(0, 0);
 }
 /* ---------- قطع مشتركة ---------- */
@@ -463,7 +496,7 @@ function vHome(){
 function vLobby(){
   const host = me().host, n = S.players.length;
   const chips = S.players.map(p => `<span class="chip${p.id === me().id ? " me" : ""}"><span class="av">${first(p.name)}</span>${esc(p.name)}${p.host ? ' <small style="color:var(--dust)">المضيف</small>' : ""}${host && !p.host ? `<button class="x" data-kick="${p.id}" aria-label="أخرج ${esc(p.name)} من الغرفة">✕</button>` : ""}</span>`).join("");
-  const bad = n <= 8 ? "صعلوكان" : n <= 12 ? "3 صعاليك" : "4 صعاليك";
+  const bad = n === 3 ? "صعلوك ومواطنان" : n === 4 ? "صعلوك وآسٍ ومواطنان" : n === 5 ? "صعلوك وآسٍ وعسّاس ومواطنان" : n <= 8 ? "صعلوكان مع الأدوار الخاصة" : n <= 12 ? "3 صعاليك مع الأدوار الخاصة" : "4 صعاليك مع الأدوار الخاصة";
   return `<div class="scr">
     <div class="hd"><img src="/img/logo.webp" alt="صعاليك" style="height:32px;mix-blend-mode:lighten"><span style="flex:1"></span><span class="pill">${host ? "أنت المضيف" : esc(me().name)}</span></div>
     ${host ? `<div><h1>امسحوا لتدخلوا المدينة</h1><p class="sub">كل صديق يوجّه كاميرا هاتفه نحو الرمز</p></div>
@@ -476,8 +509,8 @@ function vLobby(){
     </div>
     ${err_()}
     <div class="bar">
-    ${host ? `<button class="btn b-red" id="bStart" ${n < 6 || pending ? "disabled" : ""}>${n < 6 ? `ننتظر ${6 - n} ${6 - n === 1 ? "لاعباً آخر" : "لاعبين آخرين"}` : "ابدأ اللعبة"}</button>
-      <div class="note c">${n >= 6 ? `${n} لاعبين، فيها ${bad}. ` : "تحتاجون 6 لاعبين على الأقل. "}صوت الراوي يخرج من هاتفك.</div>`
+    ${host ? `<button class="btn b-red" id="bStart" ${n < 3 || pending ? "disabled" : ""}>${n < 3 ? `ننتظر ${3 - n} ${3 - n === 1 ? "لاعباً آخر" : "لاعبين آخرين"}` : "ابدأ اللعبة"}</button>
+      <div class="note c">${n >= 3 ? `${n} ${n <= 10 ? "لاعبين" : "لاعباً"}: ${bad}` : "تحتاجون 3 لاعبين على الأقل"}</div>`
     : `<button class="btn b-line b-sm" id="bLeave">اخرج من الغرفة</button>`}</div>
   </div>`;
 }
@@ -488,25 +521,31 @@ const I = {
   sun: s => ic('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', s),
   hand: s => ic('<path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8a8 8 0 0 0 16 0v-3a2 2 0 0 0-4 0"/>', s),
   users: s => ic('<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 14.2a5 5 0 0 1 5.5 5.8"/>', s),
-  menu: s => ic('<path d="M4 7h16M4 12h16M4 17h16"/>', s),
+  card: s => ic('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/>', s),
+  book: s => ic('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h7"/>', s),
   mute: s => ic('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/>', s),
   eye: s => ic('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', s),
   door: s => ic('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/>', s),
   check: s => ic('<path d="m5 12 5 5 9-10"/>', s, 2.4),
   crown: s => ic('<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>', s),
+  trophy: s => ic('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3a3 3 0 0 1-3 4M7 5H4a3 3 0 0 0 3 4"/>', s),
+  clock: s => ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', s),
+  bulb: s => ic('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>', s),
   finger: s => ic('<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5A6.5 6.5 0 0 1 11.5 21h-.6a6 6 0 0 1-4.6-2.2L3.6 15a1.6 1.6 0 0 1 2.3-2.2L9 15"/>', s),
 };
 const RT = {
   cit: "لا قدرة لك إلا صوتك وعقلك. في الليل اختر من تشكّ فيه.",
-  shsal: "إذا كشفت للجميع أنك شيخ الصالحين صار صوتك بصوتين (من القائمة ☰). في الليل اختر من تشكّ فيه.",
+  shsal: "اضغط على كرتك مرتين في النهار لتكشف للجميع أنك شيخ الصالحين، فيصير صوتك بصوتين. في الليل اختر من تشكّ فيه.",
   asi: "في الليل اختر من تنقذه من الغدر. لا ينجح إنقاذ نفس الشخص ليلتين متتاليتين.",
   assas: "في الليل اختر عمّن تسأل، ويظهر لك الجواب هنا. شيخ الصعاليك يظهر لك صالحاً.",
   saal: "في الليل اختر بمن تغدرون. اتفقوا على نفس الاسم.",
   shsaal: "في الليل اختر من تُسكتونه غداً. والعسّاس يراك صالحاً.",
 };
-const TASK = {kill: "مهمتك الليلة: الغدر", mute: "مهمتك الليلة: الإسكات", save: "مهمتك الليلة: الإنقاذ", check: "مهمتك الليلة: السؤال", doubt: "مهمتك الليلة: من تشكّ فيه؟"};
-const ini = n => esc(String(n || "؟").trim().slice(0, 1));
-const nameOf = id => id === "none" ? "لا أحد" : (P(id)?.name || "");
+const TASK = {kill: "مهمتك الليلة: الغدر", mute: "مهمتك الليلة: الإسكات", save: "مهمتك الليلة: الإنقاذ", check: "مهمتك الليلة: السؤال", doubt: "مهمتك الليلة: من تشكّ فيه؟", killmute: "مهمتك الليلة: ضغطة للغدر، ثم ضغطة لمن تُسكت"};
+const nameOf = id => P(id)?.name || "";
+const you = id => id === me().id ? "أنت" : esc(nameOf(id));
+let tab = 0; // 0 كرتي، 1 اللاعبون، 2 القواعد
+const played = () => +(ls("samar_games") || 0) > 0;
 
 // ما يظهر وأنت تضغط على كرتك (ولا يظهر شيء منه وإصبعك مرفوع)
 function secretInfo(){
@@ -520,90 +559,139 @@ function secretInfo(){
   }
   if (r === "assas" && (m.log || []).length) L.push(`<div class="pk-box"><span class="note">أجوبة أسئلتك</span>${m.log.slice().reverse().map(l => `<div class="pk-mate"><b>${esc(l.name)}</b><span class="${l.ans === "صعلوك" ? "bad" : "good"}">${l.ans}</span></div>`).join("")}</div>`);
   if (r === "asi" && m.lastSave) L.push(`<div class="pk-box"><span class="note">البارحة أنقذت</span><b>${esc(nameOf(m.lastSave))}</b></div>`);
+  if (r === "shsal" && m.alive && S.pub.shsalShown !== m.id && ["day", "vote"].includes(S.phase)) L.push(`<div class="pk-box"><span class="note">لتكشف نفسك</span><b>اضغط على كرتك مرتين</b></div>`);
   return L.join("");
 }
-const holdCard = (cls = "") => `<div class="hcard ${cls}" id="hcard" role="button" aria-label="اضغط مطولاً لترى كرتك"><img src="${IMG.back}" alt=""></div><div class="hhint">${I.finger(18)}<span>اضغط مطولاً على الكرت لتراه</span></div>`;
-const topBar = (icon, title, right = "") => `<div class="gtop"><div class="phase"><span class="pic">${icon}</span>${title}</div><div class="tools">${right}${S.phase !== "lobby" ? `<button class="ib" id="bPlayers" aria-label="اللاعبون">${I.users(19)}</button>` : ""}<button class="ib" id="bMenu" aria-label="القائمة">${I.menu(19)}</button></div></div>`;
-const deadNote = () => !me().alive && S.phase !== "end" ? `<div class="gnote">${I.eye(16)}<span>خرجت من اللعبة. تابع بصمت ولا تكشف شيئاً.</span></div>` : "";
-const mutedNote = () => { const mu = (S.pub.muted || []).map(P).filter(p => p && p.alive); return mu.length ? `<div class="gnote">${I.mute(16)}<span>مُسكَت اليوم: <b>${mu.map(p => esc(p.id === me().id ? "أنت" : p.name)).join("، ")}</b> · لا يتكلم ولا يبرر، لكنه يصوّت</span></div>` : ""; };
-const shsalNote = () => { const s = S.pub.shsalShown && P(S.pub.shsalShown); return s && s.alive ? `<div class="gnote">${I.crown(16)}<span><b>${esc(s.name)}</b> شيخ الصالحين: صوته بصوتين</span></div>` : ""; };
-const scr = (bg, inner) => `<div class="scr g ${bg}">${inner}</div>`;
 
+/* ---------- قطع الواجهة ---------- */
+const PHASE = {cards: "الليل", night: "الليل", dawn: "الليل", day: "النهار", vote: "التصويت", out: "التصويت"};
+const steps = () => `<div class="steps2">${["الليل", "النهار", "التصويت"].map(l => `<span class="${PHASE[S.phase] === l ? "on" : ""}">${l}</span>`).join("<i></i>")}</div>`;
+const head = (t, right = "") => `<div class="head"><b>${t}</b>${right}<button class="qm" id="bHelp" aria-label="ماذا أفعل الآن؟">؟</button></div>`;
+const holdCard = (cls = "") => `<div class="hcard ${cls}" id="hcard" role="button" aria-label="اضغط مطولاً لترى كرتك"><img src="${IMG.back}" alt=""></div>${played() ? "" : `<div class="hhint">${I.finger(18)}<span>اضغط مطولاً على الكرت لتراه</span></div>`}`;
+const deadNote = () => !me().alive && S.phase !== "end" ? `<div class="gnote">${I.eye(16)}<span>خرجت من اللعبة. تابع بصمت ولا تكشف شيئاً.</span></div>` : "";
+const mutedNote = () => { const mu = (S.pub.muted || []).map(P).filter(p => p && p.alive); return mu.length ? `<div class="gnote">${I.mute(16)}<span>مُسكَت اليوم: <b>${mu.map(p => you(p.id)).join("، ")}</b> · لا يتكلم ولا يبرر، لكنه يصوّت</span></div>` : ""; };
+const shsalNote = () => { const s = S.pub.shsalShown && P(S.pub.shsalShown); return s && s.alive ? `<div class="gnote">${I.crown(16)}<span><b>${you(s.id)}</b> شيخ الصالحين: صوته بصوتين</span></div>` : ""; };
+const waiting = ids => ids.length ? `<div class="wait">ننتظر: <b>${ids.map(you).join("، ")}</b></div>` : "";
+const nav = () => `<nav class="gnav">${[["كرتي", I.card(22)], ["اللاعبون", I.users(22)], ["القواعد", I.book(22)]].map(([t, s], i) => `<button class="${tab === i ? "on" : ""}" data-tab="${i}">${s}<span>${t}</span></button>`).join("")}</nav>`;
+const scr = (bg, inner) => `<div class="scr g ${bg}">${inner}</div>${nav()}`;
+
+// شرح قصير يظهر أول مرة فقط في كل مرحلة
+const TIPS = {
+  cards: ["ليلة التعارف", "اضغط مطولاً على كرتك لترى شخصيتك. عندما تراه تُحسب جاهزاً، ولا تحتاج أن تضغط شيئاً آخر."],
+  day: ["النهار", "تكلّموا بأصواتكم: من تشكّون فيه ولماذا. ومن ينتهي يقول «باس». ثم يضغط الجميع «جاهز للتصويت»."],
+  vote: ["التصويت إجباري", "اضغط على كرت من تريد إخراجه، وضغطة ثانية تلغي. معك 30 ثانية. ومن لا يصوّت يُحسب صوته على نفسه (مرة واحدة في اللعبة)."],
+  night: ["الليل", "الكل يختار اسماً في نفس الوقت حتى لا يُعرف أحد من يده. ثبّت إصبعك على كرتك لترى ماذا يطلب منك دورك."],
+  dawn: ["الصباح", "ينقلب كرت من غُدر به على كل الهواتف. ويظهر من أُسكت ومن شكّت فيه المدينة."],
+};
+function tipFor(ph){
+  const k = "samar_tip_" + ph;
+  if (!TIPS[ph] || ls(k) || $("tipbox")) return;
+  const d = document.createElement("div"); d.id = "tipbox"; d.className = "tipbg";
+  d.innerHTML = `<div class="tip">${I.bulb(22)}<b>${TIPS[ph][0]}</b><p>${TIPS[ph][1]}</p><button class="btn b-ivory b-sm">فهمت</button></div>`;
+  d.querySelector("button").onclick = () => { ls(k, "1"); d.remove(); };
+  document.body.appendChild(d);
+}
+const HELP = {
+  cards: "اضغط مطولاً على كرتك لترى شخصيتك. إذا كنت صعلوكاً سترى رفاقك أيضاً. عندما يرى الجميع كروتهم يبدأ النهار.",
+  day: "تكلّموا بأصواتكم. عندما تنتهي اضغط «جاهز للتصويت». يبدأ التصويت عندما يضغطه الجميع.",
+  vote: "اضغط على كرت من تريد إخراجه، وضغطة ثانية تلغي صوتك. تحت كل كرت أسماء من صوّتوا عليه.",
+  def: "من عليه أكثر الأصوات يبرّر بصوته، ثم يضغط «انتهيت». بعدها يصوّت الجميع من جديد.",
+  lock: "تعادل من برّروا، فالتصويت الآن بينهم فقط، وهم لا يصوّتون.",
+  night: "اضغط على اسم. ثبّت إصبعك على كرتك لترى ماذا يطلب منك دورك. ينتهي الليل بعد 30 ثانية.",
+  out: "هذا من أخرجته المدينة. يحلّ الليل بعد ثوانٍ.", dawn: "هذا ما حدث في الليل. يبدأ النهار بعد ثوانٍ.", end: "انتهت اللعبة. يستطيع المضيف أن يبدأ جولة جديدة.",
+};
+
+/* ---------- الشاشات ---------- */
 function vCards(){
-  const n = S.players.length, ready = S.players.filter(p => p.ready).length, mine = S.players.find(p => p.id === me().id)?.ready;
-  return scr("bg-night", topBar(I.moon(20), "ليلة التعارف") + holdCard() + `<p class="sub">لا غدر الليلة. تعرّف على شخصيتك</p>
-    <div class="gbar"><button class="btn ${mine ? "b-line" : "b-ivory"}" id="bReady" ${mine || pending ? "disabled" : ""}>${mine ? `جاهز ✓ · ننتظر ${n - ready}` : "جاهز"}</button></div>`);
+  const waitIds = S.players.filter(p => !p.ready).map(p => p.id), mine = S.players.find(p => p.id === me().id)?.ready;
+  return scr("ph-night", steps() + head(mine ? "شاهدت كرتك ✓" : "اضغط مطولاً على كرتك لتراه") + holdCard() + `<p class="sub">ليلة التعارف: لا غدر الليلة</p>${waiting(waitIds)}`);
 }
 function vDay(){
   const m = me(), al = alive(), rd = new Set(S.pub.ready || []), mineR = rd.has(m.id);
-  const chips = al.map(p => `<span class="${rd.has(p.id) ? "ok" : ""}">${rd.has(p.id) ? I.check(13) : ""}${esc(p.id === m.id ? "أنت" : p.name)}</span>`).join("");
-  return scr("bg-day", topBar(I.sun(20), `النهار ${S.pub.day}`) + deadNote() + holdCard() + mutedNote() + shsalNote()
-    + `<p class="sub" style="font-size:15px">تكلّموا بأصواتكم. ومن ينتهي يقول «باس»</p><div class="chips">${chips}</div>${err_()}
-    <div class="gbar">${m.alive ? `<button class="btn ${mineR ? "b-line" : "b-red"}" id="bRV">${mineR ? `${I.check(18)} جاهز · اضغط لتلغي` : `${I.hand(19)} جاهز للتصويت`}</button>` : ""}
-    ${m.host && m.alive && rd.size * 2 > al.length && rd.size < al.length ? `<button class="lnk" id="bForceVote">لم يضغط الجميع؟ ابدأ التصويت الآن</button>` : ""}</div>`);
-}
-function voteCard(p, voters, cls = ""){
-  const f = voters.map(id => `<i class="${id === me().id ? "me" : ""}">${id === me().id ? "أنت" : ini(nameOf(id))}</i>`).join("");
-  return `<button class="vc ${cls}" data-vc="${p.id}"><span class="im">${p.id === "none" ? `<span class="nonebox">لا أحد</span>` : `<img src="${IMG.back}" alt="">`}${voters.length ? `<span class="faces">${f}</span><span class="cnt">${voters.length}</span>` : ""}</span><span class="nm">${esc(p.id === me().id ? "أنت" : p.name)}</span></button>`;
+  return scr("ph-day", steps() + head(mineR ? "ننتظر الباقين…" : "تكلّموا، ثم اضغطوا «جاهز للتصويت»") + deadNote() + holdCard() + mutedNote() + shsalNote()
+    + waiting(al.filter(p => !rd.has(p.id)).map(p => p.id)) + err_()
+    + `<div class="gbar">${m.alive ? `<button class="btn ${mineR ? "b-line" : "b-red"}" id="bRV">${mineR ? `${I.check(18)} جاهز · اضغط لتلغي` : `${I.hand(19)} جاهز للتصويت`}</button>` : ""}
+    ${m.host && m.alive && rd.size * 2 > al.length && rd.size < al.length ? `<button class="lnk" id="bForceVote">ابدأ التصويت الآن</button>` : ""}</div>`);
 }
 const votersOf = (id, src) => Object.entries(src).filter(([, t]) => t === id).map(([v]) => v);
+function voteCard(p, voters, cls = "", dis = false){
+  return `<button class="vc ${cls}" data-vc="${p.id}" ${dis ? "disabled" : ""}><span class="im"><img src="${IMG.back}" alt="">${voters.length ? `<span class="cnt">${voters.length}</span>` : ""}</span><span class="nm">${you(p.id)}</span><span class="who">${voters.map(you).join("، ")}</span></button>`;
+}
 function vVote(){
   const m = me(), v = S.pub.vote || {}, al = alive();
   if (v.stage === "def") {
-    const prev = S.pub.prev || {}, cands = v.cands.map(P).filter(Boolean), names = cands.map(p => p.id === m.id ? "أنت" : esc(p.name));
-    return scr("", topBar(I.hand(20), "التبرير") + deadNote() + `<div class="vg ${cands.length < 3 ? "two" : ""}">${cands.map(p => voteCard(p, votersOf(p.id, prev), "top")).join("")}</div>
-      <div class="strip col c"><b class="big">${cands.some(p => p.id === m.id) ? "دورك: برّر بصوتك" : `${names.join(" و")} ${cands.length > 1 ? "يبرّرون" : "يبرّر"} الآن`}</b><span class="note" style="font-size:14px">بعد التبرير يصوّت الجميع من جديد، ويمكن لكل واحد أن يغيّر صوته</span></div>${err_()}
-      <div class="gbar">${m.alive ? `<button class="btn b-ivory" id="bDefDone">انتهى التبرير، صوّتوا</button>` : ""}</div>`);
+    const prev = S.pub.prev || {}, cands = v.cands.map(P).filter(Boolean), mine = v.cands.includes(m.id) && !(v.done || []).includes(m.id);
+    const talking = cands.filter(p => !(v.done || []).includes(p.id));
+    const hostLate = m.host && Date.now() + skew - (S.pub.since || 0) > 60000;
+    return scr("ph-vote", steps() + head(mine ? "دورك: برّر بصوتك" : `${talking.map(p => you(p.id)).join(" و")} ${talking.length > 1 ? "يبرّرون" : "يبرّر"} الآن… استمع`) + deadNote()
+      + `<div class="vg ${cands.length < 3 ? "two" : ""}">${cands.map(p => voteCard(p, votersOf(p.id, prev), "top", true)).join("")}</div>
+      <p class="sub">بعد التبرير يصوّت الجميع من جديد، ويمكن لكل واحد أن يغيّر صوته</p>${err_()}
+      <div class="gbar">${mine ? `<button class="btn b-ivory" id="bDefDone">${I.check(18)} انتهيت من التبرير</button>` : hostLate ? `<button class="lnk" id="bDefDone">لم يضغط؟ ابدأ التصويت</button>` : ""}</div>`);
   }
   const lock = v.stage === "lock", inLock = lock && v.cands.includes(m.id);
   const ballots = Object.fromEntries(S.players.filter(p => p.alive && p.v).map(p => [p.id, p.v]));
   const list = lock ? v.cands.map(P).filter(Boolean) : al;
-  const elig = al.filter(p => !(lock && v.cands.includes(p.id))), done = elig.filter(p => ballots[p.id]).length;
-  const mustVote = m.alive && !inLock && !m.vote;
-  return scr(v.warn && mustVote ? "warnbg" : "", topBar(I.hand(20), lock ? "القفل" : "التصويت", timer(S.pub.deadline)) + deadNote()
-    + (v.warn && mustVote ? `<div class="warn">${I.hand(18)}<span>لم تصوّت بعد! بقيت لك 10 ثوانٍ</span></div>` : "")
-    + `<p class="sub">${inLock ? "أنت في القفل: لا تصوّت. الباقون يختارون بينكم" : lock ? "تعادلوا مرة أخرى: صوّت بينهم فقط" : m.alive ? "اضغط على من تريد إخراجه" : "الكل يرى من صوّت على من"}</p>
-    <div class="vg ${list.length <= 3 ? "two" : list.length > 6 ? "four" : ""}">${list.map(p => voteCard(p, votersOf(p.id, ballots), m.vote === p.id ? "on" : "")).join("")}</div>
-    <div class="note c">صوّت ${done} من ${elig.length}</div>${shsalNote()}${err_()}`);
+  const elig = al.filter(p => !(lock && v.cands.includes(p.id))), late = elig.filter(p => !ballots[p.id]).map(p => p.id);
+  const mustVote = m.alive && !inLock && !m.vote, selfOk = !m.selfUsed && !lock;
+  const title = inLock ? "أنت في التصويت الأخير: لا تصوّت" : lock ? `تصويت أخير بين ${list.map(p => you(p.id)).join(" و")}` : m.alive ? (m.vote ? `صوّتّ على ${you(m.vote)}` : "اضغط على من تريد إخراجه") : "الكل يرى من صوّت على من";
+  return scr(v.warn && late.length ? "ph-warn" : "ph-vote", steps() + head(title, `<span class="pill t">${timer(S.pub.deadline)}</span>`) + deadNote()
+    + (v.warn && late.length ? `<div class="warn">${I.clock(18)}<span>${late.includes(m.id) ? "لم تصوّت بعد! صوّت الآن" : `يجب أن يصوّت: ${late.map(you).join("، ")}`}</span></div>` : "")
+    + `<div class="vg ${list.length <= 3 ? "two" : list.length > 6 ? "four" : ""}">${list.map(p => voteCard(p, votersOf(p.id, ballots), m.vote === p.id ? "on" : "", !m.alive || inLock || (p.id === m.id && !selfOk))).join("")}</div>
+    ${!v.warn ? waiting(late) : ""}${selfOk && mustVote ? `<p class="note c">يمكنك أن تصوّت على نفسك مرة واحدة في اللعبة</p>` : ""}${shsalNote()}${err_()}`);
 }
 function vOut(){
   const o = S.pub.out;
-  return scr(o && BAD(o.role) ? "bg-red" : "", `<div class="note c" style="margin-top:10px">قالت المدينة كلمتها</div>`
-    + (o ? `<h1 style="font-size:36px">خرج ${esc(o.name)}</h1>${openCard(o.role, "min(210px,52vw,calc(36dvh * .716))")}
-      <p class="c" style="font-size:17px">كان <b style="color:${BAD(o.role) ? "#ff5a4f" : "#7be0a8"}">${RA[o.role]}</b></p>
-      ${o.voters?.length ? `<div class="chips">${o.voters.map(n => `<span>${esc(n)}</span>`).join("")}</div><div class="note c">صوّتوا عليه</div>` : ""}`
-      : `<h1 style="margin-top:40px">لم يخرج أحد اليوم</h1><p class="sub">تعادلت الأصوات، فبقي الشك في كل العيون</p>`)
-    + `<div class="gbar"><div class="note c">يحلّ الليل بعد <span data-dl="${S.pub.deadline}">${left(S.pub.deadline)}</span></div></div>`);
+  return scr(o && BAD(o.role) ? "ph-red" : "ph-vote", `<div class="dwrap">${o ? `<div class="note c">أخرجت المدينة</div><div class="dflip">${openCard(o.role, "min(220px,56vw,calc(38dvh * .716))")}</div><h1 style="font-size:36px">${you(o.id)}</h1><p class="c" style="font-size:17px">كان <b style="color:${BAD(o.role) ? "#ff5a4f" : "#7be0a8"}">${RA[o.role]}</b></p>${o.voters?.length ? `<p class="note c">صوّت عليه: ${o.voters.map(esc).join("، ")}</p>` : ""}`
+    : `<h1 style="font-size:32px">لم يخرج أحد اليوم</h1><p class="sub">تعادلت الأصوات حتى النهاية</p>`}</div>
+    <div class="gbar"><div class="note c">يحلّ الليل بعد <span data-dl="${S.pub.deadline}">${left(S.pub.deadline)}</span></div></div>`);
 }
 function vNight(){
   const m = me();
-  if (!m.alive) return scr("bg-night", topBar(I.moon(20), "الليل", timer(S.pub.deadline)) + deadNote() + `<div class="gnote c">المدينة نائمة… انتظر الصباح</div>`);
-  const cur = sel.t ?? m.night?.t, locked = m.task === "check" && m.night?.t;
-  const names = alive().filter(p => p.id !== m.id).map(p => `<button class="nm2 ${cur === p.id ? "on" : ""}" data-t="${p.id}" ${locked ? "disabled" : ""}>${esc(p.name)}</button>`).join("");
-  return scr("bg-night", topBar(I.moon(20), "الليل", timer(S.pub.deadline)) + holdCard("small") + `<div class="nl">${names}</div>${err_()}
-    <div class="gbar"><div class="note c">${cur ? `اخترت ${esc(nameOf(cur))}${locked ? "" : " · يمكنك أن تغيّر حتى ينتهي الوقت"}` : "اضغط على اسم"}</div></div>`);
+  if (!m.alive) return scr("ph-night", steps() + head("المدينة نائمة… انتظر الصباح", `<span class="pill t">${timer(S.pub.deadline)}</span>`) + deadNote());
+  const two = m.task === "killmute", t = sel.t ?? m.night?.t, mm = sel.m ?? m.night?.m, locked = m.task === "check" && m.night?.t;
+  const names = alive().filter(p => p.id !== m.id).map(p => `<button class="nm2 ${t === p.id || (two && mm === p.id) ? "on" : ""}" data-t="${p.id}" ${locked ? "disabled" : ""}>${esc(p.name)}</button>`).join("");
+  return scr("ph-night", steps() + head(t ? "اخترت ✓ يمكنك أن تغيّر" : "اضغط على اسم", `<span class="pill t">${timer(S.pub.deadline)}</span>`) + holdCard("small") + `<div class="nl">${names}</div>${err_()}`);
 }
 function vDawn(){
   const n = S.pub.news || {}, v = n.victim, extra = [];
-  (n.muted || []).forEach(x => extra.push(`<div><img src="${IMG.back}" alt=""><b>${I.mute(14)} ${esc(x.name)}</b><span>${x.penalty ? "لم يقم بمهمته: مُسكَت" : "مُسكَت اليوم"}</span></div>`));
-  if (n.doubt) extra.push(`<div><img src="${IMG.back}" alt=""><b>${I.eye(14)} ${esc(n.doubt.name)}</b><span>شكّ فيه ${n.doubt.n}</span></div>`);
-  (n.expelled || []).forEach(x => extra.push(`<div><img src="${IMG[x.role]}" alt=""><b>${esc(x.name)}</b><span>أُخرج: لم يقم بمهمته ليلتين</span></div>`));
-  return scr("dawn", `<div class="dwrap"><div class="note c" style="font-size:15px">طلع الصباح…</div>
-    ${v ? `<div class="dflip">${openCard(v.role, "min(210px,52vw,calc(34dvh * .716))")}</div><h1 style="font-size:36px">غدروا بـ${esc(v.name)}</h1><p class="sub" style="color:#ddd">كان ${RA[v.role]}</p>` : `<h1 style="font-size:34px;margin-top:20px">لم يمت أحد الليلة</h1><p class="sub">حاول الصعاليك… ولم ينجحوا</p>`}
+  (n.muted || []).forEach(x => extra.push(`<div><img src="${IMG.back}" alt=""><b>${I.mute(14)} ${you(x.id)}</b><span>${x.penalty ? "لم يختر في الليل: مُسكَت" : "مُسكَت اليوم"}</span></div>`));
+  if (n.doubt) extra.push(`<div><img src="${IMG.back}" alt=""><b>${I.eye(14)} ${you(n.doubt.id)}</b><span>شكّ فيه ${n.doubt.n}</span></div>`);
+  (n.expelled || []).forEach(x => extra.push(`<div><img src="${IMG[x.role]}" alt=""><b>${you(x.id)}</b><span>أُخرج: لم يختر ليلتين</span></div>`));
+  return scr("ph-red", `<div class="dwrap">${v ? `<div class="note c">في الليل غدروا بـ</div><div class="dflip">${openCard(v.role, "min(220px,56vw,calc(36dvh * .716))")}</div><h1 style="font-size:36px">${you(v.id)}</h1><p class="c" style="font-size:17px">كان <b style="color:#7be0a8">${RA[v.role]}</b></p>` : `<h1 style="font-size:32px">لم يمت أحد الليلة</h1><p class="sub">حاول الصعاليك… ولم ينجحوا</p>`}
     ${extra.length ? `<div class="news">${extra.join("")}</div>` : ""}</div>
     <div class="gbar"><div class="note c">يبدأ النهار بعد <span data-dl="${S.pub.deadline}">${left(S.pub.deadline)}</span></div></div>`);
 }
 function vEnd(){
   const w = S.pub.winner, team = S.players.filter(p => w === "saalik" ? BAD(p.role) : !BAD(p.role));
   const iWon = w === "saalik" ? BAD(me().role) : !BAD(me().role);
-  return scr(w === "saalik" ? "bg-red" : "", `<div class="note c" style="margin-top:8px">انتهت اللعبة</div>
+  if (!ls("samar_counted_" + S.code + S.pub.game)) { ls("samar_counted_" + S.code + S.pub.game, "1"); ls("samar_games", String(+(ls("samar_games") || 0) + 1)); }
+  return scr(w === "saalik" ? "ph-red" : "", `<div class="note c" style="margin-top:8px">انتهت اللعبة</div>
     <h1 style="font-size:42px;color:${w === "saalik" ? "#ff4b40" : "#7be0a8"}">${w === "saalik" ? "فاز الصعاليك" : "فاز الصالحون"}</h1>
     <p class="sub">${iWon ? "مبروك، أنت من الفائزين" : w === "saalik" ? "صاروا بعدد الصالحين، وسقطت المدينة في أيديهم" : "خرج آخر الصعاليك، وعادت الأبواب تنام مفتوحة"}</p>
-    <div class="wg">${team.map(p => `<div><img src="${IMG[p.role]}" alt="${RA[p.role]}" style="${p.alive ? "" : "opacity:.5"}"><b>${esc(p.id === me().id ? "أنت" : p.name)}</b></div>`).join("")}</div>
+    <div class="wg">${team.map(p => `<div><img src="${IMG[p.role]}" alt="${RA[p.role]}" style="${p.alive ? "" : "opacity:.5"}"><b>${you(p.id)}</b></div>`).join("")}</div>
     <div class="gbar">${me().host ? `<button class="btn b-red" id="bAgain" ${pending ? "disabled" : ""}>جولة جديدة بنفس الأصدقاء</button>` : `<div class="note c">ينتظر المضيف ليبدأ جولة جديدة…</div>`}
     <button class="btn b-line b-sm" id="bQuit">اخرج من الغرفة</button></div>`);
 }
-/* ---------- نوافذ صغيرة: اللاعبون، القائمة، من صوّت على من ---------- */
+function vPlayersTab(){
+  const g = S.players.slice().sort((a, b) => (b.alive - a.alive) || a.seat - b.seat).map(p => `<div class="${p.alive ? "" : "dead"}"><img src="${p.alive && p.role !== "shsal" ? IMG.back : IMG[p.role] || IMG.back}" alt=""><b>${(S.pub.muted || []).includes(p.id) && p.alive ? I.mute(13) : ""} ${you(p.id)}</b><span>${p.alive ? (p.role === "shsal" ? "شيخ الصالحين" : "في المدينة") : RA[p.role] || "خرج"}</span></div>`).join("");
+  return scr("", `<div class="head"><b>اللاعبون</b><span class="pill">${alive().length} من ${S.players.length} في المدينة</span></div><div class="wg small">${g}</div>
+    <div class="gbar"><button class="btn b-line b-sm" id="mLeave" style="color:#ff6a5f">${I.door(18)} اخرج من الغرفة</button></div>`);
+}
+function rulesHTML(){
+  const sec = (i, t, p) => `<div class="sec">${i}<div><b>${t}</b><p>${p}</p></div></div>`;
+  return sec(I.moon(20), "الليل · 30 ثانية", "الكل يمسك هاتفه ويختار اسماً. الصعلوك يغدر، وشيخ الصعاليك يُسكت، والآسي ينقذ، والعسّاس يسأل، والمواطن يختار من يشكّ فيه. ومن لا يختار يُسكَت في النهار، وإذا تكرر ليلتين يخرج.")
+    + sec(I.sun(20), "النهار", "كلام مفتوح بأصواتكم، ومن ينتهي يقول «باس». ثم يضغط الجميع «جاهز للتصويت».")
+    + sec(I.hand(20), "التصويت · 30 ثانية · إجباري", "من تأخر يُنبَّه ويأخذ 10 ثوانٍ، وتظهر أسماء من لم يصوّت للجميع. ومن لا يصوّت يُحسب صوته على نفسه (مرة واحدة في اللعبة). وتستطيع أن تصوّت على نفسك مرة واحدة.")
+    + sec(I.users(20), "التبرير والتصويت الأخير", "من عليه أكثر الأصوات يبرّر ثم يضغط «انتهيت»، ثم يصوّت الجميع من جديد. من برّر مرة لا يبرّر ثانية. وإذا تعادل من برّروا: تصويت أخير بينهم فقط وهم لا يصوّتون. وإذا تعادلوا فيه لا يخرج أحد.")
+    + sec(I.mute(20), "الإسكات", "المُسكَت لا يتكلم ولا يبرّر، لكنه يصوّت.")
+    + sec(I.crown(20), "شيخ الصالحين", "إذا كشف نفسه للجميع صار صوته بصوتين.")
+    + sec(I.trophy(20), "الفوز", "الصالحون: بإخراج كل الصعاليك. الصعاليك: إذا صار عددهم مثل عدد الصالحين.")
+    + `<div class="sec">${I.users(20)}<div><b>الأدوار حسب العدد</b><p>3: صعلوك ومواطنان · 4: صعلوك وآسٍ ومواطنان · 5: صعلوك وآسٍ وعسّاس ومواطنان (الصعلوك الوحيد يغدر ويُسكت) · من 6: شيخ الصعاليك وصعاليك، وآسٍ وعسّاس وشيخ الصالحين ومواطنون.</p></div></div>`
+    + `<div class="rolesrow">${["shsaal", "saal", "asi", "assas", "shsal", "cit"].map(r => `<div><img src="${IMG[r]}" alt=""><span>${RA[r]}</span></div>`).join("")}</div>`;
+}
+const vRulesTab = () => scr("", `<div class="head"><b>قواعد اللعبة</b></div>${rulesHTML()}`);
+
+/* ---------- نوافذ صغيرة ---------- */
 function sheet(html){
   $("sheet")?.remove();
   const d = document.createElement("div"); d.id = "sheet"; d.className = "sheetbg";
@@ -612,40 +700,23 @@ function sheet(html){
   document.body.appendChild(d); return d;
 }
 const closeSheet = () => $("sheet")?.remove();
-function playersSheet(){
-  const g = S.players.slice().sort((a, b) => (b.alive - a.alive) || a.seat - b.seat).map(p => `<div class="${p.alive ? "" : "dead"}"><img src="${p.alive && !(p.role === "shsal") ? IMG.back : IMG[p.role] || IMG.back}" alt=""><b>${(S.pub.muted || []).includes(p.id) && p.alive ? I.mute(13) : ""} ${esc(p.id === me().id ? "أنت" : p.name)}</b><span>${p.alive ? (p.role === "shsal" ? "شيخ الصالحين" : "في المدينة") : RA[p.role] || "خرج"}</span></div>`).join("");
-  sheet(`<b class="sh-t">${I.users(20)} اللاعبون · ${alive().length} من ${S.players.length} في المدينة</b><div class="wg small">${g}</div><button class="btn b-line b-sm" data-close>إغلاق</button>`);
-  document.querySelector("[data-close]").onclick = closeSheet;
-}
-function menuSheet(){
-  const canShsal = me().role === "shsal" && me().alive && S.pub.shsalShown !== me().id && ["day", "vote"].includes(S.phase);
-  const d = sheet(`<b class="sh-t">${I.menu(20)} القائمة</b>
-    ${canShsal ? `<button class="btn b-line" id="mShsal">${I.crown(18)} اكشف للجميع أنك شيخ الصالحين</button>` : ""}
-    <button class="btn b-line" id="mTut">كيف نلعب؟</button>
-    <button class="btn b-line" id="mLeave" style="color:#ff6a5f">${I.door(18)} اخرج من الغرفة</button>
-    <button class="btn b-ivory b-sm" data-close>رجوع إلى اللعبة</button>`);
+function helpSheet(){
+  const v = S.pub.vote || {}, k = S.phase === "vote" ? (v.stage === "def" ? "def" : v.stage === "lock" ? "lock" : "vote") : S.phase;
+  const d = sheet(`<b class="sh-t">${I.bulb(20)} ماذا أفعل الآن؟</b><p class="sub" style="font-size:15.5px;line-height:1.9;color:#ddd">${HELP[k] || ""}</p><button class="btn b-line b-sm" id="hRules">كل القواعد</button><button class="btn b-ivory b-sm" data-close>فهمت</button>`);
   d.querySelector("[data-close]").onclick = closeSheet;
-  if ($("mShsal")) $("mShsal").onclick = () => { closeSheet(); act("reveal_shsal"); };
-  $("mTut").onclick = () => { closeSheet(); openTut(); };
-  $("mLeave").onclick = () => {
-    const inGame = S && me().alive && !["lobby", "end"].includes(S.phase);
-    const c = sheet(`<b class="sh-t">${I.door(20)} تخرج من الغرفة؟</b><p class="sub" style="line-height:1.8">${inGame ? "اللعبة ما زالت قائمة: إذا خرجت الآن يُكشف كرتك للجميع، ولا تستطيع الرجوع إليها." : "يمكنك أن تدخل غرفة أخرى بعدها."}</p><button class="btn b-red" id="mLeaveYes">نعم، أخرج</button><button class="btn b-line b-sm" data-close>لا، ابقَ</button>`);
-    c.querySelector("[data-close]").onclick = closeSheet;
-    $("mLeaveYes").onclick = async () => { closeSheet(); try { await api({act: "leave", token: sess.token}); } catch {} quit(); };
-  };
+  $("hRules").onclick = () => { closeSheet(); tab = 2; render(); };
 }
-function voteSheet(id){
-  const v = S.pub.vote || {}, m = me(), p = P(id);
-  const ballots = Object.fromEntries(S.players.filter(x => x.alive && x.v).map(x => [x.id, x.v])), voters = votersOf(id, ballots);
-  const mine = m.vote === id, can = m.alive && v.stage !== "def" && id !== m.id && !(v.stage === "lock" && v.cands.includes(m.id));
-  const d = sheet(`<div class="vs-head"><img src="${IMG.back}" alt=""><div><b class="sh-t" style="margin:0">${esc(id === m.id ? "أنت" : p.name)}</b><span class="note">${voters.length ? `عليه ${voters.length} ${voters.length === 1 ? "صوت" : "أصوات"}` : "لا أصوات عليه بعد"}</span></div></div>
-    ${voters.length ? `<div class="chips">${voters.map(x => `<span>${esc(x === m.id ? "أنت" : nameOf(x))}</span>`).join("")}</div>` : ""}
-    ${can ? `<button class="btn ${mine ? "b-line" : "b-red"}" id="vsGo">${mine ? "ألغِ صوتي" : m.vote ? `انقل صوتي إلى ${esc(p.name)}` : `صوّت على ${esc(p.name)}`}</button>` : id === m.id ? `<p class="note c">لا يمكنك أن تصوّت على نفسك</p>` : ""}
-    <button class="btn b-line b-sm" data-close>إغلاق</button>`);
+function leaveSheet(){
+  const inGame = S && me().alive && !["lobby", "end"].includes(S.phase);
+  const c = sheet(`<b class="sh-t">${I.door(20)} تخرج من الغرفة؟</b><p class="sub" style="line-height:1.8">${inGame ? "اللعبة ما زالت قائمة: إذا خرجت الآن يُكشف كرتك للجميع، ولا تستطيع الرجوع إليها." : "يمكنك أن تدخل غرفة أخرى بعدها."}</p><button class="btn b-red" id="mLeaveYes">نعم، أخرج</button><button class="btn b-line b-sm" data-close>لا، ابقَ</button>`);
+  c.querySelector("[data-close]").onclick = closeSheet;
+  $("mLeaveYes").onclick = async () => { closeSheet(); try { await api({act: "leave", token: sess.token}); } catch {} tab = 0; quit(); };
+}
+function shsalSheet(){
+  const d = sheet(`<b class="sh-t">${I.crown(20)} تكشف أنك شيخ الصالحين؟</b><p class="sub" style="line-height:1.8">سيعرف الجميع كرتك، ويصير صوتك بصوتين. لكن الصعاليك قد يغدرون بك الليلة.</p><button class="btn b-red" id="sYes">نعم، اكشفني</button><button class="btn b-line b-sm" data-close>لا</button>`);
   d.querySelector("[data-close]").onclick = closeSheet;
-  if ($("vsGo")) $("vsGo").onclick = () => { closeSheet(); const t = mine ? null : id; act("ballot", {v: t}, s => { s.me.vote = t; const q = s.players.find(x => x.id === s.me.id); if (q) q.v = t; }); };
+  $("sYes").onclick = () => { closeSheet(); act("reveal_shsal"); };
 }
-
 /* ---------- الشرح: الكروت تتحرك ثلاثية الأبعاد ---------- */
 const TUT = [
   {k: "intro", t: "صعاليك", d: "مدينة كان أهلها ينامون وأبوابهم مفتوحة، حتى دخلها صعاليك لبسوا لباس أهلها. في الليل يغدرون، وفي النهار يبكون مع الباكين."},
@@ -667,10 +738,9 @@ function renderTut(){
   else if (s.k === "intro") stage = `<div class="stage3d"><div class="card3d spin"><div class="face"><img src="${IMG.back}" alt=""></div><div class="face front"><img src="${IMG.back}" alt=""></div></div><div class="shadow3d"></div></div><h2>${s.t}</h2><p>${s.d}</p>`;
   else if (s.k === "teams") stage = `<div style="display:flex;gap:14px;align-items:flex-end;-webkit-perspective:900px;perspective:900px"><img src="${IMG.cit}" alt="" style="width:min(120px,30vw);border-radius:12px;transform:rotateY(18deg) rotateZ(-5deg);box-shadow:0 30px 50px -20px #000;animation:fade .6s ease"><img src="${IMG.saal}" alt="" style="width:min(120px,30vw);border-radius:12px;transform:rotateY(-18deg) rotateZ(5deg);box-shadow:0 0 50px -8px #d7261e99;animation:fade .6s ease .15s both"></div><h2>${s.t}</h2><p>${s.d}</p>`;
   else if (s.k === "flow") stage = `<h2>${s.t}</h2><div class="flow">
-      <div style="animation-delay:.05s"><span class="ic">${icon.moon}</span><span><b>الليل</b>كل واحد ينظر إلى هاتفه ويختار في صمت: الصعاليك يغدرون ويُسكتون، الآسي ينقذ، العسّاس يسأل.</span></div>
-      <div style="animation-delay:.3s"><span class="ic" style="background:#1d1a12">${icon.sun}</span><span><b>الصباح</b>يُعلن من خرج وكرته، ومن أُسكت.</span></div>
-      <div style="animation-delay:.55s"><span class="ic" style="background:#1d1a12">${icon.talk}</span><span><b>النقاش</b>جولتان بالدور. كل واحد يتكلم ثم يضغط «انتهيت».</span></div>
-      <div style="animation-delay:.8s"><span class="ic" style="background:#1d1a12">${icon.hand}</span><span><b>التصويت</b>بأصواتكم. ومن تُخرجه المدينة يضغط زر الخروج في هاتفه.</span></div></div>`;
+      <div style="animation-delay:.05s"><span class="ic">${icon.moon}</span><span><b>الليل</b>الكل يمسك هاتفه ويختار اسماً في نفس الوقت. لكل دور مهمة، والمواطن يختار من يشكّ فيه.</span></div>
+      <div style="animation-delay:.3s"><span class="ic" style="background:#1d1a12">${icon.sun}</span><span><b>النهار</b>كلام مفتوح بأصواتكم، ومن ينتهي يقول «باس». ثم «جاهز للتصويت».</span></div>
+      <div style="animation-delay:.55s"><span class="ic" style="background:#1d1a12">${icon.hand}</span><span><b>التصويت</b>إجباري ومكشوف. أكثر الأصوات يبرّر، ثم يصوّت الجميع من جديد.</span></div></div>`;
   else stage = `<div style="display:flex;gap:10px"><img src="${IMG.shsal}" alt="" style="width:min(110px,27vw);border-radius:10px;transform:rotate(-6deg);animation:fade .6s ease"><img src="${IMG.shsaal}" alt="" style="width:min(110px,27vw);border-radius:10px;transform:rotate(6deg);box-shadow:0 0 50px -8px #d7261e99;animation:fade .6s ease .15s both"></div><h2>${s.t}</h2><p>${s.d}</p>`;
   el.className = "tut" + (role ? (BAD(s.k) ? " bad" : " good") : "");
   el.innerHTML = `<div class="top"><div class="bars">${TUT.map((_, i) => `<i class="${i <= tutI ? "on" : ""}"></i>`).join("")}</div><button class="skip" id="tSkip">تخطَّ الشرح</button></div>
@@ -689,9 +759,12 @@ function render(){
   let html;
   if (!sess?.token || !S) html = sess?.token ? `<div class="scr" style="justify-content:center;align-items:center"><div class="dots3"><i></i><i></i><i></i></div><div class="note">جاري الاتصال…</div></div>` : vHome();
   else if (S.phase !== "lobby" && !me().role) html = `<div class="scr" style="justify-content:center;align-items:center"><div class="dots3"><i></i><i></i><i></i></div><div class="note">نخلط الكروت…</div></div>`;
+  else if (S.phase !== "lobby" && tab === 1) html = vPlayersTab();
+  else if (S.phase !== "lobby" && tab === 2) html = vRulesTab();
   else html = ({lobby: vLobby, cards: vCards, day: vDay, vote: vVote, out: vOut, night: vNight, dawn: vDawn, end: vEnd}[S.phase] || vLobby)();
   const key = (S?.phase || "home" + homeMode) + (S?.pub?.day || "");
   app.innerHTML = html;
+  if (S && tab === 0 && S.phase !== "lobby") tipFor(S.phase === "vote" ? "vote" : S.phase);
   if (key !== lastKey) { app.firstElementChild?.classList.add("fade"); lastKey = key; }
   wire();
   // الزر الذي ضُغط ينتظر الخادم: نُظهر عليه نقاطاً متحركة حتى يعرف اللاعب أن ضغطته وصلت
@@ -728,24 +801,38 @@ function wire(){
   document.querySelectorAll("[data-kick]").forEach(b => b.onclick = () => act("kick", {id: b.dataset.kick}));
   on("bLeave", async () => { try { await api({act: "leave", token: sess.token}); } catch {} quit(); });
   on("bQuit", quit);
-  // الكرت: يظهر فقط وإصبعك عليه
+  // الكرت: يظهر فقط وإصبعك عليه. في ليلة التعارف: من رأى كرته صار جاهزاً
   const hc = $("hcard");
   if (hc) {
     const show = e => { e.preventDefault(); holding = true; const o = document.createElement("div"); o.id = "peek"; o.className = "peek2"; o.innerHTML = `<img src="${IMG[me().role]}" alt="">${secretInfo()}`; document.body.appendChild(o); if (navigator.vibrate) navigator.vibrate(20); };
-    const hide = () => { if (!holding) return; holding = false; $("peek")?.remove(); render(); };
+    const hide = () => {
+      if (!holding) return; holding = false; $("peek")?.remove();
+      const t = Date.now(), lastUp = window._lastUp || 0;
+      if (S.phase === "cards" && !S.players.find(p => p.id === me().id)?.ready) { act("ready", {}, s => { const p = s.players.find(x => x.id === s.me.id); if (p) p.ready = true; }); return; }
+      if (t - lastUp < 450 && me().role === "shsal" && me().alive && S.pub.shsalShown !== me().id && ["day", "vote"].includes(S.phase)) { window._lastUp = 0; render(); shsalSheet(); return; }
+      window._lastUp = t; render();
+    };
     hc.addEventListener("pointerdown", show); ["pointerup", "pointercancel", "pointerleave"].forEach(ev => hc.addEventListener(ev, hide));
     hc.addEventListener("contextmenu", e => e.preventDefault());
   }
-  on("bReady", () => act("ready", {}, s => { const p = s.players.find(x => x.id === s.me.id); if (p) p.ready = true; }));
   on("bRV", () => act("readyvote", {}, s => { const r = new Set(s.pub.ready || []); r.has(s.me.id) ? r.delete(s.me.id) : r.add(s.me.id); s.pub.ready = [...r]; }));
   on("bForceVote", () => act("forcevote"));
   on("bDefDone", () => act("defdone"));
-  on("bTonight", () => act("tonight"));
-  on("bToday", () => act("today"));
-  on("bPlayers", playersSheet);
-  on("bMenu", menuSheet);
-  document.querySelectorAll("[data-vc]").forEach(b => b.onclick = () => voteSheet(b.dataset.vc));
-  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { const t = b.dataset.t; sel.t = t; act("night", {t}, s => { s.me.night = {t}; const p = s.players.find(x => x.id === s.me.id); if (p) p.done = true; }); });
+  on("bHelp", helpSheet);
+  on("mLeave", leaveSheet);
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = +b.dataset.tab; render(); scrollTo(0, 0); });
+  document.querySelectorAll("[data-vc]").forEach(b => b.onclick = () => { const id = b.dataset.vc, t = me().vote === id ? null : id; act("ballot", {v: t}, s => { s.me.vote = t; const q = s.players.find(x => x.id === s.me.id); if (q) q.v = t; }); });
+  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
+    const id = b.dataset.t, m = me();
+    if (m.task === "killmute") {
+      // الصعلوك الوحيد: الضغطة الأولى للغدر والثانية للإسكات
+      let t = sel.t ?? m.night?.t, mm = sel.m ?? m.night?.m;
+      if (id === t) { t = mm; mm = null; } else if (id === mm) mm = null; else if (!t) t = id; else mm = id;
+      sel.t = t; sel.m = mm; if (!t) return render();
+      return act("night", {t, m: mm}, s => { s.me.night = {t, m: mm}; const p = s.players.find(x => x.id === s.me.id); if (p) p.done = true; });
+    }
+    sel.t = id; act("night", {t: id}, s => { s.me.night = {t: id}; const p = s.players.find(x => x.id === s.me.id); if (p) p.done = true; });
+  });
   on("bAgain", () => act("start"));
 }
 function quit(){ store(null); S = null; homeMode = ""; history.replaceState(null, "", "/play/" + location.search); render(); }
