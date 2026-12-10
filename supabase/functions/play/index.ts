@@ -409,10 +409,25 @@ Deno.serve(async (req) => {
         ok = await saveRoom(room, { pub: { ...pub, shsalShown: me.id } }); break;
       }
       case "kick": {
-        if (!me.is_host || ph !== "lobby") return json({ error: "phase" }, 409);
-        const t = players.find((p) => p.id === b.id && !p.is_host);
-        if (t) await db.from("play_players").delete().eq("id", t.id);
-        ok = await saveRoom(room, {}); break;
+        // المضيف يُخرج لاعباً: في الغرفة يُحذف، وفي وسط اللعبة يخرج ويُكشف كرته (مثلاً انقطع عنه الإنترنت)
+        if (!me.is_host) return json({ error: "host_only" }, 403);
+        const t = players.find((p) => p.id === b.id && p.id !== me.id);
+        if (!t) return json({ error: "no" }, 404);
+        if (ph === "lobby") { await db.from("play_players").delete().eq("id", t.id); ok = await saveRoom(room, {}); break; }
+        if (!t.alive || ph === "end") return json({ error: "phase" }, 409);
+        t.alive = false;
+        await db.from("play_players").update({ alive: false, vote: null }).eq("id", t.id);
+        // إذا كان صوت أحد عليه نلغيه
+        await db.from("play_players").update({ vote: null }).eq("room_id", room.id).eq("vote", t.id);
+        players.forEach((p) => { if (p.vote === t.id) p.vote = null; });
+        room.pub = { ...pub, hist: hist(pub, { day: pub.day, kind: "kicked", name: t.name, role: t.role }), ready: (pub.ready ?? []).filter((x: string) => x !== t.id), left: [...(pub.left ?? []), { name: t.name, role: t.role, kicked: true }],
+          vote: pub.vote ? { ...pub.vote, cands: pub.vote.cands ? pub.vote.cands.filter((x: string) => x !== t.id) : pub.vote.cands } : pub.vote };
+        const w = winner(players);
+        if (w) ok = await saveRoom(room, { phase: "end", pub: { ...room.pub, winner: w, deadline: null } });
+        else if (room.pub.vote?.stage === "def" && !room.pub.vote.cands.length) ok = await startVote(room, "vote", null, room.pub.vote.J ?? []);
+        else if (room.pub.vote?.stage === "lock" && room.pub.vote.cands.length < 2) ok = room.pub.vote.cands.length ? await exitPlayer(room, players, players.find((p) => p.id === room.pub.vote.cands[0])!, "vote", {}) : await startVote(room, "vote", null, room.pub.vote.J ?? []);
+        else ok = (await advance(room, players)) ?? await saveRoom(room, { pub: room.pub });
+        break;
       }
       case "leave": {
         // الخروج من الغرفة في أي وقت. في وسط اللعبة يخرج اللاعب ويُكشف كرته
