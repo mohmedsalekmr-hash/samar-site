@@ -76,350 +76,126 @@ h1{font:700 28px/1.3 var(--display);text-align:center}
 .wait{height:4px;border-radius:2px;background:#2a2626;overflow:hidden;width:200px}
 .wait i{display:block;height:100%;background:var(--ivory);animation:wait var(--d) linear forwards}
 @keyframes wait{from{width:0}to{width:100%}}
-.modal{position:fixed;inset:0;background:#000c;display:flex;align-items:flex-end;z-index:20;animation:fade .2s}
+.modal{position:fixed;inset:0;background:#000c;display:flex;align-items:flex-end;z-index:1000;animation:fade .2s}
 .modal .box{background:#141212;border-radius:26px 26px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 20px);width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .field{width:100%;height:56px;border-radius:16px;border:0;background:#1d1b1a;color:var(--ivory);font:500 18px var(--body);padding:0 16px;text-align:center;outline:none}
+.st3 small.rl{bottom:-19px;font-size:11px;color:var(--dust);max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.st3 small.rl.b{color:#ff8a80}.st3 small.rl.g{color:#9ad9b4}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rc{background:#1d1b1a;border:0;border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;color:var(--ivory)}
+.rc img{width:100%;border-radius:8px}
+.rc.on{box-shadow:0 0 0 2.5px var(--red);background:#2a1210}
+.rc:disabled{opacity:.3}
+.ibtn{color:var(--ivory)}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="modal"></div>
 <script>
-/* صعاليك · وضع «معنا الكروت»: هاتف واحد في يد الراوي. كل شيء يُحفظ في الهاتف، بلا إنترنت ولا حساب. */
+/* صعاليك · «معنا الكروت»: لوحة الراوي. اللعبة مكشوفة أمامه فقط: يكتب من يجلس أين، ويحدد كرت كل كرسي، ويعلّم من خرج.
+   لا صوت ولا خطوات ولا تصويت: الراوي يدير اللعبة بنفسه، والهاتف يتذكّر له. كل شيء محفوظ في الهاتف. */
 const IMG = {cit: "/img/c-cit.webp", shsal: "/img/c-shsal.webp", asi: "/img/c-asi.webp", assas: "/img/c-assas.webp", saal: "/img/c-saal.webp", shsaal: "/img/c-shsaal.webp", back: "/img/c-back.webp"};
-const RA = {cit: "مواطن صالح", shsal: "شيخ الصالحين", asi: "آسي", assas: "عسّاس", saal: "صعلوك", shsaal: "شيخ الصعاليك"};
-const RAL = {cit: "مواطناً صالحاً", shsal: "شيخ الصالحين", asi: "آسي المدينة", assas: "عسّاس المدينة", saal: "صعلوكاً", shsaal: "شيخ الصعاليك"};
+const RA = {cit: "مواطن صالح", shsal: "شيخ الصالحين", asi: "آسي", assas: "عسّاس", saal: "صعلوك", shsaal: "شيخ الصعاليك", good: "صالح"};
+const ORDER = ["shsaal", "saal", "assas", "asi", "shsal", "cit"];
+const BAD = r => r === "saal" || r === "shsaal";
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
-const KEY = "samar_rawi_v1", NAMES = "samar_rawi_names";
+const KEY = "samar_rawi_v2";
 const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
-const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-const rand = n => Math.floor(Math.random() * n);
+const rolesFor = n => { const bad = n <= 8 ? 2 : n <= 12 ? 3 : 4; return {shsaal: 1, saal: bad - 1, assas: 1, asi: 1, shsal: 1, cit: n - bad - 3}; };
+const ic = (p, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I = {back: s => ic('<path d="M9 6l6 6-6 6"/>', s), reset: s => ic('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>', s), crown: s => ic('<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>', s), out: s => ic('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/>', s)};
 
-function rolesFor(n){ const bad = n <= 8 ? 2 : n <= 12 ? 3 : 4; const r = {shsaal: 1, saal: bad - 1, assas: 1, asi: 1, shsal: 1, cit: n - bad - 3}; return r; }
-const badCount = n => n <= 8 ? 2 : n <= 12 ? 3 : 4;
-
-let G = ls(KEY) || {screen: "count", n: 8};
+let G = ls(KEY) || {screen: "count", n: 8, seats: []};
 const save = () => ls(KEY, G);
-let sound = ls("samar_rawi_sound") !== false;
-
-/* ---------- صوت الراوي: يقرأ بالعربية من الهاتف (تسجيلاتك الصوتية تحلّ محله لاحقاً) ---------- */
-let voiceAr = null;
-function pickVoice(){ try { const v = speechSynthesis.getVoices(); voiceAr = v.find(x => /^ar/i.test(x.lang) && /maged|majed|tarik|hamed/i.test(x.name)) || v.find(x => /^ar/i.test(x.lang)) || null; } catch {} }
-try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch {}
-function say(text){
-  if (!sound || !("speechSynthesis" in window)) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/[«»]/g, "")); u.lang = "ar-SA"; if (voiceAr) u.voice = voiceAr; u.rate = .9; u.pitch = .85; speechSynthesis.speak(u); } catch {}
-}
-let spokenKey = "";
-function speakOnce(key, text){ if (spokenKey === key) return; spokenKey = key; say(text); }
-
-/* ---------- أدوات ---------- */
 const seat = i => G.seats[i];
-const label = i => seat(i)?.name ? `${seat(i).name}` : `المقعد ${i + 1}`;
-const aliveIdx = () => G.seats.map((s, i) => s.alive ? i : -1).filter(i => i >= 0);
-const isBad = i => G.bad.includes(i);
-// دور المقعد كما يعرفه الهاتف: الصعاليك والآسي والعسّاس من الليلة الأولى، والباقي عندما يكشف كرته
-const roleOf = i => isBad(i) ? (G.sheikh === i ? "shsaal" : "saal") : i === G.asi ? "asi" : i === G.assas ? "assas" : seat(i).role;
-function winner(){
-  const al = aliveIdx(), b = al.filter(isBad).length;
-  if (G.bad.length && b === 0) return "good";
-  if (G.bad.length && b >= al.length - b) return "saalik";
-  return "";
-}
+function fitSeats(){ while (G.seats.length < G.n) G.seats.push({name: "", role: null, alive: true}); G.seats.length = G.n; }
+// إذا حُدّدت كل الكروت الخاصة (الصعاليك والشيخ والآسي والعسّاس) صار الباقون صالحين تلقائياً
+const need = () => rolesFor(G.n);
+const used = r => G.seats.filter(s => s.role === r).length;
+const specialsDone = () => ["shsaal", "saal", "assas", "asi"].every(r => used(r) >= need()[r]);
+const roleOf = i => seat(i).role || (specialsDone() ? "good" : null);
 
-/* ---------- الكرسي: رسم ثلاثي الأبعاد بالكود ---------- */
-const CH = {"": ["#3a312c","#1c1714","#4a3f38","#2a221e","#f1ece2"], bad: ["#5a1712","#2a0806","#7a2018","#3a0c09","#ffb3ad"], sel: ["#e8332a","#8f140f","#ff5a4f","#b51c15","#fff"], now: ["#f1ece2","#a99f90","#fff","#cfc6b8","#111"], out: ["#1d1a18","#121010","#24201e","#171413","#5a534c"]};
+const CH = {"": ["#3a312c","#1c1714","#4a3f38","#2a221e","#f1ece2"], bad: ["#5a1712","#2a0806","#7a2018","#3a0c09","#ffb3ad"], good: ["#2c3a31","#141c17","#3c5043","#1f2a23","#e6f2ea"], out: ["#1d1a18","#121010","#24201e","#171413","#5a534c"]};
 let uid = 0;
 function chair(n, cls){
   const [a, b, c, d, t] = CH[cls] || CH[""], u = "c" + (uid++);
-  const f = cls === "sel" ? "drop-shadow(0 0 12px #d7261e)" : cls === "now" ? "drop-shadow(0 0 14px #f1ece2aa)" : "drop-shadow(0 8px 6px #000c)";
-  return `<svg viewBox="0 0 80 92" style="filter:${f};opacity:${cls === "out" ? .45 : 1}"><defs><linearGradient id="k${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset=".55" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><linearGradient id="s${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs>
+  return `<svg viewBox="0 0 80 92" style="filter:drop-shadow(0 8px 6px #000c);opacity:${cls === "out" ? .45 : 1}"><defs><linearGradient id="k${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset=".55" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><linearGradient id="s${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs>
 <ellipse cx="40" cy="88" rx="30" ry="4" fill="#000" opacity=".55"/><rect x="17" y="66" width="5" height="20" rx="2" fill="${b}"/><rect x="58" y="66" width="5" height="20" rx="2" fill="${b}"/>
 <path d="M14 8Q14 2 22 2H58Q66 2 66 8V56H14Z" fill="url(#k${u})"/><path d="M20 8H60M20 20H60M20 32H60M20 44H60" stroke="${b}" stroke-width="1.2" opacity=".55"/>
 <path d="M8 54Q8 48 14 48H66Q72 48 72 54L74 66Q74 72 68 72H12Q6 72 6 66Z" fill="url(#s${u})"/><path d="M12 52H68" stroke="${c}" stroke-width="1.5" opacity=".7"/>
 <rect x="3" y="40" width="9" height="26" rx="4" fill="${a}"/><rect x="68" y="40" width="9" height="26" rx="4" fill="${a}"/>
 <text x="40" y="34" text-anchor="middle" font-family="IBM Plex Sans Arabic,sans-serif" font-weight="600" font-size="20" fill="${t}">${n}</text></svg>`;
 }
-// opt(i) يعيد {cls, ic, off}؛ والضغط على كرسي يستدعي onSeat(i)
-function table(center, opt){
-  const n = G.n, k = Math.min(1, (Math.min(innerWidth, 520) - 24) / 330), W = 330 * k, H = 340 * k;
+function table(center){
+  const n = G.n, k = Math.min(1, (Math.min(innerWidth, 520) - 24) / 330), W = 330 * k, H = 350 * k;
   let h = `<div class="table" style="width:${W}px;height:${H}px"><div class="tb" style="left:${58 * k}px;right:${58 * k}px;top:${98 * k}px;height:${150 * k}px;z-index:150"><div class="tin">${center}</div></div>`;
-  const seats = [];
+  const out = [];
   for (let i = 0; i < n; i++) {
     const a = Math.PI / 2 + 2 * Math.PI * i / n, x = (165 + 150 * Math.cos(a)) * k, y = (170 + 112 * Math.sin(a)) * k;
-    const depth = (y / k - 58) / 224, sc = (.78 + .3 * depth) * k, o = opt(i);
-    seats.push([y, `<button class="st3" data-seat="${i}" ${o.off ? "disabled" : ""} style="left:${x}px;top:${y}px;width:64px;height:74px;transform:translate(-50%,-62%) scale(${sc.toFixed(2)});z-index:${Math.round(y / k)}${o.off && o.cls !== "out" ? ";opacity:.5" : ""}" aria-label="${esc(label(i))}">${chair(i + 1, o.cls || "")}${o.ic ? `<span class="ic">${o.ic}</span>` : ""}${seat(i)?.name ? `<small>${esc(seat(i).name)}</small>` : ""}</button>`]);
+    const sc = (.78 + .3 * ((y / k - 58) / 224)) * k, s = seat(i), r = roleOf(i);
+    const cls = !s.alive ? "out" : BAD(r) ? "bad" : r ? "good" : "";
+    out.push([y, `<button class="st3" data-seat="${i}" style="left:${x}px;top:${y}px;width:64px;height:74px;transform:translate(-50%,-62%) scale(${sc.toFixed(2)});z-index:${Math.round(y / k)}">${chair(i + 1, cls)}<small class="rl ${BAD(r) ? "b" : r ? "g" : ""}">${r ? RA[r] : ""}${s.name ? `${r ? " · " : ""}${esc(s.name)}` : ""}</small></button>`]);
   }
-  return h + seats.sort((p, q) => p[0] - q[0]).map(s => s[1]).join("") + "</div>";
+  return h + out.sort((p, q) => p[0] - q[0]).map(x => x[1]).join("") + "</div>";
 }
-const baseOpt = i => ({cls: !seat(i).alive ? "out" : isBad(i) ? "bad" : "", ic: (G.sheikh === i ? "👑" : "") + (G.muted === i && seat(i).alive ? "🔇" : "")});
-const topBar = (title, cls = "") => `<div class="top"><div class="phase">${title}</div><div class="tools"><button class="ibtn" id="bSound" aria-label="الصوت">${sound ? "🔊" : "🔇"}</button><button class="ibtn" id="bMenu" aria-label="القائمة">☰</button></div></div>`;
 
 /* ---------- الشاشات ---------- */
 function vCount(){
-  const r = rolesFor(G.n), order = ["shsaal", "saal", "assas", "asi", "shsal", "cit"];
+  const r = rolesFor(G.n);
   return `<div class="scr">
-    <div class="top"><a class="ibtn" href="/play/" style="text-decoration:none">→ رجوع</a><span></span></div>
+    <div class="top"><a class="ibtn" href="/play/" style="text-decoration:none">${I.back(16)} رجوع</a><span></span></div>
     <h1>كم لاعباً معك؟</h1><p class="sub">بدونك أنت، فالراوي لا يلعب</p>
     <div class="stepper"><button id="bPlus" aria-label="زِد">+</button><b>${G.n}</b><button id="bMinus" aria-label="أنقص">−</button></div>
     <p class="sub" style="color:#ddd">أخرِج هذه الكروت من العلبة:</p>
-    <div class="cnt">${order.filter(k => r[k] > 0).map(k => `<div><img src="${IMG[k]}" alt=""><b>${r[k]}</b><span>${RA[k]}</span></div>`).join("")}</div>
-    <button class="btn b-red" id="bDealt" style="margin-top:auto">اخلط الكروت ووزّعها، ثم اضغط هنا</button>
+    <div class="cnt">${ORDER.filter(k => r[k] > 0).map(k => `<div><img src="${IMG[k]}" alt=""><b>${r[k]}</b><span>${RA[k]}</span></div>`).join("")}</div>
+    <button class="btn b-red" id="bGo" style="margin-top:auto">وزّعتُ الكروت، إلى الطاولة</button>
   </div>`;
 }
-function vSeats(){
-  return `<div class="scr">
-    <div class="top"><button class="ibtn" id="bBackCount">→ رجوع</button><span></span></div>
-    <h1>هكذا تجلسون</h1><p class="sub">المقعد 1 هو الأقرب إليك، والأرقام تدور حول الطاولة</p>
-    ${table(`<span class="note" style="line-height:1.6">أنت الراوي<br>هنا ↓</span>`, i => ({}))}
-    <p class="note c">الأسماء اختيارية: اضغط على كرسي لتكتب اسماً قصيراً</p>
-    <button class="btn b-red" id="bStart" style="margin-top:auto">ابدأ الليل</button>
+function vBoard(){
+  const al = G.seats.filter(s => s.alive), badLeft = G.seats.filter((s, i) => s.alive && BAD(seat(i).role)).length;
+  const left = ["shsaal", "saal", "assas", "asi"].filter(r => used(r) < need()[r]).map(r => `${RA[r]}${need()[r] - used(r) > 1 ? ` ×${need()[r] - used(r)}` : ""}`);
+  return `<div class="scr night">
+    <div class="top"><button class="ibtn" id="bBack">${I.back(16)} العدد</button><div class="phase" style="font-size:20px">لوحة الراوي</div><button class="ibtn" id="bNew">${I.reset(16)} جديدة</button></div>
+    <p class="sub">اضغط على كرسي لتكتب اسمه وتحدد كرته، أو لتعلّم أنه خرج</p>
+    ${table(`<span class="note">في المدينة</span><b class="big">${al.length}</b><span class="note" style="color:#ff8a80">${badLeft} من الصعاليك</span>`)}
+    <div class="strip" style="font-size:14px;line-height:1.8">${left.length ? `بقي أن تحدد: <b>${left.join("، ")}</b><br><span class="note">بعدها يصير الباقون صالحين تلقائياً</span>` : `اللعبة مكشوفة أمامك كلها`}</div>
   </div>`;
 }
-
-// خطوات الليل
-function nightSteps(){
-  const asiDead = G.asi !== null && !seat(G.asi).alive, assasDead = G.assas !== null && !seat(G.assas).alive;
-  const s = ["sleep"];
-  if (G.night === 1) s.push("badId");
-  s.push("kill", "mute");
-  s.push(G.night === 1 ? "asiId" : asiDead ? "fakeAsi" : "save");
-  if (G.night === 1) s.push("save");
-  s.push(G.night === 1 ? "assasId" : assasDead ? "fakeAssas" : "check");
-  if (G.night === 1) s.push("check");
-  s.push("dawn");
-  return s;
-}
-const STEPLBL = {kill: "الصعاليك", mute: "الإسكات", save: "الآسي", fakeAsi: "الآسي", check: "العسّاس", fakeAssas: "العسّاس"};
-const VOICE = {
-  sleep: "نامت المدينة. الجميع يغمض عينيه.",
-  badId: "الصعاليك… افتحوا أعينكم، وتعارفوا.",
-  kill: "الصعاليك… بمن تغدرون الليلة؟",
-  mute: "ومن تُسكتون غداً؟",
-  asiId: "الصعاليك، أغمضوا أعينكم. الآسي… افتح عينيك.",
-  save: "الآسي… من تنقذ الليلة؟",
-  fakeAsi: "الآسي… افتح عينيك. من تنقذ الليلة؟",
-  assasId: "الآسي، أغمض عينيك. العسّاس… افتح عينيك.",
-  check: "العسّاس… عمّن تسأل الليلة؟",
-  fakeAssas: "العسّاس… افتح عينيك. عمّن تسأل الليلة؟",
-  dawn: "العسّاس، أغمض عينيك.",
-};
-function vNight(){
-  const steps = nightSteps(), st = steps[G.step], P = G.pick || {};
-  if (G.night > 1 && st === "save" && G.step && steps[G.step - 1] === "mute") {} // للتوضيح فقط
-  const n2 = G.night > 1, voiceTxt = st === "kill" && n2 ? "الصعاليك… افتحوا أعينكم. بمن تغدرون الليلة؟" : (st === "save" || st === "fakeAsi") && n2 ? "الصعاليك، أغمضوا أعينكم. " + VOICE[st] : (st === "check" || st === "fakeAssas") && n2 ? "الآسي، أغمض عينيك. " + VOICE[st] : VOICE[st];
-  speakOnce(`n${G.night}-${st}`, voiceTxt);
-  const groups = [...new Set(steps.map(x => STEPLBL[x]).filter(Boolean))];
-  const stepsBar = `<div class="steps">${groups.map(g => { const last = steps.map((x, k) => STEPLBL[x] === g ? k : -1).filter(k => k >= 0).pop(); const on = STEPLBL[st] === g, done = !on && last < G.step; return `<span class="${on ? "on" : done ? "done" : ""}">${g}${done ? " ✓" : ""}</span>`; }).join("")}</div>`;
-  let center = "", opt = baseOpt, note = "", next = `<button class="btn b-ivory" id="bNext">التالي</button>`, body = null;
-  const avail = (i, ok) => { const o = baseOpt(i); if (!seat(i).alive || !ok) o.off = true; return o; };
-  if (st === "sleep") { body = `<div class="answer"><div style="font-size:64px">🌙</div><p class="sub" style="font-size:16px;max-width:28ch;line-height:1.8">تأكد أن الجميع أغمضوا أعينهم، ثم اضغط التالي</p></div>`; }
-  else if (st === "badId") {
-    const need = badCount(G.n), ok = G.bad.length === need && G.sheikh !== null;
-    center = `<b style="font:700 19px var(--display)">من فتح عينه؟</b><span class="note">${G.bad.length} من ${need}</span>`;
-    opt = i => ({cls: isBad(i) ? "bad" : "", ic: G.sheikh === i ? "👑" : ""});
-    note = `اضغط كرسي كل صعلوك فتح عينه. واضغط مرة ثانية على شيخهم ليظهر 👑`;
-    next = `<button class="btn b-ivory" id="bNext" ${ok ? "" : "disabled"}>التالي</button>`;
-  }
-  else if (st === "kill") { center = P.kill != null ? `<b style="font:700 18px var(--display)">أشاروا إلى</b><b class="big" style="color:#ff5a4f">${P.kill + 1}</b>` : `<b style="font:700 18px var(--display)">بمن يغدرون؟</b>`; opt = i => { const o = avail(i, !isBad(i)); if (P.kill === i) o.cls = "sel"; return o; }; note = "كراسي الصعاليك الحمراء الداكنة لا يمكن اختيارها"; next = `<button class="btn b-ivory" id="bNext" ${P.kill != null ? "" : "disabled"}>التالي: الإسكات</button>`; }
-  else if (st === "mute") { center = P.mute != null ? `<b style="font:700 18px var(--display)">يُسكتون</b><b class="big" style="color:#ff5a4f">${P.mute + 1}</b>` : `<b style="font:700 18px var(--display)">من يُسكتون؟</b><span class="note">اختياري</span>`; opt = i => { const o = avail(i, !isBad(i) && i !== P.kill && i !== G.lastMute); if (P.mute === i) o.cls = "sel"; return o; }; note = G.lastMute != null ? `لا يُسكَت ${esc(label(G.lastMute))} ليلتين متتاليتين` : ""; next = `<div class="row2"><button class="btn b-line" id="bNoMute" style="flex:.7">لا أحد</button><button class="btn b-ivory" id="bNext" style="flex:1" ${P.mute != null ? "" : "disabled"}>التالي</button></div>`; }
-  else if (st === "asiId" || st === "assasId") { const key = st === "asiId" ? "asi" : "assas"; center = `<b style="font:700 18px var(--display)">من فتح عينه؟</b>`; opt = i => { const o = avail(i, !isBad(i) && (key === "asi" || i !== G.asi)); if (G[key] === i) o.cls = "sel"; return o; }; next = `<button class="btn b-ivory" id="bNext" ${G[key] != null ? "" : "disabled"}>التالي</button>`; }
-  else if (st === "save") { center = P.save != null ? `<b style="font:700 18px var(--display)">ينقذ</b><b class="big" style="color:#7be0a8">${P.save + 1}</b>` : `<b style="font:700 18px var(--display)">من ينقذ؟</b>`; opt = i => { const o = avail(i, i !== G.lastSave); if (P.save === i) o.cls = "sel"; return o; }; note = G.lastSave != null ? `لا ينقذ ${esc(label(G.lastSave))} ليلتين متتاليتين` : "يمكنه أن ينقذ نفسه"; next = `<button class="btn b-ivory" id="bNext" ${P.save != null ? "" : "disabled"}>التالي: العسّاس</button>`; }
-  else if (st === "check") {
-    if (P.check != null) { const bad = G.bad.includes(P.check) && G.sheikh !== P.check;
-      body = `<div class="answer"><div class="note">أشار العسّاس إلى</div><b style="font:700 46px/1 var(--body)">${esc(label(P.check))}</b><div style="font-size:84px;line-height:1">${bad ? "👎" : "👍"}</div><span class="tag ${bad ? "t-bad" : "t-good"}">أشِر له: ${bad ? "صعلوك" : "صالح"}</span>${G.sheikh === P.check ? `<p class="note c" style="max-width:30ch">هذا شيخ الصعاليك، لكنه يظهر للعسّاس صالحاً</p>` : ""}<button class="ibtn" id="bRecheck">اختيار خاطئ؟ غيّر</button></div>`;
-      next = `<button class="btn b-ivory" id="bNext">التالي: الصباح</button>`;
-    } else { center = `<b style="font:700 18px var(--display)">عمّن يسأل؟</b>`; opt = i => avail(i, i !== G.assas); next = ""; note = "اضغط الكرسي الذي أشار إليه العسّاس"; }
-  }
-  else if (st === "fakeAsi" || st === "fakeAssas") {
-    const d = 5 + rand(4);
-    body = `<div class="answer"><div style="font-size:54px">⏳</div><p class="sub" style="max-width:30ch;line-height:1.8">${st === "fakeAsi" ? "الآسي" : "العسّاس"} خرج من اللعبة. ننادي عليه كأنه موجود، حتى لا يعرف أحد أنه خرج…</p><div class="wait" style="--d:${d}s"><i></i></div></div>`;
-    next = ""; clearTimeout(fakeT); fakeT = setTimeout(() => { if (nightSteps()[G.step] === st) { G.step++; save(); render(); } }, d * 1000);
-  }
-  else if (st === "dawn") { resolveNight(); return ""; }
-  return `<div class="scr night">${topBar(`🌙 الليلة ${G.night}`)}${stepsBar}
-    <div class="voice"><button class="v" id="bVoice" aria-label="أعد القراءة" style="all:unset"><i>🔊</i></button><span>«${voiceTxt}»</span></div>
-    ${body || table(center, opt)}${note ? `<p class="note c">${note}</p>` : ""}
-    <div style="margin-top:auto">${next}</div></div>`;
-}
-let fakeT;
-
-function resolveNight(){
-  const P = G.pick || {};
-  const saved = P.kill != null && P.kill === P.save;
-  const victim = P.kill != null && !saved ? P.kill : null;
-  let muted = P.mute != null && P.mute !== victim ? P.mute : null;
-  if (victim != null) seat(victim).alive = false;
-  G.muted = muted; G.lastMute = muted; G.lastSave = P.save ?? null;
-  if (victim != null && roleOf(victim)) seat(victim).role = roleOf(victim);
-  G.hist.push({k: "night", d: G.night, v: victim, saved: saved ? P.kill : null, m: muted});
-  G.screen = "morning"; G.pick = {}; G.step = 0; save();
-  setTimeout(render, 0);
-}
-function morningText(){
-  const h = G.hist[G.hist.length - 1];
-  let t = "أصبحت المدينة. ";
-  if (h.v != null) t += `وجدوا باب ${label(h.v)} مفتوحاً، وكان صاحبه ${RAL[seat(h.v).role]}. `;
-  else if (h.saved != null) t += `حاول الصعاليك الغدر بـ${label(h.saved)}، لكن الآسي كان أسرع. نجا الجميع. `;
-  else t += "مرّت الليلة بسلام. ";
-  if (h.m != null) t += `و${label(h.m)} مُسكَت اليوم: لا يتكلم ولا يبرر، لكنه يصوّت.`;
-  return t;
-}
-function rolePick(i, nextLbl){
-  const opts = ["cit", "shsal"].filter(r => r === "cit" || !G.seats.some((s, k) => roleOf(k) === "shsal"));
-  return `<div class="strip">${esc(label(i))} يكشف كرته للجميع. ما هي؟</div><div class="opts">${opts.map(r => `<button class="opt" data-role="${r}">${RA[r]}</button>`).join("")}</div>`;
-}
-function vMorning(){
-  const h = G.hist[G.hist.length - 1];
-  if (h.v != null && !roleOf(h.v)) return `<div class="scr day">${topBar(`☀️ صباح اليوم ${G.night}`)}
-    <h1 style="margin-top:20px">غدر الصعاليك بـ${esc(label(h.v))}</h1>${table("", i => { const o = baseOpt(i); if (i === h.v) o.cls = "sel"; o.off = true; return o; })}${rolePick(h.v)}</div>`;
-  const w = winner(); if (w) { endGame(w); return ""; }
-  const t = morningText(); speakOnce(`m${G.night}`, t);
-  return `<div class="scr day">${topBar(`☀️ صباح اليوم ${G.night}`)}
-    <div class="voice"><button id="bVoice" style="all:unset"><i>🔊</i></button><span>«${esc(t)}»</span></div>
-    ${table(h.v != null ? `<span class="note">خرج</span><b class="big" style="color:#ff5a4f">${h.v + 1}</b><span class="note">${RA[seat(h.v).role]}</span>` : `<span class="note">نجا الجميع</span>`, i => { const o = baseOpt(i); o.off = true; return o; })}
-    <button class="btn b-ivory" id="bTalk" style="margin-top:auto">ابدأ النقاش</button></div>`;
-}
-function startTalk(round){
-  const al = aliveIdx().filter(i => i !== G.muted), n = G.n, start = (G.night - 1) % n;
-  const order = Array.from({length: n}, (_, k) => (start + k) % n).filter(i => al.includes(i));
-  G.talk = {order, idx: 0, round, since: Date.now()}; G.screen = "talk"; save(); render();
-  if (order.length) say(`${round === 1 ? "يبدأ النقاش. " : "الجولة الثانية. "}يتكلم ${label(order[0])}.`);
-}
-function vTalk(){
-  const t = G.talk, cur = t.order[t.idx], nxt = t.order[t.idx + 1];
-  return `<div class="scr day">${topBar(`☀️ النقاش · الجولة ${t.round}`)}
-    ${table(`<span class="note">يتكلم الآن</span><b class="big">${cur + 1}</b><span class="note" dir="ltr" data-up="${t.since}">0:00</span>`, i => { const o = baseOpt(i); if (i === cur) o.cls = "now"; o.off = true; return o; })}
-    <p class="note c">${G.muted != null ? `${esc(label(G.muted))} مُسكَت اليوم، يُتخطّى وحده. ` : ""}لا حدّ للوقت</p>
-    <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
-      <button class="btn b-ivory" id="bNextSpk">${nxt != null ? `التالي: ${esc(label(nxt))}` : t.round === 1 ? "الجولة الثانية" : "انتهى النقاش: التصويت"}</button>
-      ${G.sheikh2 == null ? `<button class="ibtn" id="bShsal" style="align-self:center">كشف أحدهم أنه شيخ الصالحين؟</button>` : ""}</div></div>`;
-}
-function nextSpeaker(){
-  const t = G.talk, cur = t.order[t.idx];
-  G.stats[cur] = (G.stats[cur] || 0) + (Date.now() - t.since);
-  if (t.idx + 1 < t.order.length) { t.idx++; t.since = Date.now(); save(); render(); say(`يتكلم ${label(t.order[t.idx])}.`); }
-  else if (t.round === 1) startTalk(2);
-  else { G.screen = "vote"; G.pick = {}; save(); render(); say("انتهى النقاش. صوّتوا بأصواتكم: من يخرج من المدينة؟"); }
-}
-function vVote(){
-  const P = G.pick || {}, s = P.out;
-  const needRole = s != null && !roleOf(s);
-  return `<div class="scr">${topBar("✋ التصويت")}
-    <p class="sub" style="font-size:15px">صوّتوا بأصواتكم. من أخرجت المدينة؟</p>
-    ${table(s != null ? `<span class="note">خرج</span><b class="big" style="color:#ff5a4f">${s + 1}</b>` : `<span class="note">اضغط كرسيه</span>`, i => { const o = baseOpt(i); if (!seat(i).alive) o.off = true; if (s === i) o.cls = "sel"; return o; })}
-    ${s == null ? "" : needRole && !P.role ? rolePick(s) : `<div class="strip">${esc(label(s))} يكشف كرته: <b style="color:${isBad(s) ? "#ff5a4f" : "#7be0a8"}">${RA[outRole(s)]}</b></div>`}
-    <div class="row2" style="margin-top:auto"><button class="btn b-line" id="bNoOut" style="flex:.8">لم يخرج أحد</button><button class="btn b-red" id="bOut" style="flex:1" ${s != null && (!needRole || P.role) ? "" : "disabled"}>أكّد، وابدأ الليل</button></div></div>`;
-}
-const outRole = i => roleOf(i) || (G.pick || {}).role;
-function endGame(w){ G.winner = w; G.screen = "end"; save(); setTimeout(render, 0); say(w === "saalik" ? "سقطت المدينة… فاز الصعاليك." : "خرج آخر الصعاليك… فاز الصالحون."); }
-function vEnd(){
-  const w = G.winner, H = G.hist.map(h => h.k === "night"
-    ? `<div><b>ليلة ${h.d}</b><span>${h.v != null ? `غدروا بـ${esc(label(h.v))} (${RA[seat(h.v).role] || "؟"})` : h.saved != null ? `حاولوا الغدر بـ${esc(label(h.saved))}، فأنقذه الآسي` : "لم يُغدر بأحد"}${h.m != null ? ` · أُسكت ${esc(label(h.m))}` : ""}</span></div>`
-    : `<div><b>يوم ${h.d}</b><span>${h.o != null ? `أخرجت المدينة ${esc(label(h.o))} (${RA[h.r]})${BAD(h.r) ? "" : " 😬"}` : "لم يخرج أحد"}</span></div>`).join("");
-  const st = Object.entries(G.stats).sort((a, b) => b[1] - a[1]);
-  const who = G.seats.map((s, i) => `<span class="opt" style="font-size:13px;padding:6px 10px;${isBad(i) ? "background:#3a0d0a" : ""}">${esc(label(i))}: ${roleOf(i) ? RA[roleOf(i)] : "صالح"}</span>`).join("");
-  return `<div class="scr ${w === "saalik" ? "redbg" : ""}">
-    <div class="note c" style="margin-top:6px">انتهت اللعبة</div>
-    <h1 style="font-size:40px;${w === "saalik" ? "color:#ff4b40" : ""}">${w === "saalik" ? "فاز الصعاليك" : "فاز الصالحون"}</h1>
-    <div class="hist" style="background:#120c0b;border-radius:16px;padding:6px 14px">${H}</div>
-    <div class="opts">${who}</div>
-    ${st.length > 1 ? `<div class="strip" style="font-size:14px">أطول كلام: <b>${esc(label(+st[0][0]))}</b> ${mmss(Math.round(st[0][1] / 1000))} · أقصر: ${esc(label(+st[st.length - 1][0]))} ${mmss(Math.round(st[st.length - 1][1] / 1000))}</div>` : ""}
-    <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
-      <button class="btn b-red" id="bAgain">جولة جديدة بنفس الجماعة</button>
-      <button class="btn b-line" id="bNewRawi">راوٍ جديد</button>
-      <button class="ibtn" id="bReset" style="align-self:center">لعبة جديدة بعدد آخر</button></div></div>`;
-}
-const BAD = r => r === "saal" || r === "shsaal";
-
-/* ---------- البداية والتحكم ---------- */
-function newGame(){
-  const names = ls(NAMES) || {};
-  G = {screen: "night", n: G.n, seats: Array.from({length: G.n}, (_, i) => ({name: (names[G.n] || [])[i] || "", alive: true, role: null})), night: 1, step: 0, pick: {}, bad: [], sheikh: null, asi: null, assas: null, sheikh2: null, muted: null, lastMute: null, lastSave: null, hist: [], stats: {}, winner: ""};
+function seatSheet(i){
+  const s = seat(i), r = s.role, opts = ORDER.filter(k => k !== "cit" && k !== "shsal").concat(["shsal", "cit"]);
+  modal(`<b style="font:700 22px var(--display);text-align:center">المقعد ${i + 1}</b>
+    <input class="field" id="mName" maxlength="12" value="${esc(s.name)}" placeholder="اسمه (اختياري)" enterkeyhint="done">
+    <div class="note c">ما كرته؟</div>
+    <div class="rgrid">${opts.map(k => { const full = k !== r && k !== "cit" && used(k) >= need()[k]; return `<button class="rc ${r === k ? "on" : ""}" data-r="${k}" ${full ? "disabled" : ""}><img src="${IMG[k]}" alt=""><span>${RA[k]}</span></button>`; }).join("")}</div>
+    <button class="btn ${s.alive ? "b-line" : "b-ivory"}" id="mAlive" style="${s.alive ? "color:#ff6a5f" : ""}">${s.alive ? `${I.out(17)} خرج من اللعبة` : "رجّعه إلى اللعبة"}</button>
+    <button class="btn b-ivory b-sm" id="mOk">تمّ</button>`, () => { s.name = ($("mName").value || "").replace(/[<>]/g, "").trim().slice(0, 12); save(); });
+  document.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { s.name = ($("mName").value || "").trim().slice(0, 12); s.role = s.role === b.dataset.r ? null : b.dataset.r; save(); seatSheet(i); render(); });
+  $("mAlive").onclick = () => { s.name = ($("mName").value || "").trim().slice(0, 12); s.alive = !s.alive; save(); closeModal(); render(); };
 }
 function render(){
-  const v = {count: vCount, seats: vSeats, night: vNight, morning: vMorning, talk: vTalk, vote: vVote, end: vEnd}[G.screen] || vCount;
-  const h = v(); if (!h) return;
-  $("app").innerHTML = h; wire(); tick();
-}
-function wire(){
+  fitSeats();
+  $("app").innerHTML = G.screen === "board" ? vBoard() : vCount();
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
   on("bPlus", () => { G.n = Math.min(15, G.n + 1); save(); render(); });
   on("bMinus", () => { G.n = Math.max(6, G.n - 1); save(); render(); });
-  on("bDealt", () => { const keep = G.n; newGame(); G.n = keep; G.screen = "seats"; save(); render(); });
-  on("bBackCount", () => { G.screen = "count"; save(); render(); });
-  on("bStart", () => { G.screen = "night"; G.night = 1; G.step = 0; save(); render(); });
-  on("bSound", () => { sound = !sound; ls("samar_rawi_sound", sound); if (!sound) try { speechSynthesis.cancel(); } catch {} render(); });
-  on("bVoice", () => { spokenKey = ""; render(); });
-  on("bMenu", menu);
-  on("bNext", () => { G.step++; save(); render(); });
-  on("bNoMute", () => { G.pick.mute = null; G.step++; save(); render(); });
-  on("bRecheck", () => { G.pick.check = null; save(); render(); });
-  on("bTalk", () => startTalk(1));
-  on("bNextSpk", nextSpeaker);
-  on("bShsal", () => { G.pickShsal = true; render(); toast("اضغط كرسي من كشف أنه شيخ الصالحين"); });
-  on("bNoOut", () => { G.hist.push({k: "day", d: G.night, o: null}); nextNight(); });
-  on("bOut", () => { const s = G.pick.out, r = outRole(s); seat(s).alive = false; seat(s).role = r; G.hist.push({k: "day", d: G.night, o: s, r}); const w = winner(); if (w) endGame(w); else nextNight(); });
-  on("bAgain", () => { newGame(); save(); render(); });
-  on("bNewRawi", () => { newGame(); save(); modal(`<h1>سلّم الهاتف للراوي الجديد</h1><p class="sub">ثم اخلطوا الكروت ووزّعوها من جديد</p><button class="btn b-red" id="mOk">جاهز</button>`); });
-  on("bReset", () => { G = {screen: "count", n: G.n}; save(); render(); });
-  document.querySelectorAll("[data-role]").forEach(b => b.onclick = () => {
-    const r = b.dataset.role, h = G.hist[G.hist.length - 1];
-    if (G.screen === "morning") { seat(h.v).role = r; save(); render(); }
-    else { G.pick.role = r; save(); render(); }
-  });
-  document.querySelectorAll("[data-seat]").forEach(b => b.onclick = () => onSeat(+b.dataset.seat));
+  on("bGo", () => { G.screen = "board"; save(); render(); });
+  on("bBack", () => { G.screen = "count"; save(); render(); });
+  on("bNew", () => modal(`<b style="font:700 22px var(--display);text-align:center">لعبة جديدة؟</b><p class="sub">تبقى الأسماء، وتُمسح الكروت ومن خرج</p><button class="btn b-red" id="mYes">نعم، ابدأ من جديد</button><button class="btn b-line b-sm" id="mOk">لا</button>`, null, () => { $("mYes").onclick = () => { G.seats.forEach(s => { s.role = null; s.alive = true; }); save(); closeModal(); render(); }; }));
+  document.querySelectorAll("[data-seat]").forEach(b => b.onclick = () => seatSheet(+b.dataset.seat));
 }
-function nextNight(){ G.night++; G.step = 0; G.pick = {}; G.muted = null; G.screen = "night"; save(); render(); }
-function onSeat(i){
-  if (G.screen === "seats") return nameSeat(i);
-  if (G.pickShsal) { G.pickShsal = false; if (!isBad(i)) { G.sheikh2 = i; seat(i).role = "shsal"; toast(`${label(i)} شيخ الصالحين: صوته بصوتين`); } save(); render(); return; }
-  if (G.screen === "vote") { G.pick = {out: i}; save(); render(); return; }
-  const st = nightSteps()[G.step], P = G.pick;
-  if (st === "badId") {
-    if (!isBad(i)) { if (G.bad.length < badCount(G.n)) G.bad.push(i); if (G.sheikh === null && G.bad.length === 1) {} }
-    else if (G.sheikh !== i) G.sheikh = i;
-    else { G.bad = G.bad.filter(x => x !== i); G.sheikh = null; }
-  }
-  else if (st === "kill") P.kill = i;
-  else if (st === "mute") P.mute = P.mute === i ? null : i;
-  else if (st === "asiId") G.asi = i;
-  else if (st === "assasId") G.assas = i;
-  else if (st === "save") P.save = i;
-  else if (st === "check") P.check = i;
-  save(); render();
-}
-function nameSeat(i){
-  modal(`<b style="font:700 22px var(--display);text-align:center">اسم المقعد ${i + 1}</b><input class="field" id="mName" maxlength="12" value="${esc(seat(i).name)}" placeholder="اسم قصير (اختياري)" enterkeyhint="done"><button class="btn b-ivory" id="mOk">حفظ</button>`, () => {
-    seat(i).name = ($("mName").value || "").replace(/[<>]/g, "").trim().slice(0, 12);
-    const names = ls(NAMES) || {}; names[G.n] = G.seats.map(s => s.name); ls(NAMES, names); save(); render();
-  });
-  setTimeout(() => $("mName")?.focus(), 50);
-}
-function menu(){
-  modal(`<b style="font:700 22px var(--display);text-align:center">القائمة</b>
-    <button class="btn b-line" id="mRules">تذكير بالقواعد</button>
-    <button class="btn b-line" id="mEnd" style="color:#ff6a5f">أنهِ هذه اللعبة</button>
-    <button class="btn b-ivory" id="mOk">رجوع إلى اللعبة</button>`);
-  $("mEnd").onclick = () => { closeModal(); G = {screen: "count", n: G.n}; save(); render(); };
-  $("mRules").onclick = () => modal(`<b style="font:700 22px var(--display);text-align:center">القواعد باختصار</b><p style="font-size:14.5px;line-height:1.9;color:#ddd">• في الليل: الصعاليك يغدرون بلاعب ويُسكتون آخر. الآسي ينقذ واحداً (لا يكرّر نفس الشخص ليلتين). العسّاس يسأل عن واحد، وشيخ الصعاليك يظهر له صالحاً.<br>• في النهار: جولتان من الكلام، ثم التصويت بالأصوات. أصحاب أكثر الأصوات يبررون، ثم تصويت أخير. عند التعادل: التصويت بين المتعادلين فقط.<br>• المُسكَت لا يتكلم ولا يبرر، لكنه يصوّت.<br>• شيخ الصالحين إذا كشف كرته صار صوته بصوتين.</p><button class="btn b-ivory" id="mOk">فهمت</button>`);
-}
-function modal(html, ok){
+function modal(html, ok, after){
   $("modal").innerHTML = `<div class="modal" id="mBg"><div class="box">${html}</div></div>`;
-  $("mBg").onclick = e => { if (e.target.id === "mBg") closeModal(); };
+  $("mBg").onclick = e => { if (e.target.id === "mBg") { ok && ok(); closeModal(); render(); } };
   const b = $("mOk"); if (b) b.onclick = () => { ok && ok(); closeModal(); render(); };
   const f = $("mName"); if (f) f.onkeydown = e => { if (e.key === "Enter") b.click(); };
+  after && after();
 }
 const closeModal = () => { $("modal").innerHTML = ""; };
-function toast(t){ const d = document.createElement("div"); d.textContent = t; d.style.cssText = "position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 60px);translate:-50%;background:#f1ece2;color:#111;padding:10px 18px;border-radius:999px;font-size:14px;z-index:30;max-width:90vw;text-align:center"; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
-function tick(){ document.querySelectorAll("[data-up]").forEach(el => el.textContent = mmss(Math.max(0, Math.floor((Date.now() - +el.dataset.up) / 1000)))); }
-setInterval(tick, 500);
 addEventListener("resize", () => render());
 Object.values(IMG).forEach(s => { const i = new Image(); i.src = s; });
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/play/sw.js", {scope: "/play/"}).catch(() => {}));
-// iOS لا يسمح بالصوت قبل أول لمسة: أول لمسة تفتح الصوت
-addEventListener("pointerdown", function unlock(){ try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch {} removeEventListener("pointerdown", unlock); }, {once: true});
 render();
 </script>
 </body>
