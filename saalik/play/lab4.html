@@ -76,23 +76,25 @@ function whoosh(){const c=ac(),t=c.currentTime,n=c.createBufferSource(),b=c.crea
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
 let busy=false,skip=null,firstDay=true;
+// يبدّل صورة الخلفية فوراً تحت الفيديو قبل إخفائه، فلا يظهر القمر مرة أخرى
+function snap(fn){const d=$("imgDay");d.style.transition="none";fn();void d.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transition=""}))}
 // يشغّل الفيديو بالسرعة المطلوبة، ويمكن تخطيه بلمسة. بدون فيديو: انتقال ناعم بين الصورتين
 function runVideo(v,rate,ok){return new Promise(res=>{
   if(!ok){setTimeout(res,1200);return}
   v.currentTime=0;v.playbackRate=rate;v.classList.add("on");
-  const end=()=>{v.onended=null;skip=null;res()};v.onended=end;skip=()=>{v.pause();end()};
+  const end=()=>{v.onended=null;skip=null;try{v.pause();if(v.duration)v.currentTime=v.duration-0.04}catch(e){}res()};v.onended=end;skip=()=>{v.pause();end()};
   v.play().catch(end)})}
 async function toDay(){if(busy||document.body.classList.contains("day"))return;busy=true;
   await hideCard();
   const rate=firstDay?1.8:2.5;firstDay=false;swell(true,5/rate);
   await runVideo($("vUp"),rate,ready.up);
-  document.body.classList.add("day");$("vUp").classList.remove("on");
+  snap(()=>document.body.classList.add("day"));$("vUp").classList.remove("on");
   busy=false;await wait(400);askTap()}
 async function toNight(){if(busy||!document.body.classList.contains("day"))return;busy=true;
   await hideCard();
   swell(false,2);
   await runVideo($("vDown"),2.5,ready.down);
-  document.body.classList.remove("day");$("vDown").classList.remove("on");
+  snap(()=>document.body.classList.remove("day"));$("vDown").classList.remove("on");
   busy=false;await wait(400);askTap()}
 let waitingTap=false,cardShown=false;
 function askTap(){waitingTap=true;$("tap").classList.add("on")}
