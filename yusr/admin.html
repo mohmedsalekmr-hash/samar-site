@@ -50,6 +50,10 @@ main{padding:22px 0 80px}
 .st.paid{background:var(--turqL)}.st.awaiting{background:var(--sunL)}.st.rejected,.st.cancelled{background:#f6d3d3}.st.delivered{background:var(--lav)}
 .ai{grid-column:1/-1;border-radius:14px;padding:8px 12px;font-size:13px;background:var(--ivory)}
 .ai.match{background:#e3f6f2}.ai.mismatch,.ai.not_receipt{background:#fbe6e6}
+.chat{background:#fff;border-radius:22px;padding:14px 16px;margin-bottom:12px;display:grid;gap:6px}
+.chat .m{font-size:12.5px;color:var(--mut)}
+.msg{max-width:82%;border-radius:16px;padding:6px 14px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{background:var(--sky);justify-self:start}.msg.a{background:var(--ivory);justify-self:end}
 /* المنتجات */
 .plist{display:grid;gap:10px}
 .prow{background:#fff;border-radius:20px;padding:10px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:transform .15s}
@@ -97,6 +101,7 @@ main{padding:22px 0 80px}
   <div class="tabs" id="tabs">
     <button data-t="orders" class="on">الطلبات<b id="nAw" hidden></b></button>
     <button data-t="products">المنتجات</button>
+    <button data-t="chats">محادثات المساعد</button>
     <button data-t="content">محتوى الموقع</button>
   </div>
   <span class="sp"></span>
@@ -116,6 +121,13 @@ main{padding:22px 0 80px}
   <section id="t-products" hidden>
     <div class="bar"><h2>المنتجات</h2><button class="btn" id="pNew">+ منتج جديد</button></div>
     <div class="plist" id="pList"></div>
+  </section>
+
+  <!-- محادثات المساعد الذكي -->
+  <section id="t-chats" hidden>
+    <div class="bar"><h2>محادثات المساعد</h2><button class="btn g sm" id="chRefresh">تحديث</button></div>
+    <p class="hint" style="margin:-8px 0 14px">ما سأله الزوار للمساعد الذكي في الموقع، الأحدث أولاً.</p>
+    <div id="chList"></div>
   </section>
 
   <!-- المحتوى -->
@@ -215,7 +227,8 @@ async function start(){ await loadOrders(); $("login").hidden = true; $("app").h
 // ===== التبويبات =====
 $("tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return;
   [...$("tabs").children].forEach(x => x.classList.toggle("on", x === b));
-  ["orders","products","content"].forEach(t => $("t-" + t).hidden = t !== b.dataset.t); };
+  ["orders","products","chats","content"].forEach(t => $("t-" + t).hidden = t !== b.dataset.t);
+  if (b.dataset.t === "chats" && !chats.loaded) loadChats().catch(() => {}); };
 
 // ===== الطلبات =====
 let orders = [], oFilter = "awaiting";
@@ -237,7 +250,7 @@ function drawOrders(){
       <div class="amt">${o.amount != null ? esc(o.amount) + ' <small style="font:600 12px Cairo;color:var(--mut)">أوقية</small>' : ""}</div>
       ${a ? `<div class="ai ${esc(a.verdict)}"><b>قراءة الإيصال:</b> ${a.verdict === "match" ? "مطابق" : a.verdict === "mismatch" ? "غير مطابق" : a.verdict === "not_receipt" ? "ليست إيصالاً" : "غير واضح"}${(a.flags || []).length ? " · " + a.flags.map(esc).join(" · ") : ""}</div>` : ""}
       <div class="acts">
-        ${o.receipt_path ? `<button class="btn g sm" data-a="receipt">الإيصال</button>` : ""}
+        ${o.receipt_path ? `<button class="btn g sm" data-a="receipt">الإيصال</button><button class="btn g sm" data-a="recheck">أعد قراءة الإيصال</button>` : ""}
         ${o.pay_status === "awaiting" ? `<button class="btn sm" data-a="paid">تأكيد الدفع</button><button class="btn r sm" data-a="rejected">رفض</button>` : ""}
         ${o.status === "new" ? `<button class="btn g sm" data-a="called">تم الاتصال</button>` : ""}
         ${!["delivered","cancelled"].includes(o.status) ? `<button class="btn g sm" data-a="delivered">سُلِّم</button><button class="btn r sm" data-a="cancelled">إلغاء</button>` : ""}
@@ -249,10 +262,19 @@ $("oRefresh").onclick = () => loadOrders().then(() => toast("تم التحديث
 $("oList").onclick = async e => { const b = e.target.closest("button[data-a]"); if (!b) return; const id = b.closest(".ord").dataset.id, a = b.dataset.a; b.disabled = true;
   try {
     if (a === "receipt"){ const j = await api("admin", {action:"receipt", id}); $("rc").querySelector("img").src = j.url; $("rc").hidden = false; b.disabled = false; return; }
+    if (a === "recheck"){ toast("جارٍ قراءة الإيصال…"); const j = await api("admin", {action:"recheck", id}); orders = orders.map(o => o.id === id ? j.order : o); drawOrders(); toast("تمت القراءة"); return; }
     const body = ["paid","rejected"].includes(a) ? {pay_status: a} : {status: a};
     const j = await api("admin", {action:"update", id, ...body}); orders = orders.map(o => o.id === id ? j.order : o); drawOrders(); toast("تم الحفظ");
   } catch (x) { b.disabled = false; if (!["auth","cfg"].includes(x.message)) toast("تعذّر الحفظ"); } };
 $("rc").onclick = () => $("rc").hidden = true;
+
+// ===== محادثات المساعد =====
+const chats = {loaded: false};
+async function loadChats(){ const j = await api("admin", {action:"chats"}); chats.loaded = true;
+  const by = new Map(); for (const m of (j.messages || [])){ if (!by.has(m.session_id)) by.set(m.session_id, []); by.get(m.session_id).push(m); }
+  $("chList").innerHTML = by.size ? [...by.values()].map(ms => { ms.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    return `<div class="chat"><div class="m">${when(ms[0].created_at)} · ${ms.length} رسالة</div>${ms.map(m => `<div class="msg ${m.role === "user" ? "u" : "a"}">${esc(m.content)}</div>`).join("")}</div>`; }).join("") : `<div class="empty">لا توجد محادثات بعد.</div>`; }
+$("chRefresh").onclick = () => loadChats().then(() => toast("تم التحديث")).catch(() => {});
 
 // ===== المنتجات =====
 let products = [], cur = null, imgs = [];
