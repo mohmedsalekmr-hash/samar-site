@@ -26,7 +26,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#f1ebe0;font-family:
 .frame::after{content:"";position:absolute;inset:6px;border-radius:7px;box-shadow:inset 0 0 0 .8px #f1ebe088}
 .frame i{position:absolute;width:16px;height:16px;border:2px solid #f1ebe0;border-radius:2px;background:#050404;transform:rotate(45deg)}
 .frame i:nth-child(1){top:-8px;left:calc(50% - 8px)}.frame i:nth-child(2){bottom:-8px;left:calc(50% - 8px)}
-.plaque{position:absolute;left:50%;bottom:10%;transform:translateX(-50%) translateY(10px);opacity:0;pointer-events:none;transition:opacity .35s .15s,transform .45s .15s cubic-bezier(.2,1.3,.4,1);display:flex;align-items:center;gap:8px;padding:7px 18px;background:linear-gradient(#1c1615,#0b0807);border-radius:4px;box-shadow:inset 0 0 0 1px #f1ebe0aa,inset 0 0 0 4px #0b0807,inset 0 0 0 5px #f1ebe055,0 8px 20px #000c}
+.plaque{position:absolute;left:50%;bottom:7%;transform:translateX(-50%) translateY(10px);opacity:0;pointer-events:none;transition:opacity .35s .15s,transform .45s .15s cubic-bezier(.2,1.3,.4,1);display:flex;align-items:center;gap:8px;padding:7px 18px;background:linear-gradient(#1c1615,#0b0807);border-radius:4px;box-shadow:inset 0 0 0 1px #f1ebe0aa,inset 0 0 0 4px #0b0807,inset 0 0 0 5px #f1ebe055,0 8px 20px #000c}
 .plaque b{font:800 clamp(14px,4.2vw,17px) "Noto Kufi Arabic";letter-spacing:.5px}
 .plaque span{width:5px;height:5px;background:#d7261e;transform:rotate(45deg)}
 .cd.chosen{box-shadow:0 0 0 1px #f1ebe055,0 0 50px -6px #f1ebe066,0 22px 44px -12px #000}
@@ -133,34 +133,35 @@ async function tap(){
     if(selIdx>=0)cards[selIdx].classList.remove("sel");selIdx=cur;cards[cur].classList.add("sel");flip(.35,1.5);buzz(8);layout();showConfirm();return}
   confirmChoice()}
 function note(c,t,ms=1600){const n=c.querySelector(".note");n.textContent=t;n.classList.add("on");setTimeout(()=>n.classList.remove("on"),ms)}
-async function roleFx(c){const k=ROLES[ri][0],fx=c.querySelector(".fx");fx.innerHTML="";
-  if(k!=="asi"){fx.style.background="radial-gradient(circle at 50% 45%,#000e 0%,#000c 70%)";fx.animate([{opacity:0},{opacity:1}],{duration:180,fill:"forwards"});setTimeout(()=>fx.animate([{opacity:1},{opacity:0}],{duration:350,fill:"forwards"}),k==="assas"?2500:1700)}else fx.style.background="";
-  if(k==="saal"){fx.innerHTML='<span class="slash"></span><img class="ic" src="/img/fx/blade.svg" style="width:52%;left:24%;top:24%">';
+// أثر الشخصية يبقى ظاهراً على الكرت المختارة
+async function roleFx(c){const k=ROLES[ri][0],fx=c.querySelector(".fx");fx.innerHTML="";fx.style.opacity=1;
+  if(k!=="asi"){fx.style.background="radial-gradient(circle at 50% 45%,#000e 0%,#000c 70%)";fx.animate([{opacity:0},{opacity:1}],{duration:180,fill:"forwards"})}else fx.style.background="";
+  if(k==="saal"){fx.innerHTML='<span class="slash"></span><img class="ic" src="/img/fx/blade.svg" style="width:52%;left:24%;top:20%">';
     const sl=fx.querySelector(".slash"),ic=fx.querySelector(".ic");
     ic.animate([{opacity:0,transform:"translate(60%,-60%) rotate(30deg) scale(1.3)"},{opacity:1,transform:"translate(0,0) rotate(-35deg) scale(1)"}],{duration:260,easing:"cubic-bezier(.2,.9,.3,1)",fill:"forwards"});
-    await wait(180);sl.animate([{opacity:1,transform:"rotate(-38deg) scaleX(0)"},{opacity:1,transform:"rotate(-38deg) scaleX(1)"},{opacity:0,transform:"rotate(-38deg) scaleX(1)"}],{duration:520,fill:"forwards"});
-    flip(.7,1.6);buzz(25);await wait(1200);ic.animate([{opacity:1},{opacity:0}],{duration:300,fill:"forwards"})}
+    await wait(180);sl.animate([{opacity:1,transform:"rotate(-38deg) scaleX(0)"},{opacity:1,transform:"rotate(-38deg) scaleX(1)"},{opacity:.55,transform:"rotate(-38deg) scaleX(1)"}],{duration:520,fill:"forwards"});
+    flip(.7,1.6);buzz(25);await wait(500)}
   if(k==="asi"){fx.innerHTML='<span class="wall"></span>';const w=fx.querySelector(".wall");
     for(let r=1;r<=6;r++){w.style.clipPath=`inset(${100-r*100/6}% 0 0 0)`;w.style.transition="clip-path .12s ease-out";thump();buzz(12);await wait(150)}
-    note(c,"محميّ الليلة",1400);await wait(1300);w.animate([{opacity:.95},{opacity:0}],{duration:400,fill:"forwards"})}
-  if(k==="assas"){const bad=!!BADS[NAMES[cur]];fx.innerHTML=`<span class="sweep"></span><img class="ic" src="/img/fx/lantern.svg" style="width:34%;left:33%;top:20%"><span class="ans" style="color:${bad?'#ff5247':'#f1ebe0'}">${bad?'صعلوك':'صالح'}</span>`;
+    await wait(200)}
+  if(k==="assas"){const bad=!!BADS[NAMES[cur]];fx.innerHTML=`<span class="sweep"></span><img class="ic" src="/img/fx/lantern.svg" style="width:34%;left:33%;top:20%"><span class="ans" style="color:${bad?'#ff5247':'#f1ebe0'}">${bad?'صعلوك':'مواطن صالح'}</span>`;
     const ic=fx.querySelector(".ic"),sw=fx.querySelector(".sweep"),an=fx.querySelector(".ans");
     ic.animate([{opacity:0,transform:"translateY(-30%) rotate(-12deg)"},{opacity:1,transform:"translateY(0) rotate(8deg)"},{opacity:1,transform:"rotate(-5deg)"},{opacity:1,transform:"rotate(0)"}],{duration:700,fill:"forwards"});
     sw.animate([{opacity:1,transform:"translateX(-80%)"},{opacity:1,transform:"translateX(80%)"}],{duration:700,fill:"forwards"});
-    await wait(650);ic.animate([{opacity:1},{opacity:0}],{duration:200,fill:"forwards"});an.animate([{opacity:0,transform:"scale(1.2)"},{opacity:1,transform:"scale(1)"}],{duration:300,fill:"forwards"});flip(.6);buzz(bad?[30,50,30]:15);
-    await wait(1700);an.animate([{opacity:1},{opacity:0}],{duration:350,fill:"forwards"})}
+    await wait(650);ic.animate([{opacity:1},{opacity:0}],{duration:200,fill:"forwards"});an.animate([{opacity:0,transform:"scale(1.2)"},{opacity:1,transform:"scale(1)"}],{duration:300,fill:"forwards"});flip(.6);buzz(bad?[30,50,30]:15);await wait(400)}
   if(k==="cit"){fx.innerHTML='<img class="ic" src="/img/fx/doubt.svg" style="width:40%;left:30%;top:22%">';const ic=fx.querySelector(".ic");
     ic.animate([{opacity:0,transform:"scale(2) rotate(-20deg)"},{opacity:1,transform:"scale(.92) rotate(6deg)"},{opacity:1,transform:"scale(1) rotate(0)"}],{duration:420,easing:"cubic-bezier(.2,1.4,.4,1)",fill:"forwards"});
-    thump();buzz(15);await wait(1400);ic.animate([{opacity:1},{opacity:0}],{duration:300,fill:"forwards"})}
+    thump();buzz(15);await wait(450)}
 }
+function clearFx(c){const fx=c.querySelector(".fx");fx.animate([{opacity:1},{opacity:0}],{duration:250,fill:"forwards"}).onfinish=()=>{fx.innerHTML="";fx.style.background="";fx.getAnimations().forEach(a=>a.cancel())}}
 async function confirmChoice(){const c=cards[cur];locked=true;$("confirm").classList.remove("on");
-  if(chosen>=0&&chosen!==cur){cards[chosen].classList.remove("chosen")}
+  if(chosen>=0&&chosen!==cur){cards[chosen].classList.remove("chosen");clearFx(cards[chosen])}
   c.classList.remove("sel");selIdx=-1;chosen=cur;layout();
   await roleFx(c);
   c.classList.add("chosen");buzz([15,30,20]);thump();
   $("hintT").textContent="لتغيير اختيارك: اسحب إلى غيره، المسه ثم أكّد";locked=false}
 $("bRole").onclick=async()=>{ri=(ri+1)%ROLES.length;$("bRole").textContent="شخصيتي: "+ROLES[ri][1];chosen=-1;selIdx=-1;$("confirm").classList.remove("on");cur=0;build();cards.forEach(c=>{c.style.transform="translate(0,0)"});await shuffle()};
-$("bAgain").onclick=async()=>{chosen=-1;selIdx=-1;$("confirm").classList.remove("on");cards.forEach(c=>c.classList.remove("chosen","sel"));$("hintT").textContent="اسحب لترى الآخرين، والمس الكرت لتختار";cur=0;await shuffle()};
+$("bAgain").onclick=async()=>{chosen=-1;selIdx=-1;$("confirm").classList.remove("on");cards.forEach(c=>{c.classList.remove("chosen","sel");const f=c.querySelector(".fx");f.innerHTML="";f.style.background=""});$("hintT").textContent="اسحب لترى الآخرين، والمس الكرت لتختار";cur=0;await shuffle()};
 build();cards.forEach(c=>{c.style.transform="translate(0,0)"});
 $("go").onclick=async()=>{ac();await decodeAll();$("gate").remove();await wait(300);shuffle()};
 </script>
