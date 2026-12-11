@@ -121,6 +121,36 @@ section,section.wrap{padding-top:56px}
 .box input{width:100%;height:54px;border-radius:16px;border:2px solid var(--sky);padding:0 16px;font:600 17px Cairo;background:var(--ivory);margin:10px 0 14px;outline:0}
 .box input:focus{border-color:var(--blue)}
 .note{font-size:13.5px;color:var(--mut);margin-top:12px}
+
+/* صفحة المنتج */
+.crumb{font-size:14px;color:var(--mut);margin-bottom:14px}.crumb a{color:var(--blue);font-weight:700}
+.pd{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
+@media(max-width:860px){.pd{grid-template-columns:1fr;gap:22px}}
+.gal .main{border-radius:28px;aspect-ratio:1/1;position:relative;overflow:hidden;background-size:cover;background-position:center 20%;display:grid;place-items:center}
+.gal .main img{max-width:78%;max-height:82%;filter:drop-shadow(0 22px 22px #000a);position:relative;transition:opacity .25s}
+.gal .main img.full{max-width:none;max-height:none;width:100%;height:100%;object-fit:cover;filter:none}
+.thumbs{display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
+.thumbs button{flex:none;width:74px;height:74px;border-radius:16px;border:0;padding:0;overflow:hidden;background:var(--ink);cursor:pointer;box-shadow:inset 0 0 0 2px #0000;opacity:.7}
+.thumbs button.on{opacity:1;outline:3px solid var(--blue);outline-offset:2px}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.info h1{font-size:clamp(30px,4.4vw,46px);font-weight:800;color:var(--blue);line-height:1.4;margin-top:6px}
+.info .tl{font:700 17px var(--hd);color:var(--ink)}
+.info .ds{margin:10px 0 16px;color:#4a5060;font-size:16.5px}
+.facts{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.facts div{background:#fff;border-radius:16px;padding:8px 16px;text-align:center;min-width:86px}
+.facts b{display:block;font:800 19px var(--hd);color:var(--blue)}.facts span{font-size:12.5px;color:var(--mut)}
+.buy{background:#fff;border-radius:24px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.buy .price{font-size:30px}.buy .price small{font-size:14px}
+.badge{display:inline-block;background:var(--sunL);border-radius:12px;padding:6px 14px;font-size:13.5px;font-weight:600;margin-top:12px}
+.sub{margin-top:14px;display:inline-flex;font:700 14px var(--hd);color:var(--blue)}
+.rowx{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory}
+.rowx figure{flex:none;width:170px;margin:0;scroll-snap-align:start;text-align:center}
+.rowx img{width:100%;border-radius:14px;display:block;box-shadow:0 12px 24px -14px #000a}
+.rowx figcaption{font:700 14px var(--hd);margin-top:8px}.rowx small{display:block;font:400 12.5px Cairo;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:820px){.tiles{grid-template-columns:1fr}}
+.tiles div{border-radius:22px;padding:18px}.tiles b{font:800 17px var(--hd);color:var(--blue);display:block}.tiles span{font-size:14px;color:#3d4352}
+.lead{color:var(--mut);margin:-8px 0 16px;max-width:640px}
 footer{margin-top:64px;padding:38px 0 30px;background:var(--ink);color:#cfd3dc;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 footer .t{font:800 24px var(--hd);color:#fff}
@@ -184,6 +214,9 @@ footer a:hover{color:#fff}
   <div class="prods" id="shopProds"></div>
 </section></main>
 
+<!-- صفحة المنتج -->
+<main class="view" id="v-p"><div id="prod"></div></main>
+
 <!-- من نحن -->
 <main class="view" id="v-about"><section class="wrap">
   <div class="about">
@@ -218,22 +251,58 @@ const $=id=>document.getElementById(id);
 const CATS={play:["العب","كروت للسهرات واللمّات.","var(--sunL)"],organize:["نظّم","قوالب تنظّم يومك ومالك وحفظك.","var(--sky)"],learn:["تعلّم","بطاقات وملخصات تسهّل التعلّم.","var(--turqL)"],islamic:["إسلاميات","السيرة والغزوات والقرآن، بشكل جميل.","var(--lav)"]};
 // المنتجات: الجاهز منها لعبتان، والباقي أمثلة «قريباً» من لوحة الهوية
 const P=[
- {n:"صعاليك",d:"لعبة خداع جماعية، من 5 إلى 15 لاعباً",c:["play"],price:400,img:"img/saalik.webp",bg:"g-saalik",url:"/#saalik"},
- {n:"خمّن السورة",d:"لعبة تخمين لسور جزء عمّ",c:["play","islamic"],price:500,img:"img/khammin.webp",bg:"g-khammin",url:"/#khammin"},
+ {slug:"saalik",n:"صعاليك",d:"لعبة خداع جماعية، من 6 إلى 15 لاعباً",c:["play"],price:400,img:"img/saalik.webp",bg:"g-saalik",
+  tl:"كلُّهم أبرياء… حتى يحلَّ الليل",
+  ds:"لعبة خداع عربية لليالي السَّمَر. في الليل يتحرك الصعاليك، وفي النهار يتّهم الجميعُ الجميع، ومدينةٌ كاملة لا تعرف من تصدّق.",
+  facts:[["6–15","لاعباً"],["+14","سنة"],["20","دقيقة"]],
+  shots:[["img/saalik.webp",0],["/img/box-open.webp",1],["/img/box-back.webp",1],["/img/box-flat.webp",1]],
+  extra:'<a class="sub" href="https://saalik-delta.vercel.app/play/" target="_blank" rel="noopener">أو العبوها الآن على هواتفكم مجاناً ←</a>',
+  cardsT:"الكروت",cardsD:"ستة أدوار وراوٍ، وفريقان. كل لاعب يأخذ كرتاً واحداً ولا يُريه لأحد.",
+  cards:[["/img/c-cit.webp","مواطن صالح","الصالحون"],["/img/c-shsal.webp","شيخ الصالحين","الصالحون"],["/img/c-asi.webp","الآسي","الصالحون"],["/img/c-assas.webp","العسّاس","الصالحون"],["/img/c-saal.webp","صعلوك","الصعاليك"],["/img/c-shsaal.webp","شيخ الصعاليك","الصعاليك"],["/img/c-rawi.webp","الراوي","يدير الجلسة"]],
+  boxT:"علبة درج منزلق، أسود مطفي",box:[["16 كرتاً","تكفي حتى 15 لاعباً وراوياً"],["ورقة مطوية","الحكاية، الشخصيات، طريقة اللعب"],["شريط أحمر","تسحب به الدرج"]]},
+ {slug:"khammin",n:"خمّن السورة",d:"لعبة تخمين لسور جزء عمّ",c:["play","islamic"],price:500,img:"img/khammin.webp",bg:"g-khammin",
+  tl:"خمّنها.. تحفظها",
+  ds:"كل لاعب يسحب سورة سرّية من جزء عمّ، ويحاول أن يعرف سورة خصمه بالأسئلة قبل أن تُكشف سورته. لعبة تحملها في جيبك، يلعبها الصغار والكبار.",
+  facts:[["2+","لاعبان فأكثر"],["+9","سنوات"],["43","كرتاً"]],
+  shots:[["img/khammin.webp",0],["/img/k-box-open.webp",1],["/img/k-box-back.webp",1],["/img/k-box-flat.webp",1]],
+  badge:"تُطلق في شهر رمضان المبارك. الموعد المتوقع 8 فبراير 2027، ويتأكد برؤية الهلال.",
+  cardsT:"الغلاف الآن، والكروت في رمضان",cardsD:"هذان غلافا مجموعتَي الكروت: كروت السور بظهرها الأخضر، وكروت «الورقة الرابحة» بظهرها الأزرق. الكروت نفسها تُكشف مع حلول الشهر الكريم.",
+  cards:[["/img/q-back.webp","كروت السور","37 كرتاً"],["/img/q-hback.webp","الورقة الرابحة","6 كروت مساعدة"]],
+  how:[["اسحب سورتك السرّية","كل لاعب يأخذ كرت سورة لا يراه خصمه، ومعه كرتان من «الورقة الرابحة»."],["اسأل وخمّن","تتبادلان الأسئلة عن عدد الآيات والحزب والموضوع، حتى تقترب من سورة خصمك."],["أول من يعرف يفوز","من يخمّن سورة خصمه أولاً يربح الجولة."]],
+  boxT:"علبة درج منزلق، أخضر مطفي",box:[["37 كرت سورة","جزء عمّ كاملاً"],["6 كروت مساعدة","الورقة الرابحة"],["ورقة مطوية","شرح اللعبة"]]},
  {n:"لعبة الذاكرة",d:"العب، تعلّم، وتذكّر",c:["play","learn"],img:"img/p-memory.webp"},
  {n:"المخطط الأسبوعي",d:"قالب يرتّب أسبوعك",c:["organize"],img:"img/p-planner.webp"},
  {n:"متتبّع العادات",d:"تابع عاداتك يوماً بيوم",c:["organize"],img:"img/p-habit.webp"},
  {n:"بطاقات تعليمية",d:"فلاش كارد بحلقة",c:["learn"],img:"img/p-flash.webp"},
 ];
-const card=p=>`<a class="pr" ${p.url?`href="${p.url}"`:""}><div class="ph ${p.bg||"flat"}" ${p.bg?"":`style="background:${CATS[p.c[0]][2]}"`}><img src="${p.img}" alt="">${p.price?"":'<span class="soon">قريباً</span>'}</div>
+const card=p=>`<a class="pr" ${p.slug?`href="#/p/${p.slug}"`:""}><div class="ph ${p.bg||"flat"}" ${p.bg?"":`style="background:${CATS[p.c[0]][2]}"`}><img src="${p.img}" alt="">${p.price?"":'<span class="soon">قريباً</span>'}</div>
  <span class="tag" style="background:${CATS[p.c[p.c.length-1]][2]}">${CATS[p.c[p.c.length-1]][0]}</span><h3>${p.n}</h3><div class="d">${p.d}</div>
  <div class="row">${p.price?`<div class="price">${p.price} <small>أوقية</small></div><span class="add">التفاصيل</span>`:'<div class="price" style="color:#8b8f99;font-size:15px">قريباً</div><span class="add off">أعلِمني</span>'}</div></a>`;
 $("homeProds").innerHTML=P.filter(p=>p.c.includes("play")).map(card).join("");
 function shop(cat){const c=CATS[cat];$("shopT").textContent=c?c[0]:"كل المنتجات";$("shopD").textContent=c?c[1]:"كل ما في «يُسر» في مكان واحد.";
   $("chips").innerHTML=`<a href="#/shop" class="${c?"":"on"}">الكل</a>`+Object.entries(CATS).map(([k,v])=>`<a href="#/shop/${k}" class="${k===cat?"on":""}">${v[0]}</a>`).join("");
   $("shopProds").innerHTML=P.filter(p=>!c||p.c.includes(cat)).map(card).join("")}
-function route(){const h=location.hash.replace(/^#\/?/,"").split("/"),v=["shop","about","orders"].includes(h[0])?h[0]:"home";
-  document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));if(v==="shop")shop(h[1]);
+const TINT=["var(--sunL)","var(--turqL)","var(--lav)"];
+function prod(slug){const p=P.find(x=>x.slug===slug);if(!p){location.hash="#/shop";return}
+  const cat=p.c[0];
+  $("prod").innerHTML=`<section class="wrap"><div class="crumb"><a href="#/shop">المنتجات</a> ‹ <a href="#/shop/${cat}">${CATS[cat][0]}</a> ‹ ${p.n}</div>
+  <div class="pd"><div class="gal"><div class="main ph ${p.bg}" id="gMain"><img src="${p.shots[0][0]}" alt="${p.n}"></div>
+    <div class="thumbs">${p.shots.map((x,i)=>`<button class="${i?"":"on"}" data-i="${i}"><img src="${x[0]}" alt=""></button>`).join("")}</div></div>
+   <div class="info">${p.c.map(k=>`<span class="tag" style="background:${CATS[k][2]};display:inline-block;margin:0 0 0 6px">${CATS[k][0]}</span>`).join("")}
+    <h1>${p.n}</h1><div class="tl">${p.tl}</div><p class="ds">${p.ds}</p>
+    <div class="facts">${p.facts.map(f=>`<div><b dir="ltr">${f[0]}</b><span>${f[1]}</span></div>`).join("")}</div>
+    <div class="buy"><div class="price">${p.price} <small>أوقية</small></div><a class="cta" href="/#reserve">احجز نسختك</a></div>
+    ${p.badge?`<div class="badge">${p.badge}</div>`:""}${p.extra||""}</div></div></section>
+  <section class="wrap"><div class="sh"><h2>${p.cardsT}</h2></div><p class="lead">${p.cardsD}</p>
+   <div class="rowx">${p.cards.map(c=>`<figure><img src="${c[0]}" alt="${c[1]}" loading="lazy"><figcaption>${c[1]}<small>${c[2]}</small></figcaption></figure>`).join("")}</div></section>
+  ${p.how?`<section class="wrap"><div class="sh"><h2>طريقة اللعب</h2></div><div class="steps">${p.how.map((h,i)=>`<div class="st"><b style="background:${TINT[i]}">${i+1}</b><div><h3>${h[0]}</h3><p>${h[1]}</p></div></div>`).join("")}</div></section>`:""}
+  <section class="wrap"><div class="sh"><h2>داخل العلبة</h2></div><p class="lead">${p.boxT}</p>
+   <div class="tiles">${p.box.map((b,i)=>`<div style="background:${TINT[i]}"><b>${b[0]}</b><span>${b[1]}</span></div>`).join("")}</div></section>
+  <div class="wrap"><div class="band"><span class="blob"></span><span class="blob"></span><div><h2>${p.n}، ${p.price} أوقية</h2><p>توصيل داخل نواكشوط. ادفع ببنكيلي، مصرفي، السداد، أو نقداً.</p></div><a class="cta y" href="/#reserve">احجز نسختك</a></div></div>`;
+  const m=$("gMain"),im=m.querySelector("img");
+  $("prod").querySelectorAll(".thumbs button").forEach(b=>b.onclick=()=>{const x=p.shots[b.dataset.i];im.src=x[0];im.classList.toggle("full",!!x[1]);$("prod").querySelectorAll(".thumbs button").forEach(o=>o.classList.toggle("on",o===b))})}
+function route(){const h=location.hash.replace(/^#\/?/,"").split("/"),v=["shop","about","orders","p"].includes(h[0])?h[0]:"home";
+  document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));if(v==="shop")shop(h[1]);if(v==="p")prod(h[1]);
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")===location.hash));$("nav").classList.remove("open");scrollTo(0,0)}
 addEventListener("hashchange",route);route();
 $("menu").onclick=()=>$("nav").classList.toggle("open");
