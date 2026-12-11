@@ -27,7 +27,7 @@ canvas#dust{position:fixed;inset:0;pointer-events:none}
 .lid{transform-origin:50% 0;transform:translateZ(1px) rotateX(var(--lift,0deg));transition:transform .45s cubic-bezier(.3,1.4,.5,1);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 1px #00000088,0 calc(var(--lf,0) * 30px) calc(var(--lf,0) * 40px) #000c}
 .lid.drag{transition:none}
 .lid::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#fff2 0%,transparent 30%);opacity:var(--lf,0)}
-.flame{position:absolute;width:16%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffcf7a 0%,#ff7a2a66 35%,transparent 70%);mix-blend-mode:screen;animation:flame 1.6s infinite;display:none}
+.flame{position:absolute;width:26%;transform-origin:center;margin:-13% 0 0 -13%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffcf7a 0%,#ff7a2a66 35%,transparent 70%);mix-blend-mode:screen;animation:flame 1.6s infinite;display:none}
 @keyframes flame{0%,100%{opacity:.7;transform:scale(1)}30%{opacity:1;transform:scale(1.25)}55%{opacity:.6;transform:scale(.9)}80%{opacity:.95;transform:scale(1.15)}}
 .grab{position:absolute;bottom:-34px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--dust);font-size:12.5px;animation:nudge 2.2s infinite;transition:opacity .3s}
 @keyframes nudge{0%,60%,100%{transform:translate(-50%,0)}30%{transform:translate(-50%,-8px)}}
@@ -101,10 +101,10 @@ function setFlame(){const f=$("flame");if(ROLES[ri][0]==="assas"){f.style.displa
 // رفع طرف الكرت
 const lid=$("lid"),lay=$("lay");let y0=null,lift=0,peeked=false;
 const r=()=>lay.getBoundingClientRect();
-function setLift(deg){lift=deg;lid.style.setProperty("--lift",deg+"deg");const f=Math.min(1,deg/95);lid.style.setProperty("--lf",f);$("under").style.setProperty("--dark",1-f*.9);$("grab").style.opacity=f>0.05?0:1}
+function setLift(deg){lift=deg;lid.style.setProperty("--lift",deg+"deg");const f=Math.min(1,deg/60);lid.style.setProperty("--lf",f);$("under").style.setProperty("--dark",1-f*.9);$("grab").style.opacity=f>0.05?0:1}
 $("scene").addEventListener("pointerdown",e=>{if(busy)return;const b=r();if(e.clientX<b.left-20||e.clientX>b.right+20||e.clientY<b.top||e.clientY>b.bottom+50)return;y0=e.clientY;lid.classList.add("drag")});
-addEventListener("pointermove",e=>{if(y0==null)return;const dy=Math.max(0,y0-e.clientY);const deg=Math.min(118,dy/r().height*190);setLift(deg);
-  if(deg>70&&!peeked){peeked=true;play("flip",.5);buzz(12);$("hint").textContent="هذه شخصيتك. أفلِت لتُعيد الكرت"}});
+addEventListener("pointermove",e=>{if(y0==null)return;const dy=Math.max(0,y0-e.clientY);const deg=Math.min(72,dy/r().height*120);setLift(deg);
+  if(deg>42&&!peeked){peeked=true;play("flip",.5);buzz(12);$("hint").textContent="هذه شخصيتك. أفلِت لتُعيد الكرت"}});
 function drop(){if(y0==null)return;y0=null;lid.classList.remove("drag");if(lift>8)play("flip",.6);setLift(0);peeked=false;$("hint").textContent="ارفع طرف كرتك لترى شخصيتك"}
 addEventListener("pointerup",drop);addEventListener("pointercancel",drop);
 
