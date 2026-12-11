@@ -101,11 +101,11 @@ function setFlame(){const f=$("flame");if(ROLES[ri][0]==="assas"){f.style.displa
 // رفع طرف الكرت
 const lid=$("lid"),lay=$("lay");let y0=null,lift=0,peeked=false;
 const r=()=>lay.getBoundingClientRect();
-function setLift(deg){lift=deg;lid.style.setProperty("--lift",deg+"deg");const f=Math.min(1,-deg/95);lid.style.setProperty("--lf",f);$("under").style.setProperty("--dark",1-f*.9);$("grab").style.opacity=f>0.05?0:1}
+function setLift(deg){lift=deg;lid.style.setProperty("--lift",deg+"deg");const f=Math.min(1,deg/95);lid.style.setProperty("--lf",f);$("under").style.setProperty("--dark",1-f*.9);$("grab").style.opacity=f>0.05?0:1}
 $("scene").addEventListener("pointerdown",e=>{if(busy)return;const b=r();if(e.clientX<b.left-20||e.clientX>b.right+20||e.clientY<b.top||e.clientY>b.bottom+50)return;y0=e.clientY;lid.classList.add("drag")});
-addEventListener("pointermove",e=>{if(y0==null)return;const dy=Math.max(0,y0-e.clientY);const deg=-Math.min(118,dy/r().height*190);setLift(deg);
-  if(deg<-70&&!peeked){peeked=true;play("flip",.5);buzz(12);$("hint").textContent="هذه شخصيتك. أفلِت لتُعيد الكرت"}});
-function drop(){if(y0==null)return;y0=null;lid.classList.remove("drag");if(lift<-8)play("flip",.6);setLift(0);peeked=false;$("hint").textContent="ارفع طرف كرتك لترى شخصيتك"}
+addEventListener("pointermove",e=>{if(y0==null)return;const dy=Math.max(0,y0-e.clientY);const deg=Math.min(118,dy/r().height*190);setLift(deg);
+  if(deg>70&&!peeked){peeked=true;play("flip",.5);buzz(12);$("hint").textContent="هذه شخصيتك. أفلِت لتُعيد الكرت"}});
+function drop(){if(y0==null)return;y0=null;lid.classList.remove("drag");if(lift>8)play("flip",.6);setLift(0);peeked=false;$("hint").textContent="ارفع طرف كرتك لترى شخصيتك"}
 addEventListener("pointerup",drop);addEventListener("pointercancel",drop);
 
 $("bRole").onclick=()=>{ri=(ri+1)%ROLES.length;$("frontImg").src=`/img/c-${ROLES[ri][0]}.webp?v=${ROLES[ri][0]==="assas"?3:2}`;setFlame();$("hint").textContent=`شخصيتك الآن: ${ROLES[ri][1]}. ارفع طرف الكرت`};
