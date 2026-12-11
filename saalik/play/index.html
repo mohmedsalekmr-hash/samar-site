@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" href="/play/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/play/stage.css?v=2">
+<link rel="stylesheet" href="/play/stage.css?v=4">
 <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" onload="window.qrReady && qrReady()"></script>
 <style>
 :root{color-scheme:dark;--ink:#060606;--card:#0d0c0c;--chip:#151313;--line:#262321;--ivory:#f1ece2;--dust:#a39c91;--red:#d7261e;--display:"Noto Kufi Arabic",system-ui,sans-serif;--body:"IBM Plex Sans Arabic",system-ui,sans-serif}
@@ -772,13 +772,17 @@ const icon = {
 };
 
 /* ---------- الاتصال ---------- */
-async function api(body){
+async function api(body, n = 0){
+  try { return await api1(body); }
+  catch (e) { if (n < 2 && (e.code === "busy" || e.status >= 500 || e.status === undefined)) { await new Promise(r => setTimeout(r, 350 + n * 500)); return api(body, n + 1); } throw e; }
+}
+async function api1(body){
   const r = await fetch(FN, {method: "POST", headers: {"content-type": "application/json", apikey: PK}, body: JSON.stringify(body)});
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error(j.error || r.status); e.code = j.error; e.status = r.status; throw e; }
   return j;
 }
-const MSG = {no_room: "لا توجد غرفة بهذا الرمز", started: "بدأت اللعبة في هذه الغرفة، انتظر الجولة القادمة", full: "الغرفة ممتلئة (15 لاعباً)", name_taken: "هذا الاسم موجود في الغرفة، أضف حرفاً يميّزه", name: "اكتب اسمك (حرفان على الأقل)", min: "تحتاجون 3 لاعبين على الأقل", locked: "أنت في التصويت الأخير: لا تصوّت", not_you: "ليس دورك الآن", phase: "تغيّرت المرحلة، حاول مرة أخرى", save: "لا ينقذ الآسي نفس الشخص ليلتين متتاليتين", kill: "اختر من تغدرون به", closed: "المضيف أغلق الدخول إلى هذه الغرفة", too_many: "أنشأت غرفاً كثيرة هذه الساعة، انتظر قليلاً", seat_busy: "هذا الاسم يلعب الآن من هاتف آخر", nom_done: "رشّحت من قبل: ترشيح واحد في النهار", said: "كتبت كلامك من قبل"};
+const MSG = {pick: "لا يمكنك اختيار هذا اللاعب", not_done: "لم ينتهِ أصحاب الأدوار بعد", no_room: "لا توجد غرفة بهذا الرمز", started: "بدأت اللعبة في هذه الغرفة، انتظر الجولة القادمة", full: "الغرفة ممتلئة (15 لاعباً)", name_taken: "هذا الاسم موجود في الغرفة، أضف حرفاً يميّزه", name: "اكتب اسمك (حرفان على الأقل)", min: "تحتاجون 3 لاعبين على الأقل", locked: "أنت في التصويت الأخير: لا تصوّت", not_you: "ليس دورك الآن", phase: "تغيّرت المرحلة، حاول مرة أخرى", save: "لا ينقذ الآسي نفس الشخص ليلتين متتاليتين", kill: "اختر من تغدرون به", closed: "المضيف أغلق الدخول إلى هذه الغرفة", too_many: "أنشأت غرفاً كثيرة هذه الساعة، انتظر قليلاً", seat_busy: "هذا الاسم يلعب الآن من هاتف آخر", nom_done: "رشّحت من قبل: ترشيح واحد في النهار", said: "كتبت كلامك من قبل"};
 // optim: تغيير فوري على الشاشة قبل رد الخادم، حتى يشعر اللاعب أن الزر استجاب في نفس اللحظة
 async function act(a, extra = {}, optim){
   if (pending) return; pending = true; err = "";
@@ -1963,6 +1967,6 @@ const afterIntro = () => { if (!sess?.token && !ls("samar_tut_seen") && !hashCod
 let introSeen = false; try { introSeen = !!sessionStorage.getItem("samar_intro"); } catch {}
 if (introSeen) { $("intro").remove(); afterIntro(); } else runIntro(afterIntro);
 </script>
-<script src="/play/stage.js?v=2"></script>
+<script src="/play/stage.js?v=4"></script>
 </body>
 </html>

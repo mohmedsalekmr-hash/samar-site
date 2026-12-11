@@ -118,11 +118,11 @@
       showNight(false); V.my.classList.remove("hide");
       if (ph === "day") {
         setHud(`النهار ${S.pub.day || 1}`, `في المدينة ${al.length} من ${S.players.length}`);
-        if (m.alive) { A = `<button class="sbtn ln" id="sOut">خرجتُ بالتصويت</button>`; hint = "تناقشوا، ثم صوّتوا برفع الأيدي"; }
+        if (m.alive) { A = `<button class="sbtn ln" id="sOut">خرجتُ بالتصويت</button>`; hint = "تناقشوا وصوّتوا · من نال أكثر الأصوات يبرّر، ثم يُعاد التصويت"; }
         else hint = "خرجت من اللعبة · تابع بصمت ولا تكشف شيئاً";
-        if (host) A = `<button class="sbtn iv" id="sSleep">لم يخرج أحد · حلّ الليل</button>` + A;
-      } else if (ph === "out") { setHud("يحلّ الليل بعد قليل", host ? "" : "ينتظر المضيف ليحلّ الليل"); hint = m.alive ? "" : "خرجت من اللعبة · تابع بصمت ولا تكشف شيئاً"; if (host) A = `<button class="sbtn iv" id="sSleep">حلّ الليل الآن</button>`; }
-      else if (ph === "dawn") setHud("تكلّموا الآن", "يبدأ النهار بعد ثوانٍ");
+        if (host) A = `<button class="sbtn iv" id="sSleep">حلّ الليل</button>` + A;
+      } else if (ph === "out") { setHud("قالت المدينة كلمتها", host ? "حلّ الليل متى انتهيتم" : "ينتظر المضيف ليحلّ الليل"); const o = S.pub.out; hint = !m.alive && (!o || o.id !== m.id) ? "خرجت من اللعبة · تابع بصمت ولا تكشف شيئاً" : o ? (o.id === m.id ? "أخرجتك المدينة · تابع بصمت" : `أخرجت المدينة: <b>${esc(o.name)}</b> · ${ROLE_NAME[o.role] || ""}`) : ""; if (host) A = `<button class="sbtn iv" id="sSleep">حلّ الليل</button>`; }
+      else if (ph === "dawn") setHud("تكلّموا الآن", "يبدأ النهار بعد لحظات");
       else if (ph === "end") setHud("انتهت اللعبة");
     }
     V.hint.innerHTML = hint;
@@ -139,8 +139,8 @@
   }
   function wireActs(){
     const o = q("sOut"), s = q("sSleep"), w = q("sWake");
-    if (o) o.onclick = () => ask("خرجتَ بالتصويت؟", "اضغط «نعم» فقط إذا قرّرت المدينة إخراجك. ستنكشف كرتك أمام الجميع وتخرج من اللعبة.", "نعم، خرجت", () => act("votedout"));
-    if (s) s.onclick = () => S.phase === "out" ? act("sleep") : ask("يحلّ الليل؟", "اضغط إذا انتهى النقاش ولم يخرج أحد اليوم. ومن خرج بالتصويت يضغط على هاتفه «خرجتُ بالتصويت».", "نعم، حلّ الليل", () => act("sleep"));
+    if (o) o.onclick = () => ask("هل أخرجتك المدينة؟", "اضغط «نعم» فقط إذا نلت أكثر الأصوات بعد التبرير وإعادة التصويت. ستنكشف كرتك للجميع وتخرج من اللعبة.", "نعم، أخرجتني", () => act("votedout"));
+    if (s) s.onclick = () => S.phase === "out" ? act("sleep") : ask("يحلّ الليل دون أن يخرج أحد؟", "إذا أخرجت المدينة أحداً فليضغط «خرجتُ بالتصويت» على هاتفه أولاً، لتنكشف كرته.", "نعم، حلّ الليل", () => act("sleep"));
     if (w) w.onclick = () => { if (S.pub.allDone) act("wake"); };
   }
 
@@ -404,8 +404,9 @@
       await playVideo("sunrise"); openC(); el.classList.add("dim");
       const day = (S.pub.day || 0) + 1;
       if (n.victim) {
-        await cap(`الصباح · النهار ${day}`, "غدر الصعاليك الليلة بـ…", 1400);
-        const v = rcard(img(n.victim.role), nm(n.victim.id), "#d7261e88"); await dealIn(v); v.querySelector(".nm").classList.add("in"); await wait(700);
+        const meV = n.victim.id === S.me.id;
+        await cap(`الصباح · النهار ${day}`, meV ? "غدر بك الصعاليك الليلة…" : "غدر الصعاليك الليلة بـ…", 1400);
+        const v = rcard(img(n.victim.role), meV ? S.me.name : nm(n.victim.id), "#d7261e88"); await dealIn(v); v.querySelector(".nm").classList.add("in"); await wait(700);
         await reveal(v); snd("kill", .5); await wait(1100);
         const sl = document.createElement("div"); sl.className = "cslash"; V.C.appendChild(sl); await wait(230);
         const hv = document.createElement("div"); hv.innerHTML = `<div class="half a"><img src="${img(n.victim.role)}" alt=""></div><div class="half b"><img src="${img(n.victim.role)}" alt=""></div>`; v.appendChild(hv);
@@ -417,15 +418,10 @@
         const a = rcard(img("asi"), "", "#3f6fd8aa"); await dealIn(a); await reveal(a); snd("save", .6); fx.burst(["#9fb6ee", "#f1ebe0"], 40);
         await wait(350); plaque(a, "حمى الآسي بنجاح", "#9fb6ee"); await wait(2400); await cap("", "", 0); await dealOut(a, -1);
       } else await cap(`الصباح · النهار ${day}`, "مرّت الليلة بسلام", 1800);
-      if (n.check) {
-        await cap("", "سأل العسّاس الليلة…", 900);
-        const s = rcard(img("assas"), "", n.check.ok ? "#3f6fd8aa" : "#d7261e88"); await dealIn(s); await reveal(s);
-        fx.burst(n.check.ok ? "#9fb6ee" : "#ff5247", 30); await wait(300); plaque(s, n.check.ok ? "وأصاب" : "وأخطأ", n.check.ok ? "#9fb6ee" : "#ff6a5e"); await wait(2200); await cap("", "", 0); await dealOut(s, 1);
-      }
       if (S.me.doubted) {
         await cap("لك وحدك", "أكثر اسم شكّت فيه المدينة الليلة: اسمك", 600);
-        const m = rcard(BACK, ""); await dealIn(m);
-        const ic = document.createElement("img"); ic.src = "/img/fx/eye.svg"; ic.style.cssText = "position:absolute;left:32%;top:24%;width:36%;filter:invert(1) drop-shadow(0 4px 10px #000);z-index:4";
+        const m = rcard(BACK, ""); const dk = document.createElement("span"); dk.style.cssText = "position:absolute;inset:0;border-radius:16px;background:#000000e8;z-index:3"; m.appendChild(dk); await dealIn(m);
+        const ic = document.createElement("img"); ic.src = "/img/fx/eye.svg"; ic.style.cssText = "position:absolute;left:32%;top:36%;width:36%;filter:invert(1) drop-shadow(0 4px 10px #000);z-index:4";
         m.appendChild(ic); ic.animate([{opacity: 0, transform: "scale(2) rotate(-20deg)"}, {opacity: 1, transform: "scale(1)"}], {duration: 420, easing: "cubic-bezier(.2,1.4,.4,1)", fill: "forwards"}); thump(.45); buzz([20, 40, 20]);
         plaque(m, "سرّ بينك وبين هاتفك", "#f1ebe0"); await wait(2600); await cap("", "", 0); await dealOut(m, 1);
       }
@@ -451,7 +447,6 @@
       setTimeout(() => ash.classList.add("in"), 3200);
       await burn(cv, face, 4600); await wait(900);
       await cap("", bad ? "صعلوك أقل في المدينة" : "خسرت المدينة واحداً من أهلها", 2000);
-      if (S.phase !== "end") await cap("", "الليل يقترب…", 1300);
       el.classList.remove("dim"); closeC();
     },
 

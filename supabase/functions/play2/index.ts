@@ -87,7 +87,7 @@ function tasks(players: P[]) {
 // الأدوار الإجبارية في الليل: الصعاليك والآسي والعسّاس. الشك اختياري
 const MUST = ["kill", "save", "check"];
 const allDone = (players: P[]) => { const T = tasks(players); return players.filter((p) => p.alive && MUST.includes(T[p.id])).every((p) => !!p.night?.t); };
-const OUT_S = 18, DAWN_S = 22;
+const DAWN_S = 20;
 
 // ===== الانتقالات =====
 async function startCards(room: Room, players: P[]) {
@@ -107,7 +107,7 @@ async function exitPlayer(room: Room, players: P[], who: P, how: string, prev: R
   tlPush(room, { k: "out", n: room.pub.day ?? 0, id: who.id, name: who.name, role: who.role, how, votes: voters.length });
   const w = winner(players);
   const ok = w ? await saveRoom(room, { phase: "end", priv: room.priv, pub: { ...room.pub, out, hist: h, vote: null, winner: w, deadline: null } })
-    : await saveRoom(room, { phase: "out", priv: room.priv, pub: { ...room.pub, out, hist: h, vote: null, since: now(), deadline: now() + OUT_S * 1000 } });
+    : await saveRoom(room, { phase: "out", priv: room.priv, pub: { ...room.pub, out, hist: h, vote: null, since: now(), deadline: null } }); // المضيف وحده يُحلّ الليل
   if (ok) await db.from("play_players").update({ alive: false }).eq("id", who.id);
   return ok;
 }
@@ -133,15 +133,13 @@ async function resolveNight(room: Room, players: P[]) {
   const dc = new Map<string, number>(); by("doubt").forEach((v) => v && dc.set(v, (dc.get(v) ?? 0) + 1));
   const dmax = dc.size ? Math.max(...dc.values()) : 0;
   const doubted = [...dc.entries()].filter(([id, n]) => n === dmax && id !== victimId).map(([id]) => id);
-  const assas = alive.find((p) => T[p.id] === "check" && p.night?.t);
-  const checkT = assas ? players.find((p) => p.id === assas.night.t) : null;
   const dead = victimId ? [players.find((p) => p.id === victimId)!] : [];
   dead.forEach((p) => (p.alive = false));
   // الصباح نفسه عند الجميع: لا أسماء غير الضحية، ولا يُذكر من حمى ولا من سأل عنه العسّاس
   const news = {
     victim: victimId ? { id: victimId, name: nm(players, victimId), role: players.find((p) => p.id === victimId)!.role } : null,
     saved: !!kill && !victimId,
-    check: checkT ? { ok: checkT.role === "saal" } : null,
+    check: null, // جواب العسّاس سرّ له وحده
   };
   Object.assign(priv, { lastSave: saveRaw, doubted });
   room.priv = priv;
@@ -177,7 +175,6 @@ async function advance(room: Room, players: P[]): Promise<boolean | null> {
     if (!!pub.allDone !== done) return saveRoom(room, { pub: { ...pub, allDone: done } });
     return null;
   }
-  if (ph === "out" && late) return startNight(room, players);
   if (ph === "dawn" && late) return toDay(room, players);
   return null;
 }
