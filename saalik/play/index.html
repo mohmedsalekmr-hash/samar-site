@@ -18,6 +18,7 @@
 <link rel="icon" type="image/png" href="/play/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/play/stage.css?v=1">
 <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" onload="window.qrReady && qrReady()"></script>
 <style>
 :root{color-scheme:dark;--ink:#060606;--card:#0d0c0c;--chip:#151313;--line:#262321;--ivory:#f1ece2;--dust:#a39c91;--red:#d7261e;--display:"Noto Kufi Arabic",system-ui,sans-serif;--body:"IBM Plex Sans Arabic",system-ui,sans-serif}
@@ -735,7 +736,7 @@ body.testing .bar{bottom:calc(env(safe-area-inset-bottom) + 64px)}
 <div id="app"></div>
 <div class="tbar" id="tbar" hidden></div>
 <script>
-const FN = "https://tpmxnxtyhhsrgoyoajyk.supabase.co/functions/v1/play";
+const FN = "https://tpmxnxtyhhsrgoyoajyk.supabase.co/functions/v1/play2";
 const REST = "https://tpmxnxtyhhsrgoyoajyk.supabase.co/rest/v1/play_rooms";
 const PK = "sb_publishable_VSGiA5iz1YCKkkUBDlEUqg_yhnJV68h";
 const IMG = {cit: "/img/c-cit.webp?v=2", shsal: "/img/c-shsal.webp?v=2", asi: "/img/c-asi.webp?v=2", assas: "/img/c-assas.webp?v=3", saal: "/img/c-saal.webp?v=2", shsaal: "/img/c-shsaal.webp?v=2", back: "/img/c-back.webp?v=2"};
@@ -745,8 +746,8 @@ const RD = {
   shsal: "كبير الصالحين. إذا كشفت كرتك أمام الجميع صار صوتك بصوتين. اختر لحظتك بذكاء.",
   asi: "طبيب المدينة. كل ليلة تختار لاعباً تنقذه من غدر الصعاليك، ولا تنقذ نفس الشخص ليلتين متتاليتين.",
   assas: "حارس الليل. كل ليلة تسأل عن لاعب واحد، فيظهر لك هل هو صالح أم صعلوك. لكن شيخ الصعاليك يظهر لك صالحاً.",
-  saal: "تعرف رفاقك. كل ليلة تغدرون معاً بلاعب، وتُسكتون آخر فلا يتكلم في النهار. وفي النهار تظاهر بأنك بريء.",
-  shsaal: "رئيس الصعاليك. إذا اختلفتم في الليل فاختيارك هو الذي يُعتمد، والعسّاس يراك صالحاً.",
+  saal: "تعرف رفاقك. كل ليلة تغدرون معاً بلاعب. وفي النهار تظاهر بأنك بريء.",
+  shsaal: "رئيس الصعاليك. يغدر مع رفاقه كل ليلة، والعسّاس يراه صالحاً.",
 };
 const BAD = r => r === "saal" || r === "shsaal";
 const GOAL = r => BAD(r) ? "هدفك: أن يصير عدد الصعاليك مثل عدد الصالحين" : "هدفك: إخراج كل الصعاليك من المدينة";
@@ -852,6 +853,7 @@ function sfx(k, delay = 0){
   Promise.resolve(SFX[k]).then(buf => { if (!buf || !sndOn) return; const n = c.createBufferSource(), g = c.createGain(); g.gain.value = .9; n.buffer = buf; n.connect(g); g.connect(c.destination); n.start(c.currentTime + delay); }).catch(() => {});
 }
 function phaseSound(prev, j){
+  return; // الأصوات الآن في مسرح اللعبة (stage.js)
   const pub = j.pub || {};
   if (j.phase === "dawn" || (j.phase === "end" && prev.phase === "night")) {
     const n = pub.news || {};
@@ -1105,7 +1107,7 @@ const RI = {
   asi: {n: "اختر من تحميه من الغدر، ولك أن تحمي نفسك.", d: "ناقش وصوّت مع الصالحين، ولا تكشف دورك.", x: "لا تحمِ الشخص نفسه ليلتين متتاليتين."},
   assas: {n: "اسأل عن لاعب واحد، فيظهر لك في كرتك: صالح أم صعلوك.", d: "استعمل ما عرفته بحكمة، ولا تكشف نفسك مبكراً.", x: "شيخ الصعاليك يظهر لك صالحاً."},
   saal: {n: "اتفق مع رفاقك على من تغدرون به.", d: "تظاهر بالصلاح، وأبعِد الشكّ عنك وعن رفاقك."},
-  shsaal: {n: "اختر من تُسكته في النهار القادم.", d: "تظاهر بالصلاح، وأبعِد الشكّ عنك وعن رفاقك.", x: "العسّاس يراك صالحاً."},
+  shsaal: {n: "اتفق مع رفاقك على من تغدرون به.", d: "تظاهر بالصلاح، وأبعِد الشكّ عنك وعن رفاقك.", x: "العسّاس يراك صالحاً."},
 };
 const rolesN = n => { if (n <= 3) return ["saal", "cit", "cit"]; if (n === 4) return ["saal", "asi", "cit", "cit"]; if (n === 5) return ["saal", "asi", "assas", "cit", "cit"]; const b = n <= 8 ? 2 : n <= 12 ? 3 : 4, r = ["shsaal", ...Array(b - 1).fill("saal"), "asi", "assas", "shsal"]; while (r.length < n) r.push("cit"); return r; };
 function inGame(){
@@ -1355,27 +1357,26 @@ function vPlayersTab(){
 }
 function rulesHTML(){
   const sec = (i, t, p) => `<div class="sec">${i}<div><b>${t}</b><p>${p}</p></div></div>`;
-  return sec(I.moon(20), "الليل · 30 ثانية", "الكل يمسك هاتفه ويختار اسماً. الصعلوك يغدر، وشيخ الصعاليك يُسكت، والآسي ينقذ، والعسّاس يسأل، والمواطن يختار من يشكّ فيه. ومن لا يختار يُسكَت في النهار، وإذا تكرر ليلتين يخرج.")
-    + sec(I.sun(20), "النهار", "كلام مفتوح بأصواتكم، ومن ينتهي يقول «باس». ثم يضغط الجميع «جاهز للتصويت».")
-    + sec(I.hand(20), "التصويت · 30 ثانية · إجباري", "من تأخر يُنبَّه ويأخذ 10 ثوانٍ، وتظهر أسماء من لم يصوّت للجميع. ومن لا يصوّت يُحسب صوته على نفسه (مرة واحدة في اللعبة). وتستطيع أن تصوّت على نفسك مرة واحدة.")
-    + sec(I.users(20), "التبرير والتصويت الأخير", "من عليه أكثر الأصوات يبرّر ثم يضغط «انتهيت»، ثم يصوّت الجميع من جديد. كل واحد يبرّر مرة واحدة فقط في اليوم: إذا جاءته أكثر الأصوات بعد تبريره يخرج مباشرة. والمُسكَت لا يبرّر، فإذا جاءته أكثر الأصوات يخرج مباشرة. وإذا تعادل شخص برّر مع شخص لم يبرّر، يبرّر الثاني فقط ثم نعيد التصويت. وإذا تعادل من برّروا: تصويت أخير بينهم فقط وهم لا يصوّتون. وإذا تعادلوا فيه لا يخرج أحد.")
-    + sec(I.mute(20), "الإسكات", "المُسكَت لا يتكلم ولا يبرّر، لكنه يصوّت. وإذا جاءته أكثر الأصوات يخرج مباشرة.")
-    + sec(I.door(20), "إذا انقطع أحدهم", "يطلب المضيف إخراجه من صفحة «اللاعبون»، ويخرج فقط إذا وافق نصف اللاعبين على الأقل خلال دقيقة.")
-    + sec(I.crown(20), "شيخ الصالحين", "إذا كشف نفسه للجميع صار صوته بصوتين.")
+  return sec(I.card(20), "ليلة التعارف", "كل واحد يضغط على كرته مطوّلاً ليراها. والصعلوك يضغط مرتين ليرى رفاقه.")
+    + sec(I.moon(20), "الليل", "الكل يختار كرت لاعب في نفس الوقت، حتى لا يُعرف أحد من يده. الصعاليك يغدرون، والآسي يحمي، والعسّاس يسأل، والباقون يختارون من يشكّون فيه (اختياري). حين ينتهي أصحاب الأدوار، يوقظ المضيف المدينة.")
+    + sec(I.sun(20), "الصباح", "يرى الجميع نفس المشهد: من غُدر به، أو أن الآسي حمى بنجاح، وهل أصاب العسّاس. ولا تُذكر أسماء غير الضحية. وأكثر من شُكّ فيه يعرف ذلك وحده على هاتفه.")
+    + sec(I.hand(20), "النهار والتصويت", "نقاش وتصويت وجهاً لوجه بأصواتكم وأيديكم. من قرّرت المدينة إخراجه يضغط على هاتفه «خرجتُ بالتصويت»، فتنكشف كرته للجميع. وإذا لم يخرج أحد، يضغط المضيف «حلّ الليل».")
+    + sec(I.crown(20), "شيخ الصالحين", "متى شاء في النهار: يضغط على كرته مطوّلاً ثم يسحبها إلى الأعلى، فيُعلَن للجميع ويصير صوته بصوتين.")
+    + sec(I.door(20), "إذا انقطع أحدهم أو رفض الخروج", "يطلب المضيف إخراجه من صفحة «اللاعبون»، ويخرج فقط إذا وافق نصف اللاعبين على الأقل خلال دقيقة.")
     + sec(I.trophy(20), "الفوز", "الصالحون: بإخراج كل الصعاليك. الصعاليك: إذا صار عددهم مثل عدد الصالحين.")
-    + `<div class="sec">${I.users(20)}<div><b>الأدوار حسب العدد</b><p>3: صعلوك ومواطنان · 4: صعلوك وآسٍ ومواطنان · 5: صعلوك وآسٍ وعسّاس ومواطنان (الصعلوك الوحيد يغدر ويُسكت) · من 6: شيخ الصعاليك وصعاليك، وآسٍ وعسّاس وشيخ الصالحين ومواطنون.</p></div></div>`
+    + `<div class="sec">${I.users(20)}<div><b>الأدوار حسب العدد</b><p>3: صعلوك ومواطنان · 4: صعلوك وآسٍ ومواطنان · 5: صعلوك وآسٍ وعسّاس ومواطنان · من 6: شيخ الصعاليك وصعاليك، وآسٍ وعسّاس وشيخ الصالحين ومواطنون.</p></div></div>`
     + `<div class="rolesrow">${["shsaal", "saal", "asi", "assas", "shsal", "cit"].map(r => `<div><img src="${IMG[r]}" alt=""><span>${RA[r]}</span></div>`).join("")}</div>`;
 }
 const vRulesTab = () => scr("", `<div class="head"><b>قواعد اللعبة</b></div>${rulesHTML()}`);
 
 /* ---------- كرت بملء الشاشة: قدرته وفريقه ---------- */
 const RINFO = {
-  cit: ["الصالحون", "لا قدرة له إلا صوته وعقله. في الليل يختار من يشكّ فيه، وأكثر من شُكّ فيه يُعلَن في الصباح."],
+  cit: ["الصالحون", "لا قدرة له إلا صوته وعقله. في الليل يختار من يشكّ فيه، وأكثر من شُكّ فيه يعرف ذلك وحده في الصباح."],
   shsal: ["الصالحون", "إذا كشف نفسه للجميع صار صوته في التصويت بصوتين. لكنه يصير هدفاً سهلاً للصعاليك."],
   asi: ["الصالحون", "كل ليلة ينقذ واحداً من الغدر، ويمكن أن ينقذ من يشاء، لكن لا ينجح إنقاذ نفس الشخص ليلتين متتاليتين."],
   assas: ["الصالحون", "كل ليلة يسأل عن لاعب واحد فيعرف: صالح أم صعلوك. لكن شيخ الصعاليك يظهر له صالحاً."],
   saal: ["الصعاليك", "يعرف رفاقه. كل ليلة يغدرون معاً بلاعب. وفي النهار يتظاهر بأنه بريء."],
-  shsaal: ["الصعاليك", "رئيس الصعاليك: كل ليلة يختار من يُسكت في النهار التالي. والعسّاس يراه صالحاً."],
+  shsaal: ["الصعاليك", "رئيس الصعاليك: يغدر مع رفاقه كل ليلة، والعسّاس يراه صالحاً."],
 };
 function showRole(r, who){
   const d = document.createElement("div"); d.className = "cardfull";
@@ -1460,7 +1461,7 @@ function renderTut(){
 }
 
 /* ---------- الحساب: الدخول برقم الهاتف ورمز من 6 أرقام، والبروفايل والترتيب ---------- */
-const AKEY = "samar_acct_v1", AUTH = FN.replace("/functions/v1/play", "/auth/v1");
+const AKEY = "samar_acct_v1", AUTH = FN.replace(/\/functions\/v1\/.*$/, "/auth/v1");
 const AVS = ["cit", "shsal", "asi", "assas", "rawi", "saal", "shsaal"];
 const AVN = {cit: "مواطن", shsal: "شيخ", asi: "آسي", assas: "عسّاس", rawi: "راوي", saal: "صعلوك", shsaal: "شيخ الصعاليك"};
 const AV = k => `/img/av/${AVS.includes(k) ? k : "cit"}.webp`;
@@ -1750,12 +1751,13 @@ function render(){
   else if (S.phase !== "lobby" && !me().role) html = `<div class="scr" style="justify-content:center;align-items:center"><div class="dots3"><i></i><i></i><i></i></div><div class="note">نخلط الكروت…</div></div>`;
   else if (S.phase !== "lobby" && tab === 1) html = vPlayersTab();
   else if (S.phase !== "lobby" && tab === 2) html = vRulesTab();
+  else if (window.Stage && Stage.handles()) html = scr("", "");
   else html = ({lobby: vLobby, cards: vCards, day: vDay, vote: vVote, out: vOut, night: vNight, dawn: vDawn, end: vEnd}[S.phase] || vLobby)();
   const key = (S?.phase || "home" + homeMode + page + (loggedOut() ? "L" : "")) + (S?.pub?.day || "");
   // إذا لم يتغير شيء غير أرقام الوقت لا نعيد بناء الصفحة: فلا وميض، ولا ترجع الحركات والفيديو إلى البداية
   const norm = html.replace(/(data-(?:dl|cd|up|ring)="[^"]*"[^>]*>)[^<]*/g, "$1").replace(/--p:[^;"]*/g, "").replace(/animation-delay:[^;"]*/g, "").replace(/animation-duration:[^;"]*/g, "");
   const same = key === lastKey && norm === lastNorm && !pending && !window._forceRender; window._forceRender = false;
-  if (same) { if (S && S.phase !== "lobby" && S.phase !== "end") { shsalBroadcast(); talkTurnPing(); nomFlash(); } kickBar(); return; }
+  if (same) { kickBar(); window.Stage && Stage.sync(); return; }
   lastNorm = norm;
   const openD = [...app.querySelectorAll("details")].map(d => d.open), y = scrollY;
   if (window._tv) window._tvT = window._tv.currentTime;
@@ -1765,8 +1767,7 @@ function render(){
   if (tvh) { if (!window._tv) { const v = document.createElement("video"); v.src = "/img/talk-cit.mp4"; v.poster = "/img/talk-cit.jpg"; v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute("playsinline", ""); window._tv = v; } tvh.appendChild(window._tv); try { if (window._tvT) window._tv.currentTime = window._tvT; } catch {} window._tv.play().catch(() => {}); }
   kickBar();
   if (S?.pub?.kickNote && ls("samar_kn") !== S.code + S.pub.kickNote.name + S.pub.day) { ls("samar_kn", S.code + S.pub.kickNote.name + S.pub.day); const t = document.createElement("div"); t.className = "tipbg"; t.innerHTML = `<div class="tip">${I.door(20)}<div><b>${esc(S.pub.kickNote.name)}</b><p>${S.pub.kickNote.ok ? "خرج من اللعبة بموافقة اللاعبين" : "بقي في اللعبة: لم يوافق نصف اللاعبين"}</p></div></div>`; document.body.appendChild(t); setTimeout(() => t.remove(), 5000); }
-  if (S && S.phase !== "lobby" && S.phase !== "end") { shsalBroadcast(); talkTurnPing(); nomFlash(); }
-  if (S && tab === 0 && S.phase !== "lobby") tipFor(S.phase === "vote" ? "vote" : S.phase);
+  window.Stage && Stage.sync();
   if (key !== lastKey) { app.firstElementChild?.classList.add("fade"); lastKey = key; }
   else app.querySelectorAll(".dflip,.fade,.jcard,.news").forEach(e => { e.style.animation = "none"; e.classList.remove("fade"); });
   // الحركات المتكررة تكمل من حيث كانت، فلا تقفز مع كل تحديث
@@ -1889,11 +1890,10 @@ async function moveOthers(){
     try {
       if (ph === "cards" && !v.players.find(p => p.id === m.id).ready) await api({act: "ready", token: t.token});
       else if (ph === "night" && m.alive && !m.night) {
-        if (BAD(m.role)) { const team = new Set((m.team || []).map(x => x.id)); const k = pick(oth.filter(p => !team.has(p.id))).id; const mu = oth.filter(p => p.id !== k && p.id !== m.lastMute); await api({act: "night", token: t.token, kill: k, mute: mu.length ? pick(mu).id : null}); }
-        else if (m.role === "asi") await api({act: "night", token: t.token, save: pick(al.filter(p => p.id !== m.lastSave)).id});
-        else if (m.role === "assas") await api({act: "night", token: t.token, check: pick(oth).id});
-        else await api({act: "night", token: t.token, doubt: pick(oth).id});
-      } else if (ph === "talk" && v.pub.talk.order[v.pub.talk.idx] === m.id) await api({act: "done", token: t.token});
+        const team = new Set((m.team || []).map(x => x.id)), opts = m.task === "kill" ? oth.filter(p => !team.has(p.id)) : m.task === "save" ? al.filter(p => p.id !== m.lastSave) : oth;
+        const mate = (m.team || []).find(x => x.t)?.t;
+        await api({act: "night", token: t.token, t: m.task === "kill" && mate ? mate : pick(opts).id});
+      }
     } catch {}
   }
   refresh();
@@ -1963,5 +1963,6 @@ const afterIntro = () => { if (!sess?.token && !ls("samar_tut_seen") && !hashCod
 let introSeen = false; try { introSeen = !!sessionStorage.getItem("samar_intro"); } catch {}
 if (introSeen) { $("intro").remove(); afterIntro(); } else runIntro(afterIntro);
 </script>
+<script src="/play/stage.js?v=1"></script>
 </body>
 </html>
