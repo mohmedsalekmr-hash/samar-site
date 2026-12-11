@@ -530,6 +530,7 @@ Deno.serve(async (req) => {
       return json({ token, code: room.code, room: room.id, rejoined: true });
     }
     if (room.phase !== "lobby") return json({ error: "started" }, 409);
+    if (room.pub?.closed) return json({ error: "closed" }, 409);
     if (players.length >= MAX) return json({ error: "full" }, 409);
     const seat = players.length ? Math.max(...players.map((p) => p.seat)) + 1 : 1;
     const { error } = await db.from("play_players").insert({ room_id: room.id, token_hash: hash, name, seat, is_host: act !== "join", user_id: uid, seen_at: new Date().toISOString() });
@@ -643,6 +644,10 @@ Deno.serve(async (req) => {
         if (ph !== "day" || !t || t.done || now() < t.at) return json({ error: "phase" }, 409);
         if (t.o[t.i] !== me.id && !me.is_host) return json({ error: "not_you" }, 403);
         ok = (await nextTalk(room, players)) ?? true; break;
+      }
+      case "lockroom": {
+        if (!me.is_host || ph !== "lobby") return json({ error: "phase" }, 409);
+        ok = await saveRoom(room, { pub: { ...pub, closed: !pub.closed } }); break;
       }
       case "cfg": {
         if (!me.is_host || (ph !== "lobby" && ph !== "end")) return json({ error: "phase" }, 409);
