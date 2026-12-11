@@ -1,0 +1,162 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>تجربة 8 · الخروج بالتصويت</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#000;color:#f1ebe0;font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.full{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#shade{position:fixed;inset:0;background:radial-gradient(75% 60% at 50% 52%,#0004,#000d);transition:background 1.2s;z-index:1}
+body.dim #shade{background:radial-gradient(70% 55% at 50% 52%,#000a,#000f)}
+canvas#fx{position:fixed;inset:0;z-index:6;pointer-events:none}
+/* الكرت */
+.rc{position:fixed;left:50%;top:52%;width:min(64vw,40vh,310px);aspect-ratio:5/7;z-index:4;perspective:1300px;transform:translate(-50%,-50%) translateY(-120vh) rotate(-14deg)}
+.rc .c{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.25,.5,1)}
+.rc .c.up{transform:rotateY(180deg)}
+.rc .f{position:absolute;inset:0;border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.rc .bk{box-shadow:0 0 0 1px #ffffff1a,0 30px 60px -12px #000}
+.rc .bk img{width:100%;height:100%;object-fit:cover;display:block}
+.rc .fr{transform:rotateY(180deg);overflow:visible;border-radius:0}
+.rc .fr canvas{width:100%;height:100%;display:block}
+.rc .sheen{position:absolute;inset:0;border-radius:16px;overflow:hidden;pointer-events:none}
+.rc .sheen::after{content:"";position:absolute;inset:-30%;background:linear-gradient(105deg,transparent 40%,#fff5 50%,transparent 60%);transform:translateX(-70%)}
+.rc.shine .sheen::after{animation:sheen .9s ease-out .25s both}
+@keyframes sheen{to{transform:translateX(70%)}}
+.rc .glow{position:absolute;inset:-14%;border-radius:40px;filter:blur(28px);opacity:0;transition:opacity .8s,background .8s;z-index:-1}
+.rc.g .glow{opacity:1}
+#name{position:fixed;left:0;right:0;top:calc(52% - min(64vw,40vh,310px)*.7 - 58px);text-align:center;z-index:5;font:800 clamp(22px,6.4vw,28px) "Noto Kufi Arabic";text-shadow:0 2px 14px #000;opacity:0;transform:translateY(8px);transition:all .5s}
+#name.in{opacity:1;transform:none}
+#name::after{content:"";display:block;width:26px;height:2px;margin:4px auto 0;background:#d7261e}
+/* ما يبقى بعد الاحتراق */
+#ash{position:fixed;left:50%;top:52%;transform:translate(-50%,-50%);z-index:5;text-align:center;opacity:0;transition:opacity 1.2s;pointer-events:none}
+#ash.in{opacity:1}
+#ash b{display:block;font:900 clamp(30px,9vw,40px) "Noto Kufi Arabic";text-shadow:0 2px 18px #000}
+#ash span{display:inline-flex;align-items:center;gap:10px;margin-top:6px;font:800 clamp(16px,4.8vw,20px) "Noto Kufi Arabic"}
+#ash span::before,#ash span::after{content:"";width:6px;height:6px;background:currentColor;transform:rotate(45deg)}
+/* العنوان: يظهر كلمة كلمة */
+#cap{position:fixed;top:calc(env(safe-area-inset-top) + 6vh);left:0;right:0;padding:0 16px;text-align:center;z-index:5;font:800 clamp(19px,5.6vw,24px)/1.6 "Noto Kufi Arabic";text-shadow:0 2px 14px #000}
+#cap .w{display:inline-block;opacity:0;transform:translateY(10px);filter:blur(4px);animation:wIn .55s forwards}
+@keyframes wIn{to{opacity:1;transform:none;filter:none}}
+#cap small{display:block;font:700 12px system-ui;color:#bdb4a8;letter-spacing:2px;margin-bottom:4px;opacity:0;animation:wIn .6s forwards}
+#bar{position:fixed;z-index:9;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;opacity:.55}
+#bar button{height:30px;padding:0 12px;border-radius:999px;border:0;background:#000b;color:#fff;font-size:12px;box-shadow:inset 0 0 0 1px #fff3}
+.gate{position:fixed;inset:0;z-index:20;background:#000e;display:grid;place-items:center;text-align:center;padding:30px}
+.gate h2{font-size:22px;font-weight:800}.gate p{color:#a39a90;font-size:14px;line-height:1.8;margin-top:8px}
+.gate button{margin-top:18px;height:52px;padding:0 30px;border-radius:999px;border:0;background:#c8261c;color:#fff;font-size:16px;font-weight:700}
+</style></head><body>
+<img class="full" src="/img/bg/sunrise.webp" alt="">
+<div id="shade"></div>
+<div id="cap"></div>
+<div id="name"></div>
+<div class="rc" id="card"><span class="glow" id="glow"></span>
+  <div class="c" id="cc"><div class="f bk"><img src="/img/c-back.webp?v=2" alt=""></div><div class="f fr"><canvas id="cv"></canvas><span class="sheen"></span></div></div></div>
+<div id="ash"><b id="ashN"></b><span id="ashR"></span></div>
+<canvas id="fx"></canvas>
+<div id="bar"><button id="bRole">الخارج: صعلوك</button><button id="bAgain">أعد التجربة</button></div>
+<div class="gate" id="gate"><div><h2>تجربة 8: الخروج بالتصويت</h2><p>صوّتت المدينة على لاعب.<br>تنكشف كرته أمام الجميع، ثم تحترق.<br>بدّل دور الخارج من الشريط السفلي.<br>شغّل الصوت.</p><button id="go">ابدأ</button></div></div>
+<script>
+const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const ROLES=[["saal","صعلوك",1],["shsaal","شيخ الصعاليك",1],["cit","مواطن صالح",0],["asi","الآسي",0],["assas","العسّاس",0],["shsal","شيخ الصالحين",0]];
+let ri=0,run=0;
+const IMG=k=>`/img/c-${k}.webp?v=${k==="assas"?3:2}`;
+// ===== الصوت =====
+let AC;function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.state==="suspended"&&AC.resume();return AC}
+const SFX={},RAW={};["flip1","flip2","deal"].forEach(k=>{RAW[k]=fetch(`/sfx/${k}.mp3`).then(r=>r.arrayBuffer()).catch(()=>null)});
+async function decodeAll(){const c=ac();for(const k in RAW){try{const b=await RAW[k];if(b&&!SFX[k])SFX[k]=await c.decodeAudioData(b.slice(0))}catch(e){}}}
+function sfx(k,v=.9){const c=ac(),b=SFX[k];if(!b)return;const n=c.createBufferSource(),g=c.createGain();g.gain.value=v;n.buffer=b;n.connect(g);g.connect(c.destination);n.start()}
+function thump(v=.7){const c=ac(),t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.18);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.3)}
+function heart(sec){const c=ac();let at=0,gap=.95;while(at<sec){const t=c.currentTime+at;[0,.15].forEach((d,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(70,t+d);o.frequency.exponentialRampToValueAtTime(38,t+d+.14);g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.42*(i?.6:1),t+d+.01);g.gain.exponentialRampToValueAtTime(.001,t+d+.2);o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+.25)});at+=gap;gap=Math.max(.5,gap*.9)}}
+// صوت النار: هدير منخفض وطقطقة، مصنوع في المتصفح
+function fire(sec){const c=ac(),t=c.currentTime,len=Math.floor(c.sampleRate*sec),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+  let lp=0;for(let i=0;i<len;i++){lp=lp*.985+(Math.random()*2-1)*.015;const env=Math.min(1,i/(c.sampleRate*.4))*Math.min(1,(len-i)/(c.sampleRate*.8));d[i]=lp*6*env;
+    if(Math.random()<.0009*env){const n=60+Math.random()*200|0,a=(.3+Math.random()*.6)*env;for(let j=0;j<n&&i+j<len;j++)d[i+j]+=(Math.random()*2-1)*a*Math.exp(-j/30)}}
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=buf;f.type="lowpass";f.frequency.value=2600;g.gain.value=.9;s.connect(f);f.connect(g);g.connect(c.destination);s.start(t)}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+// ===== العنوان كلمة كلمة (تبقى الحروف العربية متصلة) =====
+async function cap(small,text,ms){const c=$("cap");c.innerHTML="";await wait(60);
+  c.innerHTML=(small?`<small>${small}</small>`:"")+text.split(" ").map((w,i)=>`<span class="w" style="animation-delay:${i*120}ms">${w}</span>`).join(" ");await wait(ms)}
+// ===== الجمر والرماد =====
+const fx=$("fx"),fc=fx.getContext("2d");let P=[];const DPR=Math.min(2,devicePixelRatio||1);
+function rs(){fx.width=innerWidth*DPR;fx.height=innerHeight*DPR}rs();addEventListener("resize",rs);
+(function loop(){fc.clearRect(0,0,fx.width,fx.height);P=P.filter(p=>p.l>0);
+  for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vx+=(Math.random()-.5)*.25*DPR;p.vy+=p.g*DPR;p.l-=p.d;
+    fc.globalAlpha=Math.max(0,Math.min(1,p.l));
+    if(p.ash){fc.fillStyle="#6d6660";fc.save();fc.translate(p.x,p.y);fc.rotate(p.l*6);fc.fillRect(-p.r,-p.r*.6,p.r*2,p.r*1.2);fc.restore()}
+    else if(p.smoke){fc.fillStyle=`rgba(70,66,62,${.18*p.l})`;fc.beginPath();fc.arc(p.x,p.y,p.r*(2-p.l),0,6.28);fc.fill()}
+    else{fc.fillStyle=p.l>.6?"#ffe08a":p.l>.3?"#ff8a2a":"#c2350f";fc.beginPath();fc.arc(p.x,p.y,p.r,0,6.28);fc.fill()}}
+  fc.globalAlpha=1;requestAnimationFrame(loop)})();
+// ===== الاحتراق: النار تبدأ من زاوية الكرت وتأكلها ببطء =====
+// حقل صغير من الضجيج يحدد أين تصل النار أولاً، ثم يُكبَّر فوق صورة الكرت فتبدو الحافة ناعمة
+const GW=90,GH=126;
+function noiseField(){const R=(x,y,s)=>{const v=Math.sin(x*12.99+y*78.23+s*37.7)*43758.55;return v-Math.floor(v)};
+  const vn=(x,y,s)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),w=yf*yf*(3-2*yf);
+    return (R(xi,yi,s)*(1-u)+R(xi+1,yi,s)*u)*(1-w)+(R(xi,yi+1,s)*(1-u)+R(xi+1,yi+1,s)*u)*w};
+  const seed=Math.random()*100,ox=Math.random()<.5?0:1,f=new Float32Array(GW*GH);
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const nx=x/GW,ny=y/GH;
+    const d=Math.hypot(nx-ox,(ny-1)*1.15)/1.5,n=vn(nx*5,ny*7,seed)*.55+vn(nx*11,ny*15,seed+9)*.3+vn(nx*23,ny*31,seed+3)*.15;
+    f[y*GW+x]=d*.78+n*.32}
+  return {f,ox}}
+function burn(canvas,img,ms){return new Promise(done=>{const my=run,ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height,{f,ox}=noiseField();
+  const cut=document.createElement("canvas"),chr=document.createElement("canvas"),glo=document.createElement("canvas");
+  [cut,chr,glo].forEach(c=>{c.width=GW;c.height=GH});
+  const cx=cut.getContext("2d"),hx=chr.getContext("2d"),gx=glo.getContext("2d");
+  const ci=cx.createImageData(GW,GH),hi=hx.createImageData(GW,GH),gi=gx.createImageData(GW,GH);
+  const r=canvas.getBoundingClientRect(),t0=performance.now();let lastE=0;
+  function frame(now){if(my!==run){done();return}
+    const k=Math.min(1,(now-t0)/ms),T=-.08+k*1.3,edgeCells=[];
+    for(let i=0;i<GW*GH;i++){const e=f[i]-T,o=i*4;
+      ci.data[o+3]=e<0?255:0;
+      const ch=e>=0&&e<.09?(1-e/.09):0;hi.data[o]=20;hi.data[o+1]=12;hi.data[o+2]=8;hi.data[o+3]=ch*235;
+      const gl=e>=-.012&&e<.03?1-Math.abs(e-.008)/.025:0;
+      gi.data[o]=255;gi.data[o+1]=120+gl*110|0;gi.data[o+2]=30+gl*40|0;gi.data[o+3]=Math.max(0,gl)*255;
+      if(gl>.6&&Math.random()<.02)edgeCells.push(i)}
+    cx.putImageData(ci,0,0);hx.putImageData(hi,0,0);gx.putImageData(gi,0,0);
+    ctx.globalCompositeOperation="source-over";ctx.clearRect(0,0,W,H);ctx.drawImage(img,0,0,W,H);
+    ctx.globalCompositeOperation="source-atop";ctx.drawImage(chr,0,0,W,H);
+    ctx.globalCompositeOperation="destination-out";ctx.drawImage(cut,0,0,W,H);
+    ctx.globalCompositeOperation="lighter";ctx.drawImage(glo,0,0,W,H);ctx.drawImage(glo,0,0,W,H);
+    ctx.globalCompositeOperation="source-over";
+    // جمر يطير من حافة النار، ودخان خفيف، ورماد يسقط
+    if(now-lastE>40){lastE=now;for(const i of edgeCells.slice(0,6)){const x=(r.left+(i%GW)/GW*r.width)*DPR,y=(r.top+Math.floor(i/GW)/GH*r.height)*DPR;
+      P.push({x,y,vx:(Math.random()-.5)*1.4*DPR,vy:-(1+Math.random()*2.6)*DPR,g:-.015,l:1,d:.012+Math.random()*.012,r:(.8+Math.random()*1.6)*DPR});
+      if(Math.random()<.3)P.push({x,y,vx:(Math.random()-.5)*.6*DPR,vy:-(.6+Math.random())*DPR,g:-.004,l:1,d:.008,r:(5+Math.random()*7)*DPR,smoke:1});
+      if(Math.random()<.18)P.push({x,y,vx:(Math.random()-.5)*.8*DPR,vy:.4*DPR,g:.03,l:1,d:.006,r:(1.2+Math.random()*1.8)*DPR,ash:1})}}
+    if(k<1)requestAnimationFrame(frame);else{ctx.clearRect(0,0,W,H);done()}}
+  requestAnimationFrame(frame)})}
+// ===== المشهد =====
+function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(i);i.src=src})}
+async function scene(){const my=++run,[k,role,bad]=ROLES[ri],card=$("card"),cc=$("cc"),cv=$("cv");
+  // تهيئة
+  card.getAnimations().forEach(a=>a.cancel());card.className="rc";cc.classList.remove("up");$("name").className="";$("ash").className="";$("cap").innerHTML="";
+  document.body.classList.remove("dim");P=[];
+  const img=await loadImg(IMG(k)),D=Math.min(2,devicePixelRatio||1);
+  cv.width=Math.round(card.offsetWidth*D);cv.height=Math.round(card.offsetHeight*D);const ctx=cv.getContext("2d");ctx.globalCompositeOperation="source-over";ctx.drawImage(img,0,0,cv.width,cv.height);
+  $("glow").style.background=bad?"#d7261e88":"#f1ebe055";
+  await wait(300);if(my!==run)return;
+  // 1) قرار المدينة
+  await cap("نهاية التصويت","قرّرت المدينة أن يخرج…",1300);if(my!==run)return;
+  card.animate([{transform:"translate(-50%,-50%) translateY(-120vh) rotate(-14deg)"},{transform:"translate(-50%,-50%) translateY(2vh) rotate(2deg)",offset:.78},{transform:"translate(-50%,-50%) rotate(0)"}],{duration:820,easing:"cubic-bezier(.2,.8,.25,1)",fill:"forwards"});
+  sfx("deal");await wait(640);thump(.4);buzz(10);await wait(300);
+  $("name").textContent="أحمد";$("name").classList.add("in");
+  // 2) صمت ونبض قلب قبل الكشف
+  document.body.classList.add("dim");heart(2.4);await wait(2400);if(my!==run)return;
+  // 3) الكشف أمام الجميع
+  card.classList.add("shine");cc.classList.add("up");sfx("flip1",.8);buzz(25);await wait(420);card.classList.add("g");thump(.6);
+  await wait(500);await cap("",bad?`وكان ${role}`:`وكان بريئاً… ${role}`,1900);if(my!==run)return;
+  // 4) الاحتراق
+  card.classList.remove("g");fire(4.6);buzz([30,60,30]);
+  $("ashN").textContent="أحمد";$("ashR").textContent=role;$("ashR").style.color=bad?"#ff5247":"#f1ebe0";
+  setTimeout(()=>{if(my===run)$("ash").classList.add("in")},2600);
+  await burn(cv,img,3800);if(my!==run)return;
+  $("name").classList.remove("in");
+  await wait(900);await cap("",bad?"صعلوك أقل في المدينة":"خسرت المدينة واحداً من أهلها",2200);if(my!==run)return;
+  await cap("","الليل يقترب…",1500);
+}
+$("bRole").onclick=()=>{ri=(ri+1)%ROLES.length;$("bRole").textContent="الخارج: "+ROLES[ri][1];scene()};
+$("bAgain").onclick=()=>scene();
+$("go").onclick=async()=>{ac();await decodeAll();$("gate").remove();scene()};
+</script>
+</body></html>
