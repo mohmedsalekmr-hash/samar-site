@@ -28,13 +28,13 @@ const pick = <T>(a: T[]) => a[rand(a.length)];
 function shuffle<T>(a: T[]) { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(24))).map((x) => x.toString(16).padStart(2, "0")).join("");
 
-type P = { id: string; name: string; seat: number; is_host: boolean; is_bot: boolean; alive: boolean; role: string | null; last_role: string | null; ready: boolean; night: any; vote: any; log: any[]; seen_at?: string };
+type P = { id: string; user_id?: string | null; name: string; seat: number; is_host: boolean; is_bot: boolean; alive: boolean; role: string | null; last_role: string | null; ready: boolean; night: any; vote: any; log: any[]; seen_at?: string };
 type Room = { id: string; code: string; version: number; phase: string; pub: any; priv: any; solo: boolean };
 
 async function loadRoom(id: string) {
   const [{ data: room }, { data: players }] = await Promise.all([
     db.from("play_rooms").select("id,code,version,phase,pub,priv,solo").eq("id", id).single(),
-    db.from("play_players").select("id,name,seat,is_host,is_bot,alive,role,last_role,ready,night,vote,log,seen_at").eq("room_id", id).order("seat"),
+    db.from("play_players").select("id,user_id,name,seat,is_host,is_bot,alive,role,last_role,ready,night,vote,log,seen_at").eq("room_id", id).order("seat"),
   ]);
   return { room: room as Room, players: (players ?? []) as P[] };
 }
@@ -73,6 +73,9 @@ function winner(players: P[]) {
 }
 const hist = (pub: any, e: any) => [...(pub.hist ?? []), e].slice(-40);
 const nm = (players: P[], id: string | null) => players.find((p) => p.id === id)?.name ?? "";
+// سجل «ماذا حدث في الليل» وأرقام كل لاعب: سرّية حتى نهاية اللعبة
+const tlPush = (room: Room, e: any) => { room.priv = { ...(room.priv ?? {}) }; room.priv.tl = [...(room.priv.tl ?? []), e].slice(-80); };
+const stAdd = (room: Room, id: string, k: string, n = 1) => { room.priv = { ...(room.priv ?? {}) }; const st = { ...(room.priv.st ?? {}) }; st[id] = { ...(st[id] ?? {}) }; st[id][k] = (st[id][k] ?? 0) + n; room.priv.st = st; };
 
 // مهمة كل لاعب في الليل. الصعلوك يغدر والشيخ يُسكت. إذا خرج الشيخ ورث الإسكاتَ أقدمُ صعلوك (إن بقي اثنان أو أكثر)،
 // وإذا بقي صعلوك واحد أو الشيخ وحده فمهمته الغدر فقط. وظهور الشيخ صالحاً للعسّاس لا يُورث.
@@ -117,6 +120,8 @@ async function afterBallots(room: Room, players: P[]) {
   const selfers = players.filter((p) => p.alive && p.vote === p.id).map((p) => p.id);
   if (selfers.length) { const priv = { ...(room.priv ?? {}) }; priv.selfUsed = { ...(priv.selfUsed ?? {}), ...Object.fromEntries(selfers.map((id) => [id, true])) }; room.priv = priv; await db.from("play_rooms").update({ priv }).eq("id", room.id); }
   room.pub = { ...room.pub, prev };
+  for (const [vid, tid] of Object.entries(prev)) { stAdd(room, vid, "votes"); if (BAD(players.find((p) => p.id === tid)?.role)) stAdd(room, vid, "votesBad"); }
+  await db.from("play_rooms").update({ priv: room.priv }).eq("id", room.id);
   const nobody = () => saveRoom(room, { phase: "out", pub: { ...room.pub, vote: null, out: null, since: now(), deadline: now() + AUTO_S * 1000 } });
   if (!top.length) return nobody();
   // من برّر مرة (أو مُسكَت) ثم جاءته أكثر الأصوات يخرج مباشرة. من لم يبرّر بعد يبرّر أولاً ثم نعيد التصويت
@@ -132,15 +137,17 @@ async function exitPlayer(room: Room, players: P[], who: P, how: string, prev: R
   const voters = Object.entries(prev).filter(([, t]) => t === who.id).map(([id]) => nm(players, id));
   const out = { id: who.id, name: who.name, role: who.role, how, voters };
   const h = hist(room.pub, { day: room.pub.day, kind: "out", name: who.name, role: who.role, how });
+  tlPush(room, { k: "out", n: room.pub.day ?? 0, id: who.id, name: who.name, role: who.role, how, votes: voters.length });
   const w = winner(players);
-  const ok = w ? await saveRoom(room, { phase: "end", pub: { ...room.pub, out, hist: h, vote: null, winner: w, deadline: null } })
-    : await saveRoom(room, { phase: "out", pub: { ...room.pub, out, hist: h, vote: null, since: now(), deadline: now() + AUTO_S * 1000 } });
+  const ok = w ? await saveRoom(room, { phase: "end", priv: room.priv, pub: { ...room.pub, out, hist: h, vote: null, winner: w, deadline: null } })
+    : await saveRoom(room, { phase: "out", priv: room.priv, pub: { ...room.pub, out, hist: h, vote: null, since: now(), deadline: now() + AUTO_S * 1000 } });
   if (ok) await db.from("play_players").update({ alive: false }).eq("id", who.id);
   return ok;
 }
-async function startNight(room: Room) {
+async function startNight(room: Room, players?: P[]) {
   await db.from("play_players").update({ night: null, vote: null }).eq("room_id", room.id);
-  return saveRoom(room, { phase: "night", pub: { ...room.pub, ready: [], vote: null, out: null, news: null, muted: [], prev: null, kickNote: null, since: now(), deadline: now() + NIGHT_S * 1000 } });
+  if (players) for (const p of players) if (p.alive && BAD(p.role)) stAdd(room, p.id, "daysBad");
+  return saveRoom(room, { phase: "night", priv: room.priv ?? {}, pub: { ...room.pub, ready: [], vote: null, out: null, news: null, muted: [], prev: null, kickNote: null, since: now(), deadline: now() + NIGHT_S * 1000 } });
 }
 function topOf(ids: (string | null | undefined)[]) {
   const c = new Map<string, number>(); ids.forEach((v) => v && c.set(v, (c.get(v) ?? 0) + 1));
@@ -172,6 +179,21 @@ async function resolveNight(room: Room, players: P[]) {
     doubt: doubt.id && players.find((p) => p.id === doubt.id)?.alive ? { id: doubt.id, name: nm(players, doubt.id), n: doubt.n } : null,
   };
   Object.assign(priv, { lastMute: mute, lastSave: saveRaw, misses });
+  room.priv = priv;
+  const N = room.pub.day ?? 0, who = (id: string | null | undefined) => (id ? { id, name: nm(players, id), role: players.find((p) => p.id === id)?.role ?? null } : null);
+  const killers = alive.filter((p) => (T[p.id] === "kill" || T[p.id] === "killmute") && p.night?.t === kill);
+  const asi = alive.find((p) => T[p.id] === "save"), checks = alive.filter((p) => T[p.id] === "check" && p.night?.t);
+  const muter = alive.find((p) => (T[p.id] === "mute" && p.night?.t === mute) || (T[p.id] === "killmute" && p.night?.m === mute));
+  tlPush(room, { k: "night", n: N,
+    kill: kill ? { ...who(kill), by: killers.map((p) => ({ id: p.id, name: p.name, role: p.role })), died: !!victimId } : null,
+    save: asi && saveRaw ? { by: who(asi.id), t: who(saveRaw), ok: !!kill && saveRaw === kill && !!save } : null,
+    checks: checks.map((c) => { const t = players.find((p) => p.id === c.night.t); return { by: who(c.id), t: who(c.night.t), bad: !!t && BAD(t.role) && t.role !== "shsaal" }; }),
+    mute: mute ? { by: muter ? who(muter.id) : null, t: who(mute) } : null,
+    expelled: expelled.map((p) => who(p.id)) });
+  if (victimId) { killers.forEach((p) => stAdd(room, p.id, "kills")); if (N <= 1) stAdd(room, victimId, "fnk"); }
+  if (asi && kill && saveRaw === kill && save) stAdd(room, asi.id, "saves");
+  for (const c of checks) { const t = players.find((p) => p.id === c.night.t); if (t && BAD(t.role) && t.role !== "shsaal") stAdd(room, c.id, "checksBad"); }
+  Object.assign(priv, room.priv);
   const h = hist(room.pub, { day: room.pub.day, kind: "night", victim: news.victim?.name ?? null, role: news.victim?.role ?? null });
   const w = winner(players);
   const ok = w ? await saveRoom(room, { phase: "end", priv, pub: { ...room.pub, news, hist: h, winner: w, deadline: null } })
@@ -200,7 +222,7 @@ async function advance(room: Room, players: P[]): Promise<boolean | null> {
     }
   }
   if (ph === "night" && (late || alive.every((p) => p.night))) return resolveNight(room, players);
-  if (ph === "out" && late) return startNight(room);
+  if (ph === "out" && late) return startNight(room, players);
   if (ph === "dawn" && late) return toDay(room);
   return null;
 }
@@ -266,11 +288,134 @@ async function botTick(room: Room, players: P[]): Promise<boolean> {
     }
     return (await advance(room, players)) ?? saveRoom(room, {});
   }
-  if ((room.phase === "out" || room.phase === "dawn") && el > 6000 && !alive.some((p) => !p.is_bot)) return room.phase === "out" ? startNight(room) : toDay(room);
+  if ((room.phase === "out" || room.phase === "dawn") && el > 6000 && !alive.some((p) => !p.is_bot)) return room.phase === "out" ? startNight(room, players) : toDay(room);
   return false;
 }
 
 // ===== ما يراه كل لاعب =====
+// ===== الحسابات والترتيب =====
+function pubKey(): string {
+  try { const k = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}"); if (k.default) return k.default; } catch { /* */ }
+  return Deno.env.get("SUPABASE_ANON_KEY")!;
+}
+const PUBK = pubKey(), SB_URL = Deno.env.get("SUPABASE_URL")!;
+const AVATARS = ["cit", "shsal", "asi", "assas", "rawi", "saal", "shsaal"];
+const phoneOf = (v: unknown) => { let d = String(v ?? "").replace(/\D/g, ""); if (d.length === 11 && d.startsWith("222")) d = d.slice(3); return /^[234]\d{7}$/.test(d) ? d : null; };
+const mailOf = (phone: string) => `p222${phone}@players.samar-play.app`;
+async function pinPass(phone: string, pin: string) {
+  // كلمة السر الحقيقية في Supabase مشتقة من الرمز بمفتاح سري في الخادم: فلا يمكن تخمينها من خارج اللعبة
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(secretKey()), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(`samar:${phone}:${pin}`));
+  return "S1" + Array.from(new Uint8Array(sig)).map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 48);
+}
+async function grant(email: string, password: string) {
+  const r = await fetch(`${SB_URL}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: PUBK, "content-type": "application/json" }, body: JSON.stringify({ email, password }) });
+  if (!r.ok) return null;
+  const j = await r.json(); return { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at };
+}
+async function userOf(jwt: unknown) {
+  if (typeof jwt !== "string" || jwt.length < 20) return null;
+  const { data } = await db.auth.getUser(jwt); return data?.user?.id ?? null;
+}
+const weekStart = () => { const d = new Date(); const day = (d.getUTCDay() + 6) % 7; d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - day); return d; };
+const monthStart = () => { const d = new Date(); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)); };
+const RANK_MIN_ACCOUNTS = 5, GLOBAL_MIN_GAMES = 10;
+async function rankList(period: string) {
+  const since = period === "week" ? weekStart() : period === "month" ? monthStart() : new Date(0);
+  const { data } = await db.rpc("play_rank", { since: since.toISOString(), min_games: period === "all" ? GLOBAL_MIN_GAMES : 0 });
+  return (data ?? []) as any[];
+}
+async function recordResults(room: Room, players: P[]) {
+  if (room.phase !== "end" || room.pub.recorded) return false;
+  if (!(await saveRoom(room, { pub: { ...room.pub, recorded: true } }))) return false;
+  const humans = players.filter((p) => p.user_id && !p.is_bot), accounts = humans.length;
+  if (!accounts) return true;
+  const ranked = !room.solo && accounts >= RANK_MIN_ACCOUNTS, w = room.pub.winner, st = room.priv?.st ?? {};
+  const rows = humans.map((p) => {
+    const won = w === "saalik" ? BAD(p.role) : !BAD(p.role), s = st[p.id] ?? {};
+    return { user_id: p.user_id, room_id: room.id, game_no: room.pub.game ?? 0, role: p.role, bad: BAD(p.role), won, alive_end: p.alive, players_n: players.length, accounts_n: accounts, ranked,
+      points: ranked ? (won ? 20 : -5) : 0, nights: room.pub.day ?? 0, votes: s.votes ?? 0, votes_bad: s.votesBad ?? 0, first_night_killed: !!s.fnk, saves: s.saves ?? 0, checks_bad: s.checksBad ?? 0, kills: s.kills ?? 0, days_bad: s.daysBad ?? 0 };
+  });
+  await db.from("play_results").upsert(rows, { onConflict: "user_id,room_id,game_no", ignoreDuplicates: true });
+  return true;
+}
+const BADGES = [
+  { id: "kill", name: "أول غدر", ok: (a: any) => a.kills >= 1 },
+  { id: "assas", name: "عسّاس لا يخطئ", ok: (a: any) => a.checksBad >= 3 },
+  { id: "save", name: "المنقذ", ok: (a: any) => a.saves >= 1 },
+  { id: "eye", name: "عين الصقر", ok: (a: any) => a.votes >= 20 && a.votesBad / a.votes >= 0.6 },
+  { id: "streak", name: "7 انتصارات", ok: (a: any) => a.best >= 7 },
+  { id: "ghost", name: "شيخ لم يُكشف", ok: (a: any) => a.ghost },
+  { id: "survive", name: "3 أيام كصعلوك", ok: (a: any) => a.daysBad >= 3 },
+  { id: "hundred", name: "100 لعبة", ok: (a: any) => a.games >= 100 },
+];
+async function meData(uid: string) {
+  const [{ data: prof }, { data: rs }] = await Promise.all([
+    db.from("play_profiles").select("id,name,avatar,email,phone").eq("id", uid).maybeSingle(),
+    db.from("play_results").select("role,bad,won,alive_end,players_n,ranked,points,nights,votes,votes_bad,first_night_killed,saves,checks_bad,kills,days_bad,played_at").eq("user_id", uid).order("played_at", { ascending: true }).limit(2000),
+  ]);
+  if (!prof) return null;
+  const R = (rs ?? []) as any[];
+  let cur = 0, best = 0; for (const r of R) { cur = r.won ? cur + 1 : 0; best = Math.max(best, cur); }
+  const sum = (k: string) => R.reduce((a, r) => a + (typeof r[k] === "boolean" ? (r[k] ? 1 : 0) : r[k] ?? 0), 0);
+  const agg = { games: R.length, wins: sum("won"), votes: sum("votes"), votesBad: sum("votes_bad"), fnk: sum("first_night_killed"), saves: sum("saves"), checksBad: sum("checks_bad"), kills: sum("kills"), daysBad: sum("days_bad"), best, ghost: R.some((r) => r.role === "shsaal" && r.won && r.alive_end) };
+  const roles = ["saal", "shsaal", "assas", "asi", "shsal", "cit"].map((role) => { const x = R.filter((r) => r.role === role); return { role, games: x.length, wins: x.filter((r) => r.won).length }; });
+  const pos = async (period: string) => { const l = await rankList(period); const i = l.findIndex((r) => r.user_id === uid); return i < 0 ? null : { pos: i + 1, points: Number(l[i].points), of: l.length }; };
+  const [week, all] = await Promise.all([pos("week"), pos("all")]);
+  const ws = weekStart(); const daysLeft = Math.ceil((ws.getTime() + 7 * 86400000 - now()) / 86400000);
+  return { profile: { name: prof.name, avatar: prof.avatar, email: prof.email ?? "", phone: prof.phone ? "+222 " + prof.phone : "" }, stats: { ...agg, losses: agg.games - agg.wins }, roles,
+    badges: BADGES.map((b) => ({ id: b.id, name: b.name, on: !!b.ok(agg) })), history: R.slice(-15).reverse(), rank: { week, all, daysLeft } };
+}
+async function accountAct(act: string, b: any): Promise<Response | null> {
+  if (act === "auth") {
+    const phone = phoneOf(b.phone), pin = String(b.pin ?? "");
+    if (!phone) return json({ error: "phone" }, 400);
+    if (!/^\d{6}$/.test(pin)) return json({ error: "pin" }, 400);
+    const { data: lock } = await db.from("play_login_attempts").select("fails,locked_until").eq("phone", phone).maybeSingle();
+    if (lock?.locked_until && new Date(lock.locked_until).getTime() > now()) return json({ error: "locked", until: lock.locked_until }, 429);
+    const { data: prof } = await db.from("play_profiles").select("id,name,avatar").eq("phone", phone).maybeSingle();
+    const email = mailOf(phone), password = await pinPass(phone, pin);
+    if (b.mode === "signup") {
+      if (prof) return json({ error: "exists" }, 409);
+      const name = cleanName(b.name); if (name.length < 2) return json({ error: "name" }, 400);
+      const avatar = AVATARS.includes(b.avatar) ? b.avatar : "cit";
+      const { data: cu, error } = await db.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { phone } });
+      if (error || !cu?.user) return json({ error: /already/i.test(error?.message ?? "") ? "exists" : "signup" }, 409);
+      const em = String(b.email ?? "").trim().slice(0, 120);
+      await db.from("play_profiles").insert({ id: cu.user.id, phone, name, avatar, email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) ? em : null });
+      const session = await grant(email, password);
+      return json({ session, profile: { name, avatar } });
+    }
+    if (!prof) return json({ error: "no_account" }, 404);
+    const session = await grant(email, password);
+    if (!session) {
+      const fails = (lock?.fails ?? 0) + 1, locked = fails >= 5;
+      await db.from("play_login_attempts").upsert({ phone, fails: locked ? 0 : fails, locked_until: locked ? new Date(now() + 15 * 60000).toISOString() : null });
+      return json({ error: locked ? "locked" : "bad_pin", left: locked ? 0 : 5 - fails }, 401);
+    }
+    if (lock) await db.from("play_login_attempts").delete().eq("phone", phone);
+    return json({ session, profile: { name: prof.name, avatar: prof.avatar } });
+  }
+  if (act === "me" || act === "profile" || act === "rank") {
+    const uid = await userOf(b.jwt); if (!uid) return json({ error: "auth" }, 401);
+    if (act === "profile") {
+      const patch: any = {};
+      if (b.name !== undefined) { const n = cleanName(b.name); if (n.length < 2) return json({ error: "name" }, 400); patch.name = n; }
+      if (b.avatar !== undefined && AVATARS.includes(b.avatar)) patch.avatar = b.avatar;
+      if (b.email !== undefined) { const em = String(b.email).trim().slice(0, 120); patch.email = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) ? em : null; }
+      await db.from("play_profiles").update(patch).eq("id", uid);
+    }
+    if (act === "rank") {
+      const period = ["week", "month", "all"].includes(b.period) ? b.period : "week";
+      const l = await rankList(period), i = l.findIndex((r) => r.user_id === uid);
+      return json({ period, list: l.slice(0, 50).map((r, k) => ({ pos: k + 1, name: r.name, avatar: r.avatar, points: Number(r.points), games: Number(r.games), wins: Number(r.wins), me: r.user_id === uid })), me: i < 0 ? null : { pos: i + 1, points: Number(l[i].points) }, minGames: period === "all" ? GLOBAL_MIN_GAMES : 0 });
+    }
+    const d = await meData(uid); if (!d) return json({ error: "no_profile" }, 404);
+    return json(d);
+  }
+  return null;
+}
+
 const ROLE_AR: Record<string, string> = { cit: "مواطن صالح", shsal: "شيخ الصالحين", asi: "آسي", assas: "عسّاس", saal: "صعلوك", shsaal: "شيخ الصعاليك" };
 function view(room: Room, players: P[], me: P) {
   const end = room.phase === "end", T = tasks(players);
@@ -285,7 +430,7 @@ function view(room: Room, players: P[], me: P) {
   if (BAD(me.role)) mine.team = players.filter((p) => BAD(p.role) && p.id !== me.id).map((p) => ({ id: p.id, name: p.name, alive: p.alive, role: p.role, task: T[p.id], t: room.phase === "night" ? p.night?.t ?? null : null }));
   if (me.role === "asi") mine.lastSave = room.priv?.lastSave ?? null;
   mine.selfUsed = !!(room.priv?.selfUsed ?? {})[me.id];
-  return { code: room.code, version: room.version, phase: room.phase, solo: room.solo, pub: room.pub, players: list, me: mine, now: now() };
+  return { code: room.code, version: room.version, phase: room.phase, solo: room.solo, pub: room.pub, players: list, me: mine, now: now(), tl: end ? room.priv?.tl ?? [] : undefined };
 }
 
 Deno.serve(async (req) => {
@@ -293,6 +438,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
   let b: any; try { b = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
   const act = String(b.act ?? "");
+  const accRes = await accountAct(act, b); if (accRes) return accRes;
 
   // إنشاء غرفة، أو الدخول إليها، أو الرجوع إلى مقعدك
   if (act === "create" || act === "join" || act === "solo") {
@@ -317,7 +463,14 @@ Deno.serve(async (req) => {
       room = data as Room;
     }
     const { players } = await loadRoom(room.id);
-    const token = newToken(), hash = await sha(token);
+    const token = newToken(), hash = await sha(token), uid = await userOf(b.jwt);
+    const mineSeat = uid ? players.find((p) => p.user_id === uid) : null;
+    if (mineSeat) {
+      // نفس الحساب: يرجع إلى مقعده مباشرة
+      await db.from("play_players").update({ token_hash: hash, seen_at: new Date().toISOString() }).eq("id", mineSeat.id);
+      await saveRoom(room, {});
+      return json({ token, code: room.code, room: room.id, rejoined: true });
+    }
     const same = players.find((p) => p.name === name && !p.is_bot);
     if (same) {
       // نفس الاسم: إذا لم يظهر صاحبه منذ 25 ثانية، نعيد له مقعده
@@ -329,7 +482,7 @@ Deno.serve(async (req) => {
     if (room.phase !== "lobby") return json({ error: "started" }, 409);
     if (players.length >= MAX) return json({ error: "full" }, 409);
     const seat = players.length ? Math.max(...players.map((p) => p.seat)) + 1 : 1;
-    const { error } = await db.from("play_players").insert({ room_id: room.id, token_hash: hash, name, seat, is_host: act !== "join", seen_at: new Date().toISOString() });
+    const { error } = await db.from("play_players").insert({ room_id: room.id, token_hash: hash, name, seat, is_host: act !== "join", user_id: uid, seen_at: new Date().toISOString() });
     if (error) return json({ error: "db" }, 500);
     if (act === "solo") {
       const n = Math.max(5, Math.min(9, parseInt(b.bots) || 6));
@@ -361,6 +514,7 @@ Deno.serve(async (req) => {
 
     switch (act) {
       case "state": {
+        if (ph === "end" && !pub.recorded) { await recordResults(room, players); return fresh(); }
         if (pub.kickReq && now() > pub.kickReq.until) { await settleKick(room, players); return fresh(); }
         if (room.solo && await botTick(room, players)) return fresh();
         const r = await advance(room, players);
@@ -371,6 +525,7 @@ Deno.serve(async (req) => {
         if (!me.is_host) return json({ error: "host_only" }, 403);
         if (ph !== "lobby" && ph !== "end") return json({ error: "phase" }, 409);
         if (players.length < MIN) return json({ error: "min", min: MIN }, 409);
+        if (ph === "end" && !pub.recorded) { await recordResults(room, players); continue; }
         ok = await startCards(room, players); break;
       }
       case "ready": {
@@ -412,7 +567,7 @@ Deno.serve(async (req) => {
       }
       case "tonight": {
         if (ph !== "out" || !me.alive) return json({ error: "phase" }, 409);
-        ok = await startNight(room); break;
+        ok = await startNight(room, players); break;
       }
       case "today": {
         if (ph !== "dawn" || !me.alive) return json({ error: "phase" }, 409);
