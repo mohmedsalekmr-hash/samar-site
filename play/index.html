@@ -777,7 +777,7 @@ function vEnd(){
     <div class="wg">${team.map(p => `<div><img src="${IMG[p.role]}" alt="${RA[p.role]}" style="${p.alive ? "" : "opacity:.5"}"><b>${you(p.id)}</b></div>`).join("")}</div>
     ${S.players.length > team.length ? `<div class="ttl">باقي الكروت</div><div class="rvall">${S.players.filter(p => !team.includes(p)).map(p => `<div class="${p.alive ? "" : "d"}"><img src="${IMG[p.role] || IMG.back}" alt="${RA[p.role] || ""}">${you(p.id)}</div>`).join("")}</div>` : ""}
     ${vTimeline()}
-    ${acct ? `<p class="gst">تُضاف هذه اللعبة إلى إحصائيات حسابك</p>` : `<p class="gst">سجّل دخولك لتُحفظ ألعابك وإحصائياتك</p>`}
+    ${acct ? `<p class="gst">تُضاف هذه اللعبة إلى إحصائيات حسابك</p>` : `<div class="sec" style="align-items:center">${I.trophy(22)}<div style="flex:1"><b>احفظ تقدّمك وادخل المنافسة</b><p>سجّل دخولك برقم هاتفك، فتُحفظ ألعابك وأدوارك وإحصائياتك، وتدخل ترتيب الأسبوع مع أصحابك.</p></div></div><button class="btn b-ivory b-sm" id="bSignIn2">سجّل دخولك</button>`}
     <div class="gbar">${me().host ? `<button class="btn b-red" id="bAgain" ${pending ? "disabled" : ""}>جولة جديدة بنفس الأصدقاء</button>` : `<div class="note c">ينتظر المضيف ليبدأ جولة جديدة…</div>`}
     <button class="btn b-line b-sm" id="bQuit">اخرج من الغرفة</button></div>`);
 }
@@ -913,7 +913,7 @@ async function jwt(){
 }
 const AMSG = {phone: "اكتب رقمك من 8 أرقام", pin: "الرمز 6 أرقام", locked: "توقّف الدخول 15 دقيقة بعد 5 محاولات خاطئة", exists: "هذا الرقم له حساب من قبل، ادخل برمزك", name: "اكتب اسمك (حرفان على الأقل)", no_account: "", signup: "تعذّر إنشاء الحساب، حاول مرة أخرى"};
 const guest = () => ls("samar_guest") === "1";
-const loggedOut = () => !acct && !guest();
+const loggedOut = () => !acct && (page === "login" || page === "signup");
 async function loadMe(force){
   if (!acct || (meCache && !force)) return;
   try { const t = await jwt(); if (!t) return render(); meCache = await api({act: "me", jwt: t}); saveAcct({...acct, profile: {...acct.profile, ...meCache.profile}}); }
@@ -932,7 +932,7 @@ function vLogin(){
   return `<div class="scr bg-red" style="padding-top:calc(env(safe-area-inset-top) + 22px)">
     <div class="fan" aria-hidden="true"><img class="fa" src="${IMG.saal}" alt=""><img class="fb" src="${IMG.shsaal}" alt=""><img class="fc" src="${IMG.cit}" alt=""></div>
     <img src="/img/logo-alpha.webp" alt="صعاليك" style="width:min(180px,48vw);align-self:center;margin-top:-4px">
-    <p class="sub" style="margin-top:-10px">ادخل إلى المدينة</p>
+    <p class="sub" style="margin-top:-10px">سجّل دخولك لتحفظ تقدّمك وتدخل مسابقة الأسبوع</p>
     <form id="fLogin" style="display:flex;flex-direction:column;gap:12px">
       <label class="note" for="ph">رقم هاتفك</label>
       <div class="phw"><span>+222</span><input id="ph" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="XX XX XX XX" value="${esc(phoneV)}"></div>
@@ -942,7 +942,7 @@ function vLogin(){
       <button class="btn b-red" type="submit" ${accBusy ? "disabled" : ""}>${accBusy ? "لحظة…" : "دخول"}</button>
     </form>
     <button class="lnk2" id="bForgot">نسيت رمزك؟</button>
-    <button class="lnk2" id="bGuest" style="margin-top:auto">العب كضيف، بلا ترتيب</button>
+    <button class="lnk2" id="bLoginBack" style="margin-top:auto">رجوع</button>
   </div>`;
 }
 function vSignup(){
@@ -1067,7 +1067,7 @@ async function doLogin(){
   accBusy = true; err = ""; render();
   try {
     const j = await api({act: "auth", mode: "login", phone: phoneV, pin: pinV});
-    saveAcct({session: j.session, profile: j.profile}); ls("samar_play_name", j.profile.name); pinV = ""; page = "home"; ls("samar_guest", "0"); accBusy = false; render(); loadMe(true);
+    saveAcct({session: j.session, profile: j.profile}); ls("samar_play_name", j.profile.name); pinV = ""; page = "home"; accBusy = false; render(); loadMe(true);
   } catch (e) {
     accBusy = false;
     if (e.code === "no_account") { su = {phone: phoneV, pin: pinV, name: ls("samar_play_name") || "", avatar: "cit", email: ""}; page = "signup"; err = ""; return render(); }
@@ -1092,23 +1092,25 @@ function wireAcct(){
     pin.oninput = upd; pin.onfocus = () => $("pinw").classList.add("focus"); pin.onblur = () => $("pinw").classList.remove("focus");
   }
   const ph = $("ph"); if (ph) ph.oninput = () => { phoneV = ph.value.replace(/\D/g, ""); if (phoneV.length === 8 && !pinV) pin?.focus(); };
-  on("bGuest", () => { ls("samar_guest", "1"); err = ""; render(); });
+  on("bLoginBack", () => { page = "home"; pinV = ""; err = ""; render(); });
   on("bForgot", () => { const d = sheet(`<b class="sh-t">نسيت رمزك؟</b><p class="sub" style="line-height:1.9;color:#ddd">راسلنا على واتساب <b dir="ltr">+222 30 45 47 77</b> من نفس الرقم، ونعيد لك رمزاً جديداً. وإذا كنت ربطت إيميلك، اذكره لنتحقق منك أسرع.</p><button class="btn b-ivory b-sm" data-close>فهمت</button>`); d.querySelector("[data-close]").onclick = closeSheet; });
   document.querySelectorAll("[data-av]").forEach(b => b.onclick = () => { su.name = $("suName").value; su.email = $("suMail").value; su.avatar = b.dataset.av; render(); });
   on("bSu", doSignup);
   on("bSuBack", () => { page = "home"; su = null; pinV = ""; err = ""; render(); });
-  document.querySelectorAll("[data-pg]").forEach(b => b.onclick = () => { page = b.dataset.pg; homeMode = ""; err = ""; if (page === "me") loadMe(true); if (page === "rank") loadRank(rankP, true); render(); scrollTo(0, 0); });
+  document.querySelectorAll("[data-pg]").forEach(b => b.onclick = () => { page = b.dataset.pg; if (!acct && (page === "me" || page === "rank")) page = "login"; homeMode = ""; err = ""; if (page === "me") loadMe(true); if (page === "rank") loadRank(rankP, true); render(); scrollTo(0, 0); });
   document.querySelectorAll("[data-rp]").forEach(b => b.onclick = () => { rankP = b.dataset.rp; loadRank(rankP); render(); });
   on("bEditMe", editMeSheet);
   on("bLogout", () => { const d = sheet(`<b class="sh-t">تسجيل الخروج؟</b><p class="sub">تدخل مرة أخرى برقمك ورمزك متى شئت.</p><button class="btn b-red" id="loYes">نعم، اخرج</button><button class="btn b-line b-sm" data-close>لا</button>`); d.querySelector("[data-close]").onclick = closeSheet; $("loYes").onclick = () => { closeSheet(); saveAcct(null); meCache = null; rankCache = {}; ls("samar_guest", "0"); page = "home"; render(); }; });
-  on("bSignIn", () => { ls("samar_guest", "0"); page = "login"; err = ""; render(); });
+  on("bSignIn", () => { page = "login"; err = ""; render(); scrollTo(0, 0); });
+  on("bSignIn2", () => { page = "login"; err = ""; render(); scrollTo(0, 0); });
 }
 
 function render(){
   const app = $("app");
   let html;
-  if (!sess?.token || !S) html = sess?.token ? `<div class="scr" style="justify-content:center;align-items:center"><div class="dots3"><i></i><i></i><i></i></div><div class="note">جاري الاتصال…</div></div>`
-    : loggedOut() && (page === "signup" || page === "login" || !location.hash.match(/\d{4}/)) ? (page === "signup" && su ? vSignup() : vLogin()) : acct && page === "rank" ? vRank() : acct && page === "me" ? vMe() : vHome();
+  if (!acct && (page === "login" || page === "signup")) html = page === "signup" && su ? vSignup() : vLogin();
+  else if (!sess?.token || !S) html = sess?.token ? `<div class="scr" style="justify-content:center;align-items:center"><div class="dots3"><i></i><i></i><i></i></div><div class="note">جاري الاتصال…</div></div>`
+    : acct && page === "rank" ? vRank() : acct && page === "me" ? vMe() : vHome();
   else if (S.phase !== "lobby" && !me().role) html = `<div class="scr" style="justify-content:center;align-items:center"><div class="dots3"><i></i><i></i><i></i></div><div class="note">نخلط الكروت…</div></div>`;
   else if (S.phase !== "lobby" && tab === 1) html = vPlayersTab();
   else if (S.phase !== "lobby" && tab === 2) html = vRulesTab();
