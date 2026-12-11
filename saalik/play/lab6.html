@@ -118,7 +118,7 @@ async function sunrise(){const v=$("vUp");if(!v.src){document.body.classList.add
   await new Promise(r=>{v.onended=r;setTimeout(r,3200)});document.body.classList.add("day")}
 
 $("wake").onclick=async()=>{if(!S.done)return;$("wake").classList.remove("show");$("wakeNote").textContent="";$("bar").style.display="none";
-  await sunrise();document.body.classList.add("focus");heart(4);
+  await sunrise();document.body.classList.add("focus");
   if(S.kill){
     // الغدر نجح: نفس المشهد عند الجميع، حتى الصعاليك
     await cap("الصباح · اليوم الثاني","غدر الصعاليك الليلة بـ…",1400);

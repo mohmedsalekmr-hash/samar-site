@@ -69,11 +69,11 @@ async function decodeAll(){const c=ac();for(const k in RAW){try{const b=await RA
 function sfx(k,v=.9){const c=ac(),b=SFX[k];if(!b)return;const n=c.createBufferSource(),g=c.createGain();g.gain.value=v;n.buffer=b;n.connect(g);g.connect(c.destination);n.start()}
 function thump(v=.7){const c=ac(),t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.18);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.3)}
 function heart(sec){const c=ac();let at=0,gap=.95;while(at<sec){const t=c.currentTime+at;[0,.15].forEach((d,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(70,t+d);o.frequency.exponentialRampToValueAtTime(38,t+d+.14);g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.42*(i?.6:1),t+d+.01);g.gain.exponentialRampToValueAtTime(.001,t+d+.2);o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+.25)});at+=gap;gap=Math.max(.5,gap*.9)}}
-// صوت النار: هدير منخفض وطقطقة، مصنوع في المتصفح
+// صوت النار: طقطقة ورق خفيفة وهمس، بلا هدير
 function fire(sec){const c=ac(),t=c.currentTime,len=Math.floor(c.sampleRate*sec),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
-  let lp=0;for(let i=0;i<len;i++){lp=lp*.985+(Math.random()*2-1)*.015;const env=Math.min(1,i/(c.sampleRate*.4))*Math.min(1,(len-i)/(c.sampleRate*.8));d[i]=lp*6*env;
-    if(Math.random()<.0009*env){const n=60+Math.random()*200|0,a=(.3+Math.random()*.6)*env;for(let j=0;j<n&&i+j<len;j++)d[i+j]+=(Math.random()*2-1)*a*Math.exp(-j/30)}}
-  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=buf;f.type="lowpass";f.frequency.value=2600;g.gain.value=.9;s.connect(f);f.connect(g);g.connect(c.destination);s.start(t)}
+  for(let i=0;i<len;i++){const env=Math.min(1,i/(c.sampleRate*.6))*Math.min(1,(len-i)/(c.sampleRate*1.2));d[i]+=(Math.random()*2-1)*.012*env;
+    if(Math.random()<.00035*env){const n=20+Math.random()*60|0,a=(.08+Math.random()*.2)*env;for(let j=0;j<n&&i+j<len;j++)d[i+j]+=(Math.random()*2-1)*a*Math.exp(-j/9)}}
+  const s=c.createBufferSource(),hp=c.createBiquadFilter(),g=c.createGain();s.buffer=buf;hp.type="highpass";hp.frequency.value=1800;g.gain.value=.35;s.connect(hp);hp.connect(g);g.connect(c.destination);s.start(t)}
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 // ===== العنوان كلمة كلمة (تبقى الحروف العربية متصلة) =====
 async function cap(small,text,ms){const c=$("cap");c.innerHTML="";await wait(60);
@@ -143,8 +143,8 @@ async function scene(){const my=++run,[k,role,bad,line]=ROLES[ri],card=$("card")
   card.animate([{transform:"translate(-50%,-50%) translateY(-120vh) rotate(-14deg)"},{transform:"translate(-50%,-50%) translateY(2vh) rotate(2deg)",offset:.78},{transform:"translate(-50%,-50%) rotate(0)"}],{duration:820,easing:"cubic-bezier(.2,.8,.25,1)",fill:"forwards"});
   sfx("deal");await wait(640);thump(.4);buzz(10);await wait(300);
   $("name").textContent="أحمد";$("name").classList.add("in");
-  // 2) صمت ونبض قلب قبل الكشف
-  document.body.classList.add("dim");heart(2.4);await wait(2400);if(my!==run)return;
+  // 2) صمت قبل الكشف
+  document.body.classList.add("dim");await wait(2000);if(my!==run)return;
   // 3) الكشف أمام الجميع
   card.classList.add("shine");cc.classList.add("up");sfx("flip1",.8);buzz(25);await wait(420);card.classList.add("g");thump(.6);
   await wait(500);await cap("",line,1900);if(my!==run)return;
