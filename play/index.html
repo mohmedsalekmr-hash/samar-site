@@ -17,10 +17,10 @@
 <link rel="apple-touch-icon" href="/play/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="/play/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" onload="window.qrReady && qrReady()"></script>
 <style>
-:root{color-scheme:dark;--ink:#060606;--card:#0d0c0c;--chip:#151313;--line:#262321;--ivory:#f1ece2;--dust:#a39c91;--red:#d7261e;--display:"Aref Ruqaa",serif;--body:"IBM Plex Sans Arabic",system-ui,sans-serif}
+:root{color-scheme:dark;--ink:#060606;--card:#0d0c0c;--chip:#151313;--line:#262321;--ivory:#f1ece2;--dust:#a39c91;--red:#d7261e;--display:"Noto Kufi Arabic",system-ui,sans-serif;--body:"IBM Plex Sans Arabic",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100%;overflow-x:hidden}
 body{background:var(--ink);color:var(--ivory);font:16px/1.6 var(--body);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
@@ -335,6 +335,27 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 .hcode{display:flex;gap:8px}.hcode input{flex:1;min-width:0;height:50px;border-radius:14px;background:#141111;box-shadow:inset 0 0 0 1px #2d2828;border:0;color:var(--ivory);padding:0 14px;font:inherit;font-size:15px}
 .hcode button{width:84px;height:50px;border-radius:14px;background:var(--ivory);color:#111;border:0;font:600 15px var(--body)}
 .hgo{margin-top:auto}
+.ini{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2a1311;color:#ff8a80;font-weight:700;font-size:14px;margin-left:6px;flex:none}
+.nfl{position:fixed;inset:0;z-index:70;background:#000c;display:grid;place-items:center;perspective:1200px;animation:pk .2s ease}
+.nfc{position:relative;width:min(230px,60vw);aspect-ratio:.716;transform-style:preserve-3d;animation:nfflip 1s .25s cubic-bezier(.3,1.4,.5,1) both}
+.nff{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;overflow:hidden}.nff img{width:100%;height:100%;object-fit:cover}
+.nfb{transform:rotateY(180deg);background:radial-gradient(circle at 50% 30%,#3a0f0c,#0d0909 70%);box-shadow:0 0 0 1.5px #d7261e88,0 0 60px -10px #d7261e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px}
+.nfb span{font-size:12.5px;color:#ff8a80;letter-spacing:.5px}.nfb .ini{width:72px;height:72px;font-size:34px;margin:6px 0 0}.nfb b{font:700 30px var(--display)}.nfb em{font-style:normal;font-size:14px;color:#d8d0c4}.nfb small{font-size:12px;color:var(--dust);margin-top:6px}
+@keyframes nfflip{from{transform:rotateY(0) scale(.85)}to{transform:rotateY(180deg) scale(1)}}
+.fdh{text-align:center}.fdh h1{font:700 32px var(--display)}.fdh p{color:var(--dust);font-size:14.5px;line-height:1.8;margin-top:4px}
+.nbd{border-radius:20px;background:linear-gradient(#1d0d0c,#120d0d);box-shadow:inset 0 0 0 1px #d7261e44;padding:14px}
+.nbh{display:flex;align-items:center;gap:6px;justify-content:center;font-size:13px;color:#ff8a80}
+.nbl{display:flex;flex-direction:column;gap:8px;margin-top:10px}.nbl>div{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:#0e0b0b}
+.nbl b{font-size:17px}.nbl small{margin-right:auto;font-size:12px;color:var(--dust)}.nbe{text-align:center;color:#7a7070;margin-top:8px}
+.fdw{text-align:center;font-size:14px;color:#d8d0c4}
+.pkl{display:inline-flex;align-items:center;gap:6px;align-self:center}.pkl svg{color:#ff4a3d}
+.rdy{text-align:center}.rdy>span{font-size:13px;color:var(--dust)}.rdy>div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
+.rdy i{font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#171313;box-shadow:inset 0 0 0 1px #2d2626;color:#7a7070;font-size:14px;font-weight:700}.rdy i.on{background:var(--red);color:#fff;box-shadow:none}
+.dwk{text-align:center;color:#d8d0c4;font-size:15px}.dwn{font:700 34px var(--display);text-align:center}.dwr{text-align:center;color:var(--dust);font-size:16px}
+.dsafe{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;margin:0 auto;background:radial-gradient(circle,#2a1311,#120b0b);box-shadow:0 0 0 1px #d7261e55,0 0 50px -10px #d7261e;color:#ff4a3d}
+.drs{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:8px}
+.dr{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:#141111;box-shadow:inset 0 0 0 1px #2a2424;text-align:right}.dr svg{color:#ff4a3d;flex:none;margin-top:2px}
+.dr p{font-size:13.5px;color:var(--dust);line-height:1.65}.dr b{display:block;color:var(--ivory);font-size:15px}
 .ng{padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:calc(env(safe-area-inset-bottom) + 130px);gap:0}
 .ngtop{display:flex;align-items:center;justify-content:space-between}.ngtop b{font-size:16px;font-weight:600}
 .ngh{font:700 31px/1.35 var(--display);text-align:center;margin-top:14px}.ngh em{font-style:normal;color:#ff4a3d}
@@ -753,6 +774,8 @@ function apply(j, force){
   if (!j || !j.phase) return;
   if (S && j.version < S.version && !force) return;
   const prev = S; S = j; skew = j.now - Date.now();
+  // بعد آخر متكلم: التصويت مباشرة هو الافتراضي (المضيف يستطيع أن يختار نقاشاً مفتوحاً)
+  if (j.me?.host && !j.pub?.cfg?.after && !window._afterSent && ["lobby", "cards"].includes(j.phase)) { window._afterSent = 1; api({act: "cfg", token: sess.token, after: "vote"}).catch(() => {}); }
   if (!prev || prev.phase !== j.phase || prev.pub?.day !== j.pub?.day) { sel = {}; err = ""; onPhase(prev, j); }
   if (holding && !force) return;
   render();
@@ -821,6 +844,18 @@ function phaseSound(prev, j){
   } else if (j.phase === "out" || (j.phase === "end" && prev.phase === "vote")) {
     if (pub.out) { sfx("out"); sfx("flip", 1.2); }
   }
+}
+let seenNom = null;
+function nomFlash(){
+  const n = S?.pub?.noms || [], k = (S?.code || "") + ":" + (S?.pub?.game || 0) + ":" + (S?.pub?.day || 0);
+  if (!seenNom || seenNom.k !== k) { seenNom = {k, c: n.length}; return; }
+  if (n.length <= seenNom.c || S.phase !== "day") { seenNom.c = n.length; return; }
+  const x = n[n.length - 1]; seenNom.c = n.length; if (!x) return;
+  $("nfl")?.remove();
+  const o = document.createElement("div"); o.id = "nfl"; o.className = "nfl";
+  o.innerHTML = `<div class="nfc"><div class="nff"><img src="${IMG.back}" alt=""></div><div class="nff nfb"><span>ترشيح جديد</span>${ini(x.t)}<b>${you(x.t)}</b><em>رشّحه ${you(x.by)}</em><small>المرشّحون اليوم: ${n.length}</small></div></div>`;
+  document.body.appendChild(o); sfx("flip"); if (navigator.vibrate) navigator.vibrate(15);
+  const t = setTimeout(() => o.remove(), 3200); o.onclick = () => { clearTimeout(t); o.remove(); };
 }
 function shsalBroadcast(){
   const id = S?.pub?.shsalShown; if (!id) return;
@@ -958,7 +993,7 @@ function vHome(){
 
 const cfgOrder = () => { const c = S.pub.cfg?.order || [], ids = S.players.slice().sort((a, b) => a.seat - b.seat).map(p => p.id); return [...c.filter(id => ids.includes(id)), ...ids.filter(id => !c.includes(id))]; };
 function talkPanel(){
-  const host = me().host, o = cfgOrder(), after = S.pub.cfg?.after === "vote" ? "التصويت مباشرة" : "نقاش حر حتى يضغط الجميع «جاهز»";
+  const host = me().host, o = cfgOrder(), after = S.pub.cfg?.after !== "ready" ? "التصويت مباشرة" : "نقاش مفتوح قبل التصويت";
   if (S.players.length < 2) return "";
   return `<div class="panel tpan"><div class="hd" style="min-height:0;font-size:14px"><b style="flex:1">ترتيب الكلام وقواعد التصويت</b>${host ? `<button class="lnk2" id="bTalkCfg" style="font-size:13px">غيّر</button>` : ""}</div>
     <div class="tord">${o.map((id, i) => `<span><i>${i + 1}</i>${you(id)}</span>`).join("")}</div>
@@ -966,7 +1001,7 @@ function talkPanel(){
     <div class="rules3">${[[S.pub.cfg?.nominate !== false, "بالترشيح", "على الجميع"], [S.pub.cfg?.secret !== false, "تصويت سري", "تصويت مكشوف"], [S.pub.cfg?.def !== false, "مع التبرير", "خروج مباشر"]].map(([on, a, b]) => `<span>${on ? a : b}</span>`).join("")}</div></div>`;
 }
 function talkCfgSheet(){
-  let pick = [...(S.pub.cfg?.order || [])].filter(id => P(id)), rot = S.pub.cfg?.rotate !== false, after = S.pub.cfg?.after === "vote" ? "vote" : "ready";
+  let pick = [...(S.pub.cfg?.order || [])].filter(id => P(id)), rot = S.pub.cfg?.rotate !== false, after = S.pub.cfg?.after === "ready" ? "ready" : "vote";
   let nom = S.pub.cfg?.nominate !== false, sec = S.pub.cfg?.secret !== false, dfn = S.pub.cfg?.def !== false;
   const draw = () => {
     const d = sheet(`<b class="sh-t">إعدادات اللعبة</b><p class="sub">اضغط على الأسماء بترتيب جلوسكم: الأول، ثم الثاني…</p>
@@ -974,7 +1009,7 @@ function talkCfgSheet(){
       <div class="tqb"><button data-tq="join">بترتيب الدخول</button><button data-tq="rand">عشوائي</button><button data-tq="clr">امسح</button></div>
       <button class="tsw" id="tRot"><span>كل نهار يبدأ الكلام من الذي بعد من بدأ أمس</span><i class="${rot ? "on" : ""}"></i></button>
       <div class="note" style="text-align:right">بعد أن يتكلم آخر واحد:</div>
-      <div class="tseg"><button class="${after === "ready" ? "on" : ""}" data-ta="ready">نقاش حر، ثم «جاهز» من الجميع</button><button class="${after === "vote" ? "on" : ""}" data-ta="vote">التصويت مباشرة</button></div>
+      <div class="tseg"><button class="${after === "ready" ? "on" : ""}" data-ta="ready">نقاش مفتوح قبل التصويت</button><button class="${after === "vote" ? "on" : ""}" data-ta="vote">التصويت مباشرة</button></div>
       <div class="note" style="text-align:right;margin-top:4px">قواعد التصويت:</div>
       <button class="tsw" id="tNomT"><span><b>الترشيح أثناء الكلام</b><br><small>كل واحد يرشّح شخصاً واحداً في دوره، والتصويت على المرشَّحين فقط</small></span><i class="${nom ? "on" : ""}"></i></button>
       <button class="tsw" id="tSecT"><span><b>تصويت سري</b><br><small>لا تظهر الأصوات حتى يصوّت الجميع، ثم تُكشف دفعة واحدة</small></span><i class="${sec ? "on" : ""}"></i></button>
@@ -1048,12 +1083,12 @@ const played = () => +(ls("samar_games") || 0) > 0;
 // ما يظهر وأنت تضغط على كرتك (ولا يظهر شيء منه وإصبعك مرفوع)
 // ما يفعله كل دور: سطر لليل وسطر للنهار وتنبيه قصير
 const RI = {
-  cit: {n: "اختر من تشكّ فيه. لا يتغيّر شيء، لكن لا أحد يعرف أنك بلا قدرة.", d: "ناقش وصوّت: عقلك وصوتك سلاحك."},
-  shsal: {n: "اختر من تشكّ فيه.", d: "اكشف كرتك متى شئت، فيصير صوتك بصوتين.", x: "بعد الكشف يعرفك الصعاليك أيضاً."},
-  asi: {n: "اختر من تحميه من الغدر، ولو كان نفسك.", d: "ناقش وصوّت مع الصالحين.", x: "لا تحمِ نفس الشخص ليلتين متتاليتين."},
-  assas: {n: "اسأل عن لاعب واحد: صالح أم صعلوك؟ يظهر الجواب في كرتك.", d: "استعمل ما عرفته بذكاء، ولا تكشف نفسك بسرعة.", x: "شيخ الصعاليك يظهر لك صالحاً."},
-  saal: {n: "اتفق مع رفاقك على من تغدرون به.", d: "اختبئ بين الصالحين ووجّه الشك بعيداً عنكم."},
-  shsaal: {n: "اختر من تُسكته في النهار القادم.", d: "اختبئ بين الصالحين ووجّه الشك بعيداً عنكم.", x: "العسّاس يراك صالحاً."},
+  cit: {n: "اختر من تُريبك تصرّفاته. اختيارك يبقى سرّاً، ويخفي أنك بلا قدرة.", d: "حجّتك وصوتك هما سلاحك، فلا تفرّط فيهما."},
+  shsal: {n: "اختر من تُريبك تصرّفاته.", d: "متى شئت، اكشف كرتك للجميع فيُحسب صوتك بصوتين.", x: "إذا كشفت نفسك عرفك الصعاليك أيضاً."},
+  asi: {n: "اختر من تحميه من الغدر، ولك أن تحمي نفسك.", d: "ناقش وصوّت مع الصالحين، ولا تكشف دورك.", x: "لا تحمِ الشخص نفسه ليلتين متتاليتين."},
+  assas: {n: "اسأل عن لاعب واحد، فيظهر لك في كرتك: صالح أم صعلوك.", d: "استعمل ما عرفته بحكمة، ولا تكشف نفسك مبكراً.", x: "شيخ الصعاليك يظهر لك صالحاً."},
+  saal: {n: "اتفق مع رفاقك على من تغدرون به.", d: "تظاهر بالصلاح، وأبعِد الشكّ عنك وعن رفاقك."},
+  shsaal: {n: "اختر من تُسكته في النهار القادم.", d: "تظاهر بالصلاح، وأبعِد الشكّ عنك وعن رفاقك.", x: "العسّاس يراك صالحاً."},
 };
 const rolesN = n => { if (n <= 3) return ["saal", "cit", "cit"]; if (n === 4) return ["saal", "asi", "cit", "cit"]; if (n === 5) return ["saal", "asi", "assas", "cit", "cit"]; const b = n <= 8 ? 2 : n <= 12 ? 3 : 4, r = ["shsaal", ...Array(b - 1).fill("saal"), "asi", "assas", "shsal"]; while (r.length < n) r.push("cit"); return r; };
 function inGame(){
@@ -1063,7 +1098,7 @@ function inGame(){
 const MOON = '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', WARN = '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>';
 function secretInfo(){
   const m = me(), r = m.role, L = [], ri = RI[r] || {};
-  L.push(`<div class="pkteam ${BAD(r) ? "b" : ""}">${BAD(r) ? "فريق الصعاليك · الهدف: أن يتساوى عددكم مع الصالحين" : "فريق الصالحين · الهدف: إخراج كل الصعاليك"}</div>`);
+  L.push(`<div class="pkteam ${BAD(r) ? "b" : ""}">${BAD(r) ? "أنت من الصعاليك · تفوزون حين يتساوى عددكم مع الصالحين" : "أنت من الصالحين · تفوزون حين يخرج آخر صعلوك"}</div>`);
   if (S.phase === "night" && m.alive && m.task) L.push(`<div class="pk-task">${TASK[m.task]}</div>`);
   L.push(`<div class="pkrows"><div>${ic(MOON, 18)}<p><b>في الليل</b>${ri.n}</p></div><div>${ic(SUN, 18)}<p><b>في النهار</b>${ri.d}</p></div>${ri.x ? `<div class="x">${ic(WARN, 18)}<p>${ri.x}</p></div>` : ""}</div>`);
   if (BAD(r)) {
@@ -1082,7 +1117,8 @@ const dayLabel = () => { const d = S.pub.day || 0, ph = S.phase; return ph === "
 const steps = () => `<div class="steps2">${["الليل", "النهار", "التصويت"].map(l => `<span class="${PHASE[S.phase] === l ? "on" : ""}">${l}</span>`).join("<i></i>")}</div><div class="gstat"><b>${dayLabel()}</b><i></i><span>في المدينة ${alive().length} من ${S.players.length}</span>${me().alive ? "" : `<i></i><span>أنت تشاهد</span>`}</div>`;
 // رقم ثابت لكل لاعب: ترتيب الجلوس الذي اختاره المضيف، وإلا ترتيب الدخول
 const seatNo = id => { const o = S.pub.cfg?.order || [], ids = S.players.slice().sort((a, b) => a.seat - b.seat).map(p => p.id), all = [...o.filter(x => ids.includes(x)), ...ids.filter(x => !o.includes(x))]; return all.indexOf(id) + 1; };
-const sn = id => `<i class="sn">${seatNo(id)}</i>`;
+const sn = id => "";
+const ini = id => `<i class="ini">${esc((nameOf(id) || "؟").trim().charAt(0))}</i>`;
 const head = (t, right = "") => `<div class="head"><b>${t}</b>${right}<button class="qm" id="bHelp" aria-label="ماذا أفعل الآن؟">؟</button></div>`;
 const tappedOnce = () => ls("samar_tapped") === "1";
 const holdCard = (cls = "") => `<div class="hcard ${cls}" id="hcard" role="button" aria-label="اضغط لترى كرتك"><img src="${IMG.back}" alt="">${tappedOnce() ? "" : `<span class="tapr"></span><span class="tapr b"></span><span class="tapi">${I.finger(34)}</span>`}</div>${tappedOnce() ? "" : `<div class="tipc">اضغط على الكرت لترى من أنت. غطِّ الشاشة عن جيرانك</div>`}`;
@@ -1145,7 +1181,7 @@ function tipFor(ph){
 }
 const HELP = {
   cards: "اضغط على كرتك لترى شخصيتك. إذا كنت صعلوكاً سترى رفاقك أيضاً. عندما يرى الجميع كروتهم يبدأ النهار.",
-  day: "كل واحد يتكلم دقيقة بالترتيب، ومن ينتهي يضغط «انتهيت». بعد آخر واحد: إما التصويت مباشرة، أو نقاش حر حتى يضغط الجميع «جاهز للتصويت»، كما اختار المضيف.",
+  day: "كل واحد يتكلم دقيقة بالترتيب، ومن ينتهي يضغط «انتهيت». بعد آخر واحد: إما التصويت مباشرة، أو نقاش مفتوح حتى يضغط الجميع «جاهز للتصويت»، كما اختار المضيف.",
   vote: "اضغط على كرت من تريد إخراجه، وضغطة ثانية تلغي صوتك. تحت كل كرت أسماء من صوّتوا عليه.",
   def: "من عليه أكثر الأصوات يبرّر بصوته مرة واحدة، ثم يضغط «انتهيت». بعدها يصوّت الجميع من جديد، وإذا جاءته أكثر الأصوات مرة أخرى يخرج مباشرة.",
   lock: "تعادل من برّروا، فالتصويت الآن بينهم فقط، وهم لا يصوّتون.",
@@ -1179,7 +1215,7 @@ function vTalk(){
     <div class="cdring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="cdb"/><circle cx="60" cy="60" r="54" class="cdp" style="animation-delay:-${Math.max(0, Math.min(3.5, 3.5 - (t.at - now) / 1000)).toFixed(1)}s"/></svg><b data-cd="${t.at}">${Math.max(1, Math.ceil((t.at - now) / 1000))}</b></div>
     ${f ? `<div class="cdf"><span>أول من يتكلم</span><b>${sn(f)}${f === m.id ? "أنت" : esc(nameOf(f))}</b></div>` : ""}</div>`); }
   const cur = t.o[t.i], next = t.o.slice(t.i + 1).find(id => P(id)?.alive), mine = cur === m.id;
-  const strip = t.o.map((id, k) => `<span class="${k < t.i || !P(id)?.alive ? "d" : k === t.i ? "n" : id === m.id ? "x" : ""}">${seatNo(id)} ${you(id)}</span>`).join("");
+  const strip = t.o.map((id, k) => `<span class="${k < t.i || !P(id)?.alive ? "d" : k === t.i ? "n" : id === m.id ? "x" : ""}">${you(id)}</span>`).join("");
   return scr("ph-day", steps() + `<div class="vhd" style="justify-content:center"><h1 style="text-align:center;flex:1">النهار ${S.pub.day} · الكلام</h1><button class="qm" id="bHelp" aria-label="ماذا أفعل الآن؟">؟</button></div>` + deadNote()
     + `<div class="tring" data-ring="${t.until}" data-total="60" style="--p:${Math.max(0, Math.min(100, (t.until - Date.now() - skew) / 600))}%"><div class="tv"><img src="/img/talk-cit.webp" alt=""></div><span class="tt" data-dl="${t.until}">${left(t.until)}</span></div>
     <div class="twho"><b>${mine ? "دورك" : `الكلام عند: ${esc(nameOf(cur))}`}</b><p>${mine ? "تكلّم: من تشكّ فيه ولماذا؟" : next ? (next === m.id ? "بعده: أنت · استعدّ" : `بعده: ${you(next)}`) : "آخر واحد"}</p></div>
@@ -1189,9 +1225,14 @@ function vTalk(){
 }
 function vDay(){
   if (S.pub.talk && !S.pub.talk.done) return vTalk();
-  const m = me(), al = alive(), rd = new Set(S.pub.ready || []), mineR = rd.has(m.id);
-  return scr("ph-day", steps() + head(mineR ? "ننتظر الباقين…" : S.pub.talk?.done ? "نقاش حر · ثم «جاهز للتصويت»" : "تكلّموا، ثم اضغطوا «جاهز للتصويت»") + deadNote() + holdCard() + mutedNote() + shsalNote()
-    + nomBox(false) + waiting(al.filter(p => !rd.has(p.id)).map(p => p.id)) + err_()
+  const m = me(), al = alive(), rd = new Set(S.pub.ready || []), mineR = rd.has(m.id), on = S.pub.cfg?.nominate !== false;
+  const noms = S.pub.noms || [], ids = [...new Set(noms.map(n => n.t))].filter(id => P(id)?.alive);
+  const what = !on ? "كل الأحياء يدخلون التصويت." : !ids.length ? "لم يُرشَّح أحد اليوم، فلن يكون تصويت." : ids.length === 1 ? "مرشّح واحد: ستقرر المدينة هل يخرج أم يبقى." : `${ids.length} مرشّحين: ستصوّت المدينة بينهم.`;
+  const board = on ? `<div class="nbd"><div class="nbh">${ic('<path d="M12 3v12"/><path d="M6 9l6-6 6 6"/><path d="M5 21h14"/>', 16)} المرشّحون للتصويت</div>${ids.length ? `<div class="nbl">${ids.map(id => `<div>${ini(id)}<b>${you(id)}</b><small>رشّحه ${you(noms.find(n => n.t === id).by)}</small></div>`).join("")}</div>` : `<p class="nbe">لا أحد</p>`}</div>` : "";
+  const dots = al.map(p => `<i class="${rd.has(p.id) ? "on" : ""}" title="${esc(p.name)}">${esc(p.name.charAt(0))}</i>`).join("");
+  return scr("ph-day", steps() + `<div class="fdh"><h1>نقاش مفتوح</h1><p>تكلّم الجميع بدورهم. الآن تكلّموا معاً بلا ترتيب، ومن انتهى يضغط «جاهز للتصويت». يبدأ التصويت حين يجهز الجميع.</p></div>` + deadNote() + mutedNote() + shsalNote()
+    + board + `<p class="fdw">${what}</p>`
+    + `<div class="rdy"><span>جاهزون ${rd.size} من ${al.length}</span><div>${dots}</div></div>` + err_() + `<button class="lnk2 pkl" id="bPeek">${I.eye(16)} شاهد كرتك سرّاً</button>`
     + `<div class="gbar">${m.alive ? `<button class="btn ${mineR ? "b-line" : "b-red"}" id="bRV">${mineR ? `${I.check(18)} جاهز · اضغط لتلغي` : `${I.hand(19)} جاهز للتصويت`}</button>` : ""}
     ${m.host && m.alive && rd.size * 2 > al.length && rd.size < al.length ? `<button class="lnk" id="bForceVote">ابدأ التصويت الآن</button>` : ""}</div>`);
 }
@@ -1200,7 +1241,7 @@ const vMax = src => { const c = {}; Object.entries(src).forEach(([v, t]) => c[t]
 const wOf = id => S.pub.shsalShown === id && P(id)?.alive ? 2 : 1;
 function voteRow(p, voters, mine, dis, max, note = ""){
   const n = voters.reduce((a, v) => a + wOf(v), 0), isMe = p.id === me().id, sh = S.pub.shsalShown === p.id;
-  return `<button class="vr3 ${mine ? "mine" : ""}" data-vc="${p.id}" ${dis ? "disabled" : ""}><span class="vfill" style="width:${n ? Math.round(n / max * 100) : 0}%"></span><span class="av">${seatNo(p.id)}</span><span class="nmw"><b>${esc(p.name)}${mine ? ` <i class="tg">صوتك</i>` : ""}${isMe ? ` <i class="tg me">أنت</i>` : ""}${sh ? ` <i class="tg sh">شيخ الصالحين · صوته بصوتين</i>` : ""}</b>${n ? `<span>${voters.map(v => you(v) + (wOf(v) === 2 ? " (صوتان)" : "")).join("، ")}</span>` : note ? `<span class="nt">${note}</span>` : ""}</span><span class="n ${n ? "" : "z"}">${n}</span></button>`;
+  return `<button class="vr3 ${mine ? "mine" : ""}" data-vc="${p.id}" ${dis ? "disabled" : ""}><span class="vfill" style="width:${n ? Math.round(n / max * 100) : 0}%"></span><span class="av">${esc((p.name || "؟").charAt(0))}</span><span class="nmw"><b>${esc(p.name)}${mine ? ` <i class="tg">صوتك</i>` : ""}${isMe ? ` <i class="tg me">أنت</i>` : ""}${sh ? ` <i class="tg sh">شيخ الصالحين · صوته بصوتين</i>` : ""}</b>${n ? `<span>${voters.map(v => you(v) + (wOf(v) === 2 ? " (صوتان)" : "")).join("، ")}</span>` : note ? `<span class="nt">${note}</span>` : ""}</span><span class="n ${n ? "" : "z"}">${n}</span></button>`;
 }
 const ring = dl => dl ? `<span class="ring" data-ring="${dl}" style="--p:${Math.max(0, Math.min(100, (dl - Date.now() - skew) / 300))}%"><b data-dl="${dl}">${left(dl)}</b></span>` : "";
 function voteCard(p, voters, cls = "", dis = false){
@@ -1261,12 +1302,13 @@ function vNight(){
   return scr("ph-night", steps() + head(t ? "اخترت ✓ يمكنك أن تغيّر" : "اضغط على اسم", `<span class="pill t">${timer(S.pub.deadline)}</span>`) + `<button class="nchip" id="hcard" aria-label="اضغط لترى مهمتك"><img src="${IMG.back}" alt=""><span><b>كرتي</b><small>اضغط لترى مهمتك الليلة</small></span>${I.moon ? I.moon(20) : ""}</button><div class="nl">${names}</div>${err_()}`);
 }
 function vDawn(){
-  const n = S.pub.news || {}, v = n.victim, extra = [];
-  (n.muted || []).forEach(x => extra.push(`<div><img src="${IMG.back}" alt=""><b>${I.mute(14)} ${you(x.id)}</b><span>${x.penalty ? "بلا اختيار في الليل: إسكات" : "إسكات اليوم"}</span></div>`));
-  if (n.doubt) extra.push(`<div><img src="${IMG.back}" alt=""><b>${I.eye(14)} ${you(n.doubt.id)}</b><span>الشكوك: ${n.doubt.n}</span></div>`);
-  (n.expelled || []).forEach(x => extra.push(`<div><img src="${IMG[x.role]}" alt=""><b>${you(x.id)}</b><span>خروج: بلا اختيار ليلتين</span></div>`));
-  return scr("ph-red", `<div class="dwrap">${v ? `<div class="note c">في الليل غدروا بـ</div><div class="dflip">${openCard(v.role, "min(220px,56vw,calc(36dvh * .716))")}</div><h1 style="font-size:36px">${sn(v.id)}${you(v.id)}</h1><p class="c" style="font-size:17px"><b style="color:#7be0a8">${RNAME[v.role] || RA[v.role]}</b></p>` : `<h1 style="font-size:32px">لم يمت أحد الليلة</h1><p class="sub">حاول الصعاليك… ولم ينجحوا</p>`}
-    ${extra.length ? `<div class="news">${extra.join("")}</div>` : ""}</div>
+  const n = S.pub.news || {}, v = n.victim, rows = [];
+  (n.expelled || []).forEach(x => rows.push(`<div class="dr bad">${ic('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>', 20)}<p><b>${you(x.id)} خرج من اللعبة</b>لم يختر أحداً ليلتين متتاليتين. كان ${RNAME[x.role]}.</p></div>`));
+  (n.muted || []).forEach(x => rows.push(`<div class="dr">${I.mute(20)}<p><b>${x.id === me().id ? "أنت مُسكَت اليوم" : `${you(x.id)} مُسكَت اليوم`}</b>${x.penalty ? "لم يختر أحداً في الليل، فلا يتكلم ولا يبرّر اليوم." : "لا يتكلم ولا يبرّر اليوم، لكنه يصوّت."}</p></div>`));
+  if (n.doubt) rows.push(`<div class="dr">${I.eye(20)}<p><b>أكثر من شكّت فيه المدينة: ${you(n.doubt.id)}</b>${n.doubt.n === 1 ? "شخص واحد" : n.doubt.n === 2 ? "شخصان" : n.doubt.n + " أشخاص"} اختاره في الليل. هذا شكّ فقط، وليس دليلاً.</p></div>`);
+  const top = v ? `<p class="dwk">أشرقت الشمس… وفي الليل غدر الصعاليك بـ</p><div class="dflip">${openCard(v.role, "min(170px,44vw,calc(25dvh * .716))")}</div><h1 class="dwn">${you(v.id)}</h1><p class="dwr">كان ${RNAME[v.role] || RA[v.role]}</p>`
+    : `<div class="dsafe">${ic('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>', 54)}</div><h1 class="dwn">لم يمت أحد الليلة</h1><p class="dwr">حاول الصعاليك الغدر… لكنهم فشلوا.</p>`;
+  return scr("ph-red", `<div class="dwrap">${top}${rows.length ? `<div class="drs">${rows.join("")}</div>` : ""}</div>
     <div class="gbar"><div class="note c">يبدأ النهار بعد <span data-dl="${S.pub.deadline}">${left(S.pub.deadline)}</span></div></div>`);
 }
 function vEnd(){
@@ -1551,7 +1593,7 @@ function podium(){
   const sc = {}, add = (id, n) => { if (id) sc[id] = (sc[id] || 0) + n; }, why = {}, tag = (id, t) => { if (id) (why[id] = why[id] || new Set()).add(t); };
   const doubt = {};
   for (const e of tl) {
-    if (e.k === "votes") for (const x of e.b || []) if (BAD(x.t?.role) && !BAD(x.by?.role)) { add(x.by.id, 1); tag(x.by.id, "صوّت على صعلوك"); }
+    if (e.k === "votes") for (const x of e.b || []) if (!BAD(x.by?.role)) { const o = doubt[x.by.id] = doubt[x.by.id] || {hit: 0, miss: 0}; if (BAD(x.t?.role)) { o.hit++; add(x.by.id, 1); tag(x.by.id, "صوّت على صعلوك"); } else o.miss++; }
     if (e.k === "night") {
       if (e.kill?.died) for (const k of e.kill.by || []) { add(k.id, 1.5); tag(k.id, "غدر ناجح"); }
       if (e.save?.ok) { add(e.save.by?.id, 2.5); tag(e.save.by?.id, "أنقذ روحاً"); }
@@ -1564,11 +1606,11 @@ function podium(){
   const top = Object.entries(sc).filter(([id]) => P(id)).sort((a, b) => b[1] - a[1]).slice(0, 3);
   let h = "";
   if (top.length >= 2) {
-    const col = (i, cls) => { const t = top[i]; if (!t) return ""; const p = P(t[0]); return `<div class="pd ${cls}"><img src="${AV(p.role)}" alt=""><b>${you(p.id)}</b><small>${[...(why[p.id] || [])][0] || RNAME[p.role] || ""}</small><span class="pdb"><i>${i + 1}</i><em>${Math.round(t[1] * 10) / 10}</em></span></div>`; };
+    const col = (i, cls) => { const t = top[i]; if (!t) return ""; const p = P(t[0]); return `<div class="pd ${cls}"><img src="${AV(p.role)}" alt=""><b>${you(p.id)}</b><small>${[...(why[p.id] || [])][0] || RNAME[p.role] || ""}</small><span class="pdb"><i>${i + 1}</i></span></div>`; };
     h += `<div class="ttl">نجوم اللعبة</div><div class="pod">${col(1, "p2")}${col(0, "p1")}${col(2, "p3")}</div>`;
   }
   const bh = Object.entries(doubt).filter(([id, o]) => o.hit && P(id)).sort((a, b) => (b[1].hit - a[1].hit) || (a[1].miss - b[1].miss))[0];
-  if (bh) h += `<div class="bhunch">${ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>', 26)}<div><span>أفضل حدس</span><b>${you(bh[0])}</b><small>شكّ في الصعاليك ${bh[1].hit} ${bh[1].hit === 1 ? "مرة" : "مرات"}${bh[1].miss ? ` · أخطأ ${bh[1].miss}` : " · بلا خطأ"}</small></div></div>`;
+  if (bh) h += `<div class="bhunch">${ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>', 26)}<div><span>أفضل حدس</span><b>${you(bh[0])}</b><small>أصاب ${bh[1].hit} من ${bh[1].hit + bh[1].miss} (شكوك الليل وأصوات النهار على الصعاليك)</small></div></div>`;
   return h;
 }
 function hunters(){
@@ -1691,7 +1733,7 @@ function render(){
   // إذا لم يتغير شيء غير أرقام الوقت لا نعيد بناء الصفحة: فلا وميض، ولا ترجع الحركات والفيديو إلى البداية
   const norm = html.replace(/(data-(?:dl|cd|up|ring)="[^"]*"[^>]*>)[^<]*/g, "$1").replace(/--p:[^;"]*/g, "").replace(/animation-delay:[^;"]*/g, "");
   const same = key === lastKey && norm === lastNorm && !pending && !window._forceRender; window._forceRender = false;
-  if (same) { if (S && S.phase !== "lobby" && S.phase !== "end") { shsalBroadcast(); talkTurnPing(); } kickBar(); return; }
+  if (same) { if (S && S.phase !== "lobby" && S.phase !== "end") { shsalBroadcast(); talkTurnPing(); nomFlash(); } kickBar(); return; }
   lastNorm = norm;
   const openD = [...app.querySelectorAll("details")].map(d => d.open), y = scrollY;
   if (window._tv) window._tvT = window._tv.currentTime;
@@ -1701,7 +1743,7 @@ function render(){
   if (tvh) { if (!window._tv) { const v = document.createElement("video"); v.src = "/img/talk-cit.mp4"; v.poster = "/img/talk-cit.jpg"; v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute("playsinline", ""); window._tv = v; } tvh.appendChild(window._tv); try { if (window._tvT) window._tv.currentTime = window._tvT; } catch {} window._tv.play().catch(() => {}); }
   kickBar();
   if (S?.pub?.kickNote && ls("samar_kn") !== S.code + S.pub.kickNote.name + S.pub.day) { ls("samar_kn", S.code + S.pub.kickNote.name + S.pub.day); const t = document.createElement("div"); t.className = "tipbg"; t.innerHTML = `<div class="tip">${I.door(20)}<div><b>${esc(S.pub.kickNote.name)}</b><p>${S.pub.kickNote.ok ? "خرج من اللعبة بموافقة اللاعبين" : "بقي في اللعبة: لم يوافق نصف اللاعبين"}</p></div></div>`; document.body.appendChild(t); setTimeout(() => t.remove(), 5000); }
-  if (S && S.phase !== "lobby" && S.phase !== "end") { shsalBroadcast(); talkTurnPing(); }
+  if (S && S.phase !== "lobby" && S.phase !== "end") { shsalBroadcast(); talkTurnPing(); nomFlash(); }
   if (S && tab === 0 && S.phase !== "lobby") tipFor(S.phase === "vote" ? "vote" : S.phase);
   if (key !== lastKey) { app.firstElementChild?.classList.add("fade"); lastKey = key; }
   else app.querySelectorAll(".dflip,.fade,.jcard,.news").forEach(e => { e.style.animation = "none"; e.classList.remove("fade"); });
@@ -1752,6 +1794,7 @@ function wire(){
   on("bLock", () => act("lockroom", {}, s => { s.pub.closed = !s.pub.closed; }));
   on("bQuit", quit);
   // الكرت: يظهر فقط وإصبعك عليه. في ليلة التعارف: من رأى كرته صار جاهزاً
+  on("bPeek", () => { unlockAudio(); openPeek(); });
   const hc = $("hcard");
   if (hc) {
     hc.onclick = e => { e.preventDefault(); unlockAudio(); openPeek(); };
