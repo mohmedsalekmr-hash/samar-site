@@ -77,25 +77,30 @@ function snap(fn){const d=$("imgDay");d.style.transition="none";fn();void d.offs
 // يشغّل الفيديو بالسرعة المطلوبة، ويمكن تخطيه بلمسة. بدون فيديو: انتقال ناعم بين الصورتين
 function runVideo(v,rate,ok){return new Promise(res=>{
   if(!ok){setTimeout(res,1200);return}
-  v.currentTime=0;v.playbackRate=rate;v.classList.add("on");
-  const end=()=>{v.onended=null;skip=null;try{v.pause();if(v.duration)v.currentTime=v.duration-0.04}catch(e){}res()};v.onended=end;skip=()=>{v.pause();end()};
-  v.play().catch(end)})}
+  const other=v.id==="vUp"?$("vDown"):$("vUp");let done=false,guard;
+  const end=()=>{if(done)return;done=true;clearTimeout(guard);v.onended=v.ontimeupdate=null;skip=null;try{v.pause()}catch(e){}res()};
+  v.onended=end;v.ontimeupdate=()=>{if(v.duration&&v.currentTime>=v.duration-0.06)end()};skip=end;
+  v.playbackRate=rate;v.currentTime=0;
+  // لا يظهر الفيديو إلا بعد أن يبدأ فعلاً، فلا تظهر لقطة قديمة
+  v.play().then(()=>{v.playbackRate=rate;v.style.zIndex=2;other.style.zIndex=1;v.classList.add("on");other.classList.remove("on");
+    guard=setTimeout(end,(v.duration||5)/rate*1000+800)}).catch(end);
+  })}
 async function toDay(){if(busy||document.body.classList.contains("day"))return;busy=true;
   await hideCard();
   const rate=firstDay?1.8:2.5;firstDay=false;swell(true,5/rate);
   await runVideo($("vUp"),rate,ready.up);
-  snap(()=>document.body.classList.add("day"));$("vUp").classList.remove("on");
+  snap(()=>document.body.classList.add("day"));
   busy=false;await wait(400);askTap()}
 async function toNight(){if(busy||!document.body.classList.contains("day"))return;busy=true;
   await hideCard();
   swell(false,2);
   await runVideo($("vDown"),2.5,ready.down);
-  snap(()=>document.body.classList.remove("day"));$("vDown").classList.remove("on");
+  snap(()=>document.body.classList.remove("day"));
   busy=false;await wait(400);askTap()}
 let waitingTap=false,cardShown=false;
 function askTap(){waitingTap=true;$("tap").classList.add("on")}
 function showCard(){waitingTap=false;cardShown=true;$("tap").classList.remove("on");document.body.classList.add("cardon");
-  const c=$("card");c.classList.remove("out","in");void c.offsetWidth;c.classList.add("in");whoosh();setTimeout(()=>{play(thud);buzz(18)},470)}
+  const c=$("card");c.classList.remove("out","in");void c.offsetWidth;c.classList.add("in");whoosh();setTimeout(()=>{buzz(18)},470)}
 async function hideCard(){$("tap").classList.remove("on");waitingTap=false;if(!cardShown)return;cardShown=false;const c=$("card");c.classList.remove("in");c.classList.add("out");document.body.classList.remove("cardon");await wait(430);c.classList.remove("out")}
 addEventListener("pointerdown",e=>{if(waitingTap&&!e.target.closest("#bar"))showCard()});
 $("bDay").onclick=toDay;$("bNight").onclick=toNight;
