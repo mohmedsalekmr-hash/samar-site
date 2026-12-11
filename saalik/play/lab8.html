@@ -59,7 +59,7 @@ canvas#fx{position:fixed;inset:0;z-index:6;pointer-events:none}
 <div class="gate" id="gate"><div><h2>تجربة 8: الخروج بالتصويت</h2><p>صوّتت المدينة على لاعب.<br>تنكشف كرته أمام الجميع، ثم تحترق.<br>بدّل دور الخارج من الشريط السفلي.<br>شغّل الصوت.</p><button id="go">ابدأ</button></div></div>
 <script>
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
-const ROLES=[["saal","صعلوك",1],["shsaal","شيخ الصعاليك",1],["cit","مواطن صالح",0],["asi","الآسي",0],["assas","العسّاس",0],["shsal","شيخ الصالحين",0]];
+const ROLES=[["saal","صعلوك",1,"وكان صعلوكاً"],["shsaal","شيخ الصعاليك",1,"وكان شيخَ الصعاليك"],["cit","مواطن صالح",0,"وكان بريئاً… مواطناً صالحاً"],["asi","الآسي",0,"وكان بريئاً… كان الآسي"],["assas","العسّاس",0,"وكان بريئاً… كان العسّاس"],["shsal","شيخ الصالحين",0,"وكان بريئاً… شيخَ الصالحين"]];
 let ri=0,run=0;
 const IMG=k=>`/img/c-${k}.webp?v=${k==="assas"?3:2}`;
 // ===== الصوت =====
@@ -90,7 +90,7 @@ function rs(){fx.width=innerWidth*DPR;fx.height=innerHeight*DPR}rs();addEventLis
   fc.globalAlpha=1;requestAnimationFrame(loop)})();
 // ===== الاحتراق: النار تبدأ من زاوية الكرت وتأكلها ببطء =====
 // حقل صغير من الضجيج يحدد أين تصل النار أولاً، ثم يُكبَّر فوق صورة الكرت فتبدو الحافة ناعمة
-const GW=90,GH=126;
+const GW=150,GH=210;
 function noiseField(){const R=(x,y,s)=>{const v=Math.sin(x*12.99+y*78.23+s*37.7)*43758.55;return v-Math.floor(v)};
   const vn=(x,y,s)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),w=yf*yf*(3-2*yf);
     return (R(xi,yi,s)*(1-u)+R(xi+1,yi,s)*u)*(1-w)+(R(xi,yi+1,s)*(1-u)+R(xi+1,yi+1,s)*u)*w};
@@ -106,7 +106,7 @@ function burn(canvas,img,ms){return new Promise(done=>{const my=run,ctx=canvas.g
   const ci=cx.createImageData(GW,GH),hi=hx.createImageData(GW,GH),gi=gx.createImageData(GW,GH);
   const r=canvas.getBoundingClientRect(),t0=performance.now();let lastE=0;
   function frame(now){if(my!==run){done();return}
-    const k=Math.min(1,(now-t0)/ms),T=-.08+k*1.3,edgeCells=[];
+    const k=Math.min(1,(now-t0)/ms),T=-.08+k*1.45,edgeCells=[];
     for(let i=0;i<GW*GH;i++){const e=f[i]-T,o=i*4;
       ci.data[o+3]=e<0?255:0;
       // تفحّم: الكرت يسودّ تدريجياً قبل أن تصله النار
@@ -114,9 +114,9 @@ function burn(canvas,img,ms){return new Promise(done=>{const my=run,ctx=canvas.g
       // الحافة المشتعلة: أصفر عند الطرف، ثم برتقالي، ثم أحمر داكن
       const gl=e>=-.006&&e<.06?1-(e+.006)/.066:0;
       gi.data[o]=255;gi.data[o+1]=gl>0?50+gl*200|0:0;gi.data[o+2]=gl>.75?(gl-.75)*560|0:0;gi.data[o+3]=Math.pow(Math.max(0,gl),1.4)*255;
-      if(gl>.7&&Math.random()<.03)edgeCells.push(i)}
+      if(gl>.7&&Math.random()<.012)edgeCells.push(i)}
     cx.putImageData(ci,0,0);hx.putImageData(hi,0,0);gx.putImageData(gi,0,0);
-    ctx.globalCompositeOperation="source-over";ctx.clearRect(0,0,W,H);ctx.drawImage(img,0,0,W,H);
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.globalCompositeOperation="source-over";ctx.clearRect(0,0,W,H);ctx.drawImage(img,0,0,W,H);
     ctx.globalCompositeOperation="source-atop";ctx.drawImage(chr,0,0,W,H);
     ctx.globalCompositeOperation="destination-out";ctx.drawImage(cut,0,0,W,H);
     ctx.globalCompositeOperation="lighter";ctx.drawImage(glo,0,0,W,H);ctx.drawImage(glo,0,0,W,H);
@@ -130,7 +130,7 @@ function burn(canvas,img,ms){return new Promise(done=>{const my=run,ctx=canvas.g
   requestAnimationFrame(frame)})}
 // ===== المشهد =====
 function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(i);i.src=src})}
-async function scene(){const my=++run,[k,role,bad]=ROLES[ri],card=$("card"),cc=$("cc"),cv=$("cv");
+async function scene(){const my=++run,[k,role,bad,line]=ROLES[ri],card=$("card"),cc=$("cc"),cv=$("cv");
   // تهيئة
   card.getAnimations().forEach(a=>a.cancel());card.className="rc";cc.classList.remove("up");$("name").className="";$("ash").className="";$("cap").innerHTML="";
   document.body.classList.remove("dim");P=[];
@@ -147,9 +147,9 @@ async function scene(){const my=++run,[k,role,bad]=ROLES[ri],card=$("card"),cc=$
   document.body.classList.add("dim");heart(2.4);await wait(2400);if(my!==run)return;
   // 3) الكشف أمام الجميع
   card.classList.add("shine");cc.classList.add("up");sfx("flip1",.8);buzz(25);await wait(420);card.classList.add("g");thump(.6);
-  await wait(500);await cap("",bad?`وكان ${role}`:`وكان بريئاً… ${role}`,1900);if(my!==run)return;
+  await wait(500);await cap("",line,1900);if(my!==run)return;
   // 4) الاحتراق
-  card.classList.remove("g");fire(5.4);buzz([30,60,30]);
+  card.classList.remove("g");$("name").classList.remove("in");fire(5.4);buzz([30,60,30]);
   $("ashN").textContent="أحمد";$("ashR").textContent=role;$("ashR").style.color=bad?"#ff5247":"#f1ebe0";
   setTimeout(()=>{if(my===run)$("ash").classList.add("in")},3200);
   await burn(cv,img,4600);if(my!==run)return;
