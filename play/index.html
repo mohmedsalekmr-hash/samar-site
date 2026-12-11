@@ -197,6 +197,7 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 .dwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
 .dflip{animation:dflip 1.1s cubic-bezier(.2,.8,.2,1) .2s both}
 @keyframes dflip{0%{opacity:0;transform:scale(.85) rotateY(90deg)}100%{opacity:1;transform:none}}
+.sndb{position:fixed;z-index:30;top:calc(env(safe-area-inset-top) + 10px);left:10px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#1a1616cc;color:var(--dust);box-shadow:inset 0 0 0 1px #333}
 .dflip .face{box-shadow:0 0 60px -6px #d7261e}
 .news{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;animation:fade .6s ease 1.1s both}
 .news div{width:96px;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -534,9 +535,33 @@ setInterval(() => {
 
 /* ---------- صوت الراوي (من هاتف المضيف فقط) ---------- */
 let audioOk = false;
-function unlockAudio(){ if (audioOk) return; audioOk = true; try { const a = new Audio(); a.muted = true; a.play().catch(() => {}); } catch {} }
+function unlockAudio(){ if (audioOk) return; audioOk = true; sfxLoad(); try { const a = new Audio(); a.muted = true; a.play().catch(() => {}); } catch {} }
+/* ---------- أصوات اللعبة: غدر، إنقاذ، خروج، كشف الكرت ---------- */
+let sndOn = localStorage.getItem("samar_snd") !== "0";
+const SFX = {}, sfxUrl = k => `/sfx/${k}.mp3`;
+function sfxCtx(){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume && AC.resume(); } catch {} return AC; }
+function sfxLoad(){
+  const c = sfxCtx(); if (!c) return;
+  ["kill", "save", "out", "flip"].forEach(k => { if (SFX[k]) return; SFX[k] = fetch(sfxUrl(k)).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => c.decodeAudioData(b, ok, no))).catch(() => (SFX[k] = null)); });
+}
+function sfx(k, delay = 0){
+  if (!sndOn) return; const c = sfxCtx(); if (!c) return; sfxLoad();
+  Promise.resolve(SFX[k]).then(buf => { if (!buf || !sndOn) return; const n = c.createBufferSource(), g = c.createGain(); g.gain.value = .9; n.buffer = buf; n.connect(g); g.connect(c.destination); n.start(c.currentTime + delay); }).catch(() => {});
+}
+function phaseSound(prev, j){
+  const pub = j.pub || {};
+  if (j.phase === "dawn" || (j.phase === "end" && prev.phase === "night")) {
+    const n = pub.news || {};
+    if (n.victim) { sfx("kill"); sfx("flip", 1.3); }
+    else if (n.expelled?.length) sfx("flip", .2);
+    else if (j.phase === "dawn") sfx("save");
+  } else if (j.phase === "out" || (j.phase === "end" && prev.phase === "vote")) {
+    if (pub.out) { sfx("out"); sfx("flip", 1.2); }
+  }
+}
 function onPhase(prev, j){
   if (!prev) return;
+  if (prev.phase !== j.phase) phaseSound(prev, j);
   if (navigator.vibrate && ["night", "dawn", "vote", "end"].includes(j.phase)) navigator.vibrate(60);
   closeSheet(); $("tipbox")?.remove(); tab = 0;
   scrollTo(0, 0);
@@ -678,7 +703,8 @@ const mutedNote = () => { const mu = (S.pub.muted || []).map(P).filter(p => p &&
 const shsalNote = () => { const s = S.pub.shsalShown && P(S.pub.shsalShown); return s && s.alive ? `<div class="gnote">${I.crown(16)}<span><b>${you(s.id)}</b> شيخ الصالحين: صوته بصوتين</span></div>` : ""; };
 const waiting = ids => ids.length ? `<div class="wait">ننتظر: <b>${ids.map(you).join("، ")}</b></div>` : "";
 const nav = () => `<nav class="gnav">${[["كرتي", I.card(22)], ["اللاعبون", I.users(22)], ["القواعد", I.book(22)]].map(([t, s], i) => `<button class="${tab === i ? "on" : ""}" data-tab="${i}">${s}<span>${t}</span></button>`).join("")}</nav>`;
-const scr = (bg, inner) => `<div class="scr g ${bg}">${inner}</div>${nav()}`;
+const sndBtn = () => `<button class="sndb" id="bSnd" aria-label="${sndOn ? "كتم الصوت" : "تشغيل الصوت"}">${sndOn ? ic('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>', 18) : I.mute(18)}</button>`;
+const scr = (bg, inner) => `<div class="scr g ${bg}">${sndBtn()}${inner}</div>${nav()}`;
 
 // شرح قصير يظهر أول مرة فقط في كل مرحلة
 const TIPS = {
@@ -1102,6 +1128,7 @@ function wireAcct(){
   on("bEditMe", editMeSheet);
   on("bLogout", () => { const d = sheet(`<b class="sh-t">تسجيل الخروج؟</b><p class="sub">تدخل مرة أخرى برقمك ورمزك متى شئت.</p><button class="btn b-red" id="loYes">نعم، اخرج</button><button class="btn b-line b-sm" data-close>لا</button>`); d.querySelector("[data-close]").onclick = closeSheet; $("loYes").onclick = () => { closeSheet(); saveAcct(null); meCache = null; rankCache = {}; ls("samar_guest", "0"); page = "home"; render(); }; });
   on("bSignIn", () => { page = "login"; err = ""; render(); scrollTo(0, 0); });
+  on("bSnd", () => { sndOn = !sndOn; localStorage.setItem("samar_snd", sndOn ? "1" : "0"); if (sndOn) { unlockAudio(); sfx("flip"); } render(); });
   on("bSignIn2", () => { page = "login"; err = ""; render(); scrollTo(0, 0); });
 }
 
