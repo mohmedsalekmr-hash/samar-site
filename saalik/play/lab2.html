@@ -1,0 +1,128 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>تجربة الكرت 2 · صعاليك</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--red:#d7261e;--ivory:#f1ebe0;--dust:#a39a90}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#070505;color:var(--ivory);font-family:"IBM Plex Sans Arabic",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+body{display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+.table{position:fixed;inset:0;background:#070505 url(/img/table.webp) center 46%/170% auto no-repeat;filter:brightness(.55) saturate(1.1)}
+.table::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 48%,transparent 0%,#070505cc 80%,#070505 100%)}
+.light{position:fixed;inset:0;pointer-events:none;background:radial-gradient(45% 35% at 50% 40%,#ffb46a33,transparent 70%);mix-blend-mode:screen;animation:candle 3s infinite}
+@keyframes candle{0%,100%{opacity:.85}12%{opacity:.6}20%{opacity:.95}35%{opacity:.75}48%{opacity:1}60%{opacity:.7}75%{opacity:.9}88%{opacity:.65}}
+canvas#dust{position:fixed;inset:0;pointer-events:none}
+.top{position:relative;width:100%;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--dust);z-index:2}
+.top b{color:var(--ivory);font:800 17px "Noto Kufi Arabic"}
+.scene{position:relative;flex:1;width:100%;display:grid;place-items:center;perspective:900px;z-index:2}
+.lay{position:relative;width:min(66vw,280px);aspect-ratio:5/7;transform-style:preserve-3d;transform:rotateX(24deg);transition:transform .6s cubic-bezier(.3,1.2,.5,1)}
+.shadow{position:absolute;inset:4% 2% -4%;border-radius:18px;background:#000;filter:blur(16px);opacity:.8;transform:translateZ(-2px)}
+.face{position:absolute;inset:0;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px #00000088}
+.face img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.under{transform:translateZ(0)}
+.under::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,transparent 40%,#000a);opacity:var(--dark,1);transition:opacity .1s}
+.lid{transform-origin:50% 0;transform:translateZ(1px) rotateX(var(--lift,0deg));transition:transform .45s cubic-bezier(.3,1.4,.5,1);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 1px #00000088,0 calc(var(--lf,0) * 30px) calc(var(--lf,0) * 40px) #000c}
+.lid.drag{transition:none}
+.lid::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#fff2 0%,transparent 30%);opacity:var(--lf,0)}
+.flame{position:absolute;width:16%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffcf7a 0%,#ff7a2a66 35%,transparent 70%);mix-blend-mode:screen;animation:flame 1.6s infinite;display:none}
+@keyframes flame{0%,100%{opacity:.7;transform:scale(1)}30%{opacity:1;transform:scale(1.25)}55%{opacity:.6;transform:scale(.9)}80%{opacity:.95;transform:scale(1.15)}}
+.grab{position:absolute;bottom:-34px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--dust);font-size:12.5px;animation:nudge 2.2s infinite;transition:opacity .3s}
+@keyframes nudge{0%,60%,100%{transform:translate(-50%,0)}30%{transform:translate(-50%,-8px)}}
+.name{position:relative;z-index:2;margin-top:6px;padding:6px 16px;border-radius:999px;background:#120c0cdd;box-shadow:inset 0 0 0 1px #3a2a2a;font-size:14px;font-weight:600}
+.hint{position:relative;z-index:2;font-size:13px;color:var(--dust);margin-top:8px;min-height:20px;text-align:center}
+.bar{position:relative;z-index:2;display:flex;gap:8px;margin-top:12px;width:100%;max-width:360px}
+.bar button{flex:1;height:46px;border-radius:999px;border:0;background:#1a1212;box-shadow:inset 0 0 0 1.5px #3a2a2a;color:var(--ivory);font:600 14px "IBM Plex Sans Arabic"}
+.bar button.r{background:var(--red);box-shadow:none}
+.bar button:disabled{opacity:.4}
+/* إعلان الصباح */
+.news{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center;background:#070505;opacity:0;pointer-events:none;transition:opacity .8s}
+.news.on{opacity:1;pointer-events:auto}
+.news small{color:var(--dust);font-size:14px;letter-spacing:1px;opacity:0;transition:opacity .8s}
+.news h2{font:800 28px/1.6 "Noto Kufi Arabic";opacity:0;transform:scale(.92);transition:opacity .9s,transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.news h2 em{font-style:normal;color:#ff5247}
+.news .in{opacity:1!important;transform:none!important}
+.vic{perspective:900px;width:min(58vw,240px);aspect-ratio:5/7;opacity:0;transform:translateY(-60vh) rotate(-14deg);transition:transform 1s cubic-bezier(.2,.9,.3,1.05),opacity .4s}
+.vic.in{opacity:1;transform:none}
+.vic .c{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.3,.5,1)}
+.vic .c.flip{transform:rotateY(180deg)}
+.vic .f{position:absolute;inset:0;border-radius:14px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 1px #3a2a2a,0 0 60px -8px #d7261e99,0 30px 50px #000}
+.vic .f img{width:100%;height:100%;object-fit:cover;display:block}
+.vic .fr{transform:rotateY(180deg)}
+.who{font:800 22px "Noto Kufi Arabic";opacity:0;transition:opacity .6s}
+.who span{display:block;font:500 14px "IBM Plex Sans Arabic";color:var(--dust)}
+.gate{position:fixed;inset:0;background:#070505f2;display:grid;place-items:center;z-index:9;text-align:center;padding:30px}
+.gate button{margin-top:18px;height:52px;padding:0 30px;border-radius:999px;border:0;background:var(--red);color:#fff;font:700 16px "IBM Plex Sans Arabic"}
+.gate h2{font:800 22px "Noto Kufi Arabic"}
+.gate p{color:var(--dust);font-size:14px;line-height:1.8;margin-top:8px}
+</style></head><body>
+<div class="table"></div><div class="light"></div><canvas id="dust"></canvas>
+<div class="gate" id="gate"><div><h2>تجربة الكرت 2</h2><p>كرتك موضوعة على الطاولة.<br>اسحب طرفها السفلي للأعلى بإصبعك لتنظر تحتها.<br>شغّل الصوت.</p><button id="go">ابدأ</button></div></div>
+<div class="top"><span>تجربة</span><b>صعاليك</b><span>نسخة 2</span></div>
+<div class="scene" id="scene"><div class="lay" id="lay">
+  <div class="shadow"></div>
+  <div class="face under" id="under"><img id="frontImg" src="/img/c-cit.webp?v=2" alt=""><span class="flame" id="flame"></span></div>
+  <div class="face lid" id="lid"><img src="/img/c-back.webp?v=2" alt=""></div>
+  <div class="grab" id="grab"><svg width="22" height="22" fill="none" stroke="#f1ebe0" stroke-width="2"><path d="M11 18V5M6 10l5-5 5 5"/></svg>اسحب للأعلى</div>
+</div></div>
+<span class="name" id="nm">محمد</span>
+<p class="hint" id="hint">ارفع طرف كرتك لترى شخصيتك</p>
+<div class="bar"><button id="bRole">بدّل الشخصية</button><button class="r" id="bNews">جرّب إعلان الصباح</button></div>
+
+<div class="news" id="news">
+  <small id="nT">الصباح · اليوم الثاني</small>
+  <h2 id="nH"></h2>
+  <div class="vic" id="vic"><div class="c" id="vc"><div class="f"><img src="/img/c-back.webp?v=2" alt=""></div><div class="f fr"><img src="/img/c-assas.webp?v=3" alt=""></div></div></div>
+  <div class="who" id="who">أحمد<span>كان العسّاس</span></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const ROLES=[["cit","مواطن صالح"],["assas","العسّاس"],["saal","صعلوك"],["shsaal","شيخ الصعاليك"],["shsal","شيخ الصالحين"],["asi","الآسي"]];
+let ri=0,busy=false;
+const snd={};["flip","kill"].forEach(k=>{const a=new Audio(`/sfx/${k}.mp3`);a.preload="auto";snd[k]=a});
+const play=(k,v=.8)=>{try{const a=snd[k].cloneNode();a.volume=v;a.play()}catch(e){}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+ROLES.forEach(r=>{const i=new Image();i.src=`/img/c-${r[0]}.webp?v=${r[0]==="assas"?3:2}`});
+$("go").onclick=()=>{Object.values(snd).forEach(a=>{a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})});$("gate").remove()};
+
+// غبار يطفو في ضوء الفانوس
+const cv=$("dust"),cx=cv.getContext("2d");let W,H,P=[];
+function rs(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}rs();addEventListener("resize",rs);
+for(let i=0;i<38;i++)P.push({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.8,s:.00008+Math.random()*.00018,d:Math.random()*6.28});
+(function loop(t){cx.clearRect(0,0,W,H);for(const p of P){p.y-=p.s*16;p.x+=Math.sin(t/2600+p.d)*.00025;if(p.y<-.02){p.y=1.02;p.x=Math.random()}
+  const fx=p.x-.5,fy=p.y-.42,a=Math.max(0,.55-Math.hypot(fx,fy*1.2))*1.4;cx.fillStyle=`rgba(255,215,170,${a})`;cx.beginPath();cx.arc(p.x*W,p.y*H,p.r*devicePixelRatio,0,6.28);cx.fill()}
+  requestAnimationFrame(loop)})(0);
+
+// لهب الفانوس في كرت العسّاس
+function setFlame(){const f=$("flame");if(ROLES[ri][0]==="assas"){f.style.display="block";f.style.left="72%";f.style.top="28%"}else f.style.display="none"}
+
+// رفع طرف الكرت
+const lid=$("lid"),lay=$("lay");let y0=null,lift=0,peeked=false;
+const r=()=>lay.getBoundingClientRect();
+function setLift(deg){lift=deg;lid.style.setProperty("--lift",deg+"deg");const f=Math.min(1,-deg/95);lid.style.setProperty("--lf",f);$("under").style.setProperty("--dark",1-f*.9);$("grab").style.opacity=f>0.05?0:1}
+$("scene").addEventListener("pointerdown",e=>{if(busy)return;const b=r();if(e.clientX<b.left-20||e.clientX>b.right+20||e.clientY<b.top||e.clientY>b.bottom+50)return;y0=e.clientY;lid.classList.add("drag")});
+addEventListener("pointermove",e=>{if(y0==null)return;const dy=Math.max(0,y0-e.clientY);const deg=-Math.min(118,dy/r().height*190);setLift(deg);
+  if(deg<-70&&!peeked){peeked=true;play("flip",.5);buzz(12);$("hint").textContent="هذه شخصيتك. أفلِت لتُعيد الكرت"}});
+function drop(){if(y0==null)return;y0=null;lid.classList.remove("drag");if(lift<-8)play("flip",.6);setLift(0);peeked=false;$("hint").textContent="ارفع طرف كرتك لترى شخصيتك"}
+addEventListener("pointerup",drop);addEventListener("pointercancel",drop);
+
+$("bRole").onclick=()=>{ri=(ri+1)%ROLES.length;$("frontImg").src=`/img/c-${ROLES[ri][0]}.webp?v=${ROLES[ri][0]==="assas"?3:2}`;setFlame();$("hint").textContent=`شخصيتك الآن: ${ROLES[ri][1]}. ارفع طرف الكرت`};
+
+// إعلان الصباح: شاشة هادئة، جملة واحدة، ثم تسقط كرت الضحية وتنقلب
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function say(html,ms){const h=$("nH");h.classList.remove("in");await wait(450);h.innerHTML=html;void h.offsetWidth;h.classList.add("in");await wait(ms)}
+$("bNews").onclick=async()=>{if(busy)return;busy=true;$("bNews").disabled=$("bRole").disabled=true;
+  const n=$("news");n.classList.add("on");await wait(700);$("nT").classList.add("in");
+  await say("هل غدر الصعاليك<br>بأحدٍ الليلة؟",2300);buzz([20,90,20]);
+  await say("نعم.",1300);
+  play("kill",.7);$("nH").classList.remove("in");await wait(400);$("nH").style.display="none";
+  $("vic").classList.add("in");await wait(1300);
+  $("vc").classList.add("flip");play("flip");buzz(40);await wait(700);$("who").classList.add("in");
+  await wait(4200);
+  n.classList.remove("on");await wait(900);
+  $("vic").classList.remove("in");$("vc").classList.remove("flip");$("who").classList.remove("in");$("nT").classList.remove("in");$("nH").style.display="";$("nH").innerHTML="";
+  busy=false;$("bNews").disabled=$("bRole").disabled=false;};
+</script>
+</body></html>
