@@ -105,7 +105,7 @@ async function reveal(d){d.classList.add("shine");d.querySelector(".c").classLis
 function plaque(d,txt,col){const p=d.querySelector(".pl");p.style.setProperty("--pc",col);p.querySelector("b").textContent=txt;p.classList.add("in")}
 async function dealOut(d,dir=1){d.animate([{transform:"translate(-50%,-50%) rotate(0)"},{transform:`translate(-50%,-50%) translateX(${dir*110}vw) rotate(${dir*18}deg)`}],{duration:480,easing:"cubic-bezier(.6,0,.8,.4)",fill:"forwards"});flip(.4);await wait(500);d.remove()}
 async function cap(small,text,ms){const c=$("cap");c.innerHTML="";await wait(80);let h=small?`<small>${small}</small>`:"";let i=0;
-  for(const w of text.split(" ")){h+=`<span style="white-space:nowrap">${[...w].map(ch=>`<span class="ch" style="animation-delay:${(i++)*28}ms">${ch}</span>`).join("")}</span> `}c.innerHTML=h;await wait(ms)}
+  for(const w of text.split(" ")){h+=`<span class="ch" style="animation-delay:${(i++)*110}ms">${w}</span> `}c.innerHTML=h;await wait(ms)}
 function clearCap(){$("cap").innerHTML=""}
 
 const S={kill:true,assasRight:true,susp:false,done:false};
