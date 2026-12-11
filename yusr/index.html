@@ -66,6 +66,8 @@ section,section.wrap{padding-top:56px}
 .cat:hover .im img{transform:translateX(-50%) rotate(-2deg) translateY(-6px)}
 .cat .im img.cut{border-radius:0;box-shadow:none;filter:drop-shadow(0 14px 14px #0006)}
 .cat .im img+img{left:26%;height:150px;transform:translateX(-50%) rotate(-14deg);z-index:-0}
+.cat .im.photo{height:auto;aspect-ratio:4/3}.cat .im.photo img{position:static;transform:none!important;width:100%;height:100%;object-fit:cover;border-radius:0;box-shadow:none;display:block;transition:scale .4s}.cat:hover .im.photo img{scale:1.06}
+.c1 .im{aspect-ratio:4/3;height:auto!important}.c1 .im img{height:108%!important;bottom:-22%!important}
 .c1{background:var(--sunL)}.c2{background:var(--sky)}.c3{background:var(--turqL)}.c4{background:var(--lav)}
 @media(max-width:900px){.cats{grid-template-columns:1fr 1fr;gap:12px}.cat .im{height:150px}.cat .im img{height:150px}.cat .im img+img{height:118px}.cat h3{font-size:19px}.cat .tx{padding:14px 14px 6px}}
 /* المنتجات */
@@ -153,9 +155,9 @@ footer a:hover{color:#fff}
     <div class="sh"><h2>الأقسام</h2></div>
     <div class="cats">
       <a class="cat c1" href="#/shop/play"><div class="tx"><div class="en">PLAY</div><h3>العب</h3><p>كروت للسهرات واللمّات</p></div><div class="im"><img class="cut" src="img/khammin.webp" alt=""><img class="cut" src="img/saalik.webp" alt="" style="left:62%;transform:translateX(-50%) rotate(7deg)"></div></a>
-      <a class="cat c2" href="#/shop/organize"><div class="tx"><div class="en">ORGANIZE</div><h3>نظّم</h3><p>قوالب ليومك ومالك وحفظك</p></div><div class="im"><img src="img/p-habit.webp" alt=""><img src="img/p-planner.webp" alt="" style="left:62%;transform:translateX(-50%) rotate(7deg)"></div></a>
-      <a class="cat c3" href="#/shop/learn"><div class="tx"><div class="en">LEARN</div><h3>تعلّم</h3><p>بطاقات وملخصات تعليمية</p></div><div class="im"><img src="img/p-flash.webp" alt=""></div></a>
-      <a class="cat c4" href="#/shop/islamic"><div class="tx"><div class="en">ISLAMIC</div><h3>إسلاميات</h3><p>السيرة والغزوات والقرآن</p></div><div class="im"><img class="cut" src="img/khammin.webp" alt=""></div></a>
+      <a class="cat c2" href="#/shop/organize"><div class="tx"><div class="en">ORGANIZE</div><h3>نظّم</h3><p>قوالب ليومك ومالك وحفظك</p></div><div class="im photo"><img src="img/cat-organize.webp" alt=""></div></a>
+      <a class="cat c3" href="#/shop/learn"><div class="tx"><div class="en">LEARN</div><h3>تعلّم</h3><p>بطاقات وملخصات تعليمية</p></div><div class="im photo"><img src="img/cat-learn.webp" alt=""></div></a>
+      <a class="cat c4" href="#/shop/islamic"><div class="tx"><div class="en">ISLAMIC</div><h3>إسلاميات</h3><p>السيرة والغزوات والقرآن</p></div><div class="im photo"><img src="img/cat-islamic.webp" alt=""></div></a>
     </div>
   </section>
   <section class="wrap">
