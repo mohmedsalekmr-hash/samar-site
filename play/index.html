@@ -213,7 +213,7 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 .dwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
 .dflip{animation:dflip 1.1s cubic-bezier(.2,.8,.2,1) .2s both}
 @keyframes dflip{0%{opacity:0;transform:scale(.85) rotateY(90deg)}100%{opacity:1;transform:none}}
-.sndb{position:fixed;z-index:30;top:calc(env(safe-area-inset-top) + 10px);left:10px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#1a1616cc;color:var(--dust);box-shadow:inset 0 0 0 1px #333}
+.sndb{position:fixed;z-index:30;top:calc(env(safe-area-inset-top) + 10px);right:10px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#1a1616cc;color:var(--dust);box-shadow:inset 0 0 0 1px #333}
 .dflip .face{box-shadow:0 0 60px -6px #d7261e}
 .news{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;animation:fade .6s ease 1.1s both}
 .news div{width:96px;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -250,7 +250,7 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 .peek2 img{width:min(230px,58vw,calc(44dvh * .716));border-radius:16px;box-shadow:0 0 60px -10px #ffffff33}
 .pk-role{font:700 30px var(--display)}
 .hcard{position:relative}
-.hcard>img{box-shadow:0 30px 60px -20px #000,0 0 0 1px #ffffff2a,0 0 50px -12px #ffffff38!important}
+.hcard>img{box-shadow:0 30px 60px -20px #000,0 0 0 1px #d7261e40,0 0 46px -14px #d7261e99!important}
 .tapi{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--red);filter:drop-shadow(0 2px 8px #000);pointer-events:none}
 .tapi svg{width:46px;height:46px;stroke-width:1.6;animation:tapf 1.6s ease-in-out infinite}
 .tapr{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px;border-radius:50%;border:2px solid var(--red);opacity:.55;animation:tapring 1.8s ease-out infinite;pointer-events:none}
@@ -258,17 +258,17 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 @keyframes tapring{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.6);opacity:0}}
 .tipc{margin:14px auto 0;max-width:320px;background:var(--ivory);color:#111;border-radius:16px;padding:11px 14px;font-size:14px;font-weight:600;text-align:center;position:relative}
 .tipc::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-bottom-color:var(--ivory);border-top:0}
-.peek3{position:fixed;inset:0;z-index:60;background:radial-gradient(70% 45% at 50% 40%,#1b1718,#000 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;animation:pk .18s ease}
+.peek3{position:fixed;inset:0;z-index:60;background:radial-gradient(70% 45% at 50% 40%,#1e0c0b,#000 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;animation:pk .18s ease}
 .pkc{position:relative;animation:dflip .6s cubic-bezier(.2,.8,.2,1) both}
-.pkc img{width:min(250px,62vw,calc(48dvh * .716));border-radius:16px;display:block;box-shadow:0 0 0 1px #ffffff30,0 0 70px -10px #ffffff55,0 30px 60px -20px #000}
+.pkc img{width:min(250px,62vw,calc(48dvh * .716));border-radius:16px;display:block;box-shadow:0 0 0 1px #d7261e55,0 0 60px -12px #d7261ebb,0 30px 60px -20px #000}
 .pkt{position:absolute;top:-12px;left:-12px;width:40px;height:40px;border-radius:50%;background:#111;box-shadow:inset 0 0 0 2px var(--ivory);display:grid;place-items:center;font-weight:700}
 .pk-rev{margin-top:4px;width:auto;padding:0 18px}
 .jlb{display:flex;align-items:center;justify-content:center;gap:10px;color:#e8c66a;font-size:14px;margin-top:8px;position:relative}.jlb .qm{position:absolute;left:0}
-.jwrap{position:relative;height:min(330px,42dvh);display:grid;place-items:center;margin:6px 0}
+.jwrap{position:relative;height:min(290px,36vh);display:grid;place-items:center;margin:6px 0}
 .jr{position:absolute;left:50%;top:50%;width:250px;height:250px;margin:-125px;border-radius:50%;border:2px solid var(--red);opacity:.5;animation:jpulse 2.4s ease-out infinite}
 .jr.b{animation-delay:.8s}.jr.c{animation-delay:1.6s}
 @keyframes jpulse{0%{transform:scale(.7);opacity:.7}100%{transform:scale(1.35);opacity:0}}
-.jcard{position:relative;z-index:2;height:min(270px,36dvh);border-radius:14px;box-shadow:0 0 70px -6px #d7261e,0 20px 40px #000;animation:dflip .8s cubic-bezier(.2,.8,.2,1) both}
+.jcard{position:relative;z-index:2;height:min(240px,30vh);border-radius:14px;filter:drop-shadow(0 0 26px rgba(215,38,30,.55)) drop-shadow(0 16px 24px rgba(0,0,0,.8));animation:dflip .8s cubic-bezier(.2,.8,.2,1) both}
 .jwave{position:absolute;bottom:6%;z-index:3;display:flex;gap:5px;align-items:center;background:#0c0a0ae6;padding:8px 14px;border-radius:999px}
 .jwave i{width:5px;border-radius:3px;background:var(--red);display:block;animation:jw 0.9s ease-in-out infinite alternate}
 @keyframes jw{0%{transform:scaleY(.35)}100%{transform:scaleY(1)}}
@@ -293,12 +293,20 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 .tring{--p:100%;position:relative;flex:none;width:min(210px,56vw);height:min(210px,56vw);aspect-ratio:1;border-radius:50%;margin:8px auto 0;background:conic-gradient(var(--red) 0 var(--p),#2a2424 0);display:grid;place-items:center}
 .tring.lo .tt{color:#ff5a4f}
 .tv{position:absolute;inset:8px;border-radius:50%;overflow:hidden;background:#000 url(/img/talk-cit.jpg) center/cover}
-.tv video{width:100%;height:100%;object-fit:cover;display:block}
+.tv img{width:100%;height:100%;object-fit:cover;display:block}
 .tt{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);background:#111;border-radius:999px;padding:4px 14px;font-weight:700;font-size:19px;box-shadow:inset 0 0 0 1.5px var(--red);direction:ltr}
 .twho{text-align:center;margin-top:24px}.twho b{font:700 32px var(--display)}.twho p{color:var(--dust);font-size:14px;margin-top:2px}
 .tstrip{display:flex;gap:6px;justify-content:center;margin:14px 0 0;flex-wrap:wrap}
 .tstrip span{font-size:12.5px;padding:4px 10px;border-radius:999px;background:#151212;color:#888}
 .tstrip .d{text-decoration:line-through;color:#555}.tstrip .n{background:var(--red);color:#fff}.tstrip .x{box-shadow:inset 0 0 0 1px var(--ivory);color:#fff}
+.ttab{position:relative;width:min(370px,94vw);aspect-ratio:1;margin:-10px auto 0;-webkit-mask:radial-gradient(circle at 50% 50%,#000 60%,transparent 71%);mask:radial-gradient(circle at 50% 50%,#000 60%,transparent 71%)}
+.ttab img{width:100%;height:100%;display:block;animation:tabin 1.2s ease both}
+.tglow{position:absolute;left:50%;top:6%;width:30%;height:22%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(#ffd99c55,transparent 70%);mix-blend-mode:screen;animation:flick 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes tabin{from{transform:scale(1.08) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes flick{0%,100%{opacity:.7}30%{opacity:1}55%{opacity:.55}75%{opacity:.9}}
+.nchip{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px 8px 14px;margin:4px 0 12px;border-radius:16px;background:#121018;box-shadow:inset 0 0 0 1px #2a2638;color:var(--ivory);border:0;font:inherit;text-align:right}
+.nchip img{width:44px;height:61px;border-radius:6px;box-shadow:0 0 14px -4px #d7261e99}
+.nchip span{flex:1}.nchip b{display:block;font-size:15px}.nchip small{color:var(--dust);font-size:12.5px}.nchip svg{color:#8f8ab0}
 .vr3 .tg.sh{background:#e8c66a;color:#1a1200}
 .pk-desc{color:#ff5a4f;font-size:14.5px;line-height:1.8;max-width:32ch}
 .pk-task{background:var(--red);color:#fff;border-radius:999px;padding:6px 18px;font-weight:600}
@@ -912,7 +920,7 @@ function vTalk(){
   const cur = t.o[t.i], next = t.o.slice(t.i + 1).find(id => P(id)?.alive), mine = cur === m.id;
   const strip = t.o.map((id, k) => `<span class="${k < t.i || !P(id)?.alive ? "d" : k === t.i ? "n" : id === m.id ? "x" : ""}">${k + 1} ${you(id)}</span>`).join("");
   return scr("ph-day", steps() + `<div class="vhd" style="justify-content:center"><h1 style="text-align:center;flex:1">النهار ${S.pub.day} · الكلام</h1><button class="qm" id="bHelp" aria-label="ماذا أفعل الآن؟">؟</button></div>` + deadNote()
-    + `<div class="tring" data-ring="${t.until}" data-total="60" style="--p:${Math.max(0, Math.min(100, (t.until - Date.now() - skew) / 600))}%"><div class="tv" id="tvid"></div><span class="tt" data-dl="${t.until}">${left(t.until)}</span></div>
+    + `<div class="tring" data-ring="${t.until}" data-total="60" style="--p:${Math.max(0, Math.min(100, (t.until - Date.now() - skew) / 600))}%"><div class="tv"><img src="/img/talk-cit.webp" alt=""></div><span class="tt" data-dl="${t.until}">${left(t.until)}</span></div>
     <div class="twho"><b>${mine ? "دورك" : `الكلام عند: ${esc(nameOf(cur))}`}</b><p>${mine ? "تكلّم: من تشكّ فيه ولماذا؟" : next ? (next === m.id ? "بعده: أنت · استعدّ" : `بعده: ${you(next)}`) : "آخر واحد"}</p></div>
     ${mine ? `<button class="btn b-ivory tdone" id="bTalkDone">${I.check(18)} انتهيت · مرّر الكلام</button>` : ""}
     <div class="tstrip">${strip}</div>${mutedNote()}${shsalNote()}${err_()}
@@ -947,11 +955,11 @@ function vVote(){
     const wave = `<div class="jwave">${[10, 22, 14, 28, 18, 24, 9, 20, 12].map((h, i) => `<i style="height:${h}px;animation-delay:${i * .09}s"></i>`).join("")}</div>`;
     return scr("ph-vote", steps() + `<div class="jlb">جاءته أكثر الأصوات · وقت التبرير<button class="qm" id="bHelp" aria-label="ماذا أفعل الآن؟">؟</button></div>` + deadNote()
       + `<div class="jwrap"><span class="jr c"></span><span class="jr"></span><span class="jr b"></span><img class="jcard" src="${IMG.back}" alt="">${wave}</div>
-      <h1 class="jname">${cur.id === m.id ? "دورك" : esc(cur.name)}</h1><p class="sub c">${cur.id === m.id ? "برّر بصوتك الآن" : "يبرّر الآن… استمعوا"}</p>
-      <div class="c"><span class="pill t" data-up="${up}">${mmss(Math.max(0, Math.floor((Date.now() + skew - up) / 1000)))}</span></div>
+      <h1 class="jname">${cur.id === m.id ? "دورك" : esc(cur.name)}</h1><p class="sub c">${cur.id === m.id ? "برّر بصوتك الآن" : "يبرّر الآن… استمعوا"} · <span data-up="${up}">${mmss(Math.max(0, Math.floor((Date.now() + skew - up) / 1000)))}</span></p>
+      ${mine ? `<button class="btn b-ivory tdone" id="bDefDone">${I.check(18)} انتهيت من التبرير</button>` : ""}
       ${vs.length ? `<p class="jvt">الأصوات: ${vs.map(you).join("، ")}</p>` : ""}
       ${talking.length > 1 ? `<p class="note c">بعده: ${talking.slice(1).map(p => you(p.id)).join("، ")}</p>` : ""}${err_()}
-      <div class="gbar">${mine ? `<button class="btn b-ivory" id="bDefDone">${I.check(18)} انتهيت من التبرير</button>` : hostLate ? `<button class="lnk" id="bDefDone">لم يضغط؟ ابدأ التصويت</button>` : ""}</div>`);
+      ${!mine && hostLate ? `<div class="gbar"><button class="lnk" id="bDefDone">لم يضغط؟ ابدأ التصويت</button></div>` : ""}`);
   }
   const lock = v.stage === "lock", fin = v.stage === "final", inLock = lock && v.cands.includes(m.id);
   const ballots = Object.fromEntries(S.players.filter(p => p.alive && p.v).map(p => [p.id, p.v]));
@@ -976,7 +984,7 @@ function vNight(){
   if (!m.alive) return scr("ph-night", steps() + head("المدينة نائمة… انتظر الصباح", `<span class="pill t">${timer(S.pub.deadline)}</span>`) + deadNote());
   const two = m.task === "killmute", t = sel.t ?? m.night?.t, mm = sel.m ?? m.night?.m, locked = m.task === "check" && m.night?.t;
   const names = alive().filter(p => p.id !== m.id).map(p => `<button class="nm2 ${t === p.id || (two && mm === p.id) ? "on" : ""}" data-t="${p.id}" ${locked ? "disabled" : ""}>${esc(p.name)}</button>`).join("");
-  return scr("ph-night", steps() + head(t ? "اخترت ✓ يمكنك أن تغيّر" : "اضغط على اسم", `<span class="pill t">${timer(S.pub.deadline)}</span>`) + holdCard("small") + `<div class="nl">${names}</div>${err_()}`);
+  return scr("ph-night", steps() + head(t ? "اخترت ✓ يمكنك أن تغيّر" : "اضغط على اسم", `<span class="pill t">${timer(S.pub.deadline)}</span>`) + `<button class="nchip" id="hcard" aria-label="اضغط لترى مهمتك"><img src="${IMG.back}" alt=""><span><b>كرتي</b><small>اضغط لترى مهمتك الليلة</small></span>${I.moon ? I.moon(20) : ""}</button><div class="nl">${names}</div>${err_()}`);
 }
 function vDawn(){
   const n = S.pub.news || {}, v = n.victim, extra = [];
@@ -1080,7 +1088,7 @@ function shsalSheet(){
 }
 /* ---------- الشرح: الكروت تتحرك ثلاثية الأبعاد ---------- */
 const TUT = [
-  {k: "intro", t: "صعاليك", d: "مدينة كان أهلها ينامون وأبوابهم مفتوحة، حتى دخلها صعاليك لبسوا لباس أهلها. في الليل يغدرون، وفي النهار يبكون مع الباكين."},
+  {k: "intro", t: "صعاليك", d: "كل واحد يأخذ كرتاً سرياً. الصعاليك يكذبون في وجه أصحابهم، والباقون يجب أن يكشفوهم قبل أن تسقط المدينة."},
   {k: "teams", t: "فريقان", d: "<b>الصالحون</b> يريدون كشف الصعاليك وإخراجهم.<br><b style='color:#ff5a4f'>الصعاليك</b> يعرفون بعضهم، ويريدون أن يصير عددهم مثل عدد الصالحين."},
   {k: "cit"}, {k: "shsal"}, {k: "asi"}, {k: "assas"}, {k: "saal"}, {k: "shsaal"},
   {k: "flow", t: "كيف تجري الجولة؟"},
@@ -1096,7 +1104,7 @@ function renderTut(){
   if (role) stage = `<div class="stage3d"><div class="card3d"><div class="face"><img src="${IMG.back}" alt=""></div><div class="face front"><img src="${IMG[s.k]}" alt="${role}"></div></div><div class="shadow3d"></div></div>
       <span class="tag ${BAD(s.k) ? "t-bad" : "t-good"}">${BAD(s.k) ? "فريق الصعاليك" : "فريق الصالحين"}</span>
       <h2>${role}</h2><p>${RD[s.k]}</p>`;
-  else if (s.k === "intro") stage = `<div class="stage3d"><div class="card3d spin"><div class="face"><img src="${IMG.back}" alt=""></div><div class="face front"><img src="${IMG.back}" alt=""></div></div><div class="shadow3d"></div></div><h2>${s.t}</h2><p>${s.d}</p>`;
+  else if (s.k === "intro") stage = `<div class="ttab"><img src="/img/table.webp" alt=""><span class="tglow"></span></div><h2>لا تثق بأحد في المجلس</h2><p>${s.d}</p>`;
   else if (s.k === "teams") stage = `<div style="display:flex;gap:14px;align-items:flex-end;-webkit-perspective:900px;perspective:900px"><img src="${IMG.cit}" alt="" style="width:min(120px,30vw);border-radius:12px;transform:rotateY(18deg) rotateZ(-5deg);box-shadow:0 30px 50px -20px #000;animation:fade .6s ease"><img src="${IMG.saal}" alt="" style="width:min(120px,30vw);border-radius:12px;transform:rotateY(-18deg) rotateZ(5deg);box-shadow:0 0 50px -8px #d7261e99;animation:fade .6s ease .15s both"></div><h2>${s.t}</h2><p>${s.d}</p>`;
   else if (s.k === "flow") stage = `<h2>${s.t}</h2><div class="flow">
       <div style="animation-delay:.05s"><span class="ic">${icon.moon}</span><span><b>الليل</b>الكل يمسك هاتفه ويختار اسماً في نفس الوقت. لكل دور مهمة، والمواطن يختار من يشكّ فيه.</span></div>
@@ -1514,10 +1522,9 @@ function testBar(){
 }
 
 // فيديو المواطن يتكلم: يُحمَّل مبكراً حتى يبدأ مباشرة عندما يأتي الدور
-addEventListener("load", () => { if (window._tv) return; const v = document.createElement("video"); v.src = "/img/talk-cit.mp4"; v.poster = "/img/talk-cit.jpg"; v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = "auto"; v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); window._tv = v; try { v.load(); } catch {} });
-addEventListener("pointerdown", () => { const v = window._tv; if (v && v.paused && v.isConnected) v.play().catch(() => {}); }, {passive: true});
+addEventListener("load", () => { const i = new Image(); i.src = "/img/talk-cit.webp"; window._tvImg = i; });
 // نحمّل صور الكروت مسبقاً حتى تظهر فوراً في الشرح وأثناء اللعب
-const PRE = Object.values(IMG).concat("/img/logo.webp").map(src => { const i = new Image(); i.decoding = "async"; i.src = src; if (i.decode) i.decode().catch(() => {}); return i; });
+const PRE = Object.values(IMG).concat("/img/logo.webp", "/img/table.webp").map(src => { const i = new Image(); i.decoding = "async"; i.src = src; if (i.decode) i.decode().catch(() => {}); return i; });
 // يحفظ ملفات اللعبة في الهاتف، فتفتح بسرعة في المرات القادمة
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/play/sw.js", {scope: "/play/"}).catch(() => {}));
 

@@ -1,6 +1,6 @@
 // سَمَر — يحفظ ملفات لعبة صعاليك في الهاتف حتى تفتح بسرعة.
 // الصور والخطوط: من الهاتف أولاً. الصفحة نفسها: من الإنترنت أولاً حتى يصل كل تحديث فوراً.
-const V = "saalik-v23";
+const V = "saalik-v24";
 const CORE = ["/play/", "/img/logo.webp", "/img/logo-alpha.webp", "/img/c-back.webp?v=2", "/img/c-cit.webp?v=2", "/img/c-shsal.webp?v=2", "/img/c-asi.webp?v=2", "/img/c-assas.webp?v=2", "/img/c-saal.webp?v=2", "/img/c-shsaal.webp?v=2", "/play/icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
