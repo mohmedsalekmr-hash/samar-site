@@ -1,0 +1,149 @@
+// يُسر — إدارة المنتجات ومحتوى الموقع. محمية بكلمة سر ADMIN_KEY (سرّ في Supabase).
+// الزوار يقرؤون المنتجات والمحتوى مباشرة من قاعدة البيانات بصلاحية القراءة فقط؛ كل تعديل يمر من هنا.
+import { createClient } from "npm:@supabase/supabase-js@2.49.4";
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "apikey, content-type, x-admin-key, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
+
+function secretKey(): string {
+  try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}"); if (k.default) return k.default; } catch { /* */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+}
+const db = createClient(Deno.env.get("SUPABASE_URL")!, secretKey(), { auth: { persistSession: false } });
+
+async function same(a: string, b: string) {
+  const e = new TextEncoder();
+  const [x, y] = await Promise.all([crypto.subtle.digest("SHA-256", e.encode(a)), crypto.subtle.digest("SHA-256", e.encode(b))]);
+  const u = new Uint8Array(x), v = new Uint8Array(y); let d = 0;
+  for (let i = 0; i < u.length; i++) d |= u[i] ^ v[i];
+  return d === 0;
+}
+
+const CATS = ["play", "organize", "learn", "islamic"];
+const KIND = ["print", "digital"];
+const STATUS = ["draft", "soon", "published"];
+const CONTENT_KEYS = ["hero_title", "hero_text", "band_title", "band_text", "about_title", "about_text", "whatsapp"];
+const IMG = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as Record<string, string>;
+const DOC = { "application/pdf": "pdf", "application/zip": "zip" } as Record<string, string>;
+const str = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
+const publicUrl = (path: string) => `${Deno.env.get("SUPABASE_URL")}/storage/v1/object/public/catalog/${path}`;
+
+async function listProducts() {
+  const [{ data: products, error }, { data: files }] = await Promise.all([
+    db.from("products").select("*").order("sort").order("created_at"),
+    db.from("product_files").select("product_id, file_name, size_bytes, updated_at"),
+  ]);
+  if (error) return null;
+  const byId = new Map((files ?? []).map((f) => [f.product_id, f]));
+  return (products ?? []).map((p) => ({ ...p, file: byId.get(p.id) ?? null }));
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+  const key = Deno.env.get("ADMIN_KEY") ?? "";
+  const given = req.headers.get("x-admin-key") ?? "";
+  if (key.length < 6) return json({ error: "not_configured" }, 503);
+  if (!(await same(given, key))) { await new Promise((r) => setTimeout(r, 800)); return json({ error: "auth" }, 401); }
+
+  let b: any; try { b = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+
+  // ===== المنتجات =====
+  if (b.action === "p_list") {
+    const products = await listProducts();
+    return products ? json({ products }) : json({ error: "db" }, 500);
+  }
+
+  if (b.action === "p_save") {
+    const p = b.product ?? {};
+    const slug = str(p.slug, 60).toLowerCase();
+    if (!/^[a-z0-9-]{2,60}$/.test(slug)) return json({ error: "slug", message: "الرابط المختصر: حروف إنجليزية صغيرة وأرقام وشرطة فقط." }, 400);
+    const name = str(p.name, 120);
+    if (!name) return json({ error: "name", message: "اكتب اسم المنتج." }, 400);
+    const kind = KIND.includes(p.kind) ? p.kind : "print";
+    const status = STATUS.includes(p.status) ? p.status : "draft";
+    const categories = Array.isArray(p.categories) ? [...new Set(p.categories.filter((c: string) => CATS.includes(c)))] : [];
+    if (!categories.length) return json({ error: "categories", message: "اختر قسماً واحداً على الأقل." }, 400);
+    const images = Array.isArray(p.images) ? p.images.map((u: unknown) => str(u, 400)).filter((u: string) => u.startsWith("/") || u.startsWith("https://")).slice(0, 10) : [];
+    let price: number | null = null;
+    if (p.price !== null && p.price !== undefined && p.price !== "") {
+      price = Math.round(Number(p.price));
+      if (!Number.isFinite(price) || price < 0 || price > 10_000_000) return json({ error: "price", message: "السعر غير صحيح." }, 400);
+    }
+    if (status === "published" && price === null) return json({ error: "price", message: "المنتج المنشور يحتاج سعراً (اكتب 0 للمجاني)." }, 400);
+    const page = str(p.page_url, 300);
+    const row = {
+      slug, name, summary: str(p.summary, 200), description: str(p.description, 6000), price, kind, status, categories, images,
+      page_url: page && (page.startsWith("/") || page.startsWith("https://")) ? page : null,
+      sort: Number.isFinite(Number(p.sort)) ? Math.round(Number(p.sort)) : 100,
+      card_bg: ["saalik", "khammin"].includes(p.card_bg) ? p.card_bg : null,
+      updated_at: new Date().toISOString(),
+    };
+    const q = p.id ? db.from("products").update(row).eq("id", p.id) : db.from("products").insert(row);
+    const { data, error } = await q.select("*").single();
+    if (error) {
+      if (error.code === "23505") return json({ error: "slug_taken", message: "هذا الرابط المختصر مستعمل في منتج آخر." }, 409);
+      console.error("p_save", error); return json({ error: "db" }, 500);
+    }
+    return json({ product: data });
+  }
+
+  if (b.action === "p_delete") {
+    const { data: f } = await db.from("product_files").select("path").eq("product_id", b.id).maybeSingle();
+    const { error } = await db.from("products").delete().eq("id", b.id);
+    if (error) return json({ error: "db" }, 500);
+    if (f?.path) await db.storage.from("downloads").remove([f.path]);
+    return json({ ok: true });
+  }
+
+  // ===== الرفع: رابط رفع موقَّع يستعمله المتصفح مرة واحدة =====
+  if (b.action === "upload") {
+    const isFile = b.kind === "file";
+    const ext = (isFile ? DOC : IMG)[String(b.mime)];
+    if (!ext) return json({ error: "type", message: isFile ? "الملف يجب أن يكون PDF أو ZIP." : "الصورة يجب أن تكون JPG أو PNG أو WEBP." }, 400);
+    const path = `${isFile ? "files" : "img"}/${crypto.randomUUID()}.${ext}`;
+    const { data, error } = await db.storage.from(isFile ? "downloads" : "catalog").createSignedUploadUrl(path);
+    if (error || !data) { console.error("upload", error); return json({ error: "sign" }, 500); }
+    return json({ path, token: data.token, signedUrl: data.signedUrl, publicUrl: isFile ? null : publicUrl(path) });
+  }
+
+  if (b.action === "file_set") {
+    const path = str(b.path, 200);
+    if (!/^files\/[0-9a-f-]{36}\.(pdf|zip)$/.test(path)) return json({ error: "path" }, 400);
+    const { data: old } = await db.from("product_files").select("path").eq("product_id", b.id).maybeSingle();
+    const { error } = await db.from("product_files").upsert({ product_id: b.id, path, file_name: str(b.file_name, 150) || null, size_bytes: Number(b.size_bytes) || null, updated_at: new Date().toISOString() });
+    if (error) { console.error("file_set", error); return json({ error: "db" }, 500); }
+    if (old?.path && old.path !== path) await db.storage.from("downloads").remove([old.path]);
+    return json({ ok: true });
+  }
+
+  if (b.action === "file_link") {
+    const { data: f } = await db.from("product_files").select("path").eq("product_id", b.id).maybeSingle();
+    if (!f?.path) return json({ error: "none" }, 404);
+    const { data, error } = await db.storage.from("downloads").createSignedUrl(f.path, 300);
+    if (error) return json({ error: "sign" }, 500);
+    return json({ url: data.signedUrl });
+  }
+
+  // ===== محتوى الموقع =====
+  if (b.action === "c_get") {
+    const { data, error } = await db.from("site_content").select("key, value");
+    if (error) return json({ error: "db" }, 500);
+    return json({ content: Object.fromEntries((data ?? []).map((r) => [r.key, r.value])) });
+  }
+
+  if (b.action === "c_set") {
+    const rows = Object.entries(b.content ?? {}).filter(([k]) => CONTENT_KEYS.includes(k))
+      .map(([k, v]) => ({ key: k, value: str(v, 2000), updated_at: new Date().toISOString() }));
+    if (!rows.length) return json({ error: "empty" }, 400);
+    const { error } = await db.from("site_content").upsert(rows);
+    if (error) { console.error("c_set", error); return json({ error: "db" }, 500); }
+    return json({ ok: true });
+  }
+
+  return json({ error: "action" }, 400);
+});

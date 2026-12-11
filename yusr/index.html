@@ -128,7 +128,7 @@ section,section.wrap{padding-top:56px}
 @media(max-width:860px){.pd{grid-template-columns:1fr;gap:22px}}
 .gal .main{border-radius:28px;aspect-ratio:1/1;position:relative;overflow:hidden;background-size:cover;background-position:center 20%;display:grid;place-items:center}
 .gal .main img{max-width:78%;max-height:82%;filter:drop-shadow(0 22px 22px #000a);position:relative;transition:opacity .25s}
-.gal .main img.full{max-width:none;max-height:none;width:100%;height:100%;object-fit:cover;filter:none}
+.gal .main{background-color:var(--sky)}.gal .main img.full{max-width:none;max-height:none;width:100%;height:100%;object-fit:cover;filter:none}
 .thumbs{display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
 .thumbs button{flex:none;width:74px;height:74px;border-radius:16px;border:0;padding:0;overflow:hidden;background:var(--ink);cursor:pointer;box-shadow:inset 0 0 0 2px #0000;opacity:.7}
 .thumbs button.on{opacity:1;outline:3px solid var(--blue);outline-offset:2px}
@@ -206,9 +206,9 @@ footer a:hover{color:#fff}
   <div class="hero"><span class="blob b1"></span><span class="blob b2"></span>
     <div class="wrap">
       <div>
-        <h1>العب، نظّم، <u>وتطوّر</u></h1>
+        <h1 data-c="hero_title">العب، نظّم، <u>وتطوّر</u></h1>
         <div class="en" dir="ltr">Play. Organize. Grow.</div>
-        <p>ألعاب كروت، قوالب تنظيم، وبطاقات تعليمية صُنعت في نواكشوط لتجعل يومك أسهل وأجمل.</p>
+        <p data-c="hero_text">ألعاب كروت، قوالب تنظيم، وبطاقات تعليمية صُنعت في نواكشوط لتجعل يومك أسهل وأجمل.</p>
         <a class="cta" href="#/shop">تصفّح المنتجات</a><a class="ghost" href="#/about">من نحن؟</a>
       </div>
       <div class="shot"><img src="img/bag.webp" alt=""><svg viewBox="0 0 24 24"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></svg></div>
@@ -236,8 +236,8 @@ footer a:hover{color:#fff}
     </div>
   </section>
   <div class="wrap"><div class="band"><span class="blob"></span><span class="blob"></span>
-    <div><h2>أدوات صغيرة، أثر كبير</h2><p>منتجات جديدة تصل قريباً في كل قسم.</p></div>
-    <a class="cta y" href="https://wa.me/22230454777" target="_blank" rel="noopener">تواصل معنا على واتساب</a></div></div>
+    <div><h2 data-c="band_title">أدوات صغيرة، أثر كبير</h2><p data-c="band_text">منتجات جديدة تصل قريباً في كل قسم.</p></div>
+    <a class="cta y" data-wa href="https://wa.me/22230454777" target="_blank" rel="noopener">تواصل معنا على واتساب</a></div></div>
 </main>
 
 <!-- المنتجات -->
@@ -253,8 +253,8 @@ footer a:hover{color:#fff}
 <!-- من نحن -->
 <main class="view" id="v-about"><section class="wrap">
   <div class="about">
-    <div><h1>صُنعت في نواكشوط، لتجعل يومك أيسر.</h1>
-      <p style="margin-top:12px;font-size:17px;color:#4a5060">«يُسر» مشروع موريتاني يصمّم منتجات ورقية ورقمية بسيطة وجميلة: ألعاب كروت تجمع الناس، قوالب تنظّم الوقت والمال، وبطاقات تسهّل التعلّم. بدأنا بألعاب الكروت، والقادم أكثر.</p>
+    <div><h1 data-c="about_title">صُنعت في نواكشوط، لتجعل يومك أيسر.</h1>
+      <p data-c="about_text" style="margin-top:12px;font-size:17px;color:#4a5060;white-space:pre-line">«يُسر» مشروع موريتاني يصمّم منتجات ورقية ورقمية بسيطة وجميلة: ألعاب كروت تجمع الناس، قوالب تنظّم الوقت والمال، وبطاقات تسهّل التعلّم. بدأنا بألعاب الكروت، والقادم أكثر.</p>
       <a class="cta" style="margin-top:20px" href="#/shop">تصفّح المنتجات</a></div>
     <img src="img/thanks.webp" alt="">
   </div>
@@ -278,68 +278,54 @@ footer a:hover{color:#fff}
 <div id="lb"><img alt=""></div>
 <footer><div class="wrap">
   <div><div class="t">يُسر <span class="en" style="font-size:13px;font-weight:600;letter-spacing:4px">YUSR</span></div><div>العب، نظّم، وتطوّر</div></div>
-  <div class="cols"><a href="#/shop/play">العب</a><a href="#/shop/organize">نظّم</a><a href="#/shop/learn">تعلّم</a><a href="#/shop/islamic">إسلاميات</a><a href="#/about">من نحن</a><a href="https://wa.me/22230454777">تواصل معنا</a></div>
+  <div class="cols"><a href="#/shop/play">العب</a><a href="#/shop/organize">نظّم</a><a href="#/shop/learn">تعلّم</a><a href="#/shop/islamic">إسلاميات</a><a href="#/about">من نحن</a><a data-wa href="https://wa.me/22230454777">تواصل معنا</a></div>
 </div></footer>
 <script>
 const $=id=>document.getElementById(id);
+const BASE="https://tpmxnxtyhhsrgoyoajyk.supabase.co",PUB="sb_publishable_VSGiA5iz1YCKkkUBDlEUqg_yhnJV68h"; // مفتاح عام للقراءة فقط
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const CATS={play:["العب","كروت للسهرات واللمّات.","var(--sunL)"],organize:["نظّم","قوالب تنظّم يومك ومالك وحفظك.","var(--sky)"],learn:["تعلّم","بطاقات وملخصات تسهّل التعلّم.","var(--turqL)"],islamic:["إسلاميات","السيرة والغزوات والقرآن، بشكل جميل.","var(--lav)"]};
-// المنتجات: الجاهز منها لعبتان، والباقي أمثلة «قريباً» من لوحة الهوية
-const P=[
- {slug:"saalik",n:"صعاليك",d:"لعبة خداع جماعية، من 6 إلى 15 لاعباً",c:["play"],price:400,img:"img/saalik.webp",bg:"g-saalik",
-  tl:"كلُّهم أبرياء… حتى يحلَّ الليل",
-  ds:"لعبة خداع عربية لليالي السَّمَر. في الليل يتحرك الصعاليك، وفي النهار يتّهم الجميعُ الجميع، ومدينةٌ كاملة لا تعرف من تصدّق.",
-  facts:[["6–15","لاعباً"],["+14","سنة"],["20","دقيقة"]],
-  shots:[["/img/box-front.webp",1],["/img/box-open.webp",1],["/img/box-back.webp",1],["/img/box-flat.webp",1]],
-  extra:'<a class="sub" href="https://saalik-delta.vercel.app/play/" target="_blank" rel="noopener">أو العبوها الآن على هواتفكم مجاناً ←</a>',
-  cardsT:"الكروت",cardsD:"ستة أدوار وراوٍ، وفريقان. كل لاعب يأخذ كرتاً واحداً ولا يُريه لأحد.",
-  cards:[["/img/c-cit.webp","مواطن صالح","الصالحون"],["/img/c-shsal.webp","شيخ الصالحين","الصالحون"],["/img/c-asi.webp","الآسي","الصالحون"],["/img/c-assas.webp","العسّاس","الصالحون"],["/img/c-saal.webp","صعلوك","الصعاليك"],["/img/c-shsaal.webp","شيخ الصعاليك","الصعاليك"],["/img/c-rawi.webp","الراوي","يدير الجلسة"]],
-  boxT:"علبة درج منزلق، أسود مطفي",box:[["16 كرتاً","تكفي حتى 15 لاعباً وراوياً"],["ورقة مطوية","الحكاية، الشخصيات، طريقة اللعب"],["شريط أحمر","تسحب به الدرج"]]},
- {slug:"khammin",n:"خمّن السورة",d:"لعبة تخمين لسور جزء عمّ",c:["play","islamic"],price:500,img:"img/khammin.webp",bg:"g-khammin",
-  tl:"خمّنها.. تحفظها",
-  ds:"كل لاعب يسحب سورة سرّية من جزء عمّ، ويحاول أن يعرف سورة خصمه بالأسئلة قبل أن تُكشف سورته. لعبة تحملها في جيبك، يلعبها الصغار والكبار.",
-  facts:[["2+","لاعبان فأكثر"],["+9","سنوات"],["43","كرتاً"]],
-  shots:[["/img/k-box-front.webp",1],["/img/k-box-open.webp",1],["/img/k-box-back.webp",1],["/img/k-box-flat.webp",1]],
-  badge:"تُطلق في شهر رمضان المبارك. الموعد المتوقع 8 فبراير 2027، ويتأكد برؤية الهلال.",
-  cardsT:"الغلاف الآن، والكروت في رمضان",cardsD:"هذان غلافا مجموعتَي الكروت: كروت السور بظهرها الأخضر، وكروت «الورقة الرابحة» بظهرها الأزرق. الكروت نفسها تُكشف مع حلول الشهر الكريم.",
-  cards:[["/img/q-back.webp","كروت السور","37 كرتاً"],["/img/q-hback.webp","الورقة الرابحة","6 كروت مساعدة"]],
-  how:[["اسحب سورتك السرّية","كل لاعب يأخذ كرت سورة لا يراه خصمه، ومعه كرتان من «الورقة الرابحة»."],["اسأل وخمّن","تتبادلان الأسئلة عن عدد الآيات والحزب والموضوع، حتى تقترب من سورة خصمك."],["أول من يعرف يفوز","من يخمّن سورة خصمه أولاً يربح الجولة."]],
-  boxT:"علبة درج منزلق، أخضر مطفي",box:[["37 كرت سورة","جزء عمّ كاملاً"],["6 كروت مساعدة","الورقة الرابحة"],["ورقة مطوية","شرح اللعبة"]]},
- {n:"لعبة الذاكرة",d:"العب، تعلّم، وتذكّر",c:["play","learn"],img:"img/p-memory.webp"},
- {n:"المخطط الأسبوعي",d:"قالب يرتّب أسبوعك",c:["organize"],img:"img/p-planner.webp"},
- {n:"متتبّع العادات",d:"تابع عاداتك يوماً بيوم",c:["organize"],img:"img/p-habit.webp"},
- {n:"بطاقات تعليمية",d:"فلاش كارد بحلقة",c:["learn"],img:"img/p-flash.webp"},
-];
-const card=p=>`<a class="pr" ${p.slug?`href="/#${p.slug}"`:""}><div class="ph ${p.bg||"flat"}" ${p.bg?"":`style="background:${CATS[p.c[0]][2]}"`}><img src="${p.img}" alt="">${p.price?"":'<span class="soon">قريباً</span>'}</div>
- <span class="tag" style="background:${CATS[p.c[p.c.length-1]][2]}">${CATS[p.c[p.c.length-1]][0]}</span><h3>${p.n}</h3><div class="d">${p.d}</div>
- <div class="row">${p.price?`<div class="price">${p.price} <small>أوقية</small></div><span class="add">التفاصيل</span>`:'<div class="price" style="color:#8b8f99;font-size:15px">قريباً</div><span class="add off">أعلِمني</span>'}</div></a>`;
-$("homeProds").innerHTML=P.filter(p=>p.c.includes("play")).map(card).join("");
+// نسخة احتياطية تظهر إن تعذّر الاتصال بقاعدة البيانات
+let P=[
+ {slug:"saalik",name:"صعاليك",summary:"لعبة خداع جماعية، من 6 إلى 15 لاعباً",categories:["play"],price:400,status:"published",kind:"print",images:["/yusr/img/saalik.webp"],card_bg:"saalik",page_url:"/#saalik"},
+ {slug:"khammin",name:"خمّن السورة",summary:"لعبة تخمين لسور جزء عمّ",categories:["play","islamic"],price:500,status:"published",kind:"print",images:["/yusr/img/khammin.webp"],card_bg:"khammin",page_url:"/#khammin"}];
+let WA="22230454777";
+const get=path=>fetch(BASE+"/rest/v1/"+path,{headers:{apikey:PUB}}).then(r=>r.ok?r.json():Promise.reject(r.status));
+const priceHtml=p=>p.price===0?'<div class="price">مجاناً</div>':`<div class="price">${esc(p.price)} <small>أوقية</small></div>`;
+const card=p=>{const live=p.status==="published",c=p.categories[p.categories.length-1]||"play",href=live?(p.page_url||`#/p/${p.slug}`):"";
+ return `<a class="pr" ${href?`href="${esc(href)}"`:""}><div class="ph ${p.card_bg?"g-"+esc(p.card_bg):"flat"}" ${p.card_bg?"":`style="background-color:${CATS[p.categories[0]]?.[2]||"var(--sky)"}"`}>${p.images[0]?`<img src="${esc(p.images[0])}" alt="" loading="lazy">`:""}${live?"":'<span class="soon">قريباً</span>'}</div>
+ <span class="tag" style="background:${CATS[c][2]}">${CATS[c][0]}</span><h3>${esc(p.name)}</h3><div class="d">${esc(p.summary)}</div>
+ <div class="row">${live?priceHtml(p)+'<span class="add">التفاصيل</span>':'<div class="price" style="color:#8b8f99;font-size:15px">قريباً</div>'}</div></a>`};
+function home(){$("homeProds").innerHTML=P.filter(p=>p.categories.includes("play")).slice(0,4).map(card).join("")}
 function shop(cat){const c=CATS[cat];$("shopT").textContent=c?c[0]:"كل المنتجات";$("shopD").textContent=c?c[1]:"كل ما في «يُسر» في مكان واحد.";
   $("chips").innerHTML=`<a href="#/shop" class="${c?"":"on"}">الكل</a>`+Object.entries(CATS).map(([k,v])=>`<a href="#/shop/${k}" class="${k===cat?"on":""}">${v[0]}</a>`).join("");
-  $("shopProds").innerHTML=P.filter(p=>!c||p.c.includes(cat)).map(card).join("")}
-const TINT=["var(--sunL)","var(--turqL)","var(--lav)"];
-function prod(slug){const p=P.find(x=>x.slug===slug);if(!p){location.hash="#/shop";return}
-  const cat=p.c[0];
-  $("prod").className="gp "+p.slug;$("prod").innerHTML=`<section class="wrap"><div class="crumb"><a href="#/shop">المنتجات</a> ‹ <a href="#/shop/${cat}">${CATS[cat][0]}</a> ‹ ${p.n}</div>
-  <div class="pd"><div class="gal"><div class="main" id="gMain"><img src="${p.shots[0][0]}" alt="${p.n}"></div>
-    <div class="thumbs">${p.shots.map((x,i)=>`<button class="${i?"":"on"}" data-i="${i}"><img src="${x[0]}" alt=""></button>`).join("")}</div></div>
-   <div class="info">${p.c.map(k=>`<span class="tag" style="background:${CATS[k][2]};display:inline-block;margin:0 0 0 6px">${CATS[k][0]}</span>`).join("")}
-    <h1>${p.n}</h1><div class="tl">${p.tl}</div><p class="ds">${p.ds}</p>
-    <div class="facts">${p.facts.map(f=>`<div><b dir="ltr">${f[0]}</b><span>${f[1]}</span></div>`).join("")}</div>
-    <div class="buy"><div class="price">${p.price} <small>أوقية</small></div><a class="cta" href="/#reserve">احجز نسختك</a></div>
-    ${p.badge?`<div class="badge">${p.badge}</div>`:""}${p.extra||""}</div></div></section>
-  <section class="wrap"><div class="sh"><h2>${p.cardsT}</h2></div><p class="lead">${p.cardsD}</p>
-   ${[...new Set(p.cards.map(c=>c[2]))].map(t=>`<div class="team"><h3>${t}</h3><div class="cgrid">${p.cards.filter(c=>c[2]===t).map(c=>`<figure data-src="${c[0]}"><img src="${c[0]}" alt="${c[1]}" loading="lazy"></figure>`).join("")}</div></div>`).join("")}</section>
-  ${p.how?`<section class="wrap"><div class="sh"><h2>طريقة اللعب</h2></div><div class="steps">${p.how.map((h,i)=>`<div class="st"><b style="background:${TINT[i]}">${i+1}</b><div><h3>${h[0]}</h3><p>${h[1]}</p></div></div>`).join("")}</div></section>`:""}
-  <section class="wrap"><div class="sh"><h2>داخل العلبة</h2></div><p class="lead">${p.boxT}</p>
-   <div class="tiles">${p.box.map((b,i)=>`<div style="background:${TINT[i]}"><b>${b[0]}</b><span>${b[1]}</span></div>`).join("")}</div></section>
-  <div class="wrap"><div class="band"><span class="blob"></span><span class="blob"></span><div><h2>${p.n}، ${p.price} أوقية</h2><p>توصيل داخل نواكشوط. ادفع ببنكيلي، مصرفي، السداد، أو نقداً.</p></div><a class="cta y" href="/#reserve">احجز نسختك</a></div></div>`;
-  const m=$("gMain"),im=m.querySelector("img");
-  $("prod").querySelectorAll(".cgrid figure").forEach(f=>f.onclick=()=>{$("lb").querySelector("img").src=f.dataset.src;$("lb").classList.add("on")});
-  $("prod").querySelectorAll(".thumbs button").forEach(b=>b.onclick=()=>{const x=p.shots[b.dataset.i];im.src=x[0];im.classList.toggle("full",!!x[1]);$("prod").querySelectorAll(".thumbs button").forEach(o=>o.classList.toggle("on",o===b))})}
+  const list=P.filter(p=>!c||p.categories.includes(cat));
+  $("shopProds").innerHTML=list.length?list.map(card).join(""):'<p style="color:var(--mut);grid-column:1/-1">لا توجد منتجات في هذا القسم بعد.</p>'}
+// صفحة المنتج العامة (للمنتجات التي ليس لها صفحة خاصة)
+function prod(slug){const p=P.find(x=>x.slug===slug&&x.status==="published");if(!p){$("prod").innerHTML='<section class="wrap page"><h1>المنتج غير موجود</h1><p style="margin:10px 0 20px;color:var(--mut)">ربما حُذف أو لم يُنشر بعد.</p><a class="cta" href="#/shop">كل المنتجات</a></section>';return}
+  if(p.page_url){location.replace(p.page_url);return}
+  const cat=p.categories[0],imgs=p.images.length?p.images:[""];
+  const ask=`https://wa.me/${WA}?text=`+encodeURIComponent("السلام عليكم، أريد طلب: "+p.name);
+  $("prod").className="";$("prod").innerHTML=`<section class="wrap"><div class="crumb"><a href="#/shop">المنتجات</a> ‹ <a href="#/shop/${cat}">${CATS[cat][0]}</a> ‹ ${esc(p.name)}</div>
+  <div class="pd"><div class="gal"><div class="main" style="background:${CATS[cat][2]}" id="gMain">${imgs[0]?`<img class="full" src="${esc(imgs[0])}" alt="${esc(p.name)}">`:""}</div>
+    ${imgs.length>1?`<div class="thumbs">${imgs.map((u,i)=>`<button class="${i?"":"on"}" data-u="${esc(u)}"><img src="${esc(u)}" alt=""></button>`).join("")}</div>`:""}</div>
+   <div class="info">${p.categories.map(k=>`<span class="tag" style="background:${CATS[k][2]};display:inline-block;margin:0 0 0 6px">${CATS[k][0]}</span>`).join("")}
+    <h1>${esc(p.name)}</h1><div class="tl">${esc(p.summary)}</div><p class="ds" style="white-space:pre-line">${esc(p.description)}</p>
+    <div class="facts"><div><b>${p.kind==="digital"?"ملف رقمي":"مطبوع"}</b><span>${p.kind==="digital"?"تحمّله بعد تأكيد الدفع":"توصيل داخل نواكشوط"}</span></div></div>
+    <div class="buy">${priceHtml(p)}<a class="cta" href="${ask}" target="_blank" rel="noopener">اطلب عبر واتساب</a></div></div></div></section>`;
+  const im=$("gMain").querySelector("img");
+  $("prod").querySelectorAll(".thumbs button").forEach(b=>b.onclick=()=>{im.src=b.dataset.u;$("prod").querySelectorAll(".thumbs button").forEach(o=>o.classList.toggle("on",o===b))})}
 function route(){const h=location.hash.replace(/^#\/?/,"").split("/"),v=["shop","about","orders","p"].includes(h[0])?h[0]:"home";
-  document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));if(v==="shop")shop(h[1]);if(v==="p")prod(h[1]);
-  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")===location.hash));$("nav").classList.remove("open");scrollTo(0,0)}
-addEventListener("hashchange",route);route();
+  document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));if(v==="shop")shop(h[1]);if(v==="p")prod(h[1]);if(v==="home")home();
+  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")===location.hash));$("nav").classList.remove("open")}
+addEventListener("hashchange",()=>{route();scrollTo(0,0)});route();
+// المحتوى القابل للتعديل من لوحة الإدارة
+function applyContent(c){const set=(k,v)=>document.querySelectorAll(`[data-c="${k}"]`).forEach(e=>e.textContent=v);
+  for(const k of ["hero_text","band_title","band_text","about_title","about_text"])if(c[k])set(k,c[k]);
+  if(c.hero_title){const w=String(c.hero_title).trim().split(/\s+/),last=w.pop();document.querySelectorAll('[data-c="hero_title"]').forEach(e=>e.innerHTML=esc(w.join(" "))+" <u>"+esc(last)+"</u>")}
+  if(/^\d{8,15}$/.test(c.whatsapp||"")){WA=c.whatsapp;document.querySelectorAll("a[data-wa]").forEach(a=>a.href="https://wa.me/"+WA)}}
+get("products?select=*&order=sort.asc,created_at.asc").then(d=>{if(Array.isArray(d)&&d.length){P=d;route()}}).catch(()=>{});
+get("site_content?select=key,value").then(d=>applyContent(Object.fromEntries(d.map(r=>[r.key,r.value])))).catch(()=>{});
 $("lb").onclick=()=>$("lb").classList.remove("on");
 $("menu").onclick=()=>$("nav").classList.toggle("open");
 $("oBtn").onclick=()=>{$("oNote").textContent=$("oPhone").value.trim()?"صفحة تجربة: سنربط البحث بقاعدة الطلبات عند بناء الموقع الحقيقي.":"اكتب رقم هاتفك أولاً."};

@@ -1,0 +1,327 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>يُسر · لوحة الإدارة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Cairo:wght@400;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#123FC4;--sun:#FFC928;--turq:#20BFAE;--ivory:#F7F4EC;--sky:#DCE8F8;--lav:#DCD5F1;--ink:#252A35;--mut:#5a6070;--sunL:#FFE9A6;--turqL:#BFEDE7;--red:#d23b3b;--hd:Alexandria,Montserrat,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:var(--ivory);color:var(--ink);font:400 15px/1.7 Cairo,Montserrat,sans-serif}
+h1,h2,h3,button,.t{font-family:var(--hd)}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+button{cursor:pointer;border:0;font-size:14px}
+.btn{height:42px;padding:0 20px;border-radius:999px;background:var(--blue);color:#fff;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.btn.y{background:var(--sun);color:var(--ink)}.btn.g{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--sky)}
+.btn.r{background:#fff;color:var(--red);box-shadow:inset 0 0 0 1.5px #f1c4c4}.btn.sm{height:34px;padding:0 14px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+/* الدخول */
+#login{max-width:400px;margin:12vh auto 0;background:#fff;border-radius:28px;padding:30px;text-align:center}
+#login img{height:64px;margin-bottom:10px}
+input,textarea,select{width:100%;border-radius:14px;border:2px solid var(--sky);padding:10px 14px;font:600 15px Cairo,Montserrat,sans-serif;background:var(--ivory);color:var(--ink);outline:0}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}
+textarea{min-height:110px;resize:vertical;line-height:1.8}
+label{font:700 13.5px var(--hd);display:block;margin:14px 0 6px}
+.hint{font-size:12.5px;color:var(--mut);margin-top:4px}
+.err{color:var(--red);font-size:13.5px;min-height:22px;margin-top:8px}
+/* الرأس */
+header{background:#fff;position:sticky;top:0;z-index:20;box-shadow:0 1px 0 var(--sky)}
+.hd{display:flex;align-items:center;gap:14px;height:64px}
+.hd img{height:40px}.hd .sp{flex:1}
+.tabs{display:flex;gap:6px;overflow-x:auto}
+.tabs button{height:40px;padding:0 18px;border-radius:999px;background:none;font-weight:700;color:var(--ink);white-space:nowrap}
+.tabs button.on{background:var(--blue);color:#fff}
+.tabs b{background:var(--sun);color:var(--ink);border-radius:999px;padding:0 8px;font-size:12px;margin-inline-start:6px}
+main{padding:22px 0 80px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.bar h2{font-size:22px;font-weight:800;color:var(--blue);flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{height:34px;padding:0 14px;border-radius:999px;background:#fff;font-weight:700;font-size:13px;box-shadow:inset 0 0 0 1.5px var(--sky)}
+.chips button.on{background:var(--ink);color:#fff;box-shadow:none}
+.empty{background:#fff;border-radius:22px;padding:40px;text-align:center;color:var(--mut)}
+/* الطلبات */
+.ord{background:#fff;border-radius:22px;padding:16px 18px;margin-bottom:12px;display:grid;grid-template-columns:1fr auto;gap:8px 16px}
+.ord h3{font-size:16px;font-weight:700}.ord .m{font-size:13.5px;color:var(--mut)}
+.ord .amt{font:800 20px var(--hd);color:var(--blue);text-align:left}
+.ord .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.st{display:inline-block;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;background:var(--sky)}
+.st.paid{background:var(--turqL)}.st.awaiting{background:var(--sunL)}.st.rejected,.st.cancelled{background:#f6d3d3}.st.delivered{background:var(--lav)}
+.ai{grid-column:1/-1;border-radius:14px;padding:8px 12px;font-size:13px;background:var(--ivory)}
+.ai.match{background:#e3f6f2}.ai.mismatch,.ai.not_receipt{background:#fbe6e6}
+/* المنتجات */
+.plist{display:grid;gap:10px}
+.prow{background:#fff;border-radius:20px;padding:10px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:transform .15s}
+.prow:hover{transform:translateX(-3px)}
+.prow .th{width:64px;height:64px;border-radius:14px;background:var(--sky) center/cover;flex:none}
+.prow h3{font-size:16px;font-weight:700}.prow .m{font-size:13px;color:var(--mut)}
+.prow .sp{flex:1}.prow .pr{font:800 16px var(--hd);color:var(--blue);white-space:nowrap}
+.st.published{background:var(--turqL)}.st.soon{background:var(--sunL)}.st.draft{background:#e7e5df}
+/* المحرر */
+#ed{position:fixed;inset:0;z-index:40;background:#252a35aa;display:grid;place-items:start center;overflow:auto;padding:20px 12px}
+.sheet{background:#fff;border-radius:28px;padding:24px;width:100%;max-width:720px}
+.sheet h2{font-size:20px;font-weight:800;color:var(--blue)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:640px){.g2{grid-template-columns:1fr}}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts label{margin:0;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;background:var(--ivory);box-shadow:inset 0 0 0 2px var(--sky);cursor:pointer;font-size:14px}
+.opts input{position:absolute;opacity:0;width:0}
+.opts label:has(input:checked){background:var(--blue);color:#fff;box-shadow:none}
+.imgs{display:flex;gap:10px;flex-wrap:wrap}
+.imgs .i{width:92px;height:92px;border-radius:16px;background:var(--sky) center/cover;position:relative}
+.imgs .i:first-child::after{content:"الرئيسية";position:absolute;bottom:4px;right:4px;background:var(--sun);border-radius:999px;font-size:10.5px;font-weight:700;padding:0 7px}
+.imgs .i button{position:absolute;top:-6px;left:-6px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font:700 13px Montserrat;line-height:1}
+.imgs .add{width:92px;height:92px;border-radius:16px;border:2px dashed var(--blue);color:var(--blue);background:none;font-weight:700;font-size:13px}
+.filebox{background:var(--ivory);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;align-items:center}
+.foot .sp{flex:1}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;border-radius:999px;padding:10px 22px;font-weight:700;transition:transform .3s;z-index:90}
+#toast.on{transform:translateX(-50%)}
+#rc{position:fixed;inset:0;z-index:60;background:#000c;display:grid;place-items:center;padding:16px}
+#rc img{max-width:100%;max-height:92vh;border-radius:14px}
+</style></head><body>
+
+<form id="login">
+  <img src="img/logo.png" alt="يُسر">
+  <h2 style="font-size:20px;font-weight:800;color:var(--blue)">لوحة الإدارة</h2>
+  <label for="key" style="text-align:right">كلمة السر</label>
+  <input id="key" type="password" autocomplete="current-password" dir="ltr">
+  <div class="err" id="lerr"></div>
+  <button class="btn" style="width:100%;justify-content:center">دخول</button>
+</form>
+
+<div id="app" hidden>
+<header><div class="wrap hd">
+  <img src="img/logo.png" alt="يُسر">
+  <div class="tabs" id="tabs">
+    <button data-t="orders" class="on">الطلبات<b id="nAw" hidden></b></button>
+    <button data-t="products">المنتجات</button>
+    <button data-t="content">محتوى الموقع</button>
+  </div>
+  <span class="sp"></span>
+  <a class="btn g sm" href="./" target="_blank" rel="noopener">عرض الموقع</a>
+  <button class="btn g sm" id="logout">خروج</button>
+</div></header>
+
+<main class="wrap">
+  <!-- الطلبات -->
+  <section id="t-orders">
+    <div class="bar"><h2>الطلبات</h2><button class="btn g sm" id="oRefresh">تحديث</button></div>
+    <div class="chips" id="oChips" style="margin-bottom:14px"></div>
+    <div id="oList"></div>
+  </section>
+
+  <!-- المنتجات -->
+  <section id="t-products" hidden>
+    <div class="bar"><h2>المنتجات</h2><button class="btn" id="pNew">+ منتج جديد</button></div>
+    <div class="plist" id="pList"></div>
+  </section>
+
+  <!-- المحتوى -->
+  <section id="t-content" hidden>
+    <div class="bar"><h2>محتوى الموقع</h2></div>
+    <div class="sheet" style="max-width:none">
+      <h3 style="font-size:16px;color:var(--blue)">الصفحة الرئيسية</h3>
+      <label>العنوان الكبير</label><input data-c="hero_title">
+      <label>النص تحت العنوان</label><textarea data-c="hero_text" style="min-height:80px"></textarea>
+      <div class="g2"><div><label>عنوان الشريط الأزرق</label><input data-c="band_title"></div>
+      <div><label>نص الشريط الأزرق</label><input data-c="band_text"></div></div>
+      <h3 style="font-size:16px;color:var(--blue);margin-top:24px">صفحة «من نحن»</h3>
+      <label>العنوان</label><input data-c="about_title">
+      <label>النص</label><textarea data-c="about_text"></textarea>
+      <h3 style="font-size:16px;color:var(--blue);margin-top:24px">التواصل</h3>
+      <label>رقم واتساب (مع مفتاح الدولة، بلا +)</label><input data-c="whatsapp" dir="ltr" inputmode="numeric">
+      <div class="foot"><button class="btn" id="cSave">حفظ التغييرات</button><span class="hint">تظهر التغييرات في الموقع فوراً بعد الحفظ.</span></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<!-- محرر المنتج -->
+<div id="ed" hidden><div class="sheet">
+  <div class="bar"><h2 id="eT">منتج جديد</h2><button class="btn g sm" id="eX">إغلاق</button></div>
+  <label>اسم المنتج</label><input id="eName" maxlength="120">
+  <div class="g2">
+    <div><label>الرابط المختصر (بالإنجليزية)</label><input id="eSlug" dir="ltr" maxlength="60" placeholder="weekly-planner"><div class="hint">حروف صغيرة وأرقام وشرطة. يظهر في رابط المنتج.</div></div>
+    <div><label>السعر بالأوقية</label><input id="ePrice" dir="ltr" inputmode="numeric" placeholder="اتركه فارغاً إن لم يُحدَّد"><div class="hint">اكتب 0 للمنتج المجاني.</div></div>
+  </div>
+  <label>وصف قصير (سطر واحد يظهر في الكرت)</label><input id="eSum" maxlength="200">
+  <label>الوصف الكامل</label><textarea id="eDesc" maxlength="6000"></textarea>
+  <label>الأقسام</label>
+  <div class="opts" id="eCats">
+    <label><input type="checkbox" value="play">العب</label><label><input type="checkbox" value="organize">نظّم</label>
+    <label><input type="checkbox" value="learn">تعلّم</label><label><input type="checkbox" value="islamic">إسلاميات</label>
+  </div>
+  <div class="g2">
+    <div><label>النوع</label><div class="opts" id="eKind">
+      <label><input type="radio" name="kind" value="print" checked>مطبوع يُوصَّل</label><label><input type="radio" name="kind" value="digital">ملف رقمي</label></div></div>
+    <div><label>الحالة</label><div class="opts" id="eStatus">
+      <label><input type="radio" name="status" value="draft" checked>مسودة</label><label><input type="radio" name="status" value="soon">قريباً</label><label><input type="radio" name="status" value="published">منشور</label></div></div>
+  </div>
+  <label>الصور</label>
+  <div class="imgs" id="eImgs"></div>
+  <input type="file" id="eImgIn" accept="image/jpeg,image/png,image/webp" multiple hidden>
+  <div class="hint">الصورة الأولى هي الرئيسية. تُصغَّر الصور تلقائياً قبل الرفع.</div>
+  <div id="eFileWrap" hidden>
+    <label>الملف الرقمي (PDF أو ZIP، حتى 50 ميغا)</label>
+    <div class="filebox"><span id="eFileName" style="flex:1">لا يوجد ملف</span>
+      <button class="btn g sm" id="eFileView" type="button" hidden>معاينة</button>
+      <button class="btn y sm" id="eFileBtn" type="button">رفع ملف</button></div>
+    <input type="file" id="eFileIn" accept="application/pdf,application/zip,.pdf,.zip" hidden>
+    <div class="hint">الملف محفوظ في مكان خاص، ولا يصل إليه الزبون إلا بعد تأكيد الدفع.</div>
+  </div>
+  <details style="margin-top:16px"><summary style="cursor:pointer;font:700 13.5px var(--hd);color:var(--mut)">خيارات متقدمة</summary>
+    <div class="g2">
+      <div><label>ترتيب الظهور</label><input id="eSort" dir="ltr" inputmode="numeric"><div class="hint">الرقم الأصغر يظهر أولاً.</div></div>
+      <div><label>صفحة خاصة بالمنتج (اختياري)</label><input id="ePage" dir="ltr" placeholder="/#saalik"><div class="hint">إن وُجدت، يفتحها الزائر بدل صفحة المنتج العادية.</div></div>
+    </div></details>
+  <div class="err" id="eErr"></div>
+  <div class="foot"><button class="btn" id="eSave">حفظ</button><span class="sp"></span><button class="btn r" id="eDel" hidden>حذف المنتج</button></div>
+</div></div>
+
+<div id="rc" hidden><img alt="صورة الإيصال"></div>
+<div id="toast"></div>
+
+<script>
+const BASE = "https://tpmxnxtyhhsrgoyoajyk.supabase.co";
+const PUB = "sb_publishable_VSGiA5iz1YCKkkUBDlEUqg_yhnJV68h";   // مفتاح عام، آمن في المتصفح
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CATS = {play:"العب", organize:"نظّم", learn:"تعلّم", islamic:"إسلاميات"};
+const PST = {draft:"مسودة", soon:"قريباً", published:"منشور"};
+const WALLET = {bankily:"بنكيلي", masrvi:"مصرفي", sedad:"السداد", cod:"عند الاستلام"};
+const PAY = {awaiting:"بانتظار التحقق", paid:"مدفوع", rejected:"مرفوض", cod:"عند الاستلام", none:"حجز قديم"};
+const ST = {new:"جديد", called:"تم الاتصال", delivered:"سُلِّم", cancelled:"ملغى"};
+const GAME = {saalik:"لعبة صعاليك", quran:"لعبة خمّن السورة"};
+const ITEM = {tee:"تيشيرت", hoodie:"هودي"};
+let KEY = ""; try { KEY = sessionStorage.getItem("yusr_admin") || ""; } catch {}
+
+function toast(t){ const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 2600); }
+async function api(fn, body){
+  const r = await fetch(BASE + "/functions/v1/" + fn, {method:"POST", headers:{"apikey":PUB, "x-admin-key":KEY, "Content-Type":"application/json"}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401){ logout("كلمة السر غير صحيحة."); throw new Error("auth"); }
+  if (r.status === 503){ logout("كلمة السر لم تُضبط بعد في Supabase."); throw new Error("cfg"); }
+  if (!r.ok) throw new Error(j.message || j.error || r.status);
+  return j;
+}
+function logout(msg){ KEY = ""; try { sessionStorage.removeItem("yusr_admin"); } catch {} $("app").hidden = true; $("login").hidden = false; $("lerr").textContent = msg || ""; }
+$("logout").onclick = () => logout();
+$("login").onsubmit = async e => { e.preventDefault(); KEY = $("key").value.trim(); if (!KEY) return; $("lerr").textContent = "";
+  try { await start(); try { sessionStorage.setItem("yusr_admin", KEY); } catch {} $("key").value = ""; } catch (x) { if (!["auth","cfg"].includes(x.message)) $("lerr").textContent = "تعذّر الاتصال. حاول مرة أخرى."; } };
+async function start(){ await loadOrders(); $("login").hidden = true; $("app").hidden = false; loadProducts().catch(() => {}); loadContent().catch(() => {}); }
+
+// ===== التبويبات =====
+$("tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  [...$("tabs").children].forEach(x => x.classList.toggle("on", x === b));
+  ["orders","products","content"].forEach(t => $("t-" + t).hidden = t !== b.dataset.t); };
+
+// ===== الطلبات =====
+let orders = [], oFilter = "awaiting";
+const what = o => o.kind === "merch" ? `${ITEM[o.item] || o.item || ""} ${o.size || ""}` : (o.product_name || GAME[o.game] || o.game || "");
+const when = t => new Date(t).toLocaleString("ar", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
+async function loadOrders(){ const j = await api("admin", {action:"list"}); orders = j.orders || []; drawOrders(); }
+function drawOrders(){
+  const F = [["awaiting","بانتظار التحقق", o => o.pay_status === "awaiting"], ["todo","للتوصيل", o => ["paid","cod"].includes(o.pay_status) && !["delivered","cancelled"].includes(o.status)],
+             ["done","مكتملة", o => o.status === "delivered"], ["all","الكل", () => true]];
+  const nAw = orders.filter(F[0][2]).length; $("nAw").hidden = !nAw; $("nAw").textContent = nAw;
+  $("oChips").innerHTML = F.map(f => `<button data-f="${f[0]}" class="${f[0] === oFilter ? "on" : ""}">${f[1]} (${orders.filter(f[2]).length})</button>`).join("");
+  const list = orders.filter(F.find(f => f[0] === oFilter)[2]);
+  $("oList").innerHTML = list.length ? list.map(o => { const a = o.ai_check;
+    return `<div class="ord" data-id="${esc(o.id)}">
+      <div><h3>${esc(o.name)} <span class="m" dir="ltr">${esc(o.phone)}</span></h3>
+        <div class="m">${esc(what(o))} · ${esc(o.order_code || "")} · ${when(o.created_at)}</div>
+        <div style="margin-top:6px"><span class="st ${esc(o.pay_status)}">${PAY[o.pay_status] || esc(o.pay_status)}</span> <span class="st ${esc(o.status)}">${ST[o.status] || esc(o.status)}</span>
+          ${o.pay_method ? `<span class="st">${WALLET[o.pay_method] || esc(o.pay_method)}</span>` : ""}${o.txn_ref ? ` <span class="m" dir="ltr">${esc(o.txn_ref)}</span>` : ""}</div></div>
+      <div class="amt">${o.amount != null ? esc(o.amount) + ' <small style="font:600 12px Cairo;color:var(--mut)">أوقية</small>' : ""}</div>
+      ${a ? `<div class="ai ${esc(a.verdict)}"><b>قراءة الإيصال:</b> ${a.verdict === "match" ? "مطابق" : a.verdict === "mismatch" ? "غير مطابق" : a.verdict === "not_receipt" ? "ليست إيصالاً" : "غير واضح"}${(a.flags || []).length ? " · " + a.flags.map(esc).join(" · ") : ""}</div>` : ""}
+      <div class="acts">
+        ${o.receipt_path ? `<button class="btn g sm" data-a="receipt">الإيصال</button>` : ""}
+        ${o.pay_status === "awaiting" ? `<button class="btn sm" data-a="paid">تأكيد الدفع</button><button class="btn r sm" data-a="rejected">رفض</button>` : ""}
+        ${o.status === "new" ? `<button class="btn g sm" data-a="called">تم الاتصال</button>` : ""}
+        ${!["delivered","cancelled"].includes(o.status) ? `<button class="btn g sm" data-a="delivered">سُلِّم</button><button class="btn r sm" data-a="cancelled">إلغاء</button>` : ""}
+        <a class="btn g sm" href="https://wa.me/222${esc(String(o.phone || "").replace(/\D/g, "").slice(-8))}" target="_blank" rel="noopener">واتساب</a>
+      </div></div>`; }).join("") : `<div class="empty">لا توجد طلبات هنا.</div>`;
+}
+$("oChips").onclick = e => { const b = e.target.closest("button"); if (b){ oFilter = b.dataset.f; drawOrders(); } };
+$("oRefresh").onclick = () => loadOrders().then(() => toast("تم التحديث")).catch(() => {});
+$("oList").onclick = async e => { const b = e.target.closest("button[data-a]"); if (!b) return; const id = b.closest(".ord").dataset.id, a = b.dataset.a; b.disabled = true;
+  try {
+    if (a === "receipt"){ const j = await api("admin", {action:"receipt", id}); $("rc").querySelector("img").src = j.url; $("rc").hidden = false; b.disabled = false; return; }
+    const body = ["paid","rejected"].includes(a) ? {pay_status: a} : {status: a};
+    const j = await api("admin", {action:"update", id, ...body}); orders = orders.map(o => o.id === id ? j.order : o); drawOrders(); toast("تم الحفظ");
+  } catch (x) { b.disabled = false; if (!["auth","cfg"].includes(x.message)) toast("تعذّر الحفظ"); } };
+$("rc").onclick = () => $("rc").hidden = true;
+
+// ===== المنتجات =====
+let products = [], cur = null, imgs = [];
+async function loadProducts(){ const j = await api("catalog", {action:"p_list"}); products = j.products || []; drawProducts(); }
+function drawProducts(){
+  $("pList").innerHTML = products.length ? products.map(p => `<div class="prow" data-id="${esc(p.id)}">
+    <div class="th" style="background-image:url('${esc(p.images[0] || "")}')"></div>
+    <div><h3>${esc(p.name)}</h3><div class="m">${p.categories.map(c => CATS[c]).join("، ")} · ${p.kind === "digital" ? "ملف رقمي" + (p.file ? "" : " (بلا ملف بعد)") : "مطبوع"}</div></div>
+    <span class="sp"></span><span class="st ${esc(p.status)}">${PST[p.status]}</span>
+    <div class="pr">${p.price != null ? esc(p.price) + " أوقية" : "—"}</div></div>`).join("") : `<div class="empty">لا توجد منتجات بعد. اضغط «منتج جديد».</div>`;
+}
+$("pList").onclick = e => { const r = e.target.closest(".prow"); if (r) openEd(products.find(p => p.id === r.dataset.id)); };
+$("pNew").onclick = () => openEd(null);
+const radio = (box, v) => { if (v !== undefined) box.querySelectorAll("input").forEach(i => i.checked = i.value === v); return box.querySelector("input:checked")?.value; };
+function openEd(p){ cur = p; imgs = p ? [...p.images] : [];
+  $("eT").textContent = p ? "تعديل: " + p.name : "منتج جديد";
+  $("eName").value = p?.name || ""; $("eSlug").value = p?.slug || ""; $("ePrice").value = p?.price ?? ""; $("eSum").value = p?.summary || ""; $("eDesc").value = p?.description || "";
+  $("eSort").value = p?.sort ?? 100; $("ePage").value = p?.page_url || "";
+  $("eCats").querySelectorAll("input").forEach(i => i.checked = !!p?.categories.includes(i.value));
+  radio($("eKind"), p?.kind || "print"); radio($("eStatus"), p?.status || "draft");
+  $("eErr").textContent = ""; $("eDel").hidden = !p; $("eDel").textContent = "حذف المنتج"; delete $("eDel").dataset.sure;
+  drawImgs(); drawFile(); $("ed").hidden = false; $("ed").scrollTop = 0; }
+function drawImgs(){ $("eImgs").innerHTML = imgs.map((u, i) => `<div class="i" style="background-image:url('${esc(u)}')"><button type="button" data-i="${i}" aria-label="حذف الصورة">×</button></div>`).join("") + `<button type="button" class="add" id="eImgAdd">+ صورة</button>`; }
+function drawFile(){ const dig = radio($("eKind")) === "digital"; $("eFileWrap").hidden = !dig; if (!dig) return;
+  const f = cur?.file; $("eFileName").textContent = !cur ? "احفظ المنتج أولاً، ثم ارفع ملفه." : f ? `${f.file_name || "ملف"} · ${(Number(f.size_bytes || 0) / 1048576).toFixed(1)} ميغا` : "لا يوجد ملف بعد";
+  $("eFileBtn").disabled = !cur; $("eFileBtn").textContent = f ? "استبدال الملف" : "رفع ملف"; $("eFileView").hidden = !f; }
+$("eKind").onchange = drawFile;
+$("eX").onclick = () => $("ed").hidden = true;
+$("eImgs").onclick = e => { if (e.target.id === "eImgAdd") return $("eImgIn").click(); const b = e.target.closest("button[data-i]"); if (b){ imgs.splice(+b.dataset.i, 1); drawImgs(); } };
+
+// تصغير الصورة في المتصفح قبل الرفع (أخف على الإنترنت الضعيف)
+async function shrink(file){
+  try { const bmp = await createImageBitmap(file); const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, "image/webp", .86)); if (blob && blob.type === "image/webp") return blob; } catch {}
+  return file;
+}
+async function put(kind, blob, mime){
+  const s = await api("catalog", {action:"upload", kind, mime});
+  const r = await fetch(s.signedUrl, {method:"PUT", headers:{"content-type": mime, "apikey": PUB}, body: blob});
+  if (!r.ok) throw new Error("تعذّر الرفع. حاول مرة أخرى."); return s;
+}
+$("eImgIn").onchange = async e => { const files = [...e.target.files]; e.target.value = ""; $("eErr").textContent = "";
+  for (const f of files){ if (imgs.length >= 10) break; toast("جارٍ رفع الصورة…");
+    try { const blob = await shrink(f); const s = await put("image", blob, blob.type || f.type); imgs.push(s.publicUrl); drawImgs(); } catch (x) { $("eErr").textContent = x.message; } } };
+$("eFileBtn").onclick = () => $("eFileIn").click();
+$("eFileIn").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f || !cur) return; $("eErr").textContent = "";
+  if (f.size > 52428800){ $("eErr").textContent = "الملف أكبر من 50 ميغا."; return; }
+  const mime = f.type === "application/pdf" || /\.pdf$/i.test(f.name) ? "application/pdf" : "application/zip";
+  $("eFileBtn").disabled = true; $("eFileName").textContent = "جارٍ الرفع… لا تغلق الصفحة";
+  try { const s = await put("file", f, mime); await api("catalog", {action:"file_set", id: cur.id, path: s.path, file_name: f.name, size_bytes: f.size});
+    await loadProducts(); cur = products.find(p => p.id === cur.id); toast("تم رفع الملف"); } catch (x) { $("eErr").textContent = x.message; }
+  drawFile(); };
+$("eFileView").onclick = async () => { try { const j = await api("catalog", {action:"file_link", id: cur.id}); window.open(j.url, "_blank", "noopener"); } catch { toast("تعذّر فتح الملف"); } };
+$("eSave").onclick = async () => { $("eErr").textContent = ""; $("eSave").disabled = true;
+  const product = {id: cur?.id, name: $("eName").value, slug: $("eSlug").value.trim().toLowerCase(), price: $("ePrice").value.trim(), summary: $("eSum").value, description: $("eDesc").value,
+    categories: [...$("eCats").querySelectorAll("input:checked")].map(i => i.value), kind: radio($("eKind")), status: radio($("eStatus")), images: imgs, sort: $("eSort").value || 100, page_url: $("ePage").value.trim(), card_bg: cur?.card_bg || null};
+  try { const j = await api("catalog", {action:"p_save", product}); await loadProducts(); const wasNew = !cur; cur = products.find(p => p.id === j.product.id);
+    toast("تم الحفظ"); if (wasNew && cur.kind === "digital") openEd(cur); else $("ed").hidden = true;
+  } catch (x) { if (!["auth","cfg"].includes(x.message)) $("eErr").textContent = x.message === "db" ? "تعذّر الحفظ. حاول مرة أخرى." : x.message; }
+  $("eSave").disabled = false; };
+$("eDel").onclick = async () => { const b = $("eDel"); if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = "اضغط مرة ثانية للتأكيد: الحذف نهائي"; return; }
+  try { await api("catalog", {action:"p_delete", id: cur.id}); await loadProducts(); $("ed").hidden = true; toast("تم الحذف"); } catch { toast("تعذّر الحذف"); } };
+
+// ===== محتوى الموقع =====
+async function loadContent(){ const j = await api("catalog", {action:"c_get"}); document.querySelectorAll("[data-c]").forEach(i => i.value = j.content[i.dataset.c] ?? ""); }
+$("cSave").onclick = async () => { const content = {}; document.querySelectorAll("[data-c]").forEach(i => content[i.dataset.c] = i.value);
+  $("cSave").disabled = true; try { await api("catalog", {action:"c_set", content}); toast("تم الحفظ"); } catch (x) { if (!["auth","cfg"].includes(x.message)) toast("تعذّر الحفظ"); } $("cSave").disabled = false; };
+
+if (KEY) start().catch(() => {});
+</script>
+</body></html>
