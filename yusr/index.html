@@ -223,6 +223,12 @@ section,section.wrap{padding-top:56px}
 .pdone h3{font-size:22px;font-weight:800;color:var(--blue)}
 .pticket{background:var(--ivory);border-radius:18px;padding:12px;margin:14px 0}.pticket span{font-size:13px;color:var(--mut);display:block}.pticket b{font:800 28px Montserrat;letter-spacing:2px}
 .pdone p{color:#4a5060;font-size:15px;margin-bottom:16px}
+.oc{background:#fff;border-radius:22px;padding:16px 18px}
+.oc h3{font-size:17px;font-weight:700}.oc .m{font-size:13.5px;color:var(--mut)}
+.oc .row2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.chip{display:inline-block;border-radius:999px;padding:1px 12px;font-size:12.5px;font-weight:700;background:var(--sky)}
+.chip.paid,.chip.delivered{background:var(--turqL)}.chip.awaiting,.chip.cod{background:var(--sunL)}.chip.rejected,.chip.cancelled{background:#f6d3d3}
+.oc .cta{height:46px;margin-top:12px}
 footer{margin-top:64px;padding:38px 0 30px;background:var(--ink);color:#cfd3dc;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 footer .t{font:800 24px var(--hd);color:#fff}
@@ -307,11 +313,15 @@ footer a:hover{color:#fff}
 
 <!-- طلباتي -->
 <main class="view" id="v-orders"><section class="wrap page">
-  <h1>طلباتي</h1><p style="color:var(--mut);margin-bottom:18px">تابع طلبك برقم الهاتف الذي حجزت به.</p>
-  <div class="box"><label style="font:700 15px var(--hd)">رقم الهاتف</label>
-    <input id="oPhone" inputmode="numeric" placeholder="مثال: 30454777" dir="ltr">
-    <a class="cta" id="oBtn">اعرض طلباتي</a>
-    <p class="note" id="oNote">صفحة تجربة: البحث عن الطلبات لم يُربط بقاعدة البيانات بعد.</p></div>
+  <h1>طلباتي</h1><p style="color:var(--mut);margin-bottom:18px">اكتب رقم هاتفك ورقم أحد طلباتك لترى طلباتك وتحمّل ملفاتك.</p>
+  <form class="box" id="oForm" novalidate>
+    <div class="fld"><label for="oPhone">رقم الهاتف</label><input id="oPhone" inputmode="numeric" autocomplete="tel" maxlength="8" dir="ltr" placeholder="8 أرقام" style="text-align:end"></div>
+    <div class="fld"><label for="oCode">رقم الطلب</label><input id="oCode" maxlength="6" dir="ltr" autocomplete="off" placeholder="S-1234" style="text-align:end"></div>
+    <div class="perr" id="oErr" role="alert"></div>
+    <button class="cta pbtn" id="oBtn" type="submit">اعرض طلباتي</button>
+    <p class="note">رقم الطلب يظهر لك بعد إتمام الطلب. إن أضعته، راسلنا على واتساب.</p>
+  </form>
+  <div id="oList" style="margin-top:22px;display:grid;gap:12px;max-width:560px"></div>
 </section></main>
 
 <div id="pay" role="dialog" aria-modal="true" aria-labelledby="ptitle"><div class="pbox">
@@ -360,6 +370,7 @@ footer a:hover{color:#fff}
     <div class="pticket"><span>رقم طلبك</span><b dir="ltr" id="pcode"></b></div>
     <p id="pdp"></p>
     <a class="cta y pbtn" id="pwa" href="#" target="_blank" rel="noopener">راسلنا على واتساب</a>
+    <button class="cta pbtn" type="button" id="pmine" style="margin-bottom:10px" hidden>اذهب إلى طلباتي</button>
     <button class="pback" type="button" id="pok">تم</button>
   </div>
 </div></div>
@@ -470,9 +481,29 @@ async function sendOrder(btn,errEl){if(paying)return;const free=payP.price===0;
     :payMethod==="cod"?"سنتصل بك على "+ph+" لنتفق على التوصيل داخل نواكشوط، وتدفع عند الاستلام."
     :dig?"سنتحقق من وصول المبلغ، ثم يظهر رابط التحميل في «طلباتي» برقم هاتفك "+ph+"."
     :"سنتحقق من وصول المبلغ ونتصل بك على "+ph+" لنرتّب التوصيل داخل نواكشوط.";
-  $("pwa").href="https://wa.me/"+WA+"?text="+encodeURIComponent("السلام عليكم، رقم طلبي "+res.code);payShow("ps3")}
+  $("pwa").href="https://wa.me/"+WA+"?text="+encodeURIComponent("السلام عليكم، رقم طلبي "+res.code);$("pmine").hidden=!dig;$("pmine").onclick=()=>goOrders(body.phone,res.code);payShow("ps3")}
 $("lb").onclick=()=>$("lb").classList.remove("on");
 $("menu").onclick=()=>$("nav").classList.toggle("open");
-$("oBtn").onclick=()=>{$("oNote").textContent=$("oPhone").value.trim()?"صفحة تجربة: سنربط البحث بقاعدة الطلبات عند بناء الموقع الحقيقي.":"اكتب رقم هاتفك أولاً."};
+// ===== طلباتي =====
+const PAYL={awaiting:"نتحقق من الدفع",paid:"مدفوع",rejected:"لم يتأكد الدفع",cod:"الدفع عند الاستلام",none:"محجوز"},STL={called:"تواصلنا معك",delivered:"سُلِّم",cancelled:"ملغى"};
+phoneLive($("oPhone"));
+async function lookup(phone,code){const err=$("oErr"),btn=$("oBtn");err.textContent="";btn.disabled=true;btn.textContent="جارٍ البحث…";let r=null,j=null;
+  try{r=await fetch(BASE+"/functions/v1/myorders",{method:"POST",headers:{apikey:PUB,"Content-Type":"application/json"},body:JSON.stringify({phone,code})});j=await r.json()}catch{}
+  btn.disabled=false;btn.textContent="اعرض طلباتي";
+  if(!r||!j){err.textContent="تعذّر الاتصال. حاول مرة أخرى.";return}
+  if(r.status===404){err.textContent="لم نجد طلباً بهذا الرقم لهذا الهاتف. تأكد من الرقمين.";$("oList").innerHTML="";return}
+  if(r.status===429){err.textContent="محاولات كثيرة. حاول بعد ساعة أو راسلنا على واتساب.";return}
+  if(!r.ok){err.textContent="تأكد من رقم الهاتف ورقم الطلب.";return}
+  $("oList").innerHTML=j.orders.map(o=>`<div class="oc"><h3>${esc(o.title)}</h3>
+    <div class="m"><span dir="ltr">${esc(o.code)}</span> · ${new Date(o.created_at).toLocaleDateString("ar",{day:"numeric",month:"long"})}${o.amount!=null?" · "+(o.amount===0?"مجاناً":esc(o.amount)+" أوقية"):""}</div>
+    <div class="row2"><span><span class="chip ${esc(o.pay_status)}">${PAYL[o.pay_status]||""}</span> ${STL[o.status]?`<span class="chip ${esc(o.status)}">${STL[o.status]}</span>`:""}</span></div>
+    ${o.download?`<a class="cta pbtn" href="${esc(o.download)}" target="_blank" rel="noopener">حمّل الملف</a><p class="note">الرابط صالح ${j.link_minutes} دقائق. إن انتهى، اضغط «اعرض طلباتي» من جديد.</p>`
+      :o.digital&&o.pay_status==="awaiting"?'<p class="note">رابط التحميل يظهر هنا بعد أن نتحقق من الدفع.</p>'
+      :o.digital&&o.pay_status==="paid"?'<p class="note">الملف غير متاح الآن. راسلنا على واتساب.</p>'
+      :o.pay_status==="rejected"?'<p class="note">لم نستطع التأكد من الدفع. راسلنا على واتساب لنحلّ الأمر.</p>':""}</div>`).join("")}
+$("oForm").onsubmit=e=>{e.preventDefault();const ph=$("oPhone").value,cd=$("oCode").value.trim();
+  if(!PHONE_OK(ph)){$("oErr").textContent="رقم الهاتف: 8 أرقام تبدأ بـ 2 أو 3 أو 4.";return}
+  if(!/^s?-?\d{4}$/i.test(cd)){$("oErr").textContent="رقم الطلب مثل: S-1234";return}lookup(ph,cd)};
+function goOrders(phone,code){closePay();location.hash="#/orders";$("oPhone").value=phone;$("oCode").value=code;lookup(phone,code)}
 </script>
 </body></html>
