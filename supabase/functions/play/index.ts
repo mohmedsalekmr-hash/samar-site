@@ -14,6 +14,7 @@ function secretKey(): string {
 }
 const db = createClient(Deno.env.get("SUPABASE_URL")!, secretKey(), { auth: { persistSession: false } });
 
+const TALK_S = 60, COUNT_MS = 3500;
 const MIN = 3, MAX = 15, NIGHT_S = 30, VOTE_S = 30, EXTRA_S = 10, AUTO_S = 15, ROOMS_PER_HOUR = 15;
 const BOT_NAMES = ["أحمد", "فاطمة", "سالم", "عيشة", "مريم", "يحيى", "خديجة", "إبراهيم", "زينب", "المختار", "آمنة", "الشيخ"];
 const BAD = (r?: string | null) => r === "saal" || r === "shsaal";
@@ -92,13 +93,37 @@ function tasks(players: P[]) {
 // ===== الانتقالات =====
 async function startCards(room: Room, players: P[]) {
   const roles = deal(players);
-  const base = { day: 0, game: (room.pub.game ?? 0) + 1, solo: room.solo, hist: [], ready: [], muted: [] };
+  const base = { day: 0, game: (room.pub.game ?? 0) + 1, solo: room.solo, hist: [], ready: [], muted: [], cfg: room.pub.cfg ?? null };
   if (!(await saveRoom(room, { phase: "cards", pub: { ...base, dealing: true }, priv: {} }))) return false;
   await Promise.all(players.map((p, i) => db.from("play_players").update({ role: roles[i], last_role: p.role ?? p.last_role, alive: true, ready: p.is_bot, night: null, vote: null, log: [] }).eq("id", p.id)));
   await db.from("play_rooms").update({ pub: base, version: room.version + 2 }).eq("id", room.id).eq("version", room.version + 1);
   return true;
 }
-const toDay = (room: Room) => saveRoom(room, { phase: "day", pub: { ...room.pub, kickNote: null, day: (room.pub.day ?? 0) + 1, ready: [], vote: null, out: null, since: now(), deadline: null } });
+// ترتيب الكلام: يرتّبه المضيف مرة في غرفة الانتظار، وإلا فبترتيب الدخول. وكل نهار يبدأ من الذي بعد من بدأ أمس
+function talkPlan(room: Room, players: P[]) {
+  const cfgO: string[] = room.pub.cfg?.order ?? [], bySeat = players.slice().sort((a, b) => a.seat - b.seat).map((p) => p.id);
+  const full = [...cfgO.filter((id) => bySeat.includes(id)), ...bySeat.filter((id) => !cfgO.includes(id))];
+  const isAlive = (id: string) => players.some((p) => p.id === id && p.alive);
+  let start = 0;
+  const prev = room.pub.talkFrom;
+  if (prev && room.pub.cfg?.rotate !== false) { const k = full.indexOf(prev); if (k >= 0) for (let j = 1; j <= full.length; j++) { const id = full[(k + j) % full.length]; if (isAlive(id)) { start = (k + j) % full.length; break; } } }
+  const o = [...full.slice(start), ...full.slice(0, start)].filter(isAlive);
+  const at = now() + COUNT_MS;
+  return { o, i: 0, at, until: at + TALK_S * 1000 };
+}
+const toDay = (room: Room, players: P[]) => { const talk = talkPlan(room, players); return saveRoom(room, { phase: "day", pub: { ...room.pub, kickNote: null, day: (room.pub.day ?? 0) + 1, ready: [], vote: null, out: null, since: now(), deadline: null, talk, talkFrom: talk.o[0] ?? null } }); };
+// ينتقل الكلام إلى الذي بعده، وبعد آخر واحد: تصويت مباشرة أو نقاش حر حتى يضغط الجميع «جاهز» (كما يختار المضيف)
+async function nextTalk(room: Room, players: P[]) {
+  const t = room.pub.talk; if (!t || t.done) return null;
+  let i = t.i + 1;
+  while (i < t.o.length && !players.some((p) => p.id === t.o[i] && p.alive)) i++;
+  if (i >= t.o.length) {
+    room.pub = { ...room.pub, talk: { ...t, i, done: true } };
+    if (room.pub.cfg?.after === "vote") return startVote(room, "vote", null, []);
+    return saveRoom(room, { pub: { ...room.pub, since: now() } });
+  }
+  return saveRoom(room, { pub: { ...room.pub, talk: { ...t, i, until: now() + TALK_S * 1000 } } });
+}
 // التصويت: 30 ثانية للجميع، ومن تأخر نُنبّهه ونعطيه 10 ثوانٍ. لا خيار «لا أحد».
 // من عليه أكثر الأصوات يبرّر (إن لم يبرّر من قبل، والمُسكَت لا يبرّر)، ثم يصوّت الجميع من جديد.
 // إذا تعادل من برّروا كلهم: «قفل» بينهم فقط، وهم لا يصوّتون. وإذا تعادلوا في القفل لا يخرج أحد.
@@ -207,7 +232,12 @@ async function resolveNight(room: Room, players: P[]) {
 // يتقدّم وحده إذا اكتمل شيء (مثلاً خرج لاعب فصار الباقون كلهم جاهزين)
 async function advance(room: Room, players: P[]): Promise<boolean | null> {
   const alive = players.filter((p) => p.alive), ph = room.phase, pub = room.pub, late = pub.deadline && now() > pub.deadline;
-  if (ph === "cards" && players.every((p) => p.ready)) return toDay(room);
+  if (ph === "cards" && players.every((p) => p.ready)) return toDay(room, players);
+  if (ph === "day" && pub.talk && !pub.talk.done) {
+    const cur = pub.talk.o[pub.talk.i];
+    if (now() > pub.talk.until || (now() > pub.talk.at && !alive.some((p) => p.id === cur))) return nextTalk(room, players);
+    return null;
+  }
   if (ph === "day" && alive.every((p) => (pub.ready ?? []).includes(p.id))) return startVote(room, "vote", null, []);
   if (ph === "vote" && pub.vote && pub.vote.stage !== "def") {
     if (voters(room, players).every((p) => p.vote)) return afterBallots(room, players);
@@ -226,7 +256,7 @@ async function advance(room: Room, players: P[]): Promise<boolean | null> {
   }
   if (ph === "night" && (late || alive.every((p) => p.night))) return resolveNight(room, players);
   if (ph === "out" && late) return startNight(room, players);
-  if (ph === "dawn" && late) return toDay(room);
+  if (ph === "dawn" && late) return toDay(room, players);
   return null;
 }
 
@@ -260,6 +290,11 @@ async function botTick(room: Room, players: P[]): Promise<boolean> {
   const pub = room.pub, el = now() - (pub.since ?? 0), alive = players.filter((p) => p.alive), bots = alive.filter((p) => p.is_bot);
   if (!bots.length) return false;
   if (pub.kickReq) { const k = pub.kickReq, add = bots.filter((b) => b.id !== k.id && !k.yes.includes(b.id) && !k.no.includes(b.id)).map((b) => b.id); if (add.length) { room.pub = { ...pub, kickReq: { ...k, yes: [...k.yes, ...add] } }; return (await settleKick(room, players)) ?? saveRoom(room, { pub: room.pub }); } }
+  if (room.phase === "day" && pub.talk && !pub.talk.done) {
+    const cur = players.find((p) => p.id === pub.talk.o[pub.talk.i]);
+    if (cur?.is_bot && now() > pub.talk.at + 2500 && now() > pub.talk.until - TALK_S * 1000 + 2500) return !!(await nextTalk(room, players));
+    return false;
+  }
   if (room.phase === "day" && el > 3000) {
     const add = bots.filter((b) => !(pub.ready ?? []).includes(b.id)).map((b) => b.id);
     if (add.length) { room.pub = { ...pub, ready: [...(pub.ready ?? []), ...add] }; return (await advance(room, players)) ?? saveRoom(room, { pub: room.pub }); }
@@ -291,7 +326,7 @@ async function botTick(room: Room, players: P[]): Promise<boolean> {
     }
     return (await advance(room, players)) ?? saveRoom(room, {});
   }
-  if ((room.phase === "out" || room.phase === "dawn") && el > 6000 && !alive.some((p) => !p.is_bot)) return room.phase === "out" ? startNight(room, players) : toDay(room);
+  if ((room.phase === "out" || room.phase === "dawn") && el > 6000 && !alive.some((p) => !p.is_bot)) return room.phase === "out" ? startNight(room, players) : toDay(room, players);
   return false;
 }
 
@@ -586,7 +621,7 @@ Deno.serve(async (req) => {
       }
       case "today": {
         if (ph !== "dawn" || !me.alive) return json({ error: "phase" }, 409);
-        ok = await toDay(room); break;
+        ok = await toDay(room, players); break;
       }
       case "night": {
         if (ph !== "night" || !me.alive) return json({ error: "phase" }, 409);
@@ -601,6 +636,21 @@ Deno.serve(async (req) => {
         if (T === "check") { const x = players.find((p) => p.id === b.t)!; await db.from("play_players").update({ log: [...(me.log ?? []), { day: pub.day, name: x.name, ans: x.role === "saal" ? "صعلوك" : "صالح" }] }).eq("id", me.id); }
         await db.from("play_players").update({ night: { t: b.t } }).eq("id", me.id); me.night = { t: b.t };
         ok = (await advance(room, players)) ?? await saveRoom(room, {}); break;
+      }
+      case "talkdone": {
+        // من عليه الدور يمرّر الكلام، والمضيف يستطيع أن يمرّره عن الغائب
+        const t = pub.talk;
+        if (ph !== "day" || !t || t.done || now() < t.at) return json({ error: "phase" }, 409);
+        if (t.o[t.i] !== me.id && !me.is_host) return json({ error: "not_you" }, 403);
+        ok = (await nextTalk(room, players)) ?? true; break;
+      }
+      case "cfg": {
+        if (!me.is_host || (ph !== "lobby" && ph !== "end")) return json({ error: "phase" }, 409);
+        const ids = players.map((p) => p.id), cfg = { ...(pub.cfg ?? {}) };
+        if (Array.isArray(b.order)) cfg.order = [...new Set(b.order.filter((x: unknown) => typeof x === "string" && ids.includes(x as string)))];
+        if (typeof b.rotate === "boolean") cfg.rotate = b.rotate;
+        if (b.after === "vote" || b.after === "ready") cfg.after = b.after;
+        ok = await saveRoom(room, { pub: { ...pub, cfg } }); break;
       }
       case "guess": {
         if (me.alive || BAD(me.role) || !["day", "vote", "night", "out", "dawn"].includes(ph)) return json({ error: "phase" }, 409);
