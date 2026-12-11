@@ -309,7 +309,7 @@ const P=[
  {n:"متتبّع العادات",d:"تابع عاداتك يوماً بيوم",c:["organize"],img:"img/p-habit.webp"},
  {n:"بطاقات تعليمية",d:"فلاش كارد بحلقة",c:["learn"],img:"img/p-flash.webp"},
 ];
-const card=p=>`<a class="pr" ${p.slug?`href="#/p/${p.slug}"`:""}><div class="ph ${p.bg||"flat"}" ${p.bg?"":`style="background:${CATS[p.c[0]][2]}"`}><img src="${p.img}" alt="">${p.price?"":'<span class="soon">قريباً</span>'}</div>
+const card=p=>`<a class="pr" ${p.slug?`href="/#${p.slug}"`:""}><div class="ph ${p.bg||"flat"}" ${p.bg?"":`style="background:${CATS[p.c[0]][2]}"`}><img src="${p.img}" alt="">${p.price?"":'<span class="soon">قريباً</span>'}</div>
  <span class="tag" style="background:${CATS[p.c[p.c.length-1]][2]}">${CATS[p.c[p.c.length-1]][0]}</span><h3>${p.n}</h3><div class="d">${p.d}</div>
  <div class="row">${p.price?`<div class="price">${p.price} <small>أوقية</small></div><span class="add">التفاصيل</span>`:'<div class="price" style="color:#8b8f99;font-size:15px">قريباً</div><span class="add off">أعلِمني</span>'}</div></a>`;
 $("homeProds").innerHTML=P.filter(p=>p.c.includes("play")).map(card).join("");
