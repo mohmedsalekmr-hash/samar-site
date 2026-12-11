@@ -366,6 +366,17 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 .p2 .pdb{height:64px}.p3 .pdb{height:50px}
 .bhunch{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#2a210b,#141210);box-shadow:inset 0 0 0 1px #e8c66a55}
 .bhunch>svg{color:#e8c66a;flex:none}.bhunch span{display:block;font-size:12px;color:#e8c66a}.bhunch b{display:block;font-size:17px}.bhunch small{font-size:12.5px;color:var(--dust)}
+.ynw{display:flex;gap:10px;margin-top:6px}
+.yn{flex:1;min-height:150px;border-radius:20px;border:0;background:#141111;box-shadow:inset 0 0 0 1.5px #2d2828;color:var(--ivory);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px}
+.yn b{font:700 30px var(--display)}.yn i{font-style:normal;font:700 30px var(--body)}.yn small{font-size:12px;color:var(--dust);line-height:1.6}
+.yn.y.on{background:#2a0e0c;box-shadow:inset 0 0 0 2px var(--red)}.yn.n.on{background:#0e2018;box-shadow:inset 0 0 0 2px #2fa36b}
+.yn:disabled{opacity:.7}
+.noms{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding:10px 12px;border-radius:14px;background:#141111;box-shadow:inset 0 0 0 1px #2d2828}
+.noms>span{font-size:12.5px;color:var(--dust)}.noms i{font-style:normal;font-size:15px;font-weight:600}.noms small{font-weight:400;color:var(--dust);font-size:12px;margin-right:6px}
+.tnom{margin-top:10px;min-height:46px}
+.twho{margin-top:18px}
+.tsw small{color:var(--dust);font-size:12px}
+.rules3{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.rules3 span{font-size:12px;padding:3px 10px;border-radius:999px;background:#1d1818;color:#ddd}
 .nchip{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px 8px 14px;margin:4px 0 12px;border-radius:16px;background:#121018;box-shadow:inset 0 0 0 1px #2a2638;color:var(--ivory);border:0;font:inherit;text-align:right}
 .nchip img{width:44px;height:61px;border-radius:6px;box-shadow:0 0 14px -4px #d7261e99}
 .nchip span{flex:1}.nchip b{display:block;font-size:15px}.nchip small{color:var(--dust);font-size:12.5px}.nchip svg{color:#8f8ab0}
@@ -643,7 +654,7 @@ async function api(body){
   if (!r.ok) { const e = new Error(j.error || r.status); e.code = j.error; e.status = r.status; throw e; }
   return j;
 }
-const MSG = {no_room: "لا توجد غرفة بهذا الرمز", started: "بدأت اللعبة في هذه الغرفة، انتظر الجولة القادمة", full: "الغرفة ممتلئة (15 لاعباً)", name_taken: "هذا الاسم موجود في الغرفة، أضف حرفاً يميّزه", name: "اكتب اسمك (حرفان على الأقل)", min: "تحتاجون 3 لاعبين على الأقل", locked: "أنت في التصويت الأخير: لا تصوّت", not_you: "ليس دورك الآن", phase: "تغيّرت المرحلة، حاول مرة أخرى", save: "لا ينقذ الآسي نفس الشخص ليلتين متتاليتين", kill: "اختر من تغدرون به", closed: "المضيف أغلق الدخول إلى هذه الغرفة", too_many: "أنشأت غرفاً كثيرة هذه الساعة، انتظر قليلاً", seat_busy: "هذا الاسم يلعب الآن من هاتف آخر", said: "كتبت كلامك من قبل"};
+const MSG = {no_room: "لا توجد غرفة بهذا الرمز", started: "بدأت اللعبة في هذه الغرفة، انتظر الجولة القادمة", full: "الغرفة ممتلئة (15 لاعباً)", name_taken: "هذا الاسم موجود في الغرفة، أضف حرفاً يميّزه", name: "اكتب اسمك (حرفان على الأقل)", min: "تحتاجون 3 لاعبين على الأقل", locked: "أنت في التصويت الأخير: لا تصوّت", not_you: "ليس دورك الآن", phase: "تغيّرت المرحلة، حاول مرة أخرى", save: "لا ينقذ الآسي نفس الشخص ليلتين متتاليتين", kill: "اختر من تغدرون به", closed: "المضيف أغلق الدخول إلى هذه الغرفة", too_many: "أنشأت غرفاً كثيرة هذه الساعة، انتظر قليلاً", seat_busy: "هذا الاسم يلعب الآن من هاتف آخر", nom_done: "رشّحت من قبل: ترشيح واحد في النهار", said: "كتبت كلامك من قبل"};
 // optim: تغيير فوري على الشاشة قبل رد الخادم، حتى يشعر اللاعب أن الزر استجاب في نفس اللحظة
 async function act(a, extra = {}, optim){
   if (pending) return; pending = true; err = "";
@@ -827,25 +838,34 @@ const cfgOrder = () => { const c = S.pub.cfg?.order || [], ids = S.players.slice
 function talkPanel(){
   const host = me().host, o = cfgOrder(), after = S.pub.cfg?.after === "vote" ? "التصويت مباشرة" : "نقاش حر حتى يضغط الجميع «جاهز»";
   if (S.players.length < 2) return "";
-  return `<div class="panel tpan"><div class="hd" style="min-height:0;font-size:14px"><b style="flex:1">ترتيب الكلام</b>${host ? `<button class="lnk2" id="bTalkCfg" style="font-size:13px">غيّر</button>` : ""}</div>
+  return `<div class="panel tpan"><div class="hd" style="min-height:0;font-size:14px"><b style="flex:1">ترتيب الكلام وقواعد التصويت</b>${host ? `<button class="lnk2" id="bTalkCfg" style="font-size:13px">غيّر</button>` : ""}</div>
     <div class="tord">${o.map((id, i) => `<span><i>${i + 1}</i>${you(id)}</span>`).join("")}</div>
-    <p class="note">دقيقة لكل واحد. ${S.pub.cfg?.rotate === false ? "يبدأ كل نهار من الأول" : "كل نهار يبدأ من الذي بعد من بدأ أمس"} · بعد آخر واحد: ${after}</p></div>`;
+    <p class="note">دقيقة لكل واحد. ${S.pub.cfg?.rotate === false ? "يبدأ كل نهار من الأول" : "كل نهار يبدأ من الذي بعد من بدأ أمس"} · بعد آخر واحد: ${after}</p>
+    <div class="rules3">${[[S.pub.cfg?.nominate, "بالترشيح", "على الجميع"], [S.pub.cfg?.secret, "تصويت سري", "تصويت مكشوف"], [S.pub.cfg?.def !== false, "مع التبرير", "خروج مباشر"]].map(([on, a, b]) => `<span>${on ? a : b}</span>`).join("")}</div></div>`;
 }
 function talkCfgSheet(){
   let pick = [...(S.pub.cfg?.order || [])].filter(id => P(id)), rot = S.pub.cfg?.rotate !== false, after = S.pub.cfg?.after === "vote" ? "vote" : "ready";
+  let nom = !!S.pub.cfg?.nominate, sec = !!S.pub.cfg?.secret, dfn = S.pub.cfg?.def !== false;
   const draw = () => {
-    const d = sheet(`<b class="sh-t">ترتيب الكلام</b><p class="sub">اضغط على الأسماء بترتيب جلوسكم: الأول، ثم الثاني…</p>
+    const d = sheet(`<b class="sh-t">إعدادات اللعبة</b><p class="sub">اضغط على الأسماء بترتيب جلوسكم: الأول، ثم الثاني…</p>
       <div class="tcl">${S.players.slice().sort((a, b) => a.seat - b.seat).map(p => { const k = pick.indexOf(p.id); return `<button class="tci ${k < 0 ? "off" : ""}" data-tp="${p.id}"><span class="no">${k < 0 ? "" : k + 1}</span><b>${you(p.id)}</b></button>`; }).join("")}</div>
       <div class="tqb"><button data-tq="join">بترتيب الدخول</button><button data-tq="rand">عشوائي</button><button data-tq="clr">امسح</button></div>
       <button class="tsw" id="tRot"><span>كل نهار يبدأ الكلام من الذي بعد من بدأ أمس</span><i class="${rot ? "on" : ""}"></i></button>
       <div class="note" style="text-align:right">بعد أن يتكلم آخر واحد:</div>
       <div class="tseg"><button class="${after === "ready" ? "on" : ""}" data-ta="ready">نقاش حر، ثم «جاهز» من الجميع</button><button class="${after === "vote" ? "on" : ""}" data-ta="vote">التصويت مباشرة</button></div>
+      <div class="note" style="text-align:right;margin-top:4px">قواعد التصويت:</div>
+      <button class="tsw" id="tNomT"><span><b>الترشيح أثناء الكلام</b><br><small>كل واحد يرشّح شخصاً واحداً في دوره، والتصويت على المرشَّحين فقط</small></span><i class="${nom ? "on" : ""}"></i></button>
+      <button class="tsw" id="tSecT"><span><b>تصويت سري</b><br><small>لا تظهر الأصوات حتى يصوّت الجميع، ثم تُكشف دفعة واحدة</small></span><i class="${sec ? "on" : ""}"></i></button>
+      <button class="tsw" id="tDefT"><span><b>التبرير قبل الخروج</b><br><small>صاحب أكثر الأصوات يدافع عن نفسه مرة، ثم يُعاد التصويت</small></span><i class="${dfn ? "on" : ""}"></i></button>
       <button class="btn b-red" id="tSave">احفظ</button>`);
+    d.querySelector("#tNomT").onclick = () => { nom = !nom; draw(); };
+    d.querySelector("#tSecT").onclick = () => { sec = !sec; draw(); };
+    d.querySelector("#tDefT").onclick = () => { dfn = !dfn; draw(); };
     d.querySelectorAll("[data-tp]").forEach(b => b.onclick = () => { const id = b.dataset.tp, k = pick.indexOf(id); k < 0 ? pick.push(id) : pick.splice(k, 1); draw(); });
     d.querySelectorAll("[data-tq]").forEach(b => b.onclick = () => { const ids = S.players.slice().sort((a, c) => a.seat - c.seat).map(p => p.id); pick = b.dataset.tq === "join" ? ids : b.dataset.tq === "rand" ? ids.sort(() => Math.random() - .5) : []; draw(); });
     d.querySelector("#tRot").onclick = () => { rot = !rot; draw(); };
     d.querySelectorAll("[data-ta]").forEach(b => b.onclick = () => { after = b.dataset.ta; draw(); });
-    d.querySelector("#tSave").onclick = () => { closeSheet(); act("cfg", {order: pick, rotate: rot, after}, s => { s.pub.cfg = {...(s.pub.cfg || {}), order: pick, rotate: rot, after}; }); };
+    d.querySelector("#tSave").onclick = () => { closeSheet(); act("cfg", {order: pick, rotate: rot, after, nominate: nom, secret: sec, def: dfn}, s => { s.pub.cfg = {...(s.pub.cfg || {}), order: pick, rotate: rot, after, nominate: nom, secret: sec, def: dfn}; }); };
   };
   draw();
 }
@@ -1000,6 +1020,21 @@ function vCards(){
   const waitIds = S.players.filter(p => !p.ready).map(p => p.id), mine = S.players.find(p => p.id === me().id)?.ready;
   return scr("ph-night", steps() + head(mine ? "شاهدت كرتك" : "هذا كرتك") + holdCard() + `<p class="sub">ليلة التعارف: لا غدر الليلة</p>${waiting(waitIds)}`);
 }
+function nomBox(mine){
+  if (!S.pub.cfg?.nominate) return "";
+  const noms = S.pub.noms || [], m = me(), myNom = noms.find(n => n.by === m.id);
+  const list = noms.length ? `<div class="noms"><span>المرشَّحون اليوم</span>${noms.map(n => `<i>${sn(n.t)}${you(n.t)} <small>بترشيح ${you(n.by)}</small></i>`).join("")}</div>` : "";
+  if (!mine) return list;
+  if (myNom) return list + `<p class="note c">رشّحت ${you(myNom.t)} · ترشيح واحد في النهار</p>`;
+  return list + `<button class="btn b-line tnom" id="bNom">${ic('<path d="M12 3v12"/><path d="M6 9l6-6 6 6"/><path d="M5 21h14"/>', 18)} رشّح مشتبهاً للتصويت</button>`;
+}
+function nomSheet(){
+  const noms = S.pub.noms || [], m = me();
+  const opts = alive().filter(p => p.id !== m.id && !noms.some(n => n.t === p.id));
+  const d = sheet(`<b class="sh-t">من ترشّح للتصويت؟</b><p class="sub">ترشيح واحد في النهار. اذكر سبب شكّك بصوتك أمام الجميع.</p><div class="nl">${opts.map(p => `<button class="nm2" data-nm="${p.id}">${sn(p.id)}${esc(p.name)}</button>`).join("")}</div><button class="btn b-line b-sm" data-close>لاحقاً</button>`);
+  d.querySelector("[data-close]").onclick = closeSheet;
+  d.querySelectorAll("[data-nm]").forEach(b => b.onclick = () => { closeSheet(); act("nominate", {t: b.dataset.nm}, s => { s.pub.noms = [...(s.pub.noms || []), {t: b.dataset.nm, by: s.me.id}]; }); });
+}
 function vTalk(){
   const t = S.pub.talk, m = me(), now = Date.now() + skew;
   if (now < t.at) { const f = t.o[0]; return scr("ph-day", `<div class="cdn2"><p class="cdt">${S.pub.day === 1 ? "الكل شاهد كرته" : `النهار ${S.pub.day}`}</p><h2>يبدأ الكلام بعد</h2>
@@ -1011,6 +1046,7 @@ function vTalk(){
     + `<div class="tring" data-ring="${t.until}" data-total="60" style="--p:${Math.max(0, Math.min(100, (t.until - Date.now() - skew) / 600))}%"><div class="tv"><img src="/img/talk-cit.webp" alt=""></div><span class="tt" data-dl="${t.until}">${left(t.until)}</span></div>
     <div class="twho"><b>${mine ? "دورك" : `الكلام عند: ${esc(nameOf(cur))}`}</b><p>${mine ? "تكلّم: من تشكّ فيه ولماذا؟" : next ? (next === m.id ? "بعده: أنت · استعدّ" : `بعده: ${you(next)}`) : "آخر واحد"}</p></div>
     ${mine ? `<button class="btn b-ivory tdone" id="bTalkDone">${I.check(18)} انتهيت · مرّر الكلام</button>` : ""}
+    ${nomBox(mine)}
     <div class="tstrip">${strip}</div>${mutedNote()}${shsalNote()}${err_()}
     ${!mine && m.host ? `<div class="gbar"><button class="lnk" id="bTalkDone">غائب؟ مرّر الكلام للذي بعده</button></div>` : ""}`);
 }
@@ -1018,7 +1054,7 @@ function vDay(){
   if (S.pub.talk && !S.pub.talk.done) return vTalk();
   const m = me(), al = alive(), rd = new Set(S.pub.ready || []), mineR = rd.has(m.id);
   return scr("ph-day", steps() + head(mineR ? "ننتظر الباقين…" : S.pub.talk?.done ? "نقاش حر · ثم «جاهز للتصويت»" : "تكلّموا، ثم اضغطوا «جاهز للتصويت»") + deadNote() + holdCard() + mutedNote() + shsalNote()
-    + waiting(al.filter(p => !rd.has(p.id)).map(p => p.id)) + err_()
+    + nomBox(false) + waiting(al.filter(p => !rd.has(p.id)).map(p => p.id)) + err_()
     + `<div class="gbar">${m.alive ? `<button class="btn ${mineR ? "b-line" : "b-red"}" id="bRV">${mineR ? `${I.check(18)} جاهز · اضغط لتلغي` : `${I.hand(19)} جاهز للتصويت`}</button>` : ""}
     ${m.host && m.alive && rd.size * 2 > al.length && rd.size < al.length ? `<button class="lnk" id="bForceVote">ابدأ التصويت الآن</button>` : ""}</div>`);
 }
@@ -1049,22 +1085,35 @@ function vVote(){
       ${talking.length > 1 ? `<p class="note c">بعده: ${talking.slice(1).map(p => you(p.id)).join("، ")}</p>` : ""}${err_()}
       ${!mine && hostLate ? `<div class="gbar"><button class="lnk" id="bDefDone">لم يضغط؟ ابدأ التصويت</button></div>` : ""}`);
   }
+  if (v.stage === "yn") return vYesNo();
+  const secret = !!S.pub.cfg?.secret;
   const lock = v.stage === "lock", fin = v.stage === "final", inLock = lock && v.cands.includes(m.id);
   const ballots = Object.fromEntries(S.players.filter(p => p.alive && p.v).map(p => [p.id, p.v]));
-  const list = lock || fin ? v.cands.map(P).filter(Boolean) : al;
+  const list = v.cands ? v.cands.map(P).filter(p => p && p.alive) : al;
   const elig = al.filter(p => !(lock && v.cands.includes(p.id))), late = elig.filter(p => !ballots[p.id]).map(p => p.id);
-  const mustVote = m.alive && !inLock && !m.vote, selfOk = (!m.selfUsed && !lock && !fin) || (fin && v.cands.includes(m.id));
+  const mustVote = m.alive && !inLock && !m.vote, selfOk = (!m.selfUsed && !lock && !fin && (!v.cands || v.cands.includes(m.id))) || (fin && v.cands.includes(m.id));
   const title = inLock ? "أنت في التصويت الأخير: لا تصوّت" : lock ? `تصويت أخير بين ${list.map(p => you(p.id)).join(" و")}` : fin ? "التصويت الحاسم: بين من برّروا فقط" : m.alive ? (m.vote ? `صوتك على ${you(m.vote)}` : "من تُخرج المدينة اليوم؟") : "الكل يرى من صوّت على من";
-  const max = vMax(ballots), sub = inLock ? "التصويت بين المتعادلين فقط" : !m.alive ? "تابع بصمت" : m.vote ? "ضغطة ثانية على اسمه تلغي صوتك" : "اضغط على اسم. ضغطة ثانية تلغي صوتك";
+  const nVoted = elig.filter(p => ballots[p.id]).length;
+  const max = vMax(ballots), sub = secret ? `تصويت سري · صوّت ${nVoted} من ${elig.length} · تظهر الأصوات بعد أن يصوّت الجميع` : inLock ? "التصويت بين المتعادلين فقط" : !m.alive ? "تابع بصمت" : m.vote ? "ضغطة ثانية على اسمه تلغي صوتك" : v.cands && !lock ? "التصويت بين المرشَّحين فقط" : "اضغط على اسم. ضغطة ثانية تلغي صوتك";
   return scr(v.warn && late.length ? "ph-warn" : "ph-vote", steps() + `<div class="vhd">${ring(S.pub.deadline)}<div style="flex:1"><h1>${title}</h1><p>${sub}</p></div><button class="qm" id="bHelp" aria-label="ماذا أفعل الآن؟">؟</button></div>` + deadNote()
     + (v.warn && late.length ? `<div class="warn">${I.clock(18)}<span>${late.includes(m.id) ? "لم تصوّت بعد! صوّت الآن" : `يجب أن يصوّت: ${late.map(you).join("، ")}`}</span></div>` : "")
     + `<div class="vl3">${list.map(p => voteRow(p, votersOf(p.id, ballots), m.vote === p.id, !m.alive || inLock || (p.id === m.id && !selfOk), max, p.id === m.id && selfOk && mustVote ? "مرة واحدة في اللعبة" : "")).join("")}</div>
     ${!v.warn ? waiting(late) : ""}${shsalNote()}${err_()}`);
 }
+function vYesNo(){
+  const m = me(), v = S.pub.vote, nom = P(v.cands[0]), secret = !!S.pub.cfg?.secret, isNom = nom?.id === m.id;
+  const el = alive().filter(p => p.id !== nom?.id), b = Object.fromEntries(S.players.filter(p => p.alive && p.v).map(p => [p.id, p.v]));
+  const yes = el.filter(p => b[p.id] === "y"), no = el.filter(p => b[p.id] === "n"), late = el.filter(p => !b[p.id]).map(p => p.id);
+  const w = p => wOf(p.id), ny = yes.reduce((a, p) => a + w(p), 0), nn = no.reduce((a, p) => a + w(p), 0);
+  const mv = m.vote, can = m.alive && !isNom;
+  const col = (k, label, n, list) => `<button class="yn ${k} ${mv === k ? "on" : ""}" data-vc="${k}" ${can ? "" : "disabled"}><b>${label}</b>${secret ? "" : `<i>${n}</i><small>${list.map(p => you(p.id)).join("، ")}</small>`}</button>`;
+  return scr("ph-vote", steps() + `<div class="vhd">${ring(S.pub.deadline)}<div style="flex:1"><h1>${isNom ? "المدينة تقرر: تخرج أم تبقى؟" : `${sn(nom.id)}${esc(nom.name)}: يخرج أم يبقى؟`}</h1><p>${secret ? `تصويت سري · أجاب ${el.length - late.length} من ${el.length}` : "المرشَّح الوحيد اليوم · الأغلبية تقرر"}</p></div><button class="qm" id="bHelp" aria-label="ماذا أفعل الآن؟">؟</button></div>` + deadNote()
+    + `<div class="ynw">${col("y", "يخرج", ny, yes)}${col("n", "يبقى", nn, no)}</div>${isNom ? `<p class="note c">أنت المرشَّح: لا تصوّت</p>` : ""}${!secret ? waiting(late) : ""}${shsalNote()}${err_()}`);
+}
 function vOut(){
   const o = S.pub.out;
   return scr(o && BAD(o.role) ? "ph-red" : "ph-vote", `<div class="dwrap">${o ? `<div class="note c">أخرجت المدينة</div><div class="dflip">${openCard(o.role, "min(220px,56vw,calc(38dvh * .716))")}</div><h1 style="font-size:36px">${sn(o.id)}${you(o.id)}</h1><p class="c" style="font-size:17px"><b style="color:${BAD(o.role) ? "#ff5a4f" : "#7be0a8"}">${RNAME[o.role] || RA[o.role]}</b></p>${o.voters?.length ? `<p class="note c">الأصوات: ${o.voters.map(esc).join("، ")}</p>` : ""}`
-    : `<h1 style="font-size:32px">لم يخرج أحد اليوم</h1><p class="sub">تعادلت الأصوات حتى النهاية</p>`}</div>
+    : `<h1 style="font-size:32px">لم يخرج أحد اليوم</h1><p class="sub">${S.pub.noNoms ? "لم يُرشَّح أحد في دور الكلام" : S.pub.ynRes ? `${esc(nameOf(S.pub.ynRes.id))} يبقى · يخرج ${S.pub.ynRes.y}، يبقى ${S.pub.ynRes.n}` : "تعادلت الأصوات حتى النهاية"}</p>`}</div>
     <div class="gbar"><div class="note c">يحلّ الليل بعد <span data-dl="${S.pub.deadline}">${left(S.pub.deadline)}</span></div></div>`);
 }
 function vNight(){
@@ -1398,6 +1447,7 @@ function vTimeline(){
         for (const e of d.votes) {
           r++;
           const g = {}; (e.b || []).forEach(x => { const id = x.t.id; (g[id] = g[id] || {t: x.t, by: []}).by.push(x.by.name); });
+          if (e.stage === "yn") { vb += `<div class="st">يخرج أم يبقى؟ · يخرج ${e.y || 0}، يبقى ${e.no || 0}</div>` + `<div class="vr"><b>يخرج:</b><span class="nb">${(e.b || []).map(x => esc(x.by.name)).join("، ") || "لا أحد"}</span></div><div class="vr"><b>يبقى:</b><span class="nb">${(e.nb || []).map(x => esc(x.name)).join("، ") || "لا أحد"}</span></div>`; continue; }
           vb += `<div class="st">${e.stage === "lock" ? "التصويت الأخير بين المتعادلين" : r === 1 ? "التصويت الأول" : "التصويت بعد التبرير"}</div>`
             + Object.values(g).sort((a, b) => b.by.length - a.by.length).map(x => `<div class="vr"><span class="vn">${x.by.length}</span><b>${nm(x.t)}</b>${roleTag(x.t?.role)}<span class="nb">${x.by.map(esc).join("، ")}</span></div>`).join("");
         }
@@ -1466,6 +1516,7 @@ function wireAcct(){
   on("bSignIn", () => { page = "login"; err = ""; render(); scrollTo(0, 0); });
   on("bGuess", guessSheet);
   on("bTalkCfg", talkCfgSheet);
+  on("bNom", nomSheet);
   on("bTalkDone", () => act("talkdone"));
   on("bSnd", () => { sndOn = !sndOn; localStorage.setItem("samar_snd", sndOn ? "1" : "0"); if (sndOn) { unlockAudio(); sfx("flip"); } render(); });
   on("bSignIn2", () => { page = "login"; err = ""; render(); scrollTo(0, 0); });
