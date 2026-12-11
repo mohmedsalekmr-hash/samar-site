@@ -416,7 +416,9 @@ function shop(cat){const c=CATS[cat];$("shopT").textContent=c?c[0]:"كل الم�
   const list=P.filter(p=>!c||p.categories.includes(cat));
   $("shopProds").innerHTML=list.length?list.map(card).join(""):'<p style="color:var(--mut);grid-column:1/-1">لا توجد منتجات في هذا القسم بعد.</p>'}
 // صفحة المنتج العامة (للمنتجات التي ليس لها صفحة خاصة)
-function prod(slug){const p=P.find(x=>x.slug===slug&&x.status==="published");if(!p){$("prod").innerHTML='<section class="wrap page"><h1>المنتج غير موجود</h1><p style="margin:10px 0 20px;color:var(--mut)">ربما حُذف أو لم يُنشر بعد.</p><a class="cta" href="#/shop">كل المنتجات</a></section>';return}
+let loaded=false;
+function prod(slug){if(!loaded){$("prod").className="";$("prod").style.cssText="";$("prod").innerHTML='<section class="wrap page"><p style="color:var(--mut)">جارٍ التحميل…</p></section>';return}
+  const p=P.find(x=>x.slug===slug&&x.status==="published");if(!p){$("prod").innerHTML='<section class="wrap page"><h1>المنتج غير موجود</h1><p style="margin:10px 0 20px;color:var(--mut)">ربما حُذف أو لم يُنشر بعد.</p><a class="cta" href="#/shop">كل المنتجات</a></section>';return}
   if(p.page_url){location.replace(p.page_url);return}
   if(p.game){gamePage(p);return}
   $("prod").style.cssText="";
@@ -494,7 +496,7 @@ function applyContent(c){const set=(k,v)=>document.querySelectorAll(`[data-c="${
   for(const k of ["hero_text","band_title","band_text","about_title","about_text"])if(c[k])set(k,c[k]);
   if(c.hero_title){const w=String(c.hero_title).trim().split(/\s+/),last=w.pop();document.querySelectorAll('[data-c="hero_title"]').forEach(e=>e.innerHTML=esc(w.join(" "))+" <u>"+esc(last)+"</u>")}
   if(/^\d{8,15}$/.test(c.whatsapp||"")){WA=c.whatsapp;document.querySelectorAll("a[data-wa]").forEach(a=>a.href="https://wa.me/"+WA)}}
-get("products?select=*&order=sort.asc,created_at.asc").then(d=>{if(Array.isArray(d)&&d.length){P=d;route()}}).catch(()=>{});
+get("products?select=*&order=sort.asc,created_at.asc").then(d=>{if(Array.isArray(d)&&d.length)P=d}).catch(()=>{}).finally(()=>{loaded=true;route()});
 get("site_content?select=key,value").then(d=>applyContent(Object.fromEntries(d.map(r=>[r.key,r.value])))).catch(()=>{});
 /* ===== الطلب والدفع =====
    نفس خطوات الدفع في سَمَر: الاسم والهاتف، ثم المحفظة، ثم رقم العملية أو صورة الإيصال.
