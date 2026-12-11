@@ -6,71 +6,79 @@
 <title>تجربة 4 · الليل والنهار</title>
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:#04050a;color:#f1ebe0;font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
-.layer{position:fixed;inset:0}
-/* الليل */
-#night{background:radial-gradient(90% 60% at 30% 14%,#16213f 0%,#080c18 55%,#04050a 100%);transition:opacity 2.4s ease}
-#stars span{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
-@keyframes tw{50%{opacity:.25}}
-#moon{position:fixed;width:min(62vw,280px);left:8vw;top:10vh;border-radius:50%;filter:brightness(.8);box-shadow:0 0 90px 18px #6f8fd640;-webkit-mask:radial-gradient(circle,#000 66%,transparent 71%);mask:radial-gradient(circle,#000 66%,transparent 71%);transition:transform 2.6s cubic-bezier(.5,0,.6,1),opacity 2.2s ease,filter 2.6s}
-/* الفجر */
-#dawn{background:#1a1720 url(/img/bg/dawn.webp) center 80%/cover no-repeat;opacity:0;transition:opacity 2.6s ease}
-#dawn::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#05070fbb 0%,#05070f33 40%,transparent 65%,#0007 100%)}
-#sun{position:fixed;left:50%;bottom:-30vh;width:120vw;height:60vh;margin-left:-60vw;background:radial-gradient(closest-side,#fff1cf 0%,#ffcf8acc 18%,#ffa86a55 45%,transparent 72%);opacity:0;transition:transform 3s cubic-bezier(.2,.7,.3,1),opacity 2s}
-body.day #night{opacity:0}
-body.day #moon{transform:translateY(85vh) scale(.85);opacity:0;filter:brightness(1.2)}
-body.day #dawn{opacity:1}
-body.day #sun{transform:translateY(-22vh);opacity:1}
-/* الكرت: تملأ الشاشة تقريباً */
-#card{position:fixed;left:3.5vw;right:3.5vw;top:calc(env(safe-area-inset-top) + 2.2vh);bottom:calc(env(safe-area-inset-bottom) + 2.2vh);perspective:1400px;z-index:5;transform:translateY(110%);transition:transform .9s cubic-bezier(.2,.9,.25,1.04)}
+html,body{height:100%;overflow:hidden;background:#000;color:#f1ebe0;font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.full{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#imgNight,#imgDay{transition:opacity 1.2s ease}
+#imgDay{opacity:0}
+body.day #imgDay{opacity:1}
+video.full{opacity:0;pointer-events:none}
+video.full.on{opacity:1}
+/* الكرت تملأ الشاشة */
+#card{position:fixed;left:3vw;right:3vw;top:calc(env(safe-area-inset-top) + 1.6vh);bottom:calc(env(safe-area-inset-bottom) + 1.6vh);perspective:1400px;z-index:5;transform:translateY(112%);transition:transform .5s cubic-bezier(.2,.9,.25,1.05)}
 #card.in{transform:none}
-.inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .32s cubic-bezier(.3,.9,.4,1)}
+.inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .3s cubic-bezier(.3,.9,.4,1)}
 .inner.flip{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;border-radius:26px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 1px #ffffff12,0 30px 80px -10px #000}
-.face::before{content:"";position:absolute;inset:14px;border-radius:16px;box-shadow:inset 0 0 0 1px #ffffff10}
+.face{position:absolute;inset:0;border-radius:24px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 1px #ffffff14,0 30px 80px -10px #000}
 .back img{width:62%;max-width:300px}
 .back .line{width:28px;height:2px;background:#d7261e;margin:14px 0 10px}
-.back small{font-size:14px;color:#d9d1c4;letter-spacing:.5px}
+.back small{font-size:14px;color:#d9d1c4}
 .front{transform:rotateY(180deg)}
 .front img{width:100%;height:100%;object-fit:contain}
-#bar{position:fixed;z-index:9;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;justify-content:center;gap:8px;opacity:.55}
-#bar button{height:36px;padding:0 14px;border-radius:999px;border:0;background:#000a;color:#fff;font-size:13px;box-shadow:inset 0 0 0 1px #fff3}
-.gate{position:fixed;inset:0;z-index:20;background:#04050af0;display:grid;place-items:center;text-align:center;padding:30px}
+#bar{position:fixed;z-index:9;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;justify-content:center;gap:8px;opacity:.5}
+#bar button{height:34px;padding:0 14px;border-radius:999px;border:0;background:#000b;color:#fff;font-size:12.5px;box-shadow:inset 0 0 0 1px #fff3}
+#load{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:10px;z-index:9;font-size:11px;color:#fff8}
+.gate{position:fixed;inset:0;z-index:20;background:#000e;display:grid;place-items:center;text-align:center;padding:30px}
 .gate h2{font-size:22px;font-weight:800}.gate p{color:#a39a90;font-size:14px;line-height:1.8;margin-top:8px}
 .gate button{margin-top:18px;height:52px;padding:0 30px;border-radius:999px;border:0;background:#c8261c;color:#fff;font-size:16px;font-weight:700}
 </style></head><body>
-<div class="layer" id="night"><div id="stars"></div></div>
-<img id="moon" src="/img/bg/moon.webp" alt="">
-<div class="layer" id="dawn"></div>
-<div id="sun"></div>
+<img class="full" id="imgNight" src="/img/bg/night.webp" alt="">
+<img class="full" id="imgDay" src="/img/bg/sunrise.webp" alt="">
+<video class="full" id="vUp" muted playsinline preload="auto"></video>
+<video class="full" id="vDown" muted playsinline preload="auto"></video>
 <div id="card"><div class="inner" id="inner">
   <div class="face back"><img src="/img/logo-alpha.webp" alt="صعاليك"><span class="line"></span><small>كلُّهم أبرياء… حتى يحلَّ الليل</small></div>
   <div class="face front"><img id="role" src="/img/c-cit.webp?v=2" alt=""></div>
 </div></div>
+<div id="load"></div>
 <div id="bar"><button id="bDay">طلوع النهار</button><button id="bNight">حلول الليل</button></div>
-<div class="gate" id="gate"><div><h2>تجربة 4: الليل والنهار</h2><p>تبدأ في الليل، ثم يطلع النهار وتدخل كرتك.<br>اضغط على الكرت مطوّلاً لترى شخصيتك.<br>شغّل الصوت.</p><button id="go">ابدأ</button></div></div>
+<div class="gate" id="gate"><div><h2>تجربة 4: الليل والنهار</h2><p>تبدأ في الليل، ثم يطلع الصباح وتدخل كرتك.<br>اضغط على الكرت مطوّلاً لترى شخصيتك.<br>المس الشاشة أثناء الانتقال لتتخطاه.<br>شغّل الصوت.</p><button id="go">ابدأ</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-let st="";for(let i=0;i<70;i++)st+=`<span style="top:${Math.random()*100}%;left:${Math.random()*100}%;opacity:${.15+Math.random()*.7};animation-delay:${-Math.random()*3}s"></span>`;$("stars").innerHTML=st;
+// تحميل الفيديو مرة واحدة كملف في الذاكرة، ثم يعمل بلا إنترنت
+const ready={up:false,down:false};
+async function load(id,url,key){try{const r=await fetch(url,{cache:"force-cache"});const b=await r.blob();$(id).src=URL.createObjectURL(b);$(id).load();ready[key]=true}catch(e){}}
+const t0=Date.now();Promise.all([load("vUp","/img/bg/sunrise.mp4","up"),load("vDown","/img/bg/nightfall.mp4","down")]).then(()=>{$("load").textContent=`تم التحميل في ${((Date.now()-t0)/1000).toFixed(1)} ث`});
 const flip=new Audio("/sfx/flip.mp3");flip.preload="auto";
 const play=a=>{try{const c=a.cloneNode();c.volume=.8;c.play()}catch(e){}};
 let AC;function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.state==="suspended"&&AC.resume();return AC}
-function swell(up){const c=ac(),t=c.currentTime,g=c.createGain(),f=c.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(up?300:1800,t);f.frequency.exponentialRampToValueAtTime(up?2200:250,t+3);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+1.4);g.gain.linearRampToValueAtTime(0,t+3.4);f.connect(g);g.connect(c.destination);
-  (up?[196,246.9,293.7,392]:[110,130.8,164.8,220]).forEach((fr,i)=>{const o=c.createOscillator();o.type=i%2?"triangle":"sine";o.frequency.value=fr;o.connect(f);o.start(t+i*.18);o.stop(t+3.5)})}
-function whoosh(){const c=ac(),t=c.currentTime,n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate*.6,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/d.length);n.buffer=b;const f=c.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(2500,t+.5);const g=c.createGain();g.gain.value=.5;n.connect(f);f.connect(g);g.connect(c.destination);n.start(t)}
+function swell(up,sec){const c=ac(),t=c.currentTime,g=c.createGain(),f=c.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(up?300:1800,t);f.frequency.exponentialRampToValueAtTime(up?2400:250,t+sec);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+sec*.5);g.gain.linearRampToValueAtTime(0,t+sec+.4);f.connect(g);g.connect(c.destination);
+  (up?[196,246.9,293.7,392]:[110,130.8,164.8,220]).forEach((fr,i)=>{const o=c.createOscillator();o.type=i%2?"triangle":"sine";o.frequency.value=fr;o.connect(f);o.start(t+i*.1);o.stop(t+sec+.5)})}
+function whoosh(){const c=ac(),t=c.currentTime,n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate*.45,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/d.length);n.buffer=b;const f=c.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(2600,t+.4);const g=c.createGain();g.gain.value=.45;n.connect(f);f.connect(g);g.connect(c.destination);n.start(t)}
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
-let busy=false;
+
+let busy=false,skip=null,firstDay=true;
+// يشغّل الفيديو بالسرعة المطلوبة، ويمكن تخطيه بلمسة. بدون فيديو: انتقال ناعم بين الصورتين
+function runVideo(v,rate,ok){return new Promise(res=>{
+  if(!ok){setTimeout(res,1200);return}
+  v.currentTime=0;v.playbackRate=rate;v.classList.add("on");
+  const end=()=>{v.onended=null;skip=null;res()};v.onended=end;skip=()=>{v.pause();end()};
+  v.play().catch(end)})}
 async function toDay(){if(busy||document.body.classList.contains("day"))return;busy=true;
-  $("card").classList.remove("in");await wait(700);
-  swell(true);document.body.classList.add("day");await wait(2700);
-  whoosh();$("card").classList.add("in");buzz(15);await wait(900);busy=false}
+  $("card").classList.remove("in");await wait(450);
+  const rate=firstDay?1.4:2;firstDay=false;swell(true,5/rate);
+  await runVideo($("vUp"),rate,ready.up);
+  document.body.classList.add("day");$("vUp").classList.remove("on");
+  whoosh();$("card").classList.add("in");buzz(15);await wait(500);busy=false}
 async function toNight(){if(busy||!document.body.classList.contains("day"))return;busy=true;
-  $("card").classList.remove("in");await wait(700);
-  swell(false);document.body.classList.remove("day");await wait(2700);
-  whoosh();$("card").classList.add("in");buzz(15);await wait(900);busy=false}
+  $("card").classList.remove("in");await wait(450);
+  swell(false,2.5);
+  await runVideo($("vDown"),2,ready.down);
+  document.body.classList.remove("day");$("vDown").classList.remove("on");
+  whoosh();$("card").classList.add("in");buzz(15);await wait(500);busy=false}
 $("bDay").onclick=toDay;$("bNight").onclick=toNight;
-$("go").onclick=async()=>{ac();flip.muted=true;flip.play().then(()=>{flip.pause();flip.currentTime=0;flip.muted=false}).catch(()=>{flip.muted=false});$("gate").remove();await wait(1600);toDay()};
+addEventListener("pointerdown",e=>{if(skip&&!e.target.closest("#bar"))skip()},true);
+$("go").onclick=async()=>{ac();flip.muted=true;flip.play().then(()=>{flip.pause();flip.currentTime=0;flip.muted=false}).catch(()=>{flip.muted=false});$("gate").remove();await wait(1500);toDay()};
 // ضغط مطوّل يكشف الشخصية
 const ROLES=["cit","saal","asi","assas","shsal","shsaal"];let ri=0,pt=null,peek=false;
 $("card").addEventListener("pointerdown",()=>{if(busy)return;pt=setTimeout(()=>{peek=true;$("inner").classList.add("flip");play(flip);buzz(10)},200)});
