@@ -40,21 +40,22 @@ body.cardon #dim{opacity:1}
 .front .hint{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);display:none;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:#000c;box-shadow:inset 0 0 0 1px #ffffff30;font-size:12.5px;white-space:nowrap;color:#f1ebe0}
 .front .hint img{width:18px}
 body.bad .front .hint{display:flex}
-/* رؤية الشريك */
-#pair{position:fixed;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;gap:3vw;pointer-events:none;visibility:hidden}
+/* رؤية الشريك: مروحة كرتين متداخلتين، وكرت الشريك تنكشف بقلبة */
+#pair{position:fixed;inset:0;z-index:7;pointer-events:none;visibility:hidden;perspective:1400px}
 #pair.on{visibility:visible}
-#pair .pc{position:relative;width:min(44vw,26vh,240px);aspect-ratio:5/7;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #ffffff1a,0 24px 50px -10px #000;opacity:0}
-#pair .pc img{width:100%;height:100%;object-fit:cover;display:block}
-#pair .pc b{position:absolute;left:0;right:0;top:0;padding:9px 6px 22px;text-align:center;font-size:16px;background:linear-gradient(#000e 45%,transparent)}
-#pair .pc b small{display:none}
-#pair.on .me{animation:pin .38s cubic-bezier(.2,.9,.3,1.05) both}
-#pair.on .mate{animation:pin2 .42s .12s cubic-bezier(.2,.9,.3,1.05) both}
-@keyframes pin{from{opacity:0;transform:translateX(18vw) scale(1.25)}to{opacity:1;transform:none}}
-@keyframes pin2{from{opacity:0;transform:translateX(-30vw) rotate(-8deg)}to{opacity:1;transform:none}}
-#pair .tm{position:fixed;left:25%;right:25%;bottom:16vh;height:3px;border-radius:3px;background:#ffffff22;overflow:hidden}
-#pair .tm i{display:block;height:100%;background:#f1ebe0;transform-origin:right;transform:scaleX(1)}
-#pair.on .tm i{transition:transform 5s linear;transform:scaleX(0)}
-body.pairing #card{opacity:0;transition:opacity .2s}
+#pair .pc{position:absolute;left:50%;top:50%;width:min(62vw,36vh,300px);aspect-ratio:5/7;margin:0;transform:translate(-50%,-50%);transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.85,.25,1)}
+#pair .pc .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.9,.4,1)}
+#pair .pc .in.up{transform:rotateY(180deg)}
+#pair .pc .f{position:absolute;inset:0;border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 1px #ffffff1a,0 26px 50px -12px #000}
+#pair .pc .f img{width:100%;height:100%;object-fit:cover;display:block}
+#pair .pc .fr{transform:rotateY(180deg)}
+#pair .pc .nm{position:absolute;top:7%;left:50%;transform:translateX(-50%);font-size:clamp(14px,4vw,18px);font-weight:700;color:#f1ebe0;letter-spacing:.5px;text-shadow:0 2px 10px #000;white-space:nowrap}
+#pair .pc .nm::after{content:"";display:block;width:22px;height:2px;margin:5px auto 0;background:#d7261e}
+#pair .me{z-index:2}
+#pair .mate{z-index:1}
+#pair.fan .me{transform:translate(-78%,-50%) rotate(-9deg)}
+#pair.fan .mate{transform:translate(-22%,-46%) rotate(9deg)}
+body.pairing #card{opacity:0}
 .shake{animation:shk .38s}
 @keyframes shk{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
 #bar{position:fixed;z-index:9;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;justify-content:center;gap:8px;opacity:.5}
@@ -75,7 +76,10 @@ body.pairing #card{opacity:0;transition:opacity .2s}
   <div class="face front"><img id="role" src="/img/c-cit.webp?v=2" alt=""><span class="hint"><img src="/img/tap.svg" alt="">اضغط مرتين لترى شريكك</span></div>
 </div></div>
 <div id="load"></div>
-<div id="pair"><div class="pc me"><img id="pMe" src="" alt=""><b>أنت<small id="pMeR"></small></b></div><div class="pc mate"><img id="pMate" src="" alt=""><b id="pMateN"><small id="pMateR"></small></b></div><span class="tm"><i></i></span></div>
+<div id="pair">
+  <div class="pc mate"><div class="in" id="mateIn"><div class="f"><img src="/img/c-back.webp?v=2" alt=""></div><div class="f fr"><img id="pMate" src="" alt=""><span class="nm" id="pMateN"></span></div></div></div>
+  <div class="pc me"><div class="in" id="meIn"><div class="f"><img src="/img/c-back.webp?v=2" alt=""></div><div class="f fr"><img id="pMe" src="" alt=""><span class="nm">أنت</span></div></div></div>
+</div>
 <div id="bar"><button id="bRole">شخصيتي: مواطن صالح</button><button id="bDay">طلوع النهار</button><button id="bNight">حلول الليل</button></div>
 <div class="gate" id="gate"><div><h2>تجربة 4: الليل والنهار</h2><p>تبدأ في الليل، ثم يطلع الصباح وتدخل كرتك.<br>اضغط على الكرت مطوّلاً لترى شخصيتك.<br>المس الشاشة أثناء الانتقال لتتخطاه.<br>شغّل الصوت.</p><button id="go">ابدأ</button></div></div>
 <script>
@@ -140,9 +144,19 @@ function setRole(){const [k,n]=ROLES[ri];$("role").src=IMGR(k);$("bRole").textCo
 $("bRole").onclick=()=>{ri=(ri+1)%ROLES.length;setRole()};setRole();
 async function showPair(){const k=ROLES[ri][0],m=MATE[k];
   if(!m){const c=$("card");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");buzz(25);return}
-  pairing=true;$("pMe").src=IMGR(k);$("pMeR").textContent=ROLES[ri][1];$("pMate").src=IMGR(m[0]);$("pMateN").firstChild?.nodeType===3&&$("pMateN").firstChild.remove();$("pMateN").insertBefore(document.createTextNode(m[1]),$("pMateR"));$("pMateR").textContent=m[2];
-  document.body.classList.add("pairing");const pr=$("pair");pr.classList.add("on");sfx("deal",.8);buzz(15);
-  await wait(5200);pr.classList.remove("on");document.body.classList.remove("pairing");pairing=false}
+  pairing=true;$("pMe").src=IMGR(k);$("pMate").src=IMGR(m[0]);$("pMateN").textContent=m[1];
+  const pr=$("pair"),me=$("meIn"),mt=$("mateIn");
+  // 1) الكرتان فوق بعض مكان كرتك، ثم تنفتحان كمروحة في اليد
+  pr.classList.add("on");document.body.classList.add("pairing");await wait(40);
+  pr.classList.add("fan");sfx("deal",.7);buzz(12);await wait(380);
+  // 2) كرتك تنقلب، ثم كرت شريكك تنقلب بعدها فيظهر من هو
+  me.classList.add("up");flipSnd();await wait(260);
+  mt.classList.add("up");flipSnd();buzz(18);
+  await wait(5000);
+  // 3) تنقلبان على ظهرهما، وتعود كرت الشريك تحت كرتك
+  mt.classList.remove("up");me.classList.remove("up");flipSnd();await wait(420);
+  pr.classList.remove("fan");sfx("deal",.5);await wait(560);
+  pr.classList.remove("on");document.body.classList.remove("pairing");pairing=false}
 $("card").addEventListener("pointerdown",()=>{if(busy||!cardShown||pairing)return;
   const now=Date.now();if(now-lastTap<320){lastTap=0;clearTimeout(pt);showPair();return}lastTap=now;
   pt=setTimeout(()=>{peek=true;$("inner").classList.add("flip");flipSnd();buzz(10)},230)});
