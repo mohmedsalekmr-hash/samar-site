@@ -304,6 +304,26 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 .tglow{position:absolute;left:50%;top:6%;width:30%;height:22%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(#ffd99c55,transparent 70%);mix-blend-mode:screen;animation:flick 3.2s ease-in-out infinite;pointer-events:none}
 @keyframes tabin{from{transform:scale(1.08) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes flick{0%,100%{opacity:.7}30%{opacity:1}55%{opacity:.55}75%{opacity:.9}}
+.hm2{padding-top:calc(env(safe-area-inset-top) + 8px);gap:0}
+.htb{display:flex;justify-content:space-between;align-items:center}
+.hav{width:42px;height:42px;border-radius:50%;padding:0;border:0;background:none}.hav img{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 2px var(--red)}
+.hib{width:42px;height:42px;border-radius:50%;background:#1a1616;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #333;color:var(--red);border:0}
+.hlogo{width:min(150px,42vw);align-self:center;margin-top:-6px}
+.hq{font:700 24px var(--display);text-align:center;margin:6px 0 12px}
+.hcard2{display:flex;align-items:stretch;height:132px;margin-bottom:12px;border-radius:20px;background:#141111;box-shadow:inset 0 0 0 1.5px #2d2828;overflow:hidden;border:0;padding:0;color:var(--ivory);font:inherit;text-align:right;width:100%;transition:box-shadow .2s,transform .1s}
+.hcard2:active{transform:scale(.98)}
+.hcard2.on{box-shadow:inset 0 0 0 2px var(--red),0 0 30px -10px var(--red)}
+.him{width:40%;flex:none;position:relative;overflow:hidden;background:#0c0b0b;order:-1}
+.him>img{width:100%;height:100%;object-fit:cover;display:block}
+.hph{position:absolute;width:62px;height:118px;border-radius:12px;background:#0a0909;box-shadow:0 0 0 3px #2b2727,0 10px 20px #000;display:grid;place-items:center;overflow:hidden}
+.hph img{width:50px;border-radius:4px}
+.htx{flex:1;padding:12px 14px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.htx b{font:700 22px var(--display)}.htx b i{font:700 11px var(--body);font-style:normal;background:var(--red);color:#fff;border-radius:999px;padding:1px 9px;margin-right:6px;vertical-align:4px}
+.htx small{font-size:12.5px;color:var(--dust);line-height:1.7}
+.hor{display:flex;align-items:center;gap:10px;color:#666;font-size:13px;margin:2px 0 10px}.hor::before,.hor::after{content:"";flex:1;height:1px;background:#262222}
+.hcode{display:flex;gap:8px}.hcode input{flex:1;min-width:0;height:50px;border-radius:14px;background:#141111;box-shadow:inset 0 0 0 1px #2d2828;border:0;color:var(--ivory);padding:0 14px;font:inherit;font-size:15px}
+.hcode button{width:84px;height:50px;border-radius:14px;background:var(--ivory);color:#111;border:0;font:600 15px var(--body)}
+.hgo{margin-top:auto}
 .nchip{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px 8px 14px;margin:4px 0 12px;border-radius:16px;background:#121018;box-shadow:inset 0 0 0 1px #2a2638;color:var(--ivory);border:0;font:inherit;text-align:right}
 .nchip img{width:44px;height:61px;border-radius:6px;box-shadow:0 0 14px -4px #d7261e99}
 .nchip span{flex:1}.nchip b{display:block;font-size:15px}.nchip small{color:var(--dust);font-size:12.5px}.nchip svg{color:#8f8ab0}
@@ -707,15 +727,32 @@ function installHint(){
   if (window._bip) return `<button class="install" id="bInstall" style="width:100%;border:0;color:inherit;font:inherit;text-align:right">${icon.share}<span><b>ثبّت صعاليك كتطبيق</b> · ضغطة واحدة</span></button>`;
   return `<div class="install">${icon.share}<span><b>ثبّتها كتطبيق:</b> ${isIOS() ? "اضغط زر المشاركة في أسفل سفاري، ثم «إضافة إلى الشاشة الرئيسية»." : "من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»."}</span><button class="x" id="bInstX" aria-label="إخفاء">✕</button></div>`;
 }
+let homePick = null;
+const pickNow = () => homePick || ls("samar_pick") || "phones";
+function vHome2(){
+  const pk = pickNow();
+  const phones = `<div class="hph" style="right:4px;top:12px;transform:rotate(10deg)"><img src="${IMG.back}" alt=""></div><div class="hph" style="right:36px;top:2px;z-index:2"><img src="${IMG.cit}" alt=""></div><div class="hph" style="right:68px;top:14px;transform:rotate(-10deg)"><img src="${IMG.back}" alt=""></div>`;
+  return `<div class="scr bg-red hm2${acct ? " apad" : ""}">
+    <div class="htb">${acct ? `<button class="hav" data-pg="me" aria-label="حسابي"><img src="${AV(acct.profile?.avatar)}" alt=""></button>` : `<button class="hib" id="bSignIn" aria-label="سجّل دخولك">${ic('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', 20)}</button>`}
+      <button class="hib" id="bTut" aria-label="كيف نلعب؟">${I.book(20)}</button></div>
+    <img src="/img/logo-alpha.webp" alt="صعاليك" class="hlogo">
+    <h1 class="hq">كيف تلعبون اليوم؟</h1>
+    <button class="hcard2 ${pk === "cards" ? "on" : ""}" data-hp="cards"><span class="him"><img src="/img/box-flat.webp" alt="" style="object-position:62% 50%"></span><span class="htx"><b>معنا الكروت</b><small>عندكم علبة صعاليك. هاتف واحد يساعد الراوي في إدارة اللعبة.</small></span></button>
+    <button class="hcard2 ${pk === "phones" ? "on" : ""}" data-hp="phones"><span class="him">${phones}</span><span class="htx"><b>كل واحد بهاتفه <i>جديد</i></b><small>بلا كروت. كل واحد يلعب من هاتفه، والتطبيق يدير اللعبة.</small></span></button>
+    <div class="hor">أو</div>
+    <div class="hcode"><input id="hcCode" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="عندك رمز غرفة؟ اكتبه هنا" autocomplete="off"><button id="bCodeGo">ادخل</button></div>
+    ${err_()}
+    <button class="lnk2" id="mSolo" style="margin-top:12px">جرّبها وحدك مع لاعبين آليين</button>
+    <button class="btn b-red hgo" id="bHomeGo">${pk === "cards" ? "ابدأ مع الكروت" : "أنشئ غرفة"}</button>
+    ${installHint()}
+  </div>${acct ? anav() : ""}`;
+}
 function vHome(){
   const code = (location.hash.match(/\d{4}/) || [])[0] || "";
   const name = esc(ls("samar_play_name") || "");
   const mode = code ? "join" : homeMode;
   let form;
-  if (!mode) form = `<h1 style="font-size:26px;margin-top:18px">كيف تلعبون اليوم؟</h1>
-      <a class="choice hot" href="/play/cards.html"><b>معنا الكروت</b><span>عندكم علبة صعاليك. هاتف واحد فقط مع الراوي، يساعده في إدارة اللعبة.</span></a>
-      <button class="choice" id="mPhones"><b>ليس معنا الكروت</b><span>كل واحد يلعب من هاتفه، وكرته تظهر في هاتفه.</span></button>
-      <button class="btn b-sm" id="bTut" style="color:var(--dust);margin-top:auto">كيف نلعب؟ شرح الكروت</button>`;
+  if (!mode) return vHome2();
   else if (mode === "phones") form = `<div style="display:flex;flex-direction:column;gap:10px;margin-top:auto">
       <button class="btn b-red" id="mHost">أنشئ غرفة</button>
       <button class="btn b-line" id="mJoin">ادخل غرفة صديقك</button>
@@ -723,7 +760,7 @@ function vHome(){
       <button class="btn b-sm" id="mHome" style="color:var(--dust)">رجوع</button></div>`;
   else form = `<form id="fGo" style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
       ${code ? `<div class="pill" style="align-self:center;color:var(--ivory)"><span style="color:#2fa36b">●</span> غرفة <b dir="ltr" style="letter-spacing:2px">${code}</b></div>` : ""}
-      ${mode === "join" && !code ? `<label for="cd" class="q" style="font-size:22px">رمز الغرفة</label><input id="cd" class="field code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="····" autocomplete="off"><div class="note c">الرمز من 4 أرقام، يظهر في هاتف المضيف</div>` : ""}
+      ${mode === "join" && !code ? `<label for="cd" class="q" style="font-size:22px">رمز الغرفة</label><input id="cd" class="field code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="····" autocomplete="off" value="${window._typedCode || ""}"><div class="note c">الرمز من 4 أرقام، يظهر في هاتف المضيف</div>` : ""}
       ${acct ? `<input id="nm" type="hidden" value="${esc(acct.profile?.name || "")}"><div class="acc" style="margin-top:6px"><img src="${AV(acct.profile?.avatar)}" alt=""><div><b>${esc(acct.profile?.name || "")}</b><span class="note">تدخل باسم حسابك</span></div></div>` : `<label for="nm" class="q" style="font-size:22px;margin-top:6px">ما اسمك في المدينة؟</label>
       <input id="nm" class="field" maxlength="16" autocomplete="off" enterkeyhint="go" placeholder="اسمك كما يناديك أصحابك" value="${name}">`}
       ${err_()}
@@ -1397,9 +1434,13 @@ function wire(){
   on("mHost", () => { homeMode = "host"; err = ""; render(); });
   on("mJoin", () => { homeMode = "join"; err = ""; render(); });
   on("mSolo", () => { homeMode = "solo"; err = ""; render(); });
-  on("mBack", () => { homeMode = "phones"; err = ""; render(); });
+  on("mBack", () => { homeMode = ""; err = ""; render(); });
   on("mPhones", () => { homeMode = "phones"; err = ""; render(); });
   on("mHome", () => { homeMode = ""; err = ""; render(); });
+  document.querySelectorAll("[data-hp]").forEach(b => b.onclick = () => { homePick = b.dataset.hp; ls("samar_pick", homePick); err = ""; render(); });
+  on("bHomeGo", () => { if (pickNow() === "cards") { location.href = "/play/cards.html"; return; } homeMode = "host"; err = ""; render(); });
+  on("bCodeGo", () => { const c = ($("hcCode")?.value || "").replace(/\D/g, ""); if (!/^\d{4}$/.test(c)) { err = "اكتب رمز الغرفة (4 أرقام)"; return render(); } err = ""; window._typedCode = c; homeMode = "join"; render(); });
+  if ($("hcCode")) $("hcCode").onkeydown = e => { if (e.key === "Enter") $("bCodeGo").click(); };
   on("bEdit", () => { sel.edit = true; render(); });
   on("bForce", () => { forceOpen = true; render(); });
   on("bTut", () => openTut());
