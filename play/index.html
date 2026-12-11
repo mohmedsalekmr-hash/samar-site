@@ -411,6 +411,16 @@ body.testing .bar{bottom:calc(env(safe-area-inset-bottom) + 64px)}
 .rvall .d img{opacity:.45}
 .apad{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
 .gst{font-size:12.5px;color:var(--dust);text-align:center;line-height:1.7}
+.gs{display:flex;gap:12px;align-items:center;text-align:right;width:100%%;padding:14px;border-radius:16px;background:linear-gradient(135deg,#2a1210,#141010);box-shadow:inset 0 0 0 1.5px #d7261e;color:var(--ivory);margin-top:10px}
+.gs svg{color:#ff5a4f;flex:none}.gs b{display:block;font-size:15.5px}.gs span{display:block;font-size:13px;color:var(--dust);margin-top:3px;line-height:1.6}
+.gs.done{background:#141212;box-shadow:inset 0 0 0 1px #333}.gs.done svg{color:var(--dust)}
+.hunt{display:flex;flex-direction:column;gap:8px}
+.hunt>div{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:#141212;box-shadow:inset 0 0 0 1px #262222}
+.hunt>div.ok{background:linear-gradient(135deg,#3a2c0c,#151210);box-shadow:inset 0 0 0 1.5px #e8c66a}
+.hunt>div.ok>svg{color:#e8c66a;flex:none}
+.hunt img{width:44px;height:44px;border-radius:50%%;flex:none}
+.hunt b{display:block;font-size:16px}.hunt em{font-style:normal;font-size:12px;border-radius:999px;padding:2px 9px;margin-right:6px;background:#e8c66a;color:#1a1200;vertical-align:2px}.hunt em.no{background:#2a2626;color:#bbb}
+.hunt span{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}.hunt i{font-style:normal;font-size:12.5px;border-radius:999px;padding:1px 9px}.hunt i.y{background:#3a1512;color:#ff8a80}.hunt i.n{background:#222;color:#999;text-decoration:line-through}
 .tl2{display:flex;flex-direction:column;gap:12px}
 .tl2 .blk{background:#121010;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:inset 0 0 0 1px #221f1d}
 .tl2 .bn{background:linear-gradient(180deg,#0e1220,#0d0c0c)}
@@ -426,6 +436,19 @@ body.testing .bar{bottom:calc(env(safe-area-inset-bottom) + 64px)}
 .tl2 .rt{font-size:11.5px;border-radius:999px;padding:1px 8px;white-space:nowrap}
 .tl2 .rt.g{background:#123d27;color:#7be0a8}.tl2 .rt.b{background:#3a1512;color:#ff8a80}
 .tl2 .nb{color:var(--dust);font-size:13px}
+.tl2 .ev{display:flex;align-items:center;gap:12px;padding:6px 0}
+.tl2 .ev .ta{width:46px;height:46px}.tl2 .ta.e{display:block;background:#1e1b1b;border-radius:50%}
+.tl2 .tx{flex:1;min-width:0}.tl2 .l1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tl2 .l1 b{font-size:17px}
+.tl2 .l2{font-size:13px;color:var(--dust);margin-top:3px}
+.tl2 .more{border-top:1px solid #262222;padding-top:8px;margin-top:2px}
+.tl2 .more summary{cursor:pointer;font-size:14px;color:#ddd;list-style:none;display:flex;align-items:center;gap:8px}
+.tl2 .more summary::-webkit-details-marker{display:none}
+.tl2 .more summary::after{content:"";margin-right:auto;width:8px;height:8px;border-left:2px solid var(--dust);border-bottom:2px solid var(--dust);transform:rotate(-45deg);transition:transform .2s}
+.tl2 .more[open] summary::after{transform:rotate(135deg)}
+.tl2 .more em{font-style:normal;font-size:12px;color:var(--dust)}
+.tl2 .mb{display:flex;flex-direction:column;gap:6px;padding:8px 0 2px}
+.tl2 .vr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.tl2 .vn{min-width:26px;height:26px;border-radius:50%;background:#2a2626;display:grid;place-items:center;font-size:13px;font-weight:700}
 </style>
 </head>
 <body>
@@ -698,7 +721,25 @@ const PHASE = {cards: "الليل", night: "الليل", dawn: "الليل", day
 const steps = () => `<div class="steps2">${["الليل", "النهار", "التصويت"].map(l => `<span class="${PHASE[S.phase] === l ? "on" : ""}">${l}</span>`).join("<i></i>")}</div>`;
 const head = (t, right = "") => `<div class="head"><b>${t}</b>${right}<button class="qm" id="bHelp" aria-label="ماذا أفعل الآن؟">؟</button></div>`;
 const holdCard = (cls = "") => `<div class="hcard ${cls}" id="hcard" role="button" aria-label="اضغط مطولاً لترى كرتك"><img src="${IMG.back}" alt=""></div>${played() ? "" : `<div class="hhint">${I.finger(18)}<span>اضغط مطولاً على الكرت لتراه</span></div>`}`;
-const deadNote = () => !me().alive && S.phase !== "end" ? `<div class="gnote">${I.eye(16)}<span>خرجت من اللعبة. تابع بصمت ولا تكشف شيئاً.</span></div>` : "";
+const guessBox = () => {
+  const m = me(); if (m.guessNeed === undefined || !m.guessNeed) return "";
+  if (m.guess) return `<div class="gs done">${ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>', 22)}<div><b>تخمينك: ${m.guess.map(you).join("، ")}</b><span>يُكشف في نهاية اللعبة</span></div></div>`;
+  return `<button class="gs" id="bGuess">${ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>', 22)}<div><b>فرصتك: خمّن من بقي من الصعاليك</b><span>اختر ${m.guessNeed === 1 ? "اسماً واحداً" : m.guessNeed === 2 ? "اسمين" : m.guessNeed + " أسماء"}. إذا أصبت تصير «صائد الصعاليك»</span></div></button>`;
+};
+const deadNote = () => !me().alive && S.phase !== "end" ? `<div class="gnote">${I.eye(16)}<span>خرجت من اللعبة. تابع بصمت ولا تكشف شيئاً.</span></div>${guessBox()}` : "";
+function guessSheet(){
+  const need = me().guessNeed, pick = new Set();
+  const d = sheet(`<b class="sh-t">من بقي من الصعاليك؟</b><p class="sub">اختر ${need === 1 ? "اسماً واحداً" : need === 2 ? "اسمين" : need + " أسماء"}. لا يرى أحد تخمينك حتى تنتهي اللعبة، ولا تستطيع تغييره بعد التثبيت.</p>
+    <div class="nl">${alive().map(p => `<button class="nm2" data-g="${p.id}">${esc(p.name)}</button>`).join("")}</div>
+    <button class="btn b-red" id="gOk" disabled>ثبّت تخميني</button><button class="btn b-line b-sm" data-close>لاحقاً</button>`);
+  d.querySelector("[data-close]").onclick = closeSheet;
+  const ok = d.querySelector("#gOk");
+  d.querySelectorAll("[data-g]").forEach(b => b.onclick = () => {
+    const id = b.dataset.g; if (pick.has(id)) pick.delete(id); else { if (pick.size >= need) { const f = pick.values().next().value; pick.delete(f); d.querySelector(`[data-g="${f}"]`).classList.remove("on"); } pick.add(id); }
+    b.classList.toggle("on", pick.has(id)); ok.disabled = pick.size !== need;
+  });
+  ok.onclick = () => { closeSheet(); act("guess", {t: [...pick]}); };
+}
 const mutedNote = () => { const mu = (S.pub.muted || []).map(P).filter(p => p && p.alive); return mu.length ? `<div class="gnote">${I.mute(16)}<span>مُسكَت اليوم: <b>${mu.map(p => you(p.id)).join("، ")}</b> · لا يتكلم ولا يبرر، لكنه يصوّت</span></div>` : ""; };
 const shsalNote = () => { const s = S.pub.shsalShown && P(S.pub.shsalShown); return s && s.alive ? `<div class="gnote">${I.crown(16)}<span><b>${you(s.id)}</b> شيخ الصالحين: صوته بصوتين</span></div>` : ""; };
 const waiting = ids => ids.length ? `<div class="wait">ننتظر: <b>${ids.map(you).join("، ")}</b></div>` : "";
@@ -801,6 +842,7 @@ function vEnd(){
     <h1 style="font-size:42px;color:${w === "saalik" ? "#ff4b40" : "#7be0a8"}">${w === "saalik" ? "فاز الصعاليك" : "فاز الصالحون"}</h1>
     <p class="sub">${iWon ? "مبروك، أنت من الفائزين" : w === "saalik" ? "صاروا بعدد الصالحين، وسقطت المدينة في أيديهم" : "خرج آخر الصعاليك، وعادت الأبواب تنام مفتوحة"}</p>
     <div class="wg">${team.map(p => `<div><img src="${IMG[p.role]}" alt="${RA[p.role]}" style="${p.alive ? "" : "opacity:.5"}"><b>${you(p.id)}</b></div>`).join("")}</div>
+    ${hunters()}
     ${S.players.length > team.length ? `<div class="ttl">باقي الكروت</div><div class="rvall">${S.players.filter(p => !team.includes(p)).map(p => `<div class="${p.alive ? "" : "d"}"><img src="${IMG[p.role] || IMG.back}" alt="${RA[p.role] || ""}">${you(p.id)}</div>`).join("")}</div>` : ""}
     ${vTimeline()}
     ${acct ? `<p class="gst">تُضاف هذه اللعبة إلى إحصائيات حسابك</p>` : `<div class="sec" style="align-items:center">${I.trophy(22)}<div style="flex:1"><b>احفظ تقدّمك وادخل المنافسة</b><p>سجّل دخولك برقم هاتفك، فتُحفظ ألعابك وأدوارك وإحصائياتك، وتدخل ترتيب الأسبوع مع أصحابك.</p></div></div><button class="btn b-ivory b-sm" id="bSignIn2">سجّل دخولك</button>`}
@@ -1010,7 +1052,7 @@ function vRank(){
     <p class="gst">تُحسب النقاط في الغرف التي فيها 5 لاعبين بحسابات على الأقل: الفوز +20، والخسارة −5.${rankP === "all" ? " ويظهر في الترتيب العام من لعب 10 ألعاب مرتّبة." : ""}</p>
   </div>${anav()}`;
 }
-const BICON = {kill: '<path d="M14.5 3.5 20 3l-.5 5.5L9 19l-4-4z"/><path d="m5 15-2 2 4 4 2-2"/>', assas: '<path d="M9 3h6M10 3v3M14 3v3"/><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M12 10v4M9 21h6"/>', save: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', streak: '<path d="M12 3s5 4.5 5 9a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3 1-5.5 1-7.5z"/>', ghost: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>', survive: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', hundred: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>'};
+const BICON = {kill: '<path d="M14.5 3.5 20 3l-.5 5.5L9 19l-4-4z"/><path d="m5 15-2 2 4 4 2-2"/>', assas: '<path d="M9 3h6M10 3v3M14 3v3"/><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M12 10v4M9 21h6"/>', save: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', streak: '<path d="M12 3s5 4.5 5 9a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3 1-5.5 1-7.5z"/>', ghost: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>', survive: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', hunt: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>', hundred: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>'};
 const RNAME = {saal: "صعلوك", shsaal: "شيخ الصعاليك", assas: "عسّاس", asi: "آسي", shsal: "شيخ الصالحين", cit: "مواطن صالح"};
 const ago = t => { const d = Math.floor((Date.now() - new Date(t).getTime()) / 86400000); return d <= 0 ? "اليوم" : d === 1 ? "أمس" : d === 2 ? "قبل يومين" : `قبل ${d} أيام`; };
 function vMe(){
@@ -1050,41 +1092,59 @@ function editMeSheet(){
   };
 }
 // «ماذا حدث في الليل؟» في نهاية اللعبة: كل نهار وكل ليلة مرتّبة، بلا أفعال مذكّرة أو مؤنثة (الأسهم بدل الأفعال)
+function hunters(){
+  const G = S.guesses || []; if (!G.length) return "";
+  return `<div class="ttl">تخمين من خرجوا</div><div class="hunt">${G.map(g => `<div class="${g.ok ? "ok" : ""}"><img src="${AV(g.role)}" alt=""><div style="flex:1"><b>${you(g.id)} ${g.ok ? `<em>كشف الصعاليك</em>` : `<em class="no">لا حظ</em>`}</b><span>${g.t.map(t => `<i class="${BAD(t.role) ? "y" : "n"}">${esc(t.name)}</i>`).join("")}</span></div>${g.ok ? ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>', 26) : ""}</div>`).join("")}</div>`;
+}
+const cnt = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? `${n} ${few}` : `${n} ${many}`;
 function vTimeline(){
   const tl = S.tl || []; if (!tl.length) return "";
-  const nm = x => esc(x?.name || ""), avi = r => r ? `<img class="ta" src="${AV(r)}" alt="">` : "";
+  const nm = x => esc(x?.name || ""), avi = r => r ? `<img class="ta" src="${AV(r)}" alt="">` : `<span class="ta e"></span>`;
   const roleTag = r => r ? `<span class="rt ${BAD(r) ? "b" : "g"}">${RNAME[r] || ""}</span>` : "";
-  const row = (cls, label, body, r) => `<div class="rw"><span class="lb ${cls}">${label}</span><p>${body}</p>${avi(r)}</div>`;
-  let h = "", day = -1, open = "", dayHasOut = {}, rounds = {};
-  const blk = (title, sub) => { h += (open ? "</div>" : "") + `<div class="blk${sub}"><div class="bt">${title}</div>`; open = "1"; };
-  tl.forEach(e => { if (e.k === "out") dayHasOut[e.n] = true; });
+  const ev = (cls, label, who, tag, sub, r) => `<div class="ev">${avi(r)}<div class="tx"><div class="l1"><span class="lb ${cls}">${label}</span><b>${who}</b>${tag || ""}</div>${sub ? `<div class="l2">${sub}</div>` : ""}</div></div>`;
+  const more = (title, n, body) => `<details class="more"><summary>${title} <em>${n}</em></summary><div class="mb">${body}</div></details>`;
+  const days = {}, nights = [];
   for (const e of tl) {
-    if (e.k === "votes" || e.k === "out") {
-      if (day !== e.n) { day = e.n; blk(`${I.sun(18)} النهار ${e.n}`, " bd"); }
-      if (e.k === "votes") {
-        rounds[e.n] = (rounds[e.n] || 0) + 1;
-        const g = {}; (e.b || []).forEach(x => { const k = x.t.id; (g[k] = g[k] || {t: x.t, by: []}).by.push(x.by.name); });
-        const list = Object.values(g).sort((a, b) => b.by.length - a.by.length);
-        h += `<div class="st">${e.stage === "lock" ? "التصويت الأخير بين المتعادلين" : rounds[e.n] === 1 ? "التصويت" : "التصويت بعد التبرير"}</div>`;
-        h += list.map(x => row("lv", x.by.length, `<span class="nb">${x.by.map(esc).join("، ")}</span> ← ${nm(x.t)}`, x.t?.role)).join("");
-      } else {
-        h += row("lo", "خروج", `${nm(e)} ${e.how === "vote" ? "" : e.how === "kick" ? "· بموافقة اللاعبين" : "· ترك الغرفة"} ${roleTag(e.role)}`, e.role);
+    if (e.k === "votes" || e.k === "out") (days[e.n] = days[e.n] || {votes: [], out: null}), e.k === "votes" ? days[e.n].votes.push(e) : (days[e.n].out = e);
+    if (e.k === "night") nights.push(e);
+  }
+  const order = []; tl.forEach(e => { const k = (e.k === "night" ? "n" : "d") + e.n; if (!order.includes(k)) order.push(k); });
+  let h = "";
+  for (const k of order) {
+    const n = +k.slice(1);
+    if (k[0] === "d") {
+      const d = days[n]; let body = "";
+      const o = d.out;
+      body += o ? ev("lo", "خروج", nm(o), roleTag(o.role), o.how === "vote" ? `بالتصويت · ${cnt(o.votes || 0, "صوت واحد", "صوتان", "أصوات", "صوتاً")}` : o.how === "kick" ? "بموافقة اللاعبين" : "ترك الغرفة", o.role)
+        : d.votes.length ? ev("lo", "خروج", "لا أحد", "", "تعادلت الأصوات حتى النهاية", null) : "";
+      if (d.votes.length) {
+        let r = 0, vb = "";
+        for (const e of d.votes) {
+          r++;
+          const g = {}; (e.b || []).forEach(x => { const id = x.t.id; (g[id] = g[id] || {t: x.t, by: []}).by.push(x.by.name); });
+          vb += `<div class="st">${e.stage === "lock" ? "التصويت الأخير بين المتعادلين" : r === 1 ? "التصويت الأول" : "التصويت بعد التبرير"}</div>`
+            + Object.values(g).sort((a, b) => b.by.length - a.by.length).map(x => `<div class="vr"><span class="vn">${x.by.length}</span><b>${nm(x.t)}</b>${roleTag(x.t?.role)}<span class="nb">${x.by.map(esc).join("، ")}</span></div>`).join("");
+        }
+        body += more("من صوّت على من؟", d.votes.length > 1 ? cnt(d.votes.length, "جولة", "جولتان", "جولات", "جولة") : "", vb);
       }
-      continue;
-    }
-    if (e.k === "night") {
-      if (day === e.n && !dayHasOut[e.n] && rounds[e.n]) h += row("lo", "خروج", "لا أحد · تعادل حتى النهاية", null);
-      day = -1; blk(`${I.moon(18)} الليلة ${e.n}`, " bn");
-      if (e.kill) h += row("lk", "غدر", `الصعاليك${e.kill.by?.length ? ` (${e.kill.by.map(nm).join("، ")})` : ""} ← ${nm(e.kill)} ${e.kill.died ? roleTag(e.kill.role) : '<span class="rt g">نجاة</span>'}`, e.kill.role);
-      if (e.save) h += row("ls", "إنقاذ", `الآسي (${nm(e.save.by)}) ← ${nm(e.save.t)} ${e.save.ok ? '<span class="rt g">أنقذ من الغدر</span>' : ""}`, e.save.t?.role);
-      for (const c of e.checks || []) h += row("lq", "سؤال", `العسّاس (${nm(c.by)}) ← ${nm(c.t)}: ${c.bad ? '<span class="rt b">من الصعاليك</span>' : '<span class="rt g">من الصالحين</span>'}${!c.bad && c.t?.role === "shsaal" ? ' <span class="nb">(شيخ الصعاليك يظهر صالحاً)</span>' : ""}`, c.t?.role);
-      if (e.mute) h += row("lm", "إسكات", `${e.mute.by ? `${RNAME[e.mute.by.role] || ""} (${nm(e.mute.by)})` : "الصعاليك"} ← ${nm(e.mute.t)}`, e.mute.t?.role);
-      for (const x of e.expelled || []) h += row("lo", "خروج", `${nm(x)} · بلا اختيار ليلتين ${roleTag(x.role)}`, x.role);
-      if ((e.doubts || []).length) { h += `<div class="st">شكوك المواطنين</div>` + e.doubts.map(d => row("ld", "شكّ", `${nm(d.by)} ← ${nm(d.t)} ${roleTag(d.t?.role)}`, null)).join(""); }
+      h += `<div class="blk bd"><div class="bt">${I.sun(18)} النهار ${n}</div>${body}</div>`;
+    } else {
+      const e = nights.find(x => x.n === n); let body = "";
+      if (e.kill) body += e.kill.died ? ev("lk", "غدر", nm(e.kill), roleTag(e.kill.role), e.kill.by?.length ? `الصعاليك: ${e.kill.by.map(nm).join("، ")}` : "", e.kill.role)
+        : ev("ls", "نجاة", nm(e.kill), roleTag(e.kill.role), `حاول الصعاليك${e.kill.by?.length ? ` (${e.kill.by.map(nm).join("، ")})` : ""}، وأنقذه الآسي`, e.kill.role);
+      else body += ev("ld", "هدوء", "لا غدر هذه الليلة", "", "", null);
+      if (e.save && !(e.kill && !e.kill.died)) body += ev("ls", "إنقاذ", nm(e.save.t), "", `الآسي: ${nm(e.save.by)}`, e.save.t?.role);
+      for (const c of e.checks || []) body += ev("lq", "سؤال", nm(c.t), c.bad ? '<span class="rt b">من الصعاليك</span>' : '<span class="rt g">من الصالحين</span>', `العسّاس: ${nm(c.by)}${!c.bad && c.t?.role === "shsaal" ? " · شيخ الصعاليك يظهر صالحاً" : ""}`, c.t?.role);
+      if (e.mute) body += ev("lm", "إسكات", nm(e.mute.t), "", e.mute.by ? `${RNAME[e.mute.by.role] || ""}: ${nm(e.mute.by)}` : "", e.mute.t?.role);
+      for (const x of e.expelled || []) body += ev("lo", "خروج", nm(x), roleTag(x.role), "بلا اختيار ليلتين", x.role);
+      if ((e.doubts || []).length) {
+        const right = e.doubts.filter(d => BAD(d.t?.role)).length;
+        body += more("شكوك المواطنين", `أصاب ${right} من ${e.doubts.length}`, e.doubts.map(d => `<div class="vr"><b>${nm(d.by)}</b><span class="nb">شكّ في</span><b>${nm(d.t)}</b>${roleTag(d.t?.role)}</div>`).join(""));
+      }
+      h += `<div class="blk bn"><div class="bt">${I.moon(18)} الليلة ${n}</div>${body}</div>`;
     }
   }
-  if (open) h += "</div>";
-  return `<h2 style="font:700 24px var(--display);text-align:center;margin-top:6px">ماذا حدث في الليل؟</h2><div class="tl2">${h}</div>`;
+  return `<h2 style="font:700 24px var(--display);text-align:center;margin-top:6px">ماذا حدث في اللعبة؟</h2><div class="tl2">${h}</div>`;
 }
 async function doLogin(){
   phoneV = ($("ph")?.value || "").replace(/\D/g, ""); pinV = ($("pin")?.value || "").replace(/\D/g, "").slice(0, 6);
@@ -1128,6 +1188,7 @@ function wireAcct(){
   on("bEditMe", editMeSheet);
   on("bLogout", () => { const d = sheet(`<b class="sh-t">تسجيل الخروج؟</b><p class="sub">تدخل مرة أخرى برقمك ورمزك متى شئت.</p><button class="btn b-red" id="loYes">نعم، اخرج</button><button class="btn b-line b-sm" data-close>لا</button>`); d.querySelector("[data-close]").onclick = closeSheet; $("loYes").onclick = () => { closeSheet(); saveAcct(null); meCache = null; rankCache = {}; ls("samar_guest", "0"); page = "home"; render(); }; });
   on("bSignIn", () => { page = "login"; err = ""; render(); scrollTo(0, 0); });
+  on("bGuess", guessSheet);
   on("bSnd", () => { sndOn = !sndOn; localStorage.setItem("samar_snd", sndOn ? "1" : "0"); if (sndOn) { unlockAudio(); sfx("flip"); } render(); });
   on("bSignIn2", () => { page = "login"; err = ""; render(); scrollTo(0, 0); });
 }
@@ -1143,7 +1204,9 @@ function render(){
   else if (S.phase !== "lobby" && tab === 2) html = vRulesTab();
   else html = ({lobby: vLobby, cards: vCards, day: vDay, vote: vVote, out: vOut, night: vNight, dawn: vDawn, end: vEnd}[S.phase] || vLobby)();
   const key = (S?.phase || "home" + homeMode + page + (loggedOut() ? "L" : "")) + (S?.pub?.day || "");
+  const openD = [...app.querySelectorAll("details")].map(d => d.open), y = scrollY;
   app.innerHTML = html;
+  if (key === lastKey) { app.querySelectorAll("details").forEach((d, i) => { if (openD[i]) d.open = true; }); if (scrollY !== y) scrollTo(0, y); }
   kickBar();
   if (S?.pub?.kickNote && ls("samar_kn") !== S.code + S.pub.kickNote.name + S.pub.day) { ls("samar_kn", S.code + S.pub.kickNote.name + S.pub.day); const t = document.createElement("div"); t.className = "tipbg"; t.innerHTML = `<div class="tip">${I.door(20)}<div><b>${esc(S.pub.kickNote.name)}</b><p>${S.pub.kickNote.ok ? "خرج من اللعبة بموافقة اللاعبين" : "بقي في اللعبة: لم يوافق نصف اللاعبين"}</p></div></div>`; document.body.appendChild(t); setTimeout(() => t.remove(), 5000); }
   if (S && tab === 0 && S.phase !== "lobby") tipFor(S.phase === "vote" ? "vote" : S.phase);

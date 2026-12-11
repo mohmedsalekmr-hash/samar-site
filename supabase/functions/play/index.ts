@@ -334,13 +334,23 @@ async function recordResults(room: Room, players: P[]) {
   const humans = players.filter((p) => p.user_id && !p.is_bot), accounts = humans.length;
   if (!accounts) return true;
   const ranked = !room.solo && accounts >= RANK_MIN_ACCOUNTS, w = room.pub.winner, st = room.priv?.st ?? {};
+  const G = guessList(room, players);
   const rows = humans.map((p) => {
-    const won = w === "saalik" ? BAD(p.role) : !BAD(p.role), s = st[p.id] ?? {};
+    const won = w === "saalik" ? BAD(p.role) : !BAD(p.role), s = st[p.id] ?? {}, gOk = !!G.find((g) => g.id === p.id)?.ok;
     return { user_id: p.user_id, room_id: room.id, game_no: room.pub.game ?? 0, role: p.role, bad: BAD(p.role), won, alive_end: p.alive, players_n: players.length, accounts_n: accounts, ranked,
-      points: ranked ? (won ? 20 : -5) : 0, nights: room.pub.day ?? 0, votes: s.votes ?? 0, votes_bad: s.votesBad ?? 0, first_night_killed: !!s.fnk, saves: s.saves ?? 0, checks_bad: s.checksBad ?? 0, kills: s.kills ?? 0, days_bad: s.daysBad ?? 0 };
+      points: ranked ? (won ? 20 : -5) + (gOk ? 5 : 0) : 0, guess_ok: gOk, nights: room.pub.day ?? 0, votes: s.votes ?? 0, votes_bad: s.votesBad ?? 0, first_night_killed: !!s.fnk, saves: s.saves ?? 0, checks_bad: s.checksBad ?? 0, kills: s.kills ?? 0, days_bad: s.daysBad ?? 0 };
   });
   await db.from("play_results").upsert(rows, { onConflict: "user_id,room_id,game_no", ignoreDuplicates: true });
   return true;
+}
+// تخمين من خرج من الصالحين: من بقي من الصعاليك؟ يُكشف في النهاية
+function guessList(room: Room, players: P[]) {
+  const g = room.priv?.guess ?? {};
+  return Object.entries(g).map(([id, x]: [string, any]) => {
+    const p = players.find((q) => q.id === id), t = (x.t ?? []).map((tid: string) => { const q = players.find((y) => y.id === tid); return { id: tid, name: q?.name ?? "", role: q?.role ?? null }; });
+    const hits = t.filter((q: any) => BAD(q.role)).length;
+    return { id, name: p?.name ?? "", role: p?.role ?? null, n: x.n ?? 0, need: x.need ?? t.length, t, hits, ok: hits === t.length && t.length === (x.need ?? t.length) };
+  }).filter((x) => x.name);
 }
 const BADGES = [
   { id: "kill", name: "أول غدر", ok: (a: any) => a.kills >= 1 },
@@ -350,18 +360,19 @@ const BADGES = [
   { id: "streak", name: "7 انتصارات", ok: (a: any) => a.best >= 7 },
   { id: "ghost", name: "شيخ لم يُكشف", ok: (a: any) => a.ghost },
   { id: "survive", name: "3 أيام كصعلوك", ok: (a: any) => a.daysBad >= 3 },
+  { id: "hunt", name: "صائد الصعاليك", ok: (a: any) => a.hunts >= 1 },
   { id: "hundred", name: "100 لعبة", ok: (a: any) => a.games >= 100 },
 ];
 async function meData(uid: string) {
   const [{ data: prof }, { data: rs }] = await Promise.all([
     db.from("play_profiles").select("id,name,avatar,email,phone").eq("id", uid).maybeSingle(),
-    db.from("play_results").select("role,bad,won,alive_end,players_n,ranked,points,nights,votes,votes_bad,first_night_killed,saves,checks_bad,kills,days_bad,played_at").eq("user_id", uid).order("played_at", { ascending: true }).limit(2000),
+    db.from("play_results").select("guess_ok,role,bad,won,alive_end,players_n,ranked,points,nights,votes,votes_bad,first_night_killed,saves,checks_bad,kills,days_bad,played_at").eq("user_id", uid).order("played_at", { ascending: true }).limit(2000),
   ]);
   if (!prof) return null;
   const R = (rs ?? []) as any[];
   let cur = 0, best = 0; for (const r of R) { cur = r.won ? cur + 1 : 0; best = Math.max(best, cur); }
   const sum = (k: string) => R.reduce((a, r) => a + (typeof r[k] === "boolean" ? (r[k] ? 1 : 0) : r[k] ?? 0), 0);
-  const agg = { games: R.length, wins: sum("won"), votes: sum("votes"), votesBad: sum("votes_bad"), fnk: sum("first_night_killed"), saves: sum("saves"), checksBad: sum("checks_bad"), kills: sum("kills"), daysBad: sum("days_bad"), best, ghost: R.some((r) => r.role === "shsaal" && r.won && r.alive_end) };
+  const agg = { games: R.length, wins: sum("won"), votes: sum("votes"), votesBad: sum("votes_bad"), fnk: sum("first_night_killed"), saves: sum("saves"), checksBad: sum("checks_bad"), kills: sum("kills"), daysBad: sum("days_bad"), hunts: sum("guess_ok"), best, ghost: R.some((r) => r.role === "shsaal" && r.won && r.alive_end) };
   const roles = ["saal", "shsaal", "assas", "asi", "shsal", "cit"].map((role) => { const x = R.filter((r) => r.role === role); return { role, games: x.length, wins: x.filter((r) => r.won).length }; });
   const pos = async (period: string) => { const l = await rankList(period); const i = l.findIndex((r) => r.user_id === uid); return i < 0 ? null : { pos: i + 1, points: Number(l[i].points), of: l.length }; };
   const [week, all] = await Promise.all([pos("week"), pos("all")]);
@@ -433,7 +444,8 @@ function view(room: Room, players: P[], me: P) {
   if (BAD(me.role)) mine.team = players.filter((p) => BAD(p.role) && p.id !== me.id).map((p) => ({ id: p.id, name: p.name, alive: p.alive, role: p.role, task: T[p.id], t: room.phase === "night" ? p.night?.t ?? null : null }));
   if (me.role === "asi") mine.lastSave = room.priv?.lastSave ?? null;
   mine.selfUsed = !!(room.priv?.selfUsed ?? {})[me.id];
-  return { code: room.code, version: room.version, phase: room.phase, solo: room.solo, pub: room.pub, players: list, me: mine, now: now(), tl: end ? room.priv?.tl ?? [] : undefined };
+  if (!me.alive && !BAD(me.role) && !end) { mine.guess = room.priv?.guess?.[me.id]?.t ?? null; mine.guessNeed = players.filter((p) => p.alive && BAD(p.role)).length; }
+  return { code: room.code, version: room.version, phase: room.phase, solo: room.solo, pub: room.pub, players: list, me: mine, now: now(), tl: end ? room.priv?.tl ?? [] : undefined, guesses: end ? guessList(room, players) : undefined };
 }
 
 Deno.serve(async (req) => {
@@ -589,6 +601,14 @@ Deno.serve(async (req) => {
         if (T === "check") { const x = players.find((p) => p.id === b.t)!; await db.from("play_players").update({ log: [...(me.log ?? []), { day: pub.day, name: x.name, ans: x.role === "saal" ? "صعلوك" : "صالح" }] }).eq("id", me.id); }
         await db.from("play_players").update({ night: { t: b.t } }).eq("id", me.id); me.night = { t: b.t };
         ok = (await advance(room, players)) ?? await saveRoom(room, {}); break;
+      }
+      case "guess": {
+        if (me.alive || BAD(me.role) || !["day", "vote", "night", "out", "dawn"].includes(ph)) return json({ error: "phase" }, 409);
+        if (room.priv?.guess?.[me.id]) return json({ error: "done" }, 409);
+        const need = alive.filter((p) => BAD(p.role)).length, t = [...new Set(Array.isArray(b.t) ? b.t : [])].filter(isAlive) as string[];
+        if (!need || t.length !== need) return json({ error: "pick" }, 400);
+        const priv = { ...(room.priv ?? {}) }; priv.guess = { ...(priv.guess ?? {}), [me.id]: { t, n: pub.day ?? 0, need } };
+        ok = await saveRoom(room, { priv }); break;
       }
       case "reveal_shsal": {
         if (me.role !== "shsal" || !me.alive || !["day", "vote"].includes(ph)) return json({ error: "no" }, 403);
