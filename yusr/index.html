@@ -184,6 +184,45 @@ section,section.wrap{padding-top:56px}
 .cgrid figure:hover img{transform:translateY(-6px) rotate(-1.2deg)}
 #lb{position:fixed;inset:0;z-index:60;background:#000d;display:none;place-items:center;padding:20px;cursor:zoom-out}
 #lb.on{display:grid}#lb img{max-width:min(92vw,560px);max-height:92vh;border-radius:18px;box-shadow:0 40px 80px #000}
+
+/* ورقة الطلب والدفع: نفس خطوات الدفع في سَمَر، بهوية يُسر */
+#pay{position:fixed;inset:0;z-index:70;background:#252a35b3;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;place-items:center;padding:14px}
+#pay.on{display:grid}
+.pbox{background:#fff;border-radius:30px;width:100%;max-width:470px;max-height:94dvh;overflow:auto;padding:22px;position:relative;animation:in .3s}
+.pbox .zx{position:absolute;top:16px;left:16px;height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--ivory);font:700 13px var(--hd);cursor:pointer}
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:26px 0 16px;padding-bottom:14px;border-bottom:2px dashed var(--sky)}
+.phead small{font:700 12px var(--hd);color:var(--mut)}.phead h3{font-size:19px;font-weight:800;color:var(--blue)}
+.pamt{font:800 26px var(--hd);color:var(--blue);white-space:nowrap}.pamt small{font:600 13px Cairo;color:var(--mut)}
+.pq{font:700 15.5px var(--hd);margin-bottom:10px}
+.fld{margin-bottom:12px}.fld label{font:700 13.5px var(--hd);display:block;margin-bottom:5px}
+.fld input{width:100%;height:52px;border-radius:16px;border:2px solid var(--sky);padding:0 16px;font:600 16px Cairo,Montserrat,sans-serif;background:var(--ivory);outline:0;color:var(--ink)}
+.fld input:focus{border-color:var(--blue)}.fld.ok input{border-color:var(--turq)}.fld.bad input{border-color:#d23b3b}
+.fld .hint{font-size:12.5px;color:var(--mut);display:block;margin-top:3px}
+.pms{display:grid;gap:10px}
+.pm{display:flex;align-items:center;gap:14px;width:100%;text-align:right;background:var(--ivory);border:2px solid #0000;border-radius:20px;padding:12px 14px;cursor:pointer;font-family:inherit;color:var(--ink);transition:all .15s}
+.pm:hover,.pm:focus-visible{border-color:var(--blue);background:#fff;outline:0}
+.pm img,.pm .cash{width:48px;height:48px;border-radius:14px;flex:none;object-fit:cover}
+.pm .cash{background:var(--sunL);display:grid;place-items:center;color:var(--ink)}
+.pm .t{flex:1}.pm b{font:700 16px var(--hd);display:block}.pm .t span{font-size:13px;color:var(--mut)}
+.pm .go{font:700 22px Montserrat;color:var(--blue)}
+.pwhead{display:flex;align-items:center;gap:12px;margin-bottom:12px}.pwhead img{width:46px;height:46px;border-radius:14px}
+.pwhead span{font-size:12.5px;color:var(--mut);display:block}.pwhead b{font:800 17px var(--hd)}
+.pins{padding:0 20px 0 0;margin-bottom:14px;display:grid;gap:8px;font-size:15px}
+.pnum{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--sunL);border-radius:16px;padding:10px 14px;margin-top:8px}
+.pnum b{font:800 22px Montserrat;letter-spacing:1px}
+.pcopy{height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--ink);color:#fff;font:700 12.5px var(--hd);cursor:pointer}
+.por{text-align:center;color:var(--mut);font-size:13px;margin:2px 0 10px}
+.pup{display:flex;align-items:center;gap:12px;border:2px dashed var(--blue);border-radius:16px;padding:12px 14px;cursor:pointer;color:var(--blue);font:700 14px var(--hd)}
+.pup input{display:none}.pup img{width:44px;height:44px;border-radius:10px;object-fit:cover}
+.perr{color:#d23b3b;font-size:13.5px;min-height:22px;margin:8px 0 4px}.perr a{color:inherit}
+.pbtn{width:100%;justify-content:center;border:0;cursor:pointer}.pbtn:disabled{opacity:.6}
+.pback{display:block;margin:10px auto 0;background:none;border:0;color:var(--mut);font:600 13.5px Cairo;text-decoration:underline;cursor:pointer}
+.pdone{text-align:center}
+.pcheck{width:74px;height:74px;border-radius:50%;background:var(--turq);display:grid;place-items:center;margin:8px auto 12px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(0)}}
+.pdone h3{font-size:22px;font-weight:800;color:var(--blue)}
+.pticket{background:var(--ivory);border-radius:18px;padding:12px;margin:14px 0}.pticket span{font-size:13px;color:var(--mut);display:block}.pticket b{font:800 28px Montserrat;letter-spacing:2px}
+.pdone p{color:#4a5060;font-size:15px;margin-bottom:16px}
 footer{margin-top:64px;padding:38px 0 30px;background:var(--ink);color:#cfd3dc;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 footer .t{font:800 24px var(--hd);color:#fff}
@@ -275,6 +314,55 @@ footer a:hover{color:#fff}
     <p class="note" id="oNote">صفحة تجربة: البحث عن الطلبات لم يُربط بقاعدة البيانات بعد.</p></div>
 </section></main>
 
+<div id="pay" role="dialog" aria-modal="true" aria-labelledby="ptitle"><div class="pbox">
+  <button class="zx" id="pzx" type="button">إغلاق</button>
+  <div class="phead"><div><small>طلبك</small><h3 id="ptitle"></h3></div><div class="pamt" id="pamt"></div></div>
+  <form class="pstep" id="ps0" novalidate>
+    <div class="fld"><label for="pname">الاسم</label><input id="pname" autocomplete="name" maxlength="60" placeholder="اسمك الكامل"></div>
+    <div class="fld"><label for="pphone">رقم الهاتف</label><input id="pphone" inputmode="numeric" autocomplete="tel" maxlength="8" dir="ltr" placeholder="8 أرقام" style="text-align:end"></div>
+    <div class="perr" id="perr0" role="alert"></div>
+    <button class="cta pbtn" type="submit" id="pnext">متابعة للدفع</button>
+  </form>
+  <div class="pstep" id="ps1" hidden>
+    <p class="pq">كيف تريد أن تدفع؟</p>
+    <div class="pms">
+      <button class="pm" type="button" data-m="bankily"><img src="/img/pay/bankily.webp" alt=""><span class="t"><b>بنكيلي</b><span>ادفع من تطبيق Bankily</span></span><span class="go" aria-hidden="true">‹</span></button>
+      <button class="pm" type="button" data-m="masrvi"><img src="/img/pay/masrvi.webp" alt=""><span class="t"><b>مصرفي</b><span>ادفع من تطبيق Masrvi</span></span><span class="go" aria-hidden="true">‹</span></button>
+      <button class="pm" type="button" data-m="sedad"><img src="/img/pay/sedad.webp" alt=""><span class="t"><b>السداد</b><span>ادفع من تطبيق Sedad</span></span><span class="go" aria-hidden="true">‹</span></button>
+      <button class="pm" type="button" data-m="cod" id="pmcod"><span class="cash"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg></span><span class="t"><b>عند الاستلام</b><span>نقداً حين تصلك داخل نواكشوط</span></span><span class="go" aria-hidden="true">‹</span></button>
+    </div>
+    <button class="pback" type="button" data-to="ps0">عدّل الاسم أو الهاتف</button>
+  </div>
+  <form class="pstep" id="ps2" hidden novalidate>
+    <div class="pwhead"><img id="pwicon" alt=""><div><span>الدفع عبر</span><b id="pwname"></b></div></div>
+    <ol class="pins">
+      <li>افتح التطبيق وأرسل <b><span id="pamt2"></span> أوقية</b> إلى هذا الرقم:
+        <div class="pnum"><b dir="ltr">30 45 47 77</b><button class="pcopy" type="button" id="pcopy">نسخ الرقم</button></div></li>
+      <li>بعد الإرسال، اكتب رقم العملية من رسالة التأكيد، أو ارفع صورة الإيصال.</li>
+    </ol>
+    <div class="fld"><label for="pref">رقم العملية</label><input id="pref" maxlength="60" dir="ltr" autocomplete="off" placeholder="مثال: 482019377" style="text-align:end"></div>
+    <div class="por">أو</div>
+    <label class="pup"><input type="file" id="pfile" accept="image/*"><img id="pthumb" alt="" hidden><span id="puptx">ارفع صورة الإيصال</span></label>
+    <div class="fld" style="margin-top:14px"><label for="ppayer">الرقم الذي دفعت منه</label><input id="ppayer" inputmode="numeric" maxlength="8" dir="ltr" placeholder="8 أرقام" style="text-align:end"></div>
+    <div class="perr" id="perr" role="alert"></div>
+    <button class="cta pbtn" type="submit" id="pgo">أرسلت المبلغ، أكّد الطلب</button>
+    <button class="pback" type="button" data-to="ps1">غيّر طريقة الدفع</button>
+  </form>
+  <div class="pstep" id="pscod" hidden>
+    <ol class="pins"><li>نتصل بك لنتفق على موعد التوصيل داخل نواكشوط.</li><li>تدفع <b><span id="pamt3"></span> أوقية</b> نقداً حين تستلم.</li></ol>
+    <div class="perr" id="perr2" role="alert"></div>
+    <button class="cta pbtn" type="button" id="pgocod">أكّد الطلب</button>
+    <button class="pback" type="button" data-to="ps1">غيّر طريقة الدفع</button>
+  </div>
+  <div class="pstep pdone" id="ps3" hidden tabindex="-1">
+    <div class="pcheck"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h3 id="pdh"></h3>
+    <div class="pticket"><span>رقم طلبك</span><b dir="ltr" id="pcode"></b></div>
+    <p id="pdp"></p>
+    <a class="cta y pbtn" id="pwa" href="#" target="_blank" rel="noopener">راسلنا على واتساب</a>
+    <button class="pback" type="button" id="pok">تم</button>
+  </div>
+</div></div>
 <div id="lb"><img alt=""></div>
 <footer><div class="wrap">
   <div><div class="t">يُسر <span class="en" style="font-size:13px;font-weight:600;letter-spacing:4px">YUSR</span></div><div>العب، نظّم، وتطوّر</div></div>
@@ -312,7 +400,8 @@ function prod(slug){const p=P.find(x=>x.slug===slug&&x.status==="published");if(
    <div class="info">${p.categories.map(k=>`<span class="tag" style="background:${CATS[k][2]};display:inline-block;margin:0 0 0 6px">${CATS[k][0]}</span>`).join("")}
     <h1>${esc(p.name)}</h1><div class="tl">${esc(p.summary)}</div><p class="ds" style="white-space:pre-line">${esc(p.description)}</p>
     <div class="facts"><div><b>${p.kind==="digital"?"ملف رقمي":"مطبوع"}</b><span>${p.kind==="digital"?"تحمّله بعد تأكيد الدفع":"توصيل داخل نواكشوط"}</span></div></div>
-    <div class="buy">${priceHtml(p)}<a class="cta" href="${ask}" target="_blank" rel="noopener">اطلب عبر واتساب</a></div></div></div></section>`;
+    <div class="buy">${priceHtml(p)}<button class="cta" id="buyBtn" type="button" style="border:0;cursor:pointer">${p.price===0?"احصل عليه مجاناً":"اطلب الآن"}</button></div><a class="sub" href="${ask}" target="_blank" rel="noopener">أو اسأل عنه عبر واتساب</a></div></div></section>`;
+  $("buyBtn").onclick=()=>openPay(p);
   const im=$("gMain").querySelector("img");
   $("prod").querySelectorAll(".thumbs button").forEach(b=>b.onclick=()=>{im.src=b.dataset.u;$("prod").querySelectorAll(".thumbs button").forEach(o=>o.classList.toggle("on",o===b))})}
 function route(){const h=location.hash.replace(/^#\/?/,"").split("/"),v=["shop","about","orders","p"].includes(h[0])?h[0]:"home";
@@ -326,6 +415,62 @@ function applyContent(c){const set=(k,v)=>document.querySelectorAll(`[data-c="${
   if(/^\d{8,15}$/.test(c.whatsapp||"")){WA=c.whatsapp;document.querySelectorAll("a[data-wa]").forEach(a=>a.href="https://wa.me/"+WA)}}
 get("products?select=*&order=sort.asc,created_at.asc").then(d=>{if(Array.isArray(d)&&d.length){P=d;route()}}).catch(()=>{});
 get("site_content?select=key,value").then(d=>applyContent(Object.fromEntries(d.map(r=>[r.key,r.value])))).catch(()=>{});
+/* ===== الطلب والدفع =====
+   نفس خطوات الدفع في سَمَر: الاسم والهاتف، ثم المحفظة، ثم رقم العملية أو صورة الإيصال.
+   الطلب يذهب إلى دالة order: هي التي تقرأ السعر من جدول المنتجات وتولّد رمز الطلب. */
+const WALLET_AR={bankily:"بنكيلي",masrvi:"مصرفي",sedad:"السداد",cod:"الدفع عند الاستلام"};
+const NAME_OK=v=>(v.match(/\p{L}/gu)||[]).length>=3,PHONE_OK=d=>/^[234]\d{7}$/.test(d);
+const payEl=$("pay");let payP=null,payMethod=null,receiptData=null,paying=false;
+function payShow(step){["ps0","ps1","ps2","pscod","ps3"].forEach(id=>$(id).hidden=id!==step);payEl.querySelector(".pbox").scrollTop=0}
+function fld(inp,ok,hint){const f=inp.closest(".fld"),has=inp.value.length>0;f.classList.toggle("ok",ok);f.classList.toggle("bad",has&&!ok);
+  if(hint!==undefined){let h=f.querySelector(".hint");if(!h){h=document.createElement("span");h.className="hint";f.appendChild(h)}h.textContent=hint}}
+function phoneLive(inp){inp.addEventListener("input",()=>{const d=inp.value.replace(/\D/g,"").slice(0,8);if(inp.value!==d)inp.value=d;
+  fld(inp,PHONE_OK(d),PHONE_OK(d)?"رقم صحيح":d&&!/^[234]/.test(d)?"الأرقام الموريتانية تبدأ بـ 2 أو 3 أو 4":d?"بقي "+(8-d.length)+" من 8 أرقام":"")})}
+phoneLive($("pphone"));phoneLive($("ppayer"));$("pname").addEventListener("input",()=>fld($("pname"),NAME_OK($("pname").value.trim())));
+function openPay(p){payP=p;payMethod=null;receiptData=null;$("ptitle").textContent=p.name;
+  $("pamt").innerHTML=p.price===0?"مجاناً":esc(p.price)+" <small>أوقية</small>";$("pamt2").textContent=$("pamt3").textContent=p.price;
+  $("ps2").reset();$("pthumb").hidden=true;$("puptx").textContent="ارفع صورة الإيصال";["perr0","perr","perr2"].forEach(i=>$(i).textContent="");
+  $("pmcod").hidden=p.kind==="digital";$("pnext").textContent=p.price===0?"أكّد الطلب":"متابعة للدفع";
+  payShow("ps0");payEl.classList.add("on");document.documentElement.style.overflow="hidden";setTimeout(()=>$("pname").focus({preventScroll:true}),50)}
+function closePay(){payEl.classList.remove("on");document.documentElement.style.overflow=""}
+$("pzx").onclick=closePay;$("pok").onclick=closePay;payEl.addEventListener("click",e=>{if(e.target===payEl)closePay()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&payEl.classList.contains("on"))closePay()});
+payEl.querySelectorAll(".pback[data-to]").forEach(b=>b.onclick=()=>payShow(b.dataset.to));
+$("ps0").onsubmit=e=>{e.preventDefault();const n=$("pname").value.trim(),d=$("pphone").value;
+  if(!NAME_OK(n)){$("perr0").textContent="اكتب اسمك (3 حروف على الأقل).";$("pname").focus();return}
+  if(!PHONE_OK(d)){$("perr0").textContent="رقم الهاتف: 8 أرقام تبدأ بـ 2 أو 3 أو 4.";$("pphone").focus();return}
+  $("perr0").textContent="";if(payP.price===0){sendOrder($("pnext"),$("perr0"));return}
+  $("ppayer").value=d;payShow("ps1")};
+payEl.querySelectorAll(".pm").forEach(b=>b.onclick=()=>{payMethod=b.dataset.m;
+  if(payMethod==="cod"){payShow("pscod");return}
+  $("pwname").textContent=WALLET_AR[payMethod];$("pwicon").src="/img/pay/"+payMethod+".webp";payShow("ps2");$("pref").focus({preventScroll:true})});
+$("pcopy").onclick=async()=>{const b=$("pcopy");try{await navigator.clipboard.writeText("30454777");b.textContent="نُسخ"}catch{b.textContent="30454777"}setTimeout(()=>b.textContent="نسخ الرقم",1800)};
+// صورة الإيصال تُصغَّر في المتصفح قبل الإرسال
+$("pfile").onchange=e=>{const f=e.target.files[0];if(!f)return;$("puptx").textContent="جارٍ تجهيز الصورة…";const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);receiptData=c.toDataURL("image/jpeg",.82);URL.revokeObjectURL(url);
+    $("pthumb").src=receiptData;$("pthumb").hidden=false;$("puptx").textContent="أُرفقت صورة الإيصال · اضغط لتغييرها";$("perr").textContent=""};
+  im.onerror=()=>{receiptData=null;$("puptx").textContent="تعذّر فتح الصورة، جرّب صورة أخرى"};im.src=url};
+$("ps2").onsubmit=e=>{e.preventDefault();sendOrder($("pgo"),$("perr"))};$("pgocod").onclick=()=>sendOrder($("pgocod"),$("perr2"));
+async function sendOrder(btn,errEl){if(paying)return;const free=payP.price===0;
+  const body={product:payP.slug,name:$("pname").value.trim(),phone:$("pphone").value};
+  if(!free){body.method=payMethod;if(payMethod!=="cod"){body.txn_ref=$("pref").value.trim();body.payer_phone=$("ppayer").value.replace(/\D/g,"");if(receiptData)body.receipt=receiptData;
+    if(!body.txn_ref&&!receiptData){errEl.textContent="اكتب رقم العملية أو ارفع صورة الإيصال.";$("pref").focus();return}
+    if(body.payer_phone&&!PHONE_OK(body.payer_phone)){errEl.textContent="الرقم الذي دفعت منه غير صحيح: 8 أرقام تبدأ بـ 2 أو 3 أو 4.";$("ppayer").focus();return}}}
+  errEl.textContent="";const label=btn.textContent;btn.disabled=true;btn.textContent="جارٍ إرسال الطلب…";paying=true;let res=null,status=0;
+  try{const r=await fetch(BASE+"/functions/v1/order",{method:"POST",headers:{apikey:PUB,"Content-Type":"application/json"},body:JSON.stringify(body)});status=r.status;res=await r.json();if(!r.ok)res=null}catch{res=null}
+  paying=false;btn.disabled=false;btn.textContent=label;
+  if(!res){if(status===429){errEl.textContent="أرسلت طلبات كثيرة من هذا الرقم. حاول بعد ساعة أو راسلنا على واتساب.";return}
+    if(status===400){errEl.textContent="هذا المنتج غير متاح للطلب الآن.";return}
+    const lines=["السلام عليكم، طلب من موقع يُسر:",payP.name,"المبلغ: "+payP.price+" أوقية"];if(payMethod)lines.push("الدفع: "+WALLET_AR[payMethod]);if(body.txn_ref)lines.push("رقم العملية: "+body.txn_ref);lines.push("الاسم: "+body.name,"الهاتف: "+body.phone);
+    errEl.innerHTML='تعذّر إرسال الطلب بسبب الاتصال. <a href="https://wa.me/'+WA+'?text='+encodeURIComponent(lines.join("\n"))+'" target="_blank" rel="noopener">أرسله عبر واتساب</a>.';return}
+  const ph="⁦"+body.phone.replace(/(\d{2})(?=\d)/g,"$1 ")+"⁩",dig=payP.kind==="digital";
+  $("pcode").textContent=res.code;$("pdh").textContent=free||payMethod==="cod"?"تم! وصلنا طلبك":"مبروك! وصلنا طلبك";
+  $("pdp").textContent=free?(dig?"احتفظ برقم الطلب. رابط التحميل يظهر في «طلباتي».":"سنتصل بك على "+ph+" لنرتّب التوصيل.")
+    :payMethod==="cod"?"سنتصل بك على "+ph+" لنتفق على التوصيل داخل نواكشوط، وتدفع عند الاستلام."
+    :dig?"سنتحقق من وصول المبلغ، ثم يظهر رابط التحميل في «طلباتي» برقم هاتفك "+ph+"."
+    :"سنتحقق من وصول المبلغ ونتصل بك على "+ph+" لنرتّب التوصيل داخل نواكشوط.";
+  $("pwa").href="https://wa.me/"+WA+"?text="+encodeURIComponent("السلام عليكم، رقم طلبي "+res.code);payShow("ps3")}
 $("lb").onclick=()=>$("lb").classList.remove("on");
 $("menu").onclick=()=>$("nav").classList.toggle("open");
 $("oBtn").onclick=()=>{$("oNote").textContent=$("oPhone").value.trim()?"صفحة تجربة: سنربط البحث بقاعدة الطلبات عند بناء الموقع الحقيقي.":"اكتب رقم هاتفك أولاً."};

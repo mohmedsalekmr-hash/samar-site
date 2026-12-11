@@ -100,12 +100,24 @@ Deno.serve(async (req) => {
   const name = clean(b.name, 60), phone = digits(b.phone);
   if (name.length < 2) return json({ error: "name" }, 400);
   if (phone.length < 8 || phone.length > 12) return json({ error: "phone" }, 400);
-  const method = String(b.method ?? "");
-  if (!METHODS.includes(method)) return json({ error: "method" }, 400);
+  // حد للطلبات المتكررة: نفس الرقم لا يرسل أكثر من 6 طلبات في الساعة
+  {
+    const since = new Date(Date.now() - 3600_000).toISOString();
+    const { count } = await db.from("reservations").select("id", { count: "exact", head: true }).eq("phone", phone).gte("created_at", since);
+    if ((count ?? 0) >= 6) return json({ error: "too_many" }, 429);
+  }
 
-  const row: Record<string, unknown> = { name, phone, pay_method: method };
-  let amount: number;
-  if (b.kind === "merch") {
+  const row: Record<string, unknown> = { name, phone };
+  let amount: number, digital = false;
+  if (b.product !== undefined) {
+    // منتج من جدول المنتجات (موقع يُسر): السعر من قاعدة البيانات فقط
+    const slug = String(b.product);
+    if (!/^[a-z0-9-]{2,60}$/.test(slug)) return json({ error: "product" }, 400);
+    const { data: p } = await db.from("products").select("id, name, price, kind, status").eq("slug", slug).maybeSingle();
+    if (!p || p.status !== "published" || p.price === null) return json({ error: "product" }, 400);
+    amount = p.price; digital = p.kind === "digital";
+    Object.assign(row, { kind: "product", product_id: p.id, product_name: p.name });
+  } else if (b.kind === "merch") {
     const item = String(b.item), design = String(b.design), color = String(b.color), size = String(b.size);
     if (!(item in MERCH_PRICE) || !["shsaal", "shsal"].includes(design) || !["black", "white"].includes(color) || !["S", "M", "L", "XL", "XXL"].includes(size)) return json({ error: "item" }, 400);
     amount = MERCH_PRICE[item];
@@ -118,8 +130,16 @@ Deno.serve(async (req) => {
   }
   row.amount = amount;
 
+  const free = amount === 0;
+  const method = free ? "" : String(b.method ?? "");
+  if (!free && !METHODS.includes(method)) return json({ error: "method" }, 400);
+  if (digital && method === "cod") return json({ error: "method" }, 400);   // الملف الرقمي لا يُدفع عند الاستلام
+  if (!free) row.pay_method = method;
+
   let receipt: Uint8Array | null = null, ext = "jpg", mime = "image/jpeg";
-  if (method === "cod") {
+  if (free) {
+    Object.assign(row, { pay_status: "paid", paid_at: new Date().toISOString() });
+  } else if (method === "cod") {
     row.pay_status = "cod";
   } else {
     const payer = digits(b.payer_phone), ref = clean(b.txn_ref, 60);
