@@ -1,0 +1,129 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>يُسر · تجربة التصميم الجديد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Cairo:wght@400;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#123FC4;--sun:#FFC928;--turq:#20BFAE;--ivory:#F7F4EC;--sky:#DCE8F8;--lav:#DCD5F1;--ink:#252A35}
+*{box-sizing:border-box;margin:0}
+body{max-width:520px;margin:0 auto;background:var(--ivory);color:var(--ink);font:400 15px/1.8 Cairo,Montserrat,sans-serif;overflow-x:hidden}
+h1,h2,h3,.t{font-family:Alexandria,Montserrat,sans-serif}
+.en{font-family:Montserrat,sans-serif;letter-spacing:.5px}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;position:relative;z-index:2}
+header img{height:46px;mix-blend-mode:multiply}
+.menu{width:26px;display:grid;gap:5px}.menu i{height:3px;border-radius:3px;background:var(--blue)}.menu i:nth-child(2){width:70%}
+.pill{height:38px;padding:0 16px;border-radius:999px;background:var(--blue);color:#fff;font:700 13px Alexandria,Montserrat,sans-serif;display:flex;align-items:center}
+/* البطل */
+.hero{position:relative;padding:18px 22px 0;text-align:center;overflow:hidden}
+.blob{position:absolute;border-radius:50%}
+.hero .b1{width:170px;height:170px;background:var(--sky);top:-150px;right:-60px}
+.hero .b2{width:120px;height:120px;background:var(--sun);top:60px;left:-90px}
+.hero h1{font-size:34px;line-height:1.45;font-weight:800;color:var(--blue);position:relative}
+.hero h1 u{text-decoration:none;position:relative;white-space:nowrap}
+.hero h1 u::after{content:"";position:absolute;left:4px;right:4px;bottom:-2px;height:5px;border-radius:5px;background:var(--sun);transform:rotate(-1.5deg)}
+.hero .en{color:var(--blue);font-weight:500;font-size:14px;margin-top:6px}
+.hero p{margin:12px auto 18px;max-width:300px;color:#4a5060}
+.cta{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 28px;border-radius:999px;background:var(--blue);color:#fff;font:700 16px Alexandria,Montserrat,sans-serif;box-shadow:0 10px 24px -10px var(--blue)}
+.cta2{display:inline-flex;height:52px;padding:0 20px;align-items:center;color:var(--blue);font:700 15px Alexandria,Montserrat,sans-serif}
+.shot{margin:22px -22px 0;position:relative}
+.shot img{width:100%;display:block}
+.spark{position:absolute;fill:var(--sun)}
+/* الأقسام */
+section{padding:34px 18px 0}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.sh h2{font-size:21px;font-weight:800;color:var(--blue)}
+.sh span{font-size:13px;color:var(--blue);font-weight:600}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cat{border-radius:22px;padding:14px 14px 0;overflow:hidden;position:relative;height:210px}
+.cat h3{font-size:19px;font-weight:800;color:var(--blue)}
+.cat .en{font-size:10.5px;font-weight:700;color:var(--blue);opacity:.7}
+.cat p{font-size:12.5px;line-height:1.5;color:#3d4352;margin-top:2px}
+.cat img{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%) rotate(-4deg);height:112px;border-radius:10px;box-shadow:0 10px 20px -8px #0005}
+.cat img.cut{border-radius:0;box-shadow:none;filter:drop-shadow(0 10px 12px #0005);height:120px;bottom:-22px}
+.c1{background:#FFE9A6}.c2{background:var(--sky)}.c3{background:#BFEDE7}.c4{background:var(--lav)}
+/* المنتجات */
+.prods{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pr{background:#fff;border-radius:20px;padding:10px 10px 14px;box-shadow:0 8px 22px -14px #123fc455}
+.pr .ph{border-radius:14px;height:170px;display:grid;place-items:center;overflow:hidden}
+.pr .ph img{height:150px;filter:drop-shadow(0 10px 12px #0004)}
+.pr .tag{display:inline-block;margin-top:10px;font-size:11px;font-weight:700;padding:1px 10px;border-radius:999px}
+.pr h3{font-size:16px;font-weight:700;margin-top:4px}
+.pr .d{font-size:12.5px;color:#5a6070;line-height:1.5}
+.pr .row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.pr .price{font:800 18px Alexandria,Montserrat,sans-serif;color:var(--blue)}.pr .price small{font:600 11px Cairo;color:#5a6070}
+.pr .add{height:34px;padding:0 14px;border-radius:999px;background:var(--sun);font:700 12.5px Alexandria,Montserrat,sans-serif;display:flex;align-items:center;color:var(--ink)}
+/* الخطوات */
+.steps{background:#fff;border-radius:24px;padding:6px 18px}
+.st{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1.5px dashed var(--sky)}
+.st:last-child{border:0}
+.st b{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 17px Alexandria,Montserrat,sans-serif;color:var(--blue)}
+.st h3{font-size:15px;font-weight:700}.st p{font-size:13px;color:#5a6070;line-height:1.5}
+/* الشريط */
+.band{margin:34px 18px 0;border-radius:24px;background:var(--blue);color:#fff;padding:24px 22px;position:relative;overflow:hidden}
+.band h2{font-size:21px;font-weight:800;line-height:1.6}
+.band p{opacity:.85;font-size:14px;margin:4px 0 14px}
+.band a{display:inline-flex;height:44px;padding:0 22px;border-radius:999px;background:var(--sun);color:var(--ink);font:700 14px Alexandria,Montserrat,sans-serif;align-items:center}
+.band .blob{width:140px;height:140px;background:var(--turq);left:-50px;bottom:-70px}
+.band .blob+.blob{background:var(--sun);left:40px;bottom:-110px}
+footer{margin-top:40px;padding:30px 22px 26px;background:var(--ink);color:#cfd3dc;font-size:13px;position:relative;overflow:hidden}
+footer .t{font:800 22px Alexandria,Montserrat,sans-serif;color:#fff}
+footer .cols{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;margin-top:14px}
+</style></head><body>
+<style>html{background:#ece8dd}a,.cta,.pill,.add{cursor:pointer;text-decoration:none}</style>
+<header>
+  <div class="menu"><i></i><i></i><i></i></div>
+  <img src="img/logo.png" alt="يُسر">
+  <div class="pill">طلباتي</div>
+</header>
+
+<div class="hero">
+  <span class="blob b1"></span><span class="blob b2"></span>
+  <h1>العب، نظّم، <u>وتطوّر</u></h1>
+  <div class="en" dir="ltr">Play. Organize. Grow.</div>
+  <p>ألعاب كروت، قوالب تنظيم، وبطاقات تعليمية صُنعت في نواكشوط لتجعل يومك أسهل وأجمل.</p>
+  <span class="cta">تصفّح المنتجات</span><span class="cta2">من نحن؟</span>
+  <div class="shot"><img src="img/bag.webp" alt=""></div>
+</div>
+
+<section>
+  <div class="sh"><h2>الأقسام</h2></div>
+  <div class="cats">
+    <div class="cat c1"><div class="en">PLAY</div><h3>العب</h3><p>كروت للسهرات واللمّات</p><img class="cut" src="img/saalik.webp" alt=""></div>
+    <div class="cat c2"><div class="en">ORGANIZE</div><h3>نظّم</h3><p>قوالب ليومك ومالك</p><img src="img/p-planner.webp" alt=""></div>
+    <div class="cat c3"><div class="en">LEARN</div><h3>تعلّم</h3><p>بطاقات وملخصات تعليمية</p><img src="img/p-flash.webp" alt=""></div>
+    <div class="cat c4"><div class="en">ISLAMIC</div><h3>إسلاميات</h3><p>السيرة والغزوات والقرآن</p><img class="cut" src="img/khammin.webp" alt=""></div>
+  </div>
+</section>
+
+<section>
+  <div class="sh"><h2>ألعاب الكروت</h2><span>عرض الكل</span></div>
+  <div class="prods">
+    <div class="pr"><div class="ph" style="background:#FFE9A6"><img src="img/saalik.webp" alt=""></div>
+      <span class="tag" style="background:#FFE9A6">العب</span><h3>صعاليك</h3><div class="d">لعبة خداع جماعية</div>
+      <div class="row"><div class="price">400 <small>أوقية</small></div><div class="add">احجز</div></div></div>
+    <div class="pr"><div class="ph" style="background:var(--lav)"><img src="img/khammin.webp" alt=""></div>
+      <span class="tag" style="background:var(--lav)">إسلاميات</span><h3>خمّن السورة</h3><div class="d">لعبة تخمين لسور جزء عمّ</div>
+      <div class="row"><div class="price">500 <small>أوقية</small></div><div class="add">احجز</div></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="sh"><h2>كيف تطلب؟</h2></div>
+  <div class="steps">
+    <div class="st"><b style="background:#FFE9A6">1</b><div><h3>اختر منتجك</h3><p>مطبوعاً يصلك، أو ملفاً تحمّله</p></div></div>
+    <div class="st"><b style="background:#BFEDE7">2</b><div><h3>ادفع بما يناسبك</h3><p>بنكيلي، مصرفي، السداد، أو نقداً عند الاستلام</p></div></div>
+    <div class="st"><b style="background:var(--lav)">3</b><div><h3>استلم</h3><p>توصيل داخل نواكشوط، والملفات برابط تحميل</p></div></div>
+  </div>
+</section>
+
+<div class="band"><span class="blob"></span><span class="blob"></span>
+  <h2>أدوات صغيرة،<br>أثر كبير</h2><p>منتجات جديدة تصل قريباً في كل قسم.</p><a>تواصل معنا على واتساب</a></div>
+
+<footer>
+  <div class="t">يُسر <span class="en" style="font-size:13px;font-weight:600;letter-spacing:4px">YUSR</span></div>
+  <div>العب، نظّم، وتطوّر</div>
+  <div class="cols"><span>العب</span><span>نظّم</span><span>تعلّم</span><span>إسلاميات</span><span>الأسئلة الشائعة</span><span>تواصل معنا</span></div>
+</footer>
+</body></html>
