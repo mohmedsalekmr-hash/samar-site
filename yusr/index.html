@@ -154,7 +154,6 @@ section,section.wrap{padding-top:56px}
 
 /* صفحة اللعبة: تأخذ هوية اللعبة نفسها بين رأس وذيل «يُسر» */
 .gp{--gbg:#0b0a0a;--gpan:#161313;--gfg:#f1ebe0;--gmut:#a39a90;--gac:#d7261e;--gacfg:#fff;background:var(--gbg);color:var(--gfg);padding-bottom:64px;margin-bottom:-64px}
-.gp.khammin{--gbg:#0b2a1e;--gpan:#123a2a;--gfg:#f4ecd6;--gmut:#b9c7b4;--gac:#e8c66a;--gacfg:#0b2a1e}
 .gp h1,.gp h2,.gp h3,.gp .tl,.gp figcaption,.gp .facts b,.gp .tiles b,.gp .price{font-family:"Noto Kufi Arabic",var(--hd);color:var(--gfg)}
 .gp section.wrap:first-child{padding-top:28px}
 .gp .crumb{color:var(--gmut)}.gp .crumb a{color:var(--gfg)}
@@ -171,7 +170,7 @@ section,section.wrap{padding-top:56px}
 .gp .sh h2{font-size:clamp(24px,3.2vw,34px)}
 .gp .sh h2::after{content:"";display:block;width:34px;height:3px;background:var(--gac);margin-top:6px}
 .gp .gal .main{background:#000;border-radius:22px;box-shadow:inset 0 0 0 1px #ffffff14}
-.gp .gal .main img{max-width:none;max-height:none;width:100%;height:100%;object-fit:cover;filter:none}
+.gp .gal .main img{max-width:none;max-height:none;width:100%;height:100%;object-fit:cover;filter:none}.gp .tiles b{color:var(--gfg)}.gp .tiles span{color:var(--gmut)}.gp .band h2,.gp .band p{color:var(--gfg)}.gp .facts b{color:var(--gfg)}
 .gp .thumbs button{background:#000}.gp .thumbs button.on{outline-color:var(--gac)}
 .gp .band{background:var(--gpan);box-shadow:inset 0 0 0 1px #ffffff14}.gp .band .blob{display:none}.gp .band .cta.y{background:var(--gac);color:var(--gacfg)}
 .team{margin-top:26px}.team h3{font-size:18px;font-weight:800;display:flex;align-items:center;gap:10px;margin-bottom:14px}
@@ -229,6 +228,22 @@ section,section.wrap{padding-top:56px}
 .chip{display:inline-block;border-radius:999px;padding:1px 12px;font-size:12.5px;font-weight:700;background:var(--sky)}
 .chip.paid,.chip.delivered{background:var(--turqL)}.chip.awaiting,.chip.cod{background:var(--sunL)}.chip.rejected,.chip.cancelled{background:#f6d3d3}
 .oc .cta{height:46px;margin-top:12px}
+
+/* حلقة الكروت ثلاثية الأبعاد (من سَمَر) */
+.belt{--cw:clamp(140px,19vw,240px);position:relative;height:calc(var(--cw) * 2.1 + 30px);perspective:1700px;perspective-origin:50% 42%;margin-top:10px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}
+.belt.drag{cursor:grabbing}
+.ring{position:absolute;inset:0;transform-style:preserve-3d}
+.belt .card{position:absolute;top:50%;left:50%;width:var(--cw);aspect-ratio:520/726;margin:0;translate:-50% -50%;transform-style:preserve-3d;background:none;border:0;padding:0;cursor:pointer;will-change:transform}
+.belt .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:5%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 30px 50px -26px #000,0 0 0 1px #ffffff1c;pointer-events:none;-webkit-user-drag:none}
+.belt .card img.b{transform:rotateY(180deg)}
+.beltbar{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.gp .ghostb{height:54px;padding:0 26px;border-radius:999px;background:none;color:var(--gfg);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gfg) 40%,transparent);font:700 15px var(--hd);border:0;cursor:pointer}
+.gp button.cta{border:0;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:center;margin-top:20px;font-size:14.5px;color:var(--gmut)}
+.legend b{color:var(--gfg);font-family:var(--hd)}.legend i{display:inline-block;width:8px;height:8px;background:var(--gac);transform:rotate(45deg);margin-inline-end:8px}
+.gp .cgrid{justify-content:center;grid-template-columns:repeat(auto-fit,minmax(150px,230px))}
+.gp .cgrid figcaption{text-align:center;margin-top:10px;font-size:15px}.gp .cgrid figcaption small{display:block;font:400 13px Cairo}
+#lb{perspective:1600px}
 footer{margin-top:64px;padding:38px 0 30px;background:var(--ink);color:#cfd3dc;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 footer .t{font:800 24px var(--hd);color:#fff}
@@ -387,7 +402,7 @@ const CATS={play:["العب","كروت للسهرات واللمّات.","var(--
 // نسخة احتياطية تظهر إن تعذّر الاتصال بقاعدة البيانات
 let P=[
  {slug:"saalik",name:"صعاليك",summary:"لعبة خداع جماعية، من 6 إلى 15 لاعباً",categories:["play"],price:400,status:"published",kind:"print",images:["/yusr/img/saalik.webp"],card_bg:"saalik",page_url:"/#saalik"},
- {slug:"khammin",name:"خمّن السورة",summary:"لعبة تخمين لسور جزء عمّ",categories:["play","islamic"],price:500,status:"published",kind:"print",images:["/yusr/img/khammin.webp"],card_bg:"khammin",page_url:"/#khammin"}];
+ {slug:"khammin",name:"خمّن السورة",summary:"لعبة تخمين لسور جزء عمّ",categories:["play","islamic"],price:500,status:"published",kind:"print",images:["/yusr/img/khammin.webp"],card_bg:"khammin",page_url:"/#khammin",offline:true}];
 let WA="22230454777";
 const get=path=>fetch(BASE+"/rest/v1/"+path,{headers:{apikey:PUB}}).then(r=>r.ok?r.json():Promise.reject(r.status));
 const priceHtml=p=>p.price===0?'<div class="price">مجاناً</div>':`<div class="price">${esc(p.price)} <small>أوقية</small></div>`;
@@ -403,6 +418,8 @@ function shop(cat){const c=CATS[cat];$("shopT").textContent=c?c[0]:"كل الم�
 // صفحة المنتج العامة (للمنتجات التي ليس لها صفحة خاصة)
 function prod(slug){const p=P.find(x=>x.slug===slug&&x.status==="published");if(!p){$("prod").innerHTML='<section class="wrap page"><h1>المنتج غير موجود</h1><p style="margin:10px 0 20px;color:var(--mut)">ربما حُذف أو لم يُنشر بعد.</p><a class="cta" href="#/shop">كل المنتجات</a></section>';return}
   if(p.page_url){location.replace(p.page_url);return}
+  if(p.game){gamePage(p);return}
+  $("prod").style.cssText="";
   const cat=p.categories[0],imgs=p.images.length?p.images:[""];
   const ask=`https://wa.me/${WA}?text=`+encodeURIComponent("السلام عليكم، أريد طلب: "+p.name);
   $("prod").className="";$("prod").innerHTML=`<section class="wrap"><div class="crumb"><a href="#/shop">المنتجات</a> ‹ <a href="#/shop/${cat}">${CATS[cat][0]}</a> ‹ ${esc(p.name)}</div>
@@ -415,8 +432,61 @@ function prod(slug){const p=P.find(x=>x.slug===slug&&x.status==="published");if(
   $("buyBtn").onclick=()=>openPay(p);
   const im=$("gMain").querySelector("img");
   $("prod").querySelectorAll(".thumbs button").forEach(b=>b.onclick=()=>{im.src=b.dataset.u;$("prod").querySelectorAll(".thumbs button").forEach(o=>o.classList.toggle("on",o===b))})}
+// ===== صفحة لعبة الكروت: قالب يُملأ من لوحة الإدارة =====
+let ringRun=0;
+function gamePage(p){const g=p.game,th=g.theme||{},cat=p.categories[0],shots=(g.shots&&g.shots.length?g.shots:p.images),ring=g.cards.length>=5;
+  const groups=[...new Set(g.cards.map(c=>c.group).filter(Boolean))];
+  const el=$("prod");el.className="gp";
+  el.style.cssText=`--gbg:${th.bg};--gfg:${th.fg};--gac:${th.accent};--gacfg:${th.bg};--gpan:color-mix(in srgb,${th.fg} 7%,${th.bg});--gmut:color-mix(in srgb,${th.fg} 62%,${th.bg})`;
+  el.innerHTML=`<section class="wrap"><div class="crumb"><a href="#/shop">المنتجات</a> ‹ <a href="#/shop/${cat}">${CATS[cat][0]}</a> ‹ ${esc(p.name)}</div>
+  <div class="pd"><div class="gal"><div class="main" id="gMain"><img src="${esc(shots[0]||"")}" alt="${esc(p.name)}"></div>
+    ${shots.length>1?`<div class="thumbs">${shots.map((u,i)=>`<button class="${i?"":"on"}" data-u="${esc(u)}"><img src="${esc(u)}" alt=""></button>`).join("")}</div>`:""}</div>
+   <div class="info"><h1>${esc(p.name)}</h1><div class="tl">${esc(g.tagline||p.summary)}</div><p class="ds" style="white-space:pre-line">${esc(p.description)}</p>
+    <div class="facts">${(g.facts||[]).map(f=>`<div><b dir="ltr">${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("")}</div>
+    <div class="buy">${priceHtml(p)}<button class="cta" id="buyBtn" type="button">احجز نسختك</button></div>
+    ${g.badge?`<div class="badge">${esc(g.badge)}</div>`:""}</div></div></section>
+  ${g.cards.length?`<section class="wrap"><div class="sh"><h2>${esc(g.cards_title||"الكروت")}</h2></div><p class="lead">${esc(g.cards_text||"")}</p></section>
+   ${ring?`<div class="belt" id="belt"><div class="ring">${g.cards.map(c=>`<button class="card" data-src="${esc(c.img)}" aria-label="${esc(c.name)}"><img src="${esc(c.img)}" alt="${esc(c.name)}" loading="lazy"><img class="b" src="${esc(g.back||c.img)}" alt=""></button>`).join("")}</div></div>
+    <div class="beltbar"><button class="cta" id="gShuffle" type="button">اخلط الكروت</button>${g.back?'<button class="ghostb" id="gHide" type="button">اقلبها كلها</button>':""}</div>
+    <div class="legend wrap">${groups.map(t=>`<span><i></i><b>${esc(t)}</b> ${g.cards.filter(c=>c.group===t).map(c=>esc(c.name)).filter(Boolean).join("، ")}</span>`).join("")}</div>`
+   :`<div class="wrap"><div class="cgrid">${g.cards.map(c=>`<figure data-src="${esc(c.img)}"><img src="${esc(c.img)}" alt="${esc(c.name)}" loading="lazy"><figcaption>${esc(c.name)}<small>${esc(c.group)}</small></figcaption></figure>`).join("")}</div></div>`}`:""}
+  ${(g.how||[]).length?`<section class="wrap"><div class="sh"><h2>طريقة اللعب</h2></div><div class="steps">${g.how.map((h,i)=>`<div class="st"><b>${i+1}</b><div><h3>${esc(h.title)}</h3><p>${esc(h.text)}</p></div></div>`).join("")}</div></section>`:""}
+  ${(g.box||[]).length?`<section class="wrap"><div class="sh"><h2>داخل العلبة</h2></div><p class="lead">${esc(g.box_title||"")}</p><div class="tiles">${g.box.map(b=>`<div><b>${esc(b.title)}</b><span>${esc(b.text)}</span></div>`).join("")}</div></section>`:""}
+  <div class="wrap"><div class="band"><div><h2>${esc(p.name)}${p.price?"، "+esc(p.price)+" أوقية":""}</h2><p>توصيل داخل نواكشوط. ادفع ببنكيلي، مصرفي، السداد، أو نقداً.</p></div><button class="cta y" id="buyBtn2" type="button">احجز نسختك</button></div></div>`;
+  $("buyBtn").onclick=$("buyBtn2").onclick=()=>openPay(p);
+  const im=$("gMain").querySelector("img");
+  el.querySelectorAll(".thumbs button").forEach(b=>b.onclick=()=>{im.src=b.dataset.u;el.querySelectorAll(".thumbs button").forEach(o=>o.classList.toggle("on",o===b))});
+  const zoom=src=>{$("lb").querySelector("img").src=src;$("lb").classList.add("on")};
+  el.querySelectorAll(".cgrid figure").forEach(f=>f.onclick=()=>zoom(f.dataset.src));
+  if(ring)initRing($("belt"),$("gShuffle"),$("gHide"),zoom)}
+/* حلقة الكروت: تدور وحدها، تُسحب، تُخلط، وتُقلب (منقولة من سَمَر) */
+function initRing(belt,shuffleBtn,hideBtn,zoom){
+  const my=++ringRun,calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const bc=[...belt.querySelectorAll(".card")],N=bc.length,STEP=360/N,BASE=calm?0:-(N>12?6.5:13);
+  let order=bc.map((_,i)=>i),rot=0,vel=0,g=0,gTarget=0,last=0,allTurn=0,allCur=0,hold=false,px=0,moved=0,lastT=0;
+  function frame(now){if(my!==ringRun||!belt.isConnected)return;
+    const dt=Math.min(.05,(now-last)/1000||0);last=now;
+    const want=(hold||$("lb").classList.contains("on")||g>.02)?0:BASE;
+    if(!hold){vel+=(want-vel)*Math.min(1,dt*1.6);rot+=vel*dt}
+    g+=(gTarget-g)*Math.min(1,dt*6);allCur+=(allTurn-allCur)*Math.min(1,dt*7);
+    const cw=bc[0].offsetWidth,R=Math.max(cw*N/5.2,Math.min(belt.clientWidth*.42,cw*N/4.5)),k=now/1000;
+    bc.forEach((el,i)=>{const ang=order.indexOf(i)*STEP+rot,depth=Math.cos(ang*Math.PI/180),jit=Math.sin(k*24+i*1.9)*g;
+      const r=R*(1-g)+jit*14,bob=calm?0:Math.sin(k*1.1+i*.9)*7*(1-g);
+      el.style.transform="translateZ("+(-(R-cw*.6)*(1-g)).toFixed(1)+"px) rotateX(-5deg) rotateY("+ang.toFixed(2)+"deg) translateZ("+r.toFixed(1)+"px) translateY("+(bob-g*i*1.5).toFixed(1)+"px) rotateZ("+(jit*7).toFixed(2)+"deg) rotateY("+allCur.toFixed(2)+"deg)";
+      const o=Math.min(1,.3+.7*(depth+1)/2+g*.6).toFixed(2);el.firstElementChild.style.opacity=o;el.lastElementChild.style.opacity=o});
+    requestAnimationFrame(frame)}
+  requestAnimationFrame(frame);
+  belt.addEventListener("pointerdown",e=>{hold=true;moved=0;px=e.clientX;lastT=performance.now();belt.classList.add("drag")});
+  const mv=e=>{if(!hold)return;const dx=e.clientX-px,now=performance.now(),dt=Math.max(1,now-lastT)/1000;px=e.clientX;lastT=now;moved+=Math.abs(dx);rot+=dx*.22;vel=vel*.6+(dx*.22/dt)*.4};
+  const up=()=>{if(!hold)return;hold=false;belt.classList.remove("drag");vel=Math.max(-260,Math.min(260,vel))};
+  addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up);
+  bc.forEach(el=>el.addEventListener("click",()=>{if(moved<8)zoom(el.dataset.src)}));
+  shuffleBtn.onclick=()=>{if(gTarget)return;gTarget=1;
+    setTimeout(()=>{for(let i=N-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}rot-=40},800);
+    setTimeout(()=>{gTarget=0;vel=-120},1400)};
+  if(hideBtn)hideBtn.onclick=()=>{allTurn+=180;hideBtn.textContent=(allTurn/180)%2===1?"اكشفها كلها":"اقلبها كلها"}}
 function route(){const h=location.hash.replace(/^#\/?/,"").split("/"),v=["shop","about","orders","p"].includes(h[0])?h[0]:"home";
-  document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));if(v==="shop")shop(h[1]);if(v==="p")prod(h[1]);if(v==="home")home();
+  document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));ringRun++;if(v==="shop")shop(h[1]);if(v==="p")prod(h[1]);if(v==="home")home();
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")===location.hash));$("nav").classList.remove("open")}
 addEventListener("hashchange",()=>{route();scrollTo(0,0)});route();
 // المحتوى القابل للتعديل من لوحة الإدارة

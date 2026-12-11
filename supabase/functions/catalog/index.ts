@@ -32,6 +32,27 @@ const DOC = { "application/pdf": "pdf", "application/zip": "zip" } as Record<str
 const str = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
 const publicUrl = (path: string) => `${Deno.env.get("SUPABASE_URL")}/storage/v1/object/public/catalog/${path}`;
 
+
+// قالب لعبة الكروت: ننظّف كل حقل ونحدّ طوله قبل الحفظ
+const url = (v: unknown) => { const u = str(v, 400); return u.startsWith("/") || u.startsWith("https://") ? u : ""; };
+const color = (v: unknown, d: string) => /^#[0-9a-fA-F]{6}$/.test(String(v ?? "")) ? String(v) : d;
+function cleanGame(g: any) {
+  if (!g || typeof g !== "object") return null;
+  const pairs = (a: unknown, n: number) => (Array.isArray(a) ? a : []).slice(0, n)
+    .map((x: any) => ({ title: str(x?.title, 80), text: str(x?.text, 300) })).filter((x) => x.title);
+  return {
+    theme: { bg: color(g.theme?.bg, "#0b0a0a"), fg: color(g.theme?.fg, "#f1ebe0"), accent: color(g.theme?.accent, "#d7261e") },
+    tagline: str(g.tagline, 120), badge: str(g.badge, 300),
+    facts: (Array.isArray(g.facts) ? g.facts : []).slice(0, 4).map((f: any) => [str(f?.[0], 12), str(f?.[1], 30)]).filter((f: string[]) => f[0]),
+    shots: (Array.isArray(g.shots) ? g.shots : []).map(url).filter(Boolean).slice(0, 8),
+    cards_title: str(g.cards_title, 80), cards_text: str(g.cards_text, 500),
+    back: url(g.back),
+    cards: (Array.isArray(g.cards) ? g.cards : []).slice(0, 60)
+      .map((c: any) => ({ img: url(c?.img), name: str(c?.name, 60), group: str(c?.group, 60) })).filter((c: { img: string }) => c.img),
+    how: pairs(g.how, 8), box_title: str(g.box_title, 120), box: pairs(g.box, 8),
+  };
+}
+
 async function listProducts() {
   const [{ data: products, error }, { data: files }] = await Promise.all([
     db.from("products").select("*").order("sort").order("created_at"),
@@ -81,6 +102,7 @@ Deno.serve(async (req) => {
       page_url: page && (page.startsWith("/") || page.startsWith("https://")) ? page : null,
       sort: Number.isFinite(Number(p.sort)) ? Math.round(Number(p.sort)) : 100,
       card_bg: ["saalik", "khammin"].includes(p.card_bg) ? p.card_bg : null,
+      game: cleanGame(p.game),
       updated_at: new Date().toISOString(),
     };
     const q = p.id ? db.from("products").update(row).eq("id", p.id) : db.from("products").insert(row);
