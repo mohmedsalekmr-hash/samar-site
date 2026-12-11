@@ -499,6 +499,7 @@ Deno.serve(async (req) => {
         const T = tasks(players)[me.id];
         if (!isAlive(b.t) || (b.t === me.id && T !== "save")) return json({ error: "pick" }, 400);
         if (T === "save" && b.t === room.priv?.lastSave) return json({ error: "save" }, 409);
+        if (T === "kill" && BAD(players.find((p) => p.id === b.t)?.role)) return json({ error: "pick" }, 400); // لا يغدر الصعلوك برفيقه
         if (T === "check" && me.night?.t) return json(view(room, players, me)); // العسّاس لا يغيّر بعد أن يرى الجواب
         if (T === "check") { const x = players.find((p) => p.id === b.t)!; me.log = [...(me.log ?? []), { day: pub.day, name: x.name, id: x.id, ans: x.role === "saal" ? "صعلوك" : "صالح" }]; await db.from("play_players").update({ log: me.log }).eq("id", me.id); }
         await db.from("play_players").update({ night: { t: b.t } }).eq("id", me.id); me.night = { t: b.t };
