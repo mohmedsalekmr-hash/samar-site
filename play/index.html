@@ -288,7 +288,9 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 .cdn p{color:var(--dust);font-size:15px;margin-top:18px}
 .cdr{position:absolute;width:220px;height:220px;border-radius:50%;border:3px solid var(--red);opacity:.35;top:50%;left:50%;margin:-130px 0 0 -110px}
 @keyframes cdpop{0%{transform:scale(1.6);opacity:0}30%{opacity:1}100%{transform:scale(1);opacity:1}}
-.tring{--p:100%;position:relative;flex:none;width:min(210px,56vw);height:min(210px,56vw);border-radius:50%;margin:8px auto 0;background:conic-gradient(var(--red) 0 var(--p),#2a2424 0);display:grid;place-items:center}
+.tdone{margin-top:14px}
+@media (max-height:720px){.tring{width:170px;height:170px}.twho{margin-top:20px}.twho b{font-size:28px}}
+.tring{--p:100%;position:relative;flex:none;width:min(210px,56vw);height:min(210px,56vw);aspect-ratio:1;border-radius:50%;margin:8px auto 0;background:conic-gradient(var(--red) 0 var(--p),#2a2424 0);display:grid;place-items:center}
 .tring.lo .tt{color:#ff5a4f}
 .tv{position:absolute;inset:8px;border-radius:50%;overflow:hidden;background:#000 url(/img/talk-cit.jpg) center/cover}
 .tv video{width:100%;height:100%;object-fit:cover;display:block}
@@ -910,10 +912,11 @@ function vTalk(){
   const cur = t.o[t.i], next = t.o.slice(t.i + 1).find(id => P(id)?.alive), mine = cur === m.id;
   const strip = t.o.map((id, k) => `<span class="${k < t.i || !P(id)?.alive ? "d" : k === t.i ? "n" : id === m.id ? "x" : ""}">${k + 1} ${you(id)}</span>`).join("");
   return scr("ph-day", steps() + `<div class="vhd" style="justify-content:center"><h1 style="text-align:center;flex:1">النهار ${S.pub.day} · الكلام</h1><button class="qm" id="bHelp" aria-label="ماذا أفعل الآن؟">؟</button></div>` + deadNote()
-    + `<div class="tring" data-ring="${t.until}" data-total="60"><div class="tv" id="tvid"></div><span class="tt" data-dl="${t.until}">${left(t.until)}</span></div>
+    + `<div class="tring" data-ring="${t.until}" data-total="60" style="--p:${Math.max(0, Math.min(100, (t.until - Date.now() - skew) / 600))}%"><div class="tv" id="tvid"></div><span class="tt" data-dl="${t.until}">${left(t.until)}</span></div>
     <div class="twho"><b>${mine ? "دورك" : `الكلام عند: ${esc(nameOf(cur))}`}</b><p>${mine ? "تكلّم: من تشكّ فيه ولماذا؟" : next ? (next === m.id ? "بعده: أنت · استعدّ" : `بعده: ${you(next)}`) : "آخر واحد"}</p></div>
+    ${mine ? `<button class="btn b-ivory tdone" id="bTalkDone">${I.check(18)} انتهيت · مرّر الكلام</button>` : ""}
     <div class="tstrip">${strip}</div>${mutedNote()}${shsalNote()}${err_()}
-    <div class="gbar">${mine ? `<button class="btn b-ivory" id="bTalkDone">${I.check(18)} انتهيت · مرّر الكلام</button>` : m.host ? `<button class="lnk" id="bTalkDone">غائب؟ مرّر الكلام للذي بعده</button>` : ""}</div>`);
+    ${!mine && m.host ? `<div class="gbar"><button class="lnk" id="bTalkDone">غائب؟ مرّر الكلام للذي بعده</button></div>` : ""}`);
 }
 function vDay(){
   if (S.pub.talk && !S.pub.talk.done) return vTalk();
@@ -930,7 +933,7 @@ function voteRow(p, voters, mine, dis, max, note = ""){
   const n = voters.reduce((a, v) => a + wOf(v), 0), isMe = p.id === me().id, sh = S.pub.shsalShown === p.id;
   return `<button class="vr3 ${mine ? "mine" : ""}" data-vc="${p.id}" ${dis ? "disabled" : ""}><span class="vfill" style="width:${n ? Math.round(n / max * 100) : 0}%"></span><span class="av">${esc(((p.name || "؟").trim().replace(/^ال(?=..)/, ""))[0])}</span><span class="nmw"><b>${esc(p.name)}${mine ? ` <i class="tg">صوتك</i>` : ""}${isMe ? ` <i class="tg me">أنت</i>` : ""}${sh ? ` <i class="tg sh">شيخ الصالحين · صوته بصوتين</i>` : ""}</b>${n ? `<span>${voters.map(v => you(v) + (wOf(v) === 2 ? " (صوتان)" : "")).join("، ")}</span>` : note ? `<span class="nt">${note}</span>` : ""}</span><span class="n ${n ? "" : "z"}">${n}</span></button>`;
 }
-const ring = dl => dl ? `<span class="ring" data-ring="${dl}"><b data-dl="${dl}">${left(dl)}</b></span>` : "";
+const ring = dl => dl ? `<span class="ring" data-ring="${dl}" style="--p:${Math.max(0, Math.min(100, (dl - Date.now() - skew) / 300))}%"><b data-dl="${dl}">${left(dl)}</b></span>` : "";
 function voteCard(p, voters, cls = "", dis = false){
   return `<button class="vc ${cls}" data-vc="${p.id}" ${dis ? "disabled" : ""}><span class="im"><img src="${IMG.back}" alt="">${voters.length ? `<span class="cnt">${voters.length}</span>` : ""}</span><span class="nm">${you(p.id)}</span><span class="who">${voters.map(you).join("، ")}</span></button>`;
 }
@@ -1356,17 +1359,23 @@ function render(){
   else if (S.phase !== "lobby" && tab === 2) html = vRulesTab();
   else html = ({lobby: vLobby, cards: vCards, day: vDay, vote: vVote, out: vOut, night: vNight, dawn: vDawn, end: vEnd}[S.phase] || vLobby)();
   const key = (S?.phase || "home" + homeMode + page + (loggedOut() ? "L" : "")) + (S?.pub?.day || "");
+  // إذا لم يتغير شيء غير أرقام الوقت لا نعيد بناء الصفحة: فلا وميض، ولا ترجع الحركات والفيديو إلى البداية
+  const norm = html.replace(/(data-(?:dl|cd|up|ring)="[^"]*"[^>]*>)[^<]*/g, "$1").replace(/--p:[^;"]*/g, "");
+  const same = key === lastKey && norm === lastNorm && !pending && !window._forceRender; window._forceRender = false;
+  if (same) { if (S && S.phase !== "lobby" && S.phase !== "end") { shsalBroadcast(); talkTurnPing(); } kickBar(); return; }
+  lastNorm = norm;
   const openD = [...app.querySelectorAll("details")].map(d => d.open), y = scrollY;
+  if (window._tv) window._tvT = window._tv.currentTime;
   app.innerHTML = html;
   if (key === lastKey) { app.querySelectorAll("details").forEach((d, i) => { if (openD[i]) d.open = true; }); if (scrollY !== y) scrollTo(0, y); }
   const tvh = $("tvid");
-  if (tvh) { if (!window._tv) { const v = document.createElement("video"); v.src = "/img/talk-cit.mp4"; v.poster = "/img/talk-cit.jpg"; v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute("playsinline", ""); window._tv = v; } tvh.appendChild(window._tv); window._tv.play().catch(() => {}); }
+  if (tvh) { if (!window._tv) { const v = document.createElement("video"); v.src = "/img/talk-cit.mp4"; v.poster = "/img/talk-cit.jpg"; v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute("playsinline", ""); window._tv = v; } tvh.appendChild(window._tv); try { if (window._tvT) window._tv.currentTime = window._tvT; } catch {} window._tv.play().catch(() => {}); }
   kickBar();
   if (S?.pub?.kickNote && ls("samar_kn") !== S.code + S.pub.kickNote.name + S.pub.day) { ls("samar_kn", S.code + S.pub.kickNote.name + S.pub.day); const t = document.createElement("div"); t.className = "tipbg"; t.innerHTML = `<div class="tip">${I.door(20)}<div><b>${esc(S.pub.kickNote.name)}</b><p>${S.pub.kickNote.ok ? "خرج من اللعبة بموافقة اللاعبين" : "بقي في اللعبة: لم يوافق نصف اللاعبين"}</p></div></div>`; document.body.appendChild(t); setTimeout(() => t.remove(), 5000); }
   if (S && S.phase !== "lobby" && S.phase !== "end") { shsalBroadcast(); talkTurnPing(); }
   if (S && tab === 0 && S.phase !== "lobby") tipFor(S.phase === "vote" ? "vote" : S.phase);
   if (key !== lastKey) { app.firstElementChild?.classList.add("fade"); lastKey = key; }
-  else app.querySelectorAll(".dflip,.fade,.jcard").forEach(e => { e.style.animation = "none"; e.classList.remove("fade"); });
+  else app.querySelectorAll(".dflip,.fade,.jcard,.news").forEach(e => { e.style.animation = "none"; e.classList.remove("fade"); });
   // الحركات المتكررة تكمل من حيث كانت، فلا تقفز مع كل تحديث
   const T = performance.now() / 1000;
   app.querySelectorAll(".jr,.jwave i,.tapr,.tapi svg").forEach(e => { const cs = getComputedStyle(e), d = parseFloat(cs.animationDuration) || 1, b = parseFloat(cs.animationDelay) || 0; e.style.animationDelay = (b - (T % d)) + "s"; });
@@ -1374,7 +1383,7 @@ function render(){
   // الزر الذي ضُغط ينتظر الخادم: نُظهر عليه نقاطاً متحركة حتى يعرف اللاعب أن ضغطته وصلت
   if (pending && lastTap && $(lastTap)) { const b = $(lastTap); b.disabled = true; b.innerHTML = '<span class="dots3"><i></i><i></i><i></i></span>'; }
 }
-let lastTap = "";
+let lastTap = "", lastNorm = "";
 function wire(){
   const on = (id, f) => { const e = $(id); if (e) e.onclick = ev => { lastTap = id; f(ev); }; };
   on("mHost", () => { homeMode = "host"; err = ""; render(); });
@@ -1504,6 +1513,9 @@ function testBar(){
   const mv = $("tMove"); if (mv) mv.onclick = () => { mv.disabled = true; mv.textContent = "…"; moveOthers(); };
 }
 
+// فيديو المواطن يتكلم: يُحمَّل مبكراً حتى يبدأ مباشرة عندما يأتي الدور
+addEventListener("load", () => { if (window._tv) return; const v = document.createElement("video"); v.src = "/img/talk-cit.mp4"; v.poster = "/img/talk-cit.jpg"; v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = "auto"; v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); window._tv = v; try { v.load(); } catch {} });
+addEventListener("pointerdown", () => { const v = window._tv; if (v && v.paused && v.isConnected) v.play().catch(() => {}); }, {passive: true});
 // نحمّل صور الكروت مسبقاً حتى تظهر فوراً في الشرح وأثناء اللعب
 const PRE = Object.values(IMG).concat("/img/logo.webp").map(src => { const i = new Image(); i.decoding = "async"; i.src = src; if (i.decode) i.decode().catch(() => {}); return i; });
 // يحفظ ملفات اللعبة في الهاتف، فتفتح بسرعة في المرات القادمة
