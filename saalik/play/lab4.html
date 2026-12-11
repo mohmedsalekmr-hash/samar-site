@@ -13,17 +13,33 @@ html,body{height:100%;overflow:hidden;background:#000;color:#f1ebe0;font-family:
 body.day #imgDay{opacity:1}
 video.full{opacity:0;pointer-events:none}
 video.full.on{opacity:1}
-/* الكرت تملأ الشاشة */
-#card{position:fixed;left:3vw;right:3vw;top:calc(env(safe-area-inset-top) + 1.6vh);bottom:calc(env(safe-area-inset-bottom) + 1.6vh);perspective:1400px;z-index:5;transform:translateY(112%);transition:transform .5s cubic-bezier(.2,.9,.25,1.05)}
-#card.in{transform:none}
+/* الكرت: كبيرة بنسبتها الحقيقية، والمشهد ظاهر حولها */
+#dim{position:fixed;inset:0;background:radial-gradient(70% 55% at 50% 50%,#0006,#000b);opacity:0;transition:opacity .5s;z-index:4;pointer-events:none}
+body.cardon #dim{opacity:1}
+#card{position:fixed;left:50%;top:50%;width:min(80vw,46vh,380px);aspect-ratio:5/7;margin:0;transform:translate(-50%,-50%);z-index:5;perspective:1400px;visibility:hidden}
+#card.in{visibility:visible;animation:deal .72s cubic-bezier(.2,.85,.25,1) both}
+#card.out{visibility:visible;animation:undeal .42s cubic-bezier(.5,0,.8,.4) both}
+@keyframes deal{0%{transform:translate(-50%,60vh) rotate(-16deg) scale(.55);filter:brightness(.4)}
+  65%{transform:translate(-50%,-52%) rotate(2deg) scale(1.04);filter:brightness(1)}
+  82%{transform:translate(-50%,-49.4%) rotate(-.6deg) scale(.99)}
+  100%{transform:translate(-50%,-50%) rotate(0) scale(1)}}
+@keyframes undeal{to{transform:translate(-50%,65vh) rotate(10deg) scale(.6);filter:brightness(.4)}}
+.shadow{position:absolute;inset:6% 4% -5%;border-radius:22px;background:#000;filter:blur(22px);opacity:.85}
 .inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .3s cubic-bezier(.3,.9,.4,1)}
 .inner.flip{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;border-radius:24px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 1px #ffffff14,0 30px 80px -10px #000}
-.back img{width:62%;max-width:300px}
-.back .line{width:28px;height:2px;background:#d7261e;margin:14px 0 10px}
-.back small{font-size:14px;color:#d9d1c4}
+.face{position:absolute;inset:0;border-radius:18px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#000;box-shadow:0 0 0 1px #ffffff1a}
+.face img{width:100%;height:100%;object-fit:cover;display:block}
 .front{transform:rotateY(180deg)}
-.front img{width:100%;height:100%;object-fit:contain}
+/* تلميح اللمس */
+#tap{position:fixed;left:50%;top:56%;transform:translate(-50%,-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transition:opacity .5s;pointer-events:none}
+#tap.on{opacity:1}
+#tap .ring{position:relative;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:#0006;box-shadow:inset 0 0 0 1.5px #f1ebe0aa}
+#tap .ring::before,#tap .ring::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 1.5px #f1ebe0;animation:rip 1.8s ease-out infinite}
+#tap .ring::after{animation-delay:.9s}
+@keyframes rip{from{transform:scale(1);opacity:.8}to{transform:scale(1.9);opacity:0}}
+#tap svg{animation:press 1.8s ease-in-out infinite}
+@keyframes press{0%,100%{transform:translateY(0)}30%{transform:translateY(4px) scale(.94)}}
+#tap small{font-size:14px;color:#f1ebe0;text-shadow:0 1px 8px #000}
 #bar{position:fixed;z-index:9;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;justify-content:center;gap:8px;opacity:.5}
 #bar button{height:34px;padding:0 14px;border-radius:999px;border:0;background:#000b;color:#fff;font-size:12.5px;box-shadow:inset 0 0 0 1px #fff3}
 #load{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:10px;z-index:9;font-size:11px;color:#fff8}
@@ -35,8 +51,10 @@ video.full.on{opacity:1}
 <img class="full" id="imgDay" src="/img/bg/sunrise.webp" alt="">
 <video class="full" id="vUp" muted playsinline preload="auto"></video>
 <video class="full" id="vDown" muted playsinline preload="auto"></video>
-<div id="card"><div class="inner" id="inner">
-  <div class="face back"><img src="/img/logo-alpha.webp" alt="صعاليك"><span class="line"></span><small>كلُّهم أبرياء… حتى يحلَّ الليل</small></div>
+<div id="dim"></div>
+<div id="tap"><span class="ring"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f1ebe0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7l-2.2-3.5a1.5 1.5 0 0 1 2.5-1.6L9 15"/></svg></span><small>المس الشاشة لترى كرتك</small></div>
+<div id="card"><span class="shadow"></span><div class="inner" id="inner">
+  <div class="face back"><img src="/img/c-back.webp?v=2" alt=""></div>
   <div class="face front"><img id="role" src="/img/c-cit.webp?v=2" alt=""></div>
 </div></div>
 <div id="load"></div>
@@ -49,7 +67,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const ready={up:false,down:false};
 async function load(id,url,key){try{const r=await fetch(url,{cache:"force-cache"});const b=await r.blob();$(id).src=URL.createObjectURL(b);$(id).load();ready[key]=true}catch(e){}}
 const t0=Date.now();Promise.all([load("vUp","/img/bg/sunrise.mp4","up"),load("vDown","/img/bg/nightfall.mp4","down")]).then(()=>{$("load").textContent=`تم التحميل في ${((Date.now()-t0)/1000).toFixed(1)} ث`});
-const flip=new Audio("/sfx/flip.mp3");flip.preload="auto";
+const flip=new Audio("/sfx/flip.mp3");flip.preload="auto";const thud=new Audio("/sfx/flip.mp3");thud.preload="auto";
 const play=a=>{try{const c=a.cloneNode();c.volume=.8;c.play()}catch(e){}};
 let AC;function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.state==="suspended"&&AC.resume();return AC}
 function swell(up,sec){const c=ac(),t=c.currentTime,g=c.createGain(),f=c.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(up?300:1800,t);f.frequency.exponentialRampToValueAtTime(up?2400:250,t+sec);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+sec*.5);g.gain.linearRampToValueAtTime(0,t+sec+.4);f.connect(g);g.connect(c.destination);
@@ -65,23 +83,29 @@ function runVideo(v,rate,ok){return new Promise(res=>{
   const end=()=>{v.onended=null;skip=null;res()};v.onended=end;skip=()=>{v.pause();end()};
   v.play().catch(end)})}
 async function toDay(){if(busy||document.body.classList.contains("day"))return;busy=true;
-  $("card").classList.remove("in");await wait(450);
-  const rate=firstDay?1.4:2;firstDay=false;swell(true,5/rate);
+  await hideCard();
+  const rate=firstDay?1.8:2.5;firstDay=false;swell(true,5/rate);
   await runVideo($("vUp"),rate,ready.up);
   document.body.classList.add("day");$("vUp").classList.remove("on");
-  whoosh();$("card").classList.add("in");buzz(15);await wait(500);busy=false}
+  busy=false;await wait(400);askTap()}
 async function toNight(){if(busy||!document.body.classList.contains("day"))return;busy=true;
-  $("card").classList.remove("in");await wait(450);
-  swell(false,2.5);
-  await runVideo($("vDown"),2,ready.down);
+  await hideCard();
+  swell(false,2);
+  await runVideo($("vDown"),2.5,ready.down);
   document.body.classList.remove("day");$("vDown").classList.remove("on");
-  whoosh();$("card").classList.add("in");buzz(15);await wait(500);busy=false}
+  busy=false;await wait(400);askTap()}
+let waitingTap=false,cardShown=false;
+function askTap(){waitingTap=true;$("tap").classList.add("on")}
+function showCard(){waitingTap=false;cardShown=true;$("tap").classList.remove("on");document.body.classList.add("cardon");
+  const c=$("card");c.classList.remove("out","in");void c.offsetWidth;c.classList.add("in");whoosh();setTimeout(()=>{play(thud);buzz(18)},470)}
+async function hideCard(){$("tap").classList.remove("on");waitingTap=false;if(!cardShown)return;cardShown=false;const c=$("card");c.classList.remove("in");c.classList.add("out");document.body.classList.remove("cardon");await wait(430);c.classList.remove("out")}
+addEventListener("pointerdown",e=>{if(waitingTap&&!e.target.closest("#bar"))showCard()});
 $("bDay").onclick=toDay;$("bNight").onclick=toNight;
 addEventListener("pointerdown",e=>{if(skip&&!e.target.closest("#bar"))skip()},true);
 $("go").onclick=async()=>{ac();flip.muted=true;flip.play().then(()=>{flip.pause();flip.currentTime=0;flip.muted=false}).catch(()=>{flip.muted=false});$("gate").remove();await wait(1500);toDay()};
 // ضغط مطوّل يكشف الشخصية
 const ROLES=["cit","saal","asi","assas","shsal","shsaal"];let ri=0,pt=null,peek=false;
-$("card").addEventListener("pointerdown",()=>{if(busy)return;pt=setTimeout(()=>{peek=true;$("inner").classList.add("flip");play(flip);buzz(10)},200)});
+$("card").addEventListener("pointerdown",()=>{if(busy||!cardShown)return;pt=setTimeout(()=>{peek=true;$("inner").classList.add("flip");play(flip);buzz(10)},200)});
 function up(){clearTimeout(pt);if(peek){peek=false;$("inner").classList.remove("flip");play(flip);setTimeout(()=>{ri=(ri+1)%ROLES.length;$("role").src=`/img/c-${ROLES[ri]}.webp?v=${ROLES[ri]==="assas"?3:2}`},350)}}
 addEventListener("pointerup",up);addEventListener("pointercancel",up);
 </script>
