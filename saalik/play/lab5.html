@@ -26,7 +26,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#f1ebe0;font-family:
 .shake{animation:sh .32s}
 @keyframes sh{25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,1px)}}
 .fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:16px}
-.fx img.ic{position:absolute;filter:invert(1) drop-shadow(0 4px 10px #000);opacity:0}
+.fx img.ic{position:absolute;height:auto!important;filter:invert(1) drop-shadow(0 4px 10px #000);opacity:0}
 .fx .wall{position:absolute;inset:0;background:url(/img/fx/wall.webp) center/cover;opacity:.95;clip-path:inset(100% 0 0 0)}
 .fx .slash{position:absolute;left:-10%;top:50%;width:120%;height:3px;background:linear-gradient(90deg,transparent,#fff 30%,#ff5247 60%,transparent);transform:rotate(-38deg) scaleX(0);box-shadow:0 0 18px #ff5247;opacity:0}
 .fx .sweep{position:absolute;inset:-20%;background:linear-gradient(100deg,transparent 35%,#ffd98a55 50%,transparent 65%);transform:translateX(-80%);opacity:0}
