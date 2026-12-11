@@ -180,7 +180,7 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 .vr3:active:not(:disabled){transform:scale(.98)}
 .vr3 .vfill{position:absolute;top:0;bottom:0;right:0;background:linear-gradient(270deg,#45160f,#45160f00);transition:width .4s}
 .vr3>*:not(.vfill){position:relative}
-.vr3 .av{width:42px;height:42px;border-radius:50%;background:#262020;display:grid;place-items:center;font-weight:700;font-size:18px;color:#cfc6b8;flex:none}
+.vr3 .av{width:42px;height:42px;border-radius:50%;background:#262020;display:grid;place-items:center;font-weight:700;font-size:18px;color:#ff4a3d;flex:none}
 .vr3 .nmw{flex:1;min-width:0}.vr3 .nmw b{font-size:17.5px;display:block}.vr3 .nmw>span{font-size:12.5px;color:#d48f88;display:block;margin-top:1px}.vr3 .nmw .nt{color:var(--dust)}
 .vr3 .n{font-size:26px;font-weight:700;min-width:30px;text-align:center}.vr3 .n.z{color:#444;font-size:20px}
 .vr3 .tg{font-style:normal;font-size:11px;background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:2px}.vr3 .tg.me{background:#333;color:#ccc}
@@ -350,7 +350,7 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 .cdring{position:relative;width:190px;height:190px}
 .cdring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .cdb{fill:none;stroke:#2a2020;stroke-width:6}
-.cdp{fill:none;stroke:var(--red);stroke-width:6;stroke-linecap:round;stroke-dasharray:339.3;animation:cdsweep 1s linear infinite}
+.cdp{fill:none;stroke:var(--red);stroke-width:6;stroke-linecap:round;stroke-dasharray:339.3;animation:cdsweep 3.5s linear forwards}
 .cdring::before{content:"";position:absolute;inset:-20px;border-radius:50%;background:radial-gradient(circle,#d7261e33 40%,transparent 70%)}
 @keyframes cdsweep{from{stroke-dashoffset:0}to{stroke-dashoffset:339.3}}
 .cdring b{position:absolute;inset:0;display:grid;place-items:center;font:700 92px var(--body);color:#fff;animation:cdpop .9s ease-out}
@@ -372,7 +372,8 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 .yn.y.on{background:#2a0e0c;box-shadow:inset 0 0 0 2px var(--red)}.yn.n.on{background:#0e2018;box-shadow:inset 0 0 0 2px #2fa36b}
 .yn:disabled{opacity:.7}
 .noms{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding:10px 12px;border-radius:14px;background:#141111;box-shadow:inset 0 0 0 1px #2d2828}
-.noms>span{font-size:12.5px;color:var(--dust)}.noms i{font-style:normal;font-size:15px;font-weight:600}.noms small{font-weight:400;color:var(--dust);font-size:12px;margin-right:6px}
+.noms>span{font-size:12.5px;color:var(--dust)}.noms em{font-style:normal;font-size:13px;color:#8a8080}
+.nchips{display:flex;flex-wrap:wrap;gap:6px}.nchips i{font-style:normal;font-size:15px;font-weight:700;padding:6px 12px 6px 6px;border-radius:999px;background:#2a1311;box-shadow:inset 0 0 0 1px #d7261e55;display:inline-flex;align-items:center}
 .tnom{margin-top:10px;min-height:46px}
 .twho{margin-top:18px}
 .tsw small{color:var(--dust);font-size:12px}
@@ -403,7 +404,7 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 .steps2 span.on{background:var(--red);color:#fff;font-weight:600}
 .steps2 i{width:10px;height:1px;background:#3a3533}
 .gstat{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:var(--dust);margin-top:6px}.gstat b{color:var(--ivory);font-weight:600}.gstat i{width:3px;height:3px;border-radius:50%;background:#555}
-.sn{font-style:normal;display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:#2a2424;color:#ddd;font-size:12px;font-weight:700;margin-left:8px;vertical-align:1px}
+.sn{font-style:normal;display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:#2a1a19;color:#ff4a3d;font-size:12px;font-weight:700;margin-left:8px;vertical-align:1px}
 h1 .sn{min-width:30px;height:30px;font:700 15px var(--body);vertical-align:8px}
 .nm2.on .sn{background:#111;color:#fff}
 .head{display:flex;align-items:center;gap:10px;min-height:44px}
@@ -841,11 +842,11 @@ function talkPanel(){
   return `<div class="panel tpan"><div class="hd" style="min-height:0;font-size:14px"><b style="flex:1">ترتيب الكلام وقواعد التصويت</b>${host ? `<button class="lnk2" id="bTalkCfg" style="font-size:13px">غيّر</button>` : ""}</div>
     <div class="tord">${o.map((id, i) => `<span><i>${i + 1}</i>${you(id)}</span>`).join("")}</div>
     <p class="note">دقيقة لكل واحد. ${S.pub.cfg?.rotate === false ? "يبدأ كل نهار من الأول" : "كل نهار يبدأ من الذي بعد من بدأ أمس"} · بعد آخر واحد: ${after}</p>
-    <div class="rules3">${[[S.pub.cfg?.nominate, "بالترشيح", "على الجميع"], [S.pub.cfg?.secret, "تصويت سري", "تصويت مكشوف"], [S.pub.cfg?.def !== false, "مع التبرير", "خروج مباشر"]].map(([on, a, b]) => `<span>${on ? a : b}</span>`).join("")}</div></div>`;
+    <div class="rules3">${[[S.pub.cfg?.nominate !== false, "بالترشيح", "على الجميع"], [S.pub.cfg?.secret !== false, "تصويت سري", "تصويت مكشوف"], [S.pub.cfg?.def !== false, "مع التبرير", "خروج مباشر"]].map(([on, a, b]) => `<span>${on ? a : b}</span>`).join("")}</div></div>`;
 }
 function talkCfgSheet(){
   let pick = [...(S.pub.cfg?.order || [])].filter(id => P(id)), rot = S.pub.cfg?.rotate !== false, after = S.pub.cfg?.after === "vote" ? "vote" : "ready";
-  let nom = !!S.pub.cfg?.nominate, sec = !!S.pub.cfg?.secret, dfn = S.pub.cfg?.def !== false;
+  let nom = S.pub.cfg?.nominate !== false, sec = S.pub.cfg?.secret !== false, dfn = S.pub.cfg?.def !== false;
   const draw = () => {
     const d = sheet(`<b class="sh-t">إعدادات اللعبة</b><p class="sub">اضغط على الأسماء بترتيب جلوسكم: الأول، ثم الثاني…</p>
       <div class="tcl">${S.players.slice().sort((a, b) => a.seat - b.seat).map(p => { const k = pick.indexOf(p.id); return `<button class="tci ${k < 0 ? "off" : ""}" data-tp="${p.id}"><span class="no">${k < 0 ? "" : k + 1}</span><b>${you(p.id)}</b></button>`; }).join("")}</div>
@@ -1021,9 +1022,9 @@ function vCards(){
   return scr("ph-night", steps() + head(mine ? "شاهدت كرتك" : "هذا كرتك") + holdCard() + `<p class="sub">ليلة التعارف: لا غدر الليلة</p>${waiting(waitIds)}`);
 }
 function nomBox(mine){
-  if (!S.pub.cfg?.nominate) return "";
+  if (S.pub.cfg?.nominate === false) return "";
   const noms = S.pub.noms || [], m = me(), myNom = noms.find(n => n.by === m.id);
-  const list = noms.length ? `<div class="noms"><span>المرشَّحون اليوم</span>${noms.map(n => `<i>${sn(n.t)}${you(n.t)} <small>بترشيح ${you(n.by)}</small></i>`).join("")}</div>` : "";
+  const list = `<div class="noms"><span>المرشَّحون للتصويت${noms.length ? ` · ${noms.length}` : ""}</span>${noms.length ? `<div class="nchips">${noms.map(n => `<i>${sn(n.t)}${you(n.t)}</i>`).join("")}</div>` : `<em>لا أحد بعد · كل لاعب يرشّح واحداً في دوره</em>`}</div>`;
   if (!mine) return list;
   if (myNom) return list + `<p class="note c">رشّحت ${you(myNom.t)} · ترشيح واحد في النهار</p>`;
   return list + `<button class="btn b-line tnom" id="bNom">${ic('<path d="M12 3v12"/><path d="M6 9l6-6 6 6"/><path d="M5 21h14"/>', 18)} رشّح مشتبهاً للتصويت</button>`;
@@ -1038,7 +1039,7 @@ function nomSheet(){
 function vTalk(){
   const t = S.pub.talk, m = me(), now = Date.now() + skew;
   if (now < t.at) { const f = t.o[0]; return scr("ph-day", `<div class="cdn2"><p class="cdt">${S.pub.day === 1 ? "الكل شاهد كرته" : `النهار ${S.pub.day}`}</p><h2>يبدأ الكلام بعد</h2>
-    <div class="cdring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="cdb"/><circle cx="60" cy="60" r="54" class="cdp"/></svg><b data-cd="${t.at}">${Math.max(1, Math.ceil((t.at - now) / 1000))}</b></div>
+    <div class="cdring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="cdb"/><circle cx="60" cy="60" r="54" class="cdp" style="animation-delay:-${Math.max(0, Math.min(3.5, 3.5 - (t.at - now) / 1000)).toFixed(1)}s"/></svg><b data-cd="${t.at}">${Math.max(1, Math.ceil((t.at - now) / 1000))}</b></div>
     ${f ? `<div class="cdf"><span>أول من يتكلم</span><b>${sn(f)}${f === m.id ? "أنت" : esc(nameOf(f))}</b></div>` : ""}</div>`); }
   const cur = t.o[t.i], next = t.o.slice(t.i + 1).find(id => P(id)?.alive), mine = cur === m.id;
   const strip = t.o.map((id, k) => `<span class="${k < t.i || !P(id)?.alive ? "d" : k === t.i ? "n" : id === m.id ? "x" : ""}">${seatNo(id)} ${you(id)}</span>`).join("");
@@ -1086,7 +1087,7 @@ function vVote(){
       ${!mine && hostLate ? `<div class="gbar"><button class="lnk" id="bDefDone">لم يضغط؟ ابدأ التصويت</button></div>` : ""}`);
   }
   if (v.stage === "yn") return vYesNo();
-  const secret = !!S.pub.cfg?.secret;
+  const secret = S.pub.cfg?.secret !== false;
   const lock = v.stage === "lock", fin = v.stage === "final", inLock = lock && v.cands.includes(m.id);
   const ballots = Object.fromEntries(S.players.filter(p => p.alive && p.v).map(p => [p.id, p.v]));
   const list = v.cands ? v.cands.map(P).filter(p => p && p.alive) : al;
@@ -1101,7 +1102,7 @@ function vVote(){
     ${!v.warn ? waiting(late) : ""}${shsalNote()}${err_()}`);
 }
 function vYesNo(){
-  const m = me(), v = S.pub.vote, nom = P(v.cands[0]), secret = !!S.pub.cfg?.secret, isNom = nom?.id === m.id;
+  const m = me(), v = S.pub.vote, nom = P(v.cands[0]), secret = S.pub.cfg?.secret !== false, isNom = nom?.id === m.id;
   const el = alive().filter(p => p.id !== nom?.id), b = Object.fromEntries(S.players.filter(p => p.alive && p.v).map(p => [p.id, p.v]));
   const yes = el.filter(p => b[p.id] === "y"), no = el.filter(p => b[p.id] === "n"), late = el.filter(p => !b[p.id]).map(p => p.id);
   const w = p => wOf(p.id), ny = yes.reduce((a, p) => a + w(p), 0), nn = no.reduce((a, p) => a + w(p), 0);
@@ -1534,7 +1535,7 @@ function render(){
   else html = ({lobby: vLobby, cards: vCards, day: vDay, vote: vVote, out: vOut, night: vNight, dawn: vDawn, end: vEnd}[S.phase] || vLobby)();
   const key = (S?.phase || "home" + homeMode + page + (loggedOut() ? "L" : "")) + (S?.pub?.day || "");
   // إذا لم يتغير شيء غير أرقام الوقت لا نعيد بناء الصفحة: فلا وميض، ولا ترجع الحركات والفيديو إلى البداية
-  const norm = html.replace(/(data-(?:dl|cd|up|ring)="[^"]*"[^>]*>)[^<]*/g, "$1").replace(/--p:[^;"]*/g, "");
+  const norm = html.replace(/(data-(?:dl|cd|up|ring)="[^"]*"[^>]*>)[^<]*/g, "$1").replace(/--p:[^;"]*/g, "").replace(/animation-delay:[^;"]*/g, "");
   const same = key === lastKey && norm === lastNorm && !pending && !window._forceRender; window._forceRender = false;
   if (same) { if (S && S.phase !== "lobby" && S.phase !== "end") { shsalBroadcast(); talkTurnPing(); } kickBar(); return; }
   lastNorm = norm;

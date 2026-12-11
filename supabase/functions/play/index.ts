@@ -135,7 +135,7 @@ async function startVote(room: Room, stage: string, cands: string[] | null, J: s
 // أول تصويت في النهار: على الجميع، أو (إذا اختار المضيف الترشيح) على المرشَّحين فقط.
 // لا مرشَّح: لا تصويت ولا خروج. مرشَّح واحد: «يخرج أم يبقى؟». أكثر من واحد: التصويت بينهم.
 async function openVote(room: Room, players: P[]) {
-  if (!room.pub.cfg?.nominate) return startVote(room, "vote", null, []);
+  if (room.pub.cfg?.nominate === false) return startVote(room, "vote", null, []);
   const noms = [...new Set((room.pub.noms ?? []).map((n: any) => n.t))].filter((id) => players.some((p) => p.id === id && p.alive)) as string[];
   if (!noms.length) return saveRoom(room, { phase: "out", pub: { ...room.pub, vote: null, out: null, noNoms: true, since: now(), deadline: now() + AUTO_S * 1000 } });
   return startVote(room, noms.length === 1 ? "yn" : "vote", noms, []);
@@ -320,7 +320,7 @@ async function botTick(room: Room, players: P[]): Promise<boolean> {
     const cur = players.find((p) => p.id === pub.talk.o[pub.talk.i]);
     if (cur?.is_bot && now() > pub.talk.at + 2500 && now() > pub.talk.until - TALK_S * 1000 + 2500) {
       const noms = pub.noms ?? [];
-      if (pub.cfg?.nominate && rand(10) < 6) { const opts = alive.filter((p) => p.id !== cur.id && !noms.some((n: any) => n.t === p.id) && !(BAD(cur.role) && BAD(p.role))); if (opts.length) room.pub = { ...pub, noms: [...noms, { t: pick(opts).id, by: cur.id }] }; }
+      if (pub.cfg?.nominate !== false && rand(10) < 6) { const opts = alive.filter((p) => p.id !== cur.id && !noms.some((n: any) => n.t === p.id) && !(BAD(cur.role) && BAD(p.role))); if (opts.length) room.pub = { ...pub, noms: [...noms, { t: pick(opts).id, by: cur.id }] }; }
       return !!(await nextTalk(room, players));
     }
     return false;
@@ -504,7 +504,7 @@ function view(room: Room, players: P[], me: P) {
     role: end || !p.alive || (p.role === "shsal" && room.pub.shsalShown === p.id) ? p.role : null,
     ready: room.phase === "cards" ? p.ready : undefined,
     done: room.phase === "night" ? !!p.night : undefined,
-    v: room.phase === "vote" ? (room.pub.cfg?.secret && room.pub.vote?.stage !== "def" && p.id !== me.id ? (p.vote ? "x" : null) : p.vote) : undefined,
+    v: room.phase === "vote" ? (room.pub.cfg?.secret !== false && room.pub.vote?.stage !== "def" && p.id !== me.id ? (p.vote ? "x" : null) : p.vote) : undefined,
   }));
   const mine: any = { id: me.id, name: me.name, host: me.is_host, alive: me.alive, role: me.role, roleAr: me.role ? ROLE_AR[me.role] : null, night: me.night, log: me.log, vote: me.vote, task: me.alive ? T[me.id] : null };
   if (BAD(me.role)) mine.team = players.filter((p) => BAD(p.role) && p.id !== me.id).map((p) => ({ id: p.id, name: p.name, alive: p.alive, role: p.role, task: T[p.id], t: room.phase === "night" ? p.night?.t ?? null : null }));
@@ -679,7 +679,7 @@ Deno.serve(async (req) => {
       case "nominate": {
         // الترشيح: أثناء دورك في الكلام فقط، شخص واحد في النهار، ولا يُرشَّح نفس الشخص مرتين
         const t = pub.talk, noms = pub.noms ?? [];
-        if (ph !== "day" || !pub.cfg?.nominate || !t || t.done || now() < t.at) return json({ error: "phase" }, 409);
+        if (ph !== "day" || pub.cfg?.nominate === false || !t || t.done || now() < t.at) return json({ error: "phase" }, 409);
         if (t.o[t.i] !== me.id) return json({ error: "not_you" }, 403);
         if (noms.some((n: any) => n.by === me.id)) return json({ error: "nom_done" }, 409);
         if (!isAlive(b.t) || b.t === me.id || noms.some((n: any) => n.t === b.t)) return json({ error: "pick" }, 400);
