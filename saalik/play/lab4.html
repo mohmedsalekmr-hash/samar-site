@@ -36,6 +36,27 @@ body.cardon #dim{opacity:1}
 #tap img{width:96px;filter:drop-shadow(0 4px 12px #000b);animation:press 1.6s ease-in-out infinite}
 @keyframes press{0%,100%{transform:translateY(0) scale(1)}25%{transform:translateY(5px) scale(.93)}45%{transform:translateY(0) scale(1)}}
 #tap small{font-size:14px;color:#f1ebe0;text-shadow:0 1px 8px #000}
+/* تلميح الشريك داخل وجه الكرت (يظهر فقط مع الكشف) */
+.front .hint{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);display:none;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:#000c;box-shadow:inset 0 0 0 1px #ffffff30;font-size:12.5px;white-space:nowrap;color:#f1ebe0}
+.front .hint img{width:18px}
+body.bad .front .hint{display:flex}
+/* رؤية الشريك */
+#pair{position:fixed;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;gap:3vw;pointer-events:none;visibility:hidden}
+#pair.on{visibility:visible}
+#pair .pc{position:relative;width:min(44vw,26vh,240px);aspect-ratio:5/7;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #ffffff1a,0 24px 50px -10px #000;opacity:0}
+#pair .pc img{width:100%;height:100%;object-fit:cover;display:block}
+#pair .pc b{position:absolute;left:0;right:0;bottom:0;padding:22px 6px 9px;text-align:center;font-size:15px;background:linear-gradient(transparent,#000e 45%)}
+#pair .pc b small{display:block;font-size:11.5px;color:#cfc6b8;font-weight:500;margin-top:1px}
+#pair.on .me{animation:pin .38s cubic-bezier(.2,.9,.3,1.05) both}
+#pair.on .mate{animation:pin2 .42s .12s cubic-bezier(.2,.9,.3,1.05) both}
+@keyframes pin{from{opacity:0;transform:translateX(18vw) scale(1.25)}to{opacity:1;transform:none}}
+@keyframes pin2{from{opacity:0;transform:translateX(-30vw) rotate(-8deg)}to{opacity:1;transform:none}}
+#pair .tm{position:fixed;left:25%;right:25%;bottom:16vh;height:3px;border-radius:3px;background:#ffffff22;overflow:hidden}
+#pair .tm i{display:block;height:100%;background:#f1ebe0;transform-origin:right;transform:scaleX(1)}
+#pair.on .tm i{transition:transform 5s linear;transform:scaleX(0)}
+body.pairing #card{opacity:0;transition:opacity .2s}
+.shake{animation:shk .38s}
+@keyframes shk{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
 #bar{position:fixed;z-index:9;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;justify-content:center;gap:8px;opacity:.5}
 #bar button{height:34px;padding:0 14px;border-radius:999px;border:0;background:#000b;color:#fff;font-size:12.5px;box-shadow:inset 0 0 0 1px #fff3}
 #load{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:10px;z-index:9;font-size:11px;color:#fff8}
@@ -51,10 +72,11 @@ body.cardon #dim{opacity:1}
 <div id="tap"><img src="/img/tap.svg" alt=""><small>المس الشاشة لترى كرتك</small></div>
 <div id="card"><span class="shadow"></span><div class="inner" id="inner">
   <div class="face back"><img src="/img/c-back.webp?v=2" alt=""></div>
-  <div class="face front"><img id="role" src="/img/c-cit.webp?v=2" alt=""></div>
+  <div class="face front"><img id="role" src="/img/c-cit.webp?v=2" alt=""><span class="hint"><img src="/img/tap.svg" alt="">اضغط مرتين لترى شريكك</span></div>
 </div></div>
 <div id="load"></div>
-<div id="bar"><button id="bDay">طلوع النهار</button><button id="bNight">حلول الليل</button></div>
+<div id="pair"><div class="pc me"><img id="pMe" src="" alt=""><b>أنت<small id="pMeR"></small></b></div><div class="pc mate"><img id="pMate" src="" alt=""><b id="pMateN"><small id="pMateR"></small></b></div><span class="tm"><i></i></span></div>
+<div id="bar"><button id="bRole">شخصيتي: مواطن صالح</button><button id="bDay">طلوع النهار</button><button id="bNight">حلول الليل</button></div>
 <div class="gate" id="gate"><div><h2>تجربة 4: الليل والنهار</h2><p>تبدأ في الليل، ثم يطلع الصباح وتدخل كرتك.<br>اضغط على الكرت مطوّلاً لترى شخصيتك.<br>المس الشاشة أثناء الانتقال لتتخطاه.<br>شغّل الصوت.</p><button id="go">ابدأ</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -110,9 +132,21 @@ $("bDay").onclick=toDay;$("bNight").onclick=toNight;
 addEventListener("pointerdown",e=>{if(skip&&!e.target.closest("#bar"))skip()},true);
 $("go").onclick=async()=>{ac();decodeAll();$("gate").remove();await wait(1500);toDay()};
 // ضغط مطوّل يكشف الشخصية
-const ROLES=["cit","saal","asi","assas","shsal","shsaal"];let ri=0,pt=null,peek=false;
-$("card").addEventListener("pointerdown",()=>{if(busy||!cardShown)return;pt=setTimeout(()=>{peek=true;$("inner").classList.add("flip");flipSnd();buzz(10)},200)});
-function up(){clearTimeout(pt);if(peek){peek=false;$("inner").classList.remove("flip");flipSnd();setTimeout(()=>{ri=(ri+1)%ROLES.length;$("role").src=`/img/c-${ROLES[ri]}.webp?v=${ROLES[ri]==="assas"?3:2}`},350)}}
+const ROLES=[["cit","مواطن صالح"],["saal","صعلوك"],["shsaal","شيخ الصعاليك"],["asi","الآسي"],["assas","العسّاس"],["shsal","شيخ الصالحين"]];
+const MATE={saal:["shsaal","فاطمة","شيخ الصعاليك"],shsaal:["saal","أحمد","صعلوك"]};
+const IMGR=k=>`/img/c-${k}.webp?v=${k==="assas"?3:2}`;
+let ri=0,pt=null,peek=false,lastTap=0,pairing=false;
+function setRole(){const [k,n]=ROLES[ri];$("role").src=IMGR(k);$("bRole").textContent="شخصيتي: "+n;document.body.classList.toggle("bad",!!MATE[k])}
+$("bRole").onclick=()=>{ri=(ri+1)%ROLES.length;setRole()};setRole();
+async function showPair(){const k=ROLES[ri][0],m=MATE[k];
+  if(!m){const c=$("card");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");buzz(25);return}
+  pairing=true;$("pMe").src=IMGR(k);$("pMeR").textContent=ROLES[ri][1];$("pMate").src=IMGR(m[0]);$("pMateN").firstChild?.nodeType===3&&$("pMateN").firstChild.remove();$("pMateN").insertBefore(document.createTextNode(m[1]),$("pMateR"));$("pMateR").textContent=m[2];
+  document.body.classList.add("pairing");const pr=$("pair");pr.classList.add("on");sfx("deal",.8);buzz(15);
+  await wait(5200);pr.classList.remove("on");document.body.classList.remove("pairing");pairing=false}
+$("card").addEventListener("pointerdown",()=>{if(busy||!cardShown||pairing)return;
+  const now=Date.now();if(now-lastTap<320){lastTap=0;clearTimeout(pt);showPair();return}lastTap=now;
+  pt=setTimeout(()=>{peek=true;$("inner").classList.add("flip");flipSnd();buzz(10)},230)});
+function up(){clearTimeout(pt);if(peek){peek=false;$("inner").classList.remove("flip");flipSnd()}}
 addEventListener("pointerup",up);addEventListener("pointercancel",up);
 </script>
 </body></html>
