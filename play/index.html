@@ -170,6 +170,22 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 .scr.g .chips span,.sheet2 .chips span{display:inline-flex;align-items:center;gap:4px;background:#151313;border-radius:999px;padding:6px 13px;font-size:14px}
 .scr.g .chips span.ok{background:#123d27;color:#7be0a8}
 .gbar{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.vhd{display:flex;align-items:center;gap:12px;margin:6px 0 10px}
+.vhd h1{font:700 23px var(--display);line-height:1.35}.vhd p{font-size:13px;color:var(--dust)}
+.ring{--p:100%;width:58px;height:58px;border-radius:50%;background:conic-gradient(var(--red) 0 var(--p),#2a2424 0);display:grid;place-items:center;flex:none;transition:background .4s}
+.ring b{width:48px;height:48px;border-radius:50%;background:#0c0a0a;display:grid;place-items:center;font-size:16px;font-weight:700;direction:ltr}
+.ring.lo b{color:#ff5a4f}
+.vl3{display:flex;flex-direction:column;gap:8px}
+.vr3{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:16px;background:#141111;box-shadow:inset 0 0 0 1px #262121;overflow:hidden;color:var(--ivory);text-align:right;font:inherit;transition:transform .1s}
+.vr3:active:not(:disabled){transform:scale(.98)}
+.vr3 .vfill{position:absolute;top:0;bottom:0;right:0;background:linear-gradient(270deg,#45160f,#45160f00);transition:width .4s}
+.vr3>*:not(.vfill){position:relative}
+.vr3 .av{width:42px;height:42px;border-radius:50%;background:#262020;display:grid;place-items:center;font-weight:700;font-size:18px;color:#cfc6b8;flex:none}
+.vr3 .nmw{flex:1;min-width:0}.vr3 .nmw b{font-size:17.5px;display:block}.vr3 .nmw>span{font-size:12.5px;color:#d48f88;display:block;margin-top:1px}.vr3 .nmw .nt{color:var(--dust)}
+.vr3 .n{font-size:26px;font-weight:700;min-width:30px;text-align:center}.vr3 .n.z{color:#444;font-size:20px}
+.vr3 .tg{font-style:normal;font-size:11px;background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:2px}.vr3 .tg.me{background:#333;color:#ccc}
+.vr3.mine{box-shadow:inset 0 0 0 2px var(--red);background:#1e0f0d}
+.vr3:disabled{opacity:1}.vr3:disabled .av{opacity:.7}
 .vg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 10px}
 .vg.two{grid-template-columns:repeat(2,1fr);padding:0 26px}
 .vg.four{grid-template-columns:repeat(4,1fr);gap:18px 8px}
@@ -553,6 +569,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
 const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 setInterval(() => {
   document.querySelectorAll("[data-dl]").forEach(el => el.textContent = mmss(Math.max(0, Math.ceil((+el.dataset.dl - Date.now() - skew) / 1000))));
+  document.querySelectorAll("[data-ring]").forEach(el => { const r = Math.max(0, (+el.dataset.ring - Date.now() - skew) / 1000); el.style.setProperty("--p", Math.min(100, r / 30 * 100) + "%"); el.classList.toggle("lo", r <= 10); });
   document.querySelectorAll("[data-up]").forEach(el => el.textContent = mmss(Math.max(0, Math.floor((Date.now() + skew - +el.dataset.up) / 1000))));
 }, 500);
 
@@ -787,6 +804,12 @@ function vDay(){
     ${m.host && m.alive && rd.size * 2 > al.length && rd.size < al.length ? `<button class="lnk" id="bForceVote">ابدأ التصويت الآن</button>` : ""}</div>`);
 }
 const votersOf = (id, src) => Object.entries(src).filter(([, t]) => t === id).map(([v]) => v);
+const vMax = src => { const c = {}; Object.values(src).forEach(t => c[t] = (c[t] || 0) + 1); return Math.max(1, ...Object.values(c)); };
+function voteRow(p, voters, mine, dis, max, note = ""){
+  const n = voters.length, isMe = p.id === me().id;
+  return `<button class="vr3 ${mine ? "mine" : ""}" data-vc="${p.id}" ${dis ? "disabled" : ""}><span class="vfill" style="width:${n ? Math.round(n / max * 100) : 0}%"></span><span class="av">${esc(((p.name || "؟").trim().replace(/^ال(?=..)/, ""))[0])}</span><span class="nmw"><b>${esc(p.name)}${mine ? ` <i class="tg">صوتك</i>` : ""}${isMe ? ` <i class="tg me">أنت</i>` : ""}</b>${n ? `<span>${voters.map(you).join("، ")}</span>` : note ? `<span class="nt">${note}</span>` : ""}</span><span class="n ${n ? "" : "z"}">${n}</span></button>`;
+}
+const ring = dl => dl ? `<span class="ring" data-ring="${dl}"><b data-dl="${dl}">${left(dl)}</b></span>` : "";
 function voteCard(p, voters, cls = "", dis = false){
   return `<button class="vc ${cls}" data-vc="${p.id}" ${dis ? "disabled" : ""}><span class="im"><img src="${IMG.back}" alt="">${voters.length ? `<span class="cnt">${voters.length}</span>` : ""}</span><span class="nm">${you(p.id)}</span><span class="who">${voters.map(you).join("، ")}</span></button>`;
 }
@@ -797,7 +820,7 @@ function vVote(){
     const talking = cands.filter(p => !(v.done || []).includes(p.id));
     const hostLate = m.host && Date.now() + skew - (S.pub.since || 0) > 60000;
     return scr("ph-vote", steps() + head(mine ? "دورك: برّر بصوتك" : `${talking.map(p => you(p.id)).join(" و")} ${talking.length > 1 ? "يبرّرون" : "يبرّر"} الآن… استمع`) + deadNote()
-      + `<div class="vg ${cands.length < 3 ? "two" : ""}">${cands.map(p => voteCard(p, votersOf(p.id, prev), "top", true)).join("")}</div>
+      + `<div class="vl3">${cands.map(p => voteRow(p, votersOf(p.id, prev), false, true, vMax(prev))).join("")}</div>
       <p class="sub">بعد التبرير يصوّت الجميع من جديد، ويمكن لكل واحد أن يغيّر صوته</p>${err_()}
       <div class="gbar">${mine ? `<button class="btn b-ivory" id="bDefDone">${I.check(18)} انتهيت من التبرير</button>` : hostLate ? `<button class="lnk" id="bDefDone">لم يضغط؟ ابدأ التصويت</button>` : ""}</div>`);
   }
@@ -806,11 +829,12 @@ function vVote(){
   const list = lock || fin ? v.cands.map(P).filter(Boolean) : al;
   const elig = al.filter(p => !(lock && v.cands.includes(p.id))), late = elig.filter(p => !ballots[p.id]).map(p => p.id);
   const mustVote = m.alive && !inLock && !m.vote, selfOk = (!m.selfUsed && !lock && !fin) || (fin && v.cands.includes(m.id));
-  const title = inLock ? "أنت في التصويت الأخير: لا تصوّت" : lock ? `تصويت أخير بين ${list.map(p => you(p.id)).join(" و")}` : fin ? "التصويت الحاسم: بين من برّروا فقط" : m.alive ? (m.vote ? `صوّتّ على ${you(m.vote)}` : "اضغط على من تريد إخراجه") : "الكل يرى من صوّت على من";
-  return scr(v.warn && late.length ? "ph-warn" : "ph-vote", steps() + head(title, `<span class="pill t">${timer(S.pub.deadline)}</span>`) + deadNote()
+  const title = inLock ? "أنت في التصويت الأخير: لا تصوّت" : lock ? `تصويت أخير بين ${list.map(p => you(p.id)).join(" و")}` : fin ? "التصويت الحاسم: بين من برّروا فقط" : m.alive ? (m.vote ? `صوتك على ${you(m.vote)}` : "من تُخرج المدينة اليوم؟") : "الكل يرى من صوّت على من";
+  const max = vMax(ballots), sub = inLock ? "التصويت بين المتعادلين فقط" : !m.alive ? "تابع بصمت" : m.vote ? "ضغطة ثانية على اسمه تلغي صوتك" : "اضغط على اسم. ضغطة ثانية تلغي صوتك";
+  return scr(v.warn && late.length ? "ph-warn" : "ph-vote", steps() + `<div class="vhd">${ring(S.pub.deadline)}<div style="flex:1"><h1>${title}</h1><p>${sub}</p></div><button class="qm" id="bHelp" aria-label="ماذا أفعل الآن؟">؟</button></div>` + deadNote()
     + (v.warn && late.length ? `<div class="warn">${I.clock(18)}<span>${late.includes(m.id) ? "لم تصوّت بعد! صوّت الآن" : `يجب أن يصوّت: ${late.map(you).join("، ")}`}</span></div>` : "")
-    + `<div class="vg ${list.length <= 3 ? "two" : list.length > 6 ? "four" : ""}">${list.map(p => voteCard(p, votersOf(p.id, ballots), m.vote === p.id ? "on" : "", !m.alive || inLock || (p.id === m.id && !selfOk))).join("")}</div>
-    ${!v.warn ? waiting(late) : ""}${selfOk && mustVote ? `<p class="note c">يمكنك أن تصوّت على نفسك مرة واحدة في اللعبة</p>` : ""}${shsalNote()}${err_()}`);
+    + `<div class="vl3">${list.map(p => voteRow(p, votersOf(p.id, ballots), m.vote === p.id, !m.alive || inLock || (p.id === m.id && !selfOk), max, p.id === m.id && selfOk && mustVote ? "مرة واحدة في اللعبة" : "")).join("")}</div>
+    ${!v.warn ? waiting(late) : ""}${shsalNote()}${err_()}`);
 }
 function vOut(){
   const o = S.pub.out;
