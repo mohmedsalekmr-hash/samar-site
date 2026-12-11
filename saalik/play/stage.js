@@ -37,7 +37,7 @@
     el.innerHTML = `<img class="sbg n" src="/img/bg/night.webp" alt=""><img class="sbg d" src="/img/bg/sunrise.webp" alt=""><video id="stgV" muted playsinline preload="auto"></video><div class="sshade"></div>
       <div class="shud" id="stgH"><b></b><span></span></div>
       <div class="schip" id="stgChip"><img src="${img("shsal")}" alt=""><span></span><em dir="ltr">×٢</em></div>
-      <div class="smy" id="stgMy"><div class="sup"><i></i>اسحب الكرت إلى الأعلى لتكشف نفسك</div><div class="c" id="stgMyC"><div class="sf"><img src="${BACK}" alt=""></div><div class="sf fr"><img id="stgMyF" src="${BACK}" alt=""><div class="sinfo" id="stgInfo"></div></div></div><div class="sfan" id="stgFan"></div></div>
+      <div class="smy" id="stgMy"><div class="sup"><i></i>اسحب الكرت إلى الأعلى لتكشف نفسك</div><div class="c" id="stgMyC"><div class="sf"><img src="${BACK}" alt=""></div><div class="sf fr"><img id="stgMyF" src="${BACK}" alt=""></div></div><div class="sinfo" id="stgInfo"></div><div class="sfan" id="stgFan"></div></div>
       <div class="shint" id="stgHint"></div>
       <div id="stgN"></div>
       <div class="sact" id="stgA"></div>
@@ -109,16 +109,19 @@
     } else if (ph === "night") {
       setHud(""); showNight(m.alive); V.my.classList.toggle("hide", m.alive);
       if (!m.alive) setHud("المدينة نائمة", "خرجت من اللعبة · تابع بصمت");
-      if (host && m.alive) A = `<button class="sbtn red" id="sWake" ${S.pub.allDone ? "" : "disabled"}><img src="/img/fx/lantern.svg" alt="" style="width:24px;filter:invert(1)">أيقظوا المدينة</button><div class="snote">${S.pub.allDone ? "الجميع انتهى. أيقظ المدينة متى شئت" : "ننتظر من لم ينهِ دوره… (الشك اختياري)"}</div>`;
-      else if (host) A = `<div class="snote">تستيقظ المدينة حين ينتهي أصحاب الأدوار</div>`;
+      const T = m.task, done = !!m.night?.t;
+      if (m.alive && !host) A = done ? `<div class="sdone">${T === "doubt" ? "سجّلنا شكّك" : T === "check" ? "عرفت الجواب" : "سجّلنا اختيارك"}<small>ضع هاتفك وانتظر حتى يوقظ المضيف المدينة</small></div>`
+        : T === "doubt" ? `<div class="snote">اختيارك اختياري، ولا يراه أحد غيرك</div>` : "";
+      if (host && m.alive) A = (done ? "" : T === "doubt" ? `<div class="snote">اختيارك اختياري، ولا يراه أحد غيرك</div>` : "") + `<button class="sbtn red" id="sWake" ${S.pub.allDone ? "" : "disabled"}><img src="/img/fx/lantern.svg" alt="" style="width:24px;filter:invert(1)">أيقِظ المدينة</button><div class="snote">${S.pub.allDone ? "انتهى أصحاب الأدوار. أيقِظ المدينة متى شئت" : "تنتظر الصعاليك والآسي والعسّاس"}</div>`;
+      else if (host) A = `<div class="snote">خرجت من اللعبة · تستيقظ المدينة وحدها حين ينتهي أصحاب الأدوار</div>`;
     } else {
       showNight(false); V.my.classList.remove("hide");
       if (ph === "day") {
         setHud(`النهار ${S.pub.day || 1}`, `في المدينة ${al.length} من ${S.players.length}`);
-        if (m.alive) A = `<button class="sbtn ln" id="sOut">خرجتُ بالتصويت</button>`;
+        if (m.alive) { A = `<button class="sbtn ln" id="sOut">خرجتُ بالتصويت</button>`; hint = "تناقشوا، ثم صوّتوا برفع الأيدي"; }
         else hint = "خرجت من اللعبة · تابع بصمت ولا تكشف شيئاً";
         if (host) A = `<button class="sbtn iv" id="sSleep">لم يخرج أحد · حلّ الليل</button>` + A;
-      } else if (ph === "out") { setHud("يحلّ الليل بعد قليل"); if (host) A = `<button class="sbtn iv" id="sSleep">حلّ الليل الآن</button>`; }
+      } else if (ph === "out") { setHud("يحلّ الليل بعد قليل", host ? "" : "ينتظر المضيف ليحلّ الليل"); hint = m.alive ? "" : "خرجت من اللعبة · تابع بصمت ولا تكشف شيئاً"; if (host) A = `<button class="sbtn iv" id="sSleep">حلّ الليل الآن</button>`; }
       else if (ph === "dawn") setHud("تكلّموا الآن", "يبدأ النهار بعد ثوانٍ");
       else if (ph === "end") setHud("انتهت اللعبة");
     }
@@ -204,7 +207,7 @@
   function resetNight(){ NK = ""; N = null; if (V.N) { V.N.innerHTML = ""; V.N.classList.remove("on"); } }
   function showNight(on){ if (!on) { V.N.classList.remove("on"); return; } V.N.classList.add("on"); }
   const TASKFX = {kill: "kill", save: "save", check: "check", doubt: "doubt"};
-  function cands(){ const m = S.me; return S.players.filter(p => p.alive && (p.id !== m.id || m.task === "save")); }
+  function cands(){ const m = S.me, mates = m.task === "kill" ? (m.team || []).map(t => t.id) : []; return S.players.filter(p => p.alive && !mates.includes(p.id) && (p.id !== m.id || m.task === "save")); }
   function updNight(){
     const m = S.me, cs = cands(), key = S.code + ":" + S.pub.game + ":" + S.pub.day + ":" + cs.map(p => p.id).join(",");
     if (key !== NK) { NK = key; buildNight(cs); }
@@ -222,14 +225,15 @@
       if (task === "kill") h = `<span class="dk"></span><span class="ln"></span><img src="/img/fx/blade.svg" alt="" style="transform:rotate(-35deg)">`;
       else if (task === "save") h = `<span class="wl"></span>`;
       else if (task === "check") h = N.ans ? `<span class="dk"></span><span class="aw" style="color:${N.ans === "صعلوك" ? "#ff5247" : "#f1ebe0"}">${N.ans === "صعلوك" ? "صعلوك" : "مواطن صالح"}</span>` : `<span class="dk"></span><img src="/img/fx/lantern.svg" alt="" style="width:34%;left:33%">`;
-      else h = `<span class="dk"></span><img src="/img/fx/doubt.svg" alt="" style="width:38%;left:31%">`;
+      else h = `<span class="dk"></span><img src="/img/fx/eye.svg" alt="" style="width:38%;left:31%">`;
     }
     if (mate) h += `<span class="mate"><img src="/img/fx/blade.svg" alt=""></span>`;
     return h;
   }
   function buildNight(cs){
     const m = S.me, many = cs.length > 6;
-    V.N.innerHTML = `<div class="ntop">اختر لاعباً</div>` + (many ? `<div class="ngrid"></div><div id="nVeil"></div><div id="nBigN"></div><div id="nBig"><img src="${BACK}" alt=""><span class="fx"></span><span class="frame"><i></i><i></i></span><span class="plq"><span></span><b>اختيارك</b><span></span></span></div><div id="nBigH"><div class="chip"><img src="/img/tap.svg" alt="" style="filter:invert(1)"><span>المس الكرت مرة أخرى للتأكيد</span></div><small>أو المس خارجها للرجوع</small></div>`
+    const T = m.task, solo = !(m.team || []).some(t => t.alive), TT = {kill: [solo ? "مَن تغدر به الليلة؟" : "مَن تغدرون به الليلة؟", solo ? "المس كرتاً ثم المسها مرة أخرى للتأكيد" : "اتفقوا على اسم واحد · ترى اختيار رفيقك"], save: ["مَن تحمي الليلة؟", "احمِ نفسك أو غيرك · لا تكرّر الاسم ليلتين"], check: ["عمّن تسأل الليلة؟", "سؤال واحد · يظهر الجواب على الكرت فوراً"], doubt: ["بمَن تشكّ الليلة؟", "اختياري · يعرف صاحبه وحده في الصباح"]}[T] || ["اختر لاعباً", ""];
+    V.N.innerHTML = `<div class="ntop">${TT[0]}${TT[1] ? `<small>${TT[1]}</small>` : ""}</div>` + (many ? `<div class="ngrid"></div><div id="nVeil"></div><div id="nBigN"></div><div id="nBig"><img src="${BACK}" alt=""><span class="fx"></span><span class="frame"><i></i><i></i></span><span class="plq"><span></span><b>اختيارك</b><span></span></span></div><div id="nBigH"><div class="chip"><img src="/img/tap.svg" alt="" style="filter:invert(1)"><span>المس الكرت مرة أخرى للتأكيد</span></div><small>أو المس خارجها للرجوع</small></div>`
       : `<div class="nname"></div><div class="ndeck"></div><div class="ndots"></div><div class="nconf"><img src="/img/tap.svg" alt="" style="filter:invert(1)">المس مرة أخرى للتأكيد</div>`)
       + `<button class="sbtn ln" id="nMine" style="position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 12px);height:36px;padding:0 14px;font-size:13px;z-index:7">كرتي</button>`;
     N = {cs, chosen: m.night?.t || null, ans: null, mates: "", busy: false};
@@ -270,7 +274,7 @@
       ic.animate([{opacity: 0, transform: "translateY(-30%) rotate(-12deg)"}, {opacity: 1, transform: "rotate(8deg)"}, {opacity: 1, transform: "rotate(0)"}], {duration: 700, fill: "forwards"});
       sw.animate([{opacity: 1, transform: "translateX(-80%)"}, {opacity: 1, transform: "translateX(80%)"}], {duration: 700, fill: "forwards"}); await wait(700);
     } else {
-      fxEl.innerHTML = '<img class="ic" src="/img/fx/doubt.svg" alt="" style="width:40%;left:30%;top:22%">';
+      fxEl.innerHTML = '<img class="ic" src="/img/fx/eye.svg" alt="" style="width:40%;left:30%;top:22%">';
       fxEl.querySelector(".ic").animate([{opacity: 0, transform: "scale(2) rotate(-20deg)"}, {opacity: 1, transform: "scale(1)"}], {duration: 420, easing: "cubic-bezier(.2,1.4,.4,1)", fill: "forwards"});
       thump(.4); buzz(15); await wait(450);
     }
@@ -278,7 +282,7 @@
   // قليلون (حتى 6): رزمة كروت تُسحب، لمسة تحدد ولمسة تؤكد
   function deckNight(cs){
     const deck = V.N.querySelector(".ndeck"), nameEl = V.N.querySelector(".nname"), dots = V.N.querySelector(".ndots"), conf = V.N.querySelector(".nconf");
-    nameEl.style.top = `calc(46% - min(60vw,38vh,300px)*.7 - 54px)`;
+    nameEl.style.top = innerHeight <= 720 ? `calc(47% - min(50vw,28vh,280px)*.7 - 76px)` : `calc(50% - min(56vw,34vh,280px)*.7 - 84px)`;
     const cards = cs.map(p => { const d = document.createElement("div"); d.className = "ncd"; d.innerHTML = `<img src="${BACK}" alt="">${p.id === S.me.id ? '<span class="me">أنت</span>' : ""}<span class="mk"></span><span class="fx"></span><span class="frame"><i></i><i></i></span><span class="plq"><span></span><b>اختيارك</b><span></span></span><span class="note"></span>`; deck.appendChild(d); return d; });
     dots.innerHTML = cs.map(() => "<i></i>").join("");
     let cur = Math.max(0, cs.findIndex(p => p.id === N.chosen)), sel = -1, sx = null, dx = 0, moved = false, lock = false;
@@ -292,7 +296,7 @@
       nameEl.textContent = nm(cs[cur].id); [...dots.children].forEach((d, i) => d.classList.toggle("on", i === cur));
       conf.classList.toggle("on", sel === cur && N.chosen !== cs[cur].id);
     }
-    N.staticMark = () => cards.forEach((c, i) => { const ch = N.chosen === cs[i].id; c.classList.toggle("chosen", ch); c.querySelector(".mk").innerHTML = markHTML(cs[i].id); if (!ch) { const f = c.querySelector(".fx"); f.innerHTML = ""; f.style.background = ""; } else c.querySelector(".fx").innerHTML = ""; });
+    N.staticMark = () => cards.forEach((c, i) => { const ch = N.chosen === cs[i].id; c.classList.toggle("chosen", ch); c.querySelector(".mk").innerHTML = markHTML(cs[i].id); const f = c.querySelector(".fx"); f.innerHTML = ""; f.style.background = ""; });
     // خلط قصير عند البداية
     (async () => { lock = true; cards.forEach(c => { c.style.transition = "transform .22s cubic-bezier(.3,.7,.3,1)"; });
       if (!calm) for (let r = 0; r < 3; r++) { cards.forEach((c, i) => { const s = i % 2 ? 1 : -1; c.style.transform = `translate(${s * (38 + Math.random() * 30)}px,${(Math.random() - .5) * 26}px) rotate(${s * (6 + Math.random() * 8)}deg)`; c.style.zIndex = Math.floor(Math.random() * 9); }); flip(.35, 1.25); await wait(170); cards.forEach(c => c.style.transform = `rotate(${(Math.random() - .5) * 4}deg)`); await wait(150); }
@@ -320,7 +324,7 @@
     const grid = V.N.querySelector(".ngrid"), big = q("nBig"), veil = q("nVeil"), bn = q("nBigN"), bh = q("nBigH");
     const cards = cs.map((p, i) => { const d = document.createElement("div"); d.className = "gc"; d.innerHTML = `<img src="${BACK}" alt=""><span class="mk"></span><span class="gn">${esc(nm(p.id))}</span><span class="note"></span>`; d.onclick = () => openCard(i); grid.appendChild(d); return d; });
     let slots = [], open = -1, lock = true;
-    function compute(){ const n = cs.length, W = innerWidth, H = innerHeight, cols = n <= 12 ? 3 : 4, rows = Math.ceil(n / cols), gx = 10, gy = 12, top = H * .1, avail = H * .64;
+    function compute(){ const n = cs.length, W = innerWidth, H = innerHeight, cols = n <= 12 ? 3 : 4, rows = Math.ceil(n / cols), gx = 10, gy = 12, top = H * .14, avail = H * .6;
       const w = Math.min((W - 32 - (cols - 1) * gx) / cols, ((avail - (rows - 1) * gy) / rows) * 5 / 7, 150), h = w * 1.4, tw = cols * w + (cols - 1) * gx, th = rows * h + (rows - 1) * gy, x0 = (W - tw) / 2, y0 = top + (avail - th) / 2;
       slots = cs.map((_, i) => { const r = Math.floor(i / cols), c = i % cols, inRow = Math.min(cols, n - r * cols), off = (cols - inRow) * (w + gx) / 2; return {x: W - x0 - off - (c + 1) * w - c * gx, y: y0 + r * (h + gy), w, h}; });
       cards.forEach((c, i) => { c.style.width = slots[i].w + "px"; c.style.height = slots[i].h + "px"; }); }
@@ -349,7 +353,7 @@
       await wait(380); cards[i].classList.remove("hide"); big.classList.remove("on", "isChosen"); big.style.transition = "none"; big.style.transform = "none"; open = -1; lock = false; }
     veil.onclick = () => { if (!lock) close(); };
     big.onclick = async () => { if (lock || open < 0) return; const id = cs[open].id; if (N.chosen === id) return close();
-      lock = true; bh.classList.remove("on"); await confirmPick(id, big); big.classList.add("isChosen"); thump(.4); buzz([15, 30, 20]); await wait(900); lock = false; close(); };
+      lock = true; bh.classList.remove("on"); await confirmPick(id, big); big.classList.add("isChosen"); const bf = big.querySelector(".fx"); bf.style.background = ""; bf.innerHTML = `<span class="mk" style="position:absolute;inset:0">${markHTML(id)}</span>`; thump(.4); buzz([15, 30, 20]); await wait(900); lock = false; close(); };
   }
 
   /* ---------- الشرر والجمر ---------- */
@@ -421,7 +425,7 @@
       if (S.me.doubted) {
         await cap("لك وحدك", "أكثر اسم شكّت فيه المدينة الليلة: اسمك", 600);
         const m = rcard(BACK, ""); await dealIn(m);
-        const ic = document.createElement("img"); ic.src = "/img/fx/doubt.svg"; ic.style.cssText = "position:absolute;left:32%;top:24%;width:36%;filter:invert(1) drop-shadow(0 4px 10px #000);z-index:4";
+        const ic = document.createElement("img"); ic.src = "/img/fx/eye.svg"; ic.style.cssText = "position:absolute;left:32%;top:24%;width:36%;filter:invert(1) drop-shadow(0 4px 10px #000);z-index:4";
         m.appendChild(ic); ic.animate([{opacity: 0, transform: "scale(2) rotate(-20deg)"}, {opacity: 1, transform: "scale(1)"}], {duration: 420, easing: "cubic-bezier(.2,1.4,.4,1)", fill: "forwards"}); thump(.45); buzz([20, 40, 20]);
         plaque(m, "سرّ بينك وبين هاتفك", "#f1ebe0"); await wait(2600); await cap("", "", 0); await dealOut(m, 1);
       }
