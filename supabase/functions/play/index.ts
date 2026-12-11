@@ -103,7 +103,8 @@ async function startCards(room: Room, players: P[]) {
 function talkPlan(room: Room, players: P[]) {
   const cfgO: string[] = room.pub.cfg?.order ?? [], bySeat = players.slice().sort((a, b) => a.seat - b.seat).map((p) => p.id);
   const full = [...cfgO.filter((id) => bySeat.includes(id)), ...bySeat.filter((id) => !cfgO.includes(id))];
-  const isAlive = (id: string) => players.some((p) => p.id === id && p.alive);
+  const muted: string[] = room.pub.muted ?? [];
+  const isAlive = (id: string) => players.some((p) => p.id === id && p.alive) && !muted.includes(id);
   let start = 0;
   const prev = room.pub.talkFrom;
   if (prev && room.pub.cfg?.rotate !== false) { const k = full.indexOf(prev); if (k >= 0) for (let j = 1; j <= full.length; j++) { const id = full[(k + j) % full.length]; if (isAlive(id)) { start = (k + j) % full.length; break; } } }
@@ -111,7 +112,7 @@ function talkPlan(room: Room, players: P[]) {
   const at = now() + COUNT_MS;
   return { o, i: 0, at, until: at + TALK_S * 1000 };
 }
-const toDay = (room: Room, players: P[]) => { const talk = talkPlan(room, players); return saveRoom(room, { phase: "day", pub: { ...room.pub, kickNote: null, day: (room.pub.day ?? 0) + 1, ready: [], vote: null, out: null, noms: [], noNoms: false, ynRes: null, since: now(), deadline: null, talk, talkFrom: talk.o[0] ?? null } }); };
+const toDay = (room: Room, players: P[]) => { const talk = talkPlan(room, players); return saveRoom(room, { phase: "day", pub: { ...room.pub, kickNote: null, day: (room.pub.day ?? 0) + 1, ready: [], vote: null, out: null, noms: [], noNoms: false, ynRes: null, tieEnd: false, since: now(), deadline: null, talk, talkFrom: talk.o[0] ?? null } }); };
 // ينتقل الكلام إلى الذي بعده، وبعد آخر واحد: تصويت مباشرة أو نقاش حر حتى يضغط الجميع «جاهز» (كما يختار المضيف)
 async function nextTalk(room: Room, players: P[]) {
   const t = room.pub.talk; if (!t || t.done) return null;
@@ -124,64 +125,65 @@ async function nextTalk(room: Room, players: P[]) {
   }
   return saveRoom(room, { pub: { ...room.pub, talk: { ...t, i, until: now() + TALK_S * 1000 } } });
 }
-// التصويت: 30 ثانية للجميع، ومن تأخر نُنبّهه ونعطيه 10 ثوانٍ. لا خيار «لا أحد».
-// من عليه أكثر الأصوات يبرّر (إن لم يبرّر من قبل، والمُسكَت لا يبرّر)، ثم يصوّت الجميع من جديد.
-// إذا تعادل من برّروا كلهم: «قفل» بينهم فقط، وهم لا يصوّتون. وإذا تعادلوا في القفل لا يخرج أحد.
-async function startVote(room: Room, stage: string, cands: string[] | null, J: string[], back: any = null) {
+// نهار بقرار واحد: تصويت واحد بين المرشَّحين (30 ثانية)، فإن تعادلوا أُعيد مرة واحدة بين المتعادلين فقط،
+// وإن تعادلوا ثانيةً لا يخرج أحد. صاحب أكثر الأصوات هو «المتّهم»: يبرّر مرة واحدة (المُسكَت لا يبرّر)،
+// ثم يظهر كرته مقلوباً على كل هاتف: من يضغط عليه يصوّت لخروجه، ومن لا يضغط يُحسب «يبقى» (10 ثوانٍ).
+// يخرج إذا ضغط عليه أكثر من نصف المصوّتين، وإلا بقي، وفي الحالتين يأتي الليل.
+const YN_S = 10;
+async function startVote(room: Room, stage: string, cands: string[] | null, extra: any = {}) {
   await db.from("play_players").update({ vote: null }).eq("room_id", room.id);
-  const timed = stage !== "def", defs = (room.pub.vote?.defs ?? 0) + (stage === "def" ? 1 : 0);
-  return saveRoom(room, { phase: "vote", pub: { ...room.pub, ready: [], vote: { stage, cands, J, back, defs: room.phase === "vote" ? defs : (stage === "def" ? 1 : 0) }, since: now(), deadline: timed ? now() + VOTE_S * 1000 : null } });
+  const dl = stage === "def" ? null : now() + (stage === "yn" ? YN_S : VOTE_S) * 1000;
+  return saveRoom(room, { phase: "vote", pub: { ...room.pub, ready: [], vote: { stage, cands, ...extra }, since: now(), deadline: dl } });
 }
-// أول تصويت في النهار: على الجميع، أو (إذا اختار المضيف الترشيح) على المرشَّحين فقط.
-// لا مرشَّح: لا تصويت ولا خروج. مرشَّح واحد: «يخرج أم يبقى؟». أكثر من واحد: التصويت بينهم.
+// المتّهم: يبرّر أولاً (إن كان التبرير مفعّلاً ولم يكن مُسكَتاً)، ثم تصويت الكرت
+const accuse = (room: Room, id: string) => room.pub.cfg?.def !== false && !(room.pub.muted ?? []).includes(id) ? startVote(room, "def", [id]) : startVote(room, "yn", [id]);
 async function openVote(room: Room, players: P[]) {
-  if (room.pub.cfg?.nominate === false) return startVote(room, "vote", null, []);
+  if (room.pub.cfg?.nominate === false) return startVote(room, "vote", null);
   const noms = [...new Set((room.pub.noms ?? []).map((n: any) => n.t))].filter((id) => players.some((p) => p.id === id && p.alive)) as string[];
   if (!noms.length) return saveRoom(room, { phase: "out", pub: { ...room.pub, vote: null, out: null, noNoms: true, since: now(), deadline: now() + AUTO_S * 1000 } });
-  return startVote(room, noms.length === 1 ? "yn" : "vote", noms, []);
+  return noms.length === 1 ? accuse(room, noms[0]) : startVote(room, "vote", noms);
 }
-// بعد التبرير نرجع إلى نفس التصويت الذي كنا فيه
-const backVote = (room: Room) => { const v = room.pub.vote ?? {}, b = v.back ?? { stage: "vote", cands: null }; return startVote(room, b.stage, b.cands, v.J ?? []); };
-const voters = (room: Room, players: P[]) => players.filter((p) => p.alive && !(["lock", "yn"].includes(room.pub.vote?.stage) && room.pub.vote.cands.includes(p.id)));
+// بعد التبرير: تصويت الكرت على المتّهم نفسه
+const backVote = (room: Room) => startVote(room, "yn", room.pub.vote?.cands ?? []);
+const voters = (room: Room, players: P[]) => players.filter((p) => p.alive && !((room.pub.vote?.stage === "yn" || room.pub.vote?.tie) && room.pub.vote.cands.includes(p.id)));
+const wt = (room: Room, p: P) => (p.role === "shsal" && room.pub.shsalShown === p.id ? 2 : 1);
 function tally(room: Room, players: P[]) {
   const c = new Map<string, number>();
-  for (const p of voters(room, players)) if (p.vote) c.set(p.vote, (c.get(p.vote) ?? 0) + (p.role === "shsal" && room.pub.shsalShown === p.id ? 2 : 1));
+  for (const p of voters(room, players)) if (p.vote) c.set(p.vote, (c.get(p.vote) ?? 0) + wt(room, p));
   const max = c.size ? Math.max(...c.values()) : 0;
   return [...c.entries()].filter(([, n]) => n === max).map(([k]) => k);
 }
 const ballots = (players: P[]) => Object.fromEntries(players.filter((p) => p.alive && p.vote).map((p) => [p.id, p.vote]));
+// أصوات الكرت: هل وصل «يخرج» إلى أكثر من النصف؟
+function ynCount(room: Room, players: P[]) {
+  let y = 0, all = 0; for (const p of voters(room, players)) { all += wt(room, p); if (p.vote === "y") y += wt(room, p); }
+  return { y, all, out: y * 2 > all };
+}
 async function afterBallots(room: Room, players: P[]) {
-  const v = room.pub.vote, defOn = room.pub.cfg?.def !== false;
+  const v = room.pub.vote;
   const who2 = (id: string) => { const p = players.find((x) => x.id === id); return { id, name: p?.name ?? "", role: p?.role ?? null }; };
   const nobody = () => saveRoom(room, { phase: "out", pub: { ...room.pub, vote: null, out: null, since: now(), deadline: now() + AUTO_S * 1000 } });
   if (v.stage === "yn") {
-    const nom = v.cands[0], wt = (p: P) => (p.role === "shsal" && room.pub.shsalShown === p.id ? 2 : 1);
-    let y = 0, n = 0; for (const p of voters(room, players)) { if (p.vote === "y") y += wt(p); else if (p.vote === "n") n += wt(p); }
-    const yesB = Object.fromEntries(players.filter((p) => p.alive && p.vote === "y").map((p) => [p.id, nom]));
+    const nom = v.cands[0], { y, all, out } = ynCount(room, players);
+    const yesB = Object.fromEntries(players.filter((p) => p.alive && p.vote === "y" && p.id !== nom).map((p) => [p.id, nom]));
     for (const vid of Object.keys(yesB)) { stAdd(room, vid, "votes"); if (BAD(players.find((p) => p.id === nom)?.role)) stAdd(room, vid, "votesBad"); }
-    tlPush(room, { k: "votes", n: room.pub.day ?? 0, stage: "yn", y, no: n, b: Object.keys(yesB).map((vid) => ({ by: who2(vid), t: who2(nom) })), nb: players.filter((p) => p.alive && p.vote === "n").map((p) => who2(p.id)) });
-    room.pub = { ...room.pub, prev: yesB, ynRes: { y, n, id: nom } };
+    tlPush(room, { k: "votes", n: room.pub.day ?? 0, stage: "yn", y, no: all - y, b: Object.keys(yesB).map((vid) => ({ by: who2(vid), t: who2(nom) })), nb: voters(room, players).filter((p) => p.vote !== "y").map((p) => who2(p.id)) });
+    room.pub = { ...room.pub, prev: yesB, ynRes: { y, n: all - y, id: nom } };
     await db.from("play_rooms").update({ priv: room.priv }).eq("id", room.id);
-    if (y <= n) return nobody();
-    const justified = new Set([...(v.J ?? []), ...(room.pub.muted ?? [])]);
-    if (defOn && !justified.has(nom)) return startVote(room, "def", [nom], [...(v.J ?? []), nom], { stage: "yn", cands: [nom] });
-    return exitPlayer(room, players, players.find((p) => p.id === nom)!, "vote", yesB);
+    return out ? exitPlayer(room, players, players.find((p) => p.id === nom)!, "vote", yesB) : nobody();
   }
-  const top = tally(room, players), prev = ballots(players);
+  const top = tally(room, players), prev = ballots(players), final = top.length === 1 || !!v.tie;
   const selfers = players.filter((p) => p.alive && p.vote === p.id).map((p) => p.id);
-  if (selfers.length) { const priv = { ...(room.priv ?? {}) }; priv.selfUsed = { ...(priv.selfUsed ?? {}), ...Object.fromEntries(selfers.map((id) => [id, true])) }; room.priv = priv; await db.from("play_rooms").update({ priv }).eq("id", room.id); }
+  if (selfers.length) { const priv = { ...(room.priv ?? {}) }; priv.selfUsed = { ...(priv.selfUsed ?? {}), ...Object.fromEntries(selfers.map((id) => [id, true])) }; room.priv = priv; }
   room.pub = { ...room.pub, prev };
-  for (const [vid, tid] of Object.entries(prev)) { stAdd(room, vid, "votes"); if (BAD(players.find((p) => p.id === tid)?.role)) stAdd(room, vid, "votesBad"); }
-  tlPush(room, { k: "votes", n: room.pub.day ?? 0, stage: v.stage, b: Object.entries(prev).map(([vid, tid]) => ({ by: who2(vid), t: who2(tid as string) })) });
+  // الإحصائيات تُحسب مرة واحدة لكل قرار (لا تتضاعف مع إعادة التصويت بعد التعادل)
+  if (final) for (const [vid, tid] of Object.entries(prev)) { stAdd(room, vid, "votes"); if (BAD(players.find((p) => p.id === tid)?.role)) stAdd(room, vid, "votesBad"); }
+  tlPush(room, { k: "votes", n: room.pub.day ?? 0, stage: v.tie ? "tie" : "vote", b: Object.entries(prev).map(([vid, tid]) => ({ by: who2(vid), t: who2(tid as string) })) });
   await db.from("play_rooms").update({ priv: room.priv }).eq("id", room.id);
   if (!top.length) return nobody();
-  // من برّر مرة (أو مُسكَت) ثم جاءته أكثر الأصوات يخرج مباشرة. من لم يبرّر بعد يبرّر أولاً ثم نعيد التصويت
-  const justified = defOn ? new Set([...(v.J ?? []), ...(room.pub.muted ?? [])]) : new Set(players.map((p) => p.id));
-  if (top.length === 1 && (v.stage === "lock" || justified.has(top[0]))) return exitPlayer(room, players, players.find((p) => p.id === top[0])!, "vote", prev);
-  if (v.stage === "lock") return nobody();
-  const fresh = top.filter((id) => !justified.has(id));
-  if (fresh.length) return startVote(room, "def", fresh, [...(v.J ?? []), ...fresh], { stage: "vote", cands: v.cands ?? null });
-  return startVote(room, "lock", top, v.J ?? []);
+  if (top.length === 1) return accuse(room, top[0]);
+  if (v.tie) return saveRoom(room, { phase: "out", pub: { ...room.pub, vote: null, out: null, tieEnd: true, since: now(), deadline: now() + AUTO_S * 1000 } });
+  return startVote(room, "vote", top, { tie: true });
 }
 async function exitPlayer(room: Room, players: P[], who: P, how: string, prev: Record<string, string> = {}) {
   who.alive = false;
@@ -263,13 +265,16 @@ async function advance(room: Room, players: P[]): Promise<boolean | null> {
     return null;
   }
   if (ph === "day" && alive.every((p) => (pub.ready ?? []).includes(p.id))) return openVote(room, players);
+  if (ph === "vote" && pub.vote?.stage === "yn") {
+    if (late || ynCount(room, players).out || voters(room, players).every((p) => p.vote === "y")) return afterBallots(room, players);
+    return null;
+  }
   if (ph === "vote" && pub.vote && pub.vote.stage !== "def") {
     if (voters(room, players).every((p) => p.vote)) return afterBallots(room, players);
     if (late && !pub.vote.warn) return saveRoom(room, { pub: { ...pub, vote: { ...pub.vote, warn: true }, deadline: now() + EXTRA_S * 1000 } });
     if (late) {
       // التصويت إجباري: من لم يصوّت يُحسب صوته على نفسه (مرة واحدة في اللعبة)، ومن استعملها ننتظره 10 ثوانٍ أخرى
       const priv = { ...(room.priv ?? {}) }, used = { ...(priv.selfUsed ?? {}) }, missing = voters(room, players).filter((p) => !p.vote);
-      if (pub.vote.stage === "yn") return afterBallots(room, players); // من لم يجب في «يخرج أم يبقى؟» يُحسب ممتنعاً
       const canSelf = (p: P) => !used[p.id] && pub.vote.stage === "vote" && (!pub.vote.cands || pub.vote.cands.includes(p.id));
       const auto = missing.filter(canSelf), still = missing.filter((p) => !canSelf(p));
       for (const p of auto) { p.vote = p.id; used[p.id] = true; await db.from("play_players").update({ vote: p.id }).eq("id", p.id); }
@@ -304,9 +309,9 @@ async function settleKick(room: Room, players: P[]): Promise<boolean | null> {
     vote: p0.vote ? { ...p0.vote, cands: p0.vote.cands ? p0.vote.cands.filter((x: string) => x !== t.id) : p0.vote.cands } : p0.vote };
   const w = winner(players);
   if (w) ok = await saveRoom(room, { phase: "end", pub: { ...room.pub, winner: w, deadline: null } });
-  else if (room.pub.vote?.stage === "def" && !room.pub.vote.cands.length) ok = await backVote(room);
+  else if (room.pub.vote?.stage === "def" && !room.pub.vote.cands.length) ok = await saveRoom(room, { phase: "out", pub: { ...room.pub, vote: null, out: null, since: now(), deadline: now() + AUTO_S * 1000 } });
   else if (room.pub.vote?.stage === "yn" && !room.pub.vote.cands.length) ok = await saveRoom(room, { phase: "out", pub: { ...room.pub, vote: null, out: null, since: now(), deadline: now() + AUTO_S * 1000 } });
-  else if (room.pub.vote?.stage === "lock" && room.pub.vote.cands.length < 2) ok = room.pub.vote.cands.length ? await exitPlayer(room, players, players.find((p) => p.id === room.pub.vote.cands[0])!, "vote", {}) : await startVote(room, "vote", null, room.pub.vote.J ?? []);
+  else if (room.pub.vote?.tie && room.pub.vote.cands.length < 2) ok = room.pub.vote.cands.length ? await accuse(room, room.pub.vote.cands[0]) : await startVote(room, "vote", null);
   else ok = (await advance(room, players)) ?? await saveRoom(room, { pub: room.pub });
   return ok;
 }
@@ -335,7 +340,7 @@ async function botTick(room: Room, players: P[]): Promise<boolean> {
     const todo = voters(room, players).filter((b) => b.is_bot && !b.vote);
     if (!todo.length) return false;
     for (const b of todo) {
-      if (v.stage === "yn") { const nb = players.find((p) => p.id === v.cands[0]); b.vote = BAD(b.role) ? (BAD(nb?.role) ? "n" : "y") : rand(2) ? "y" : "n"; await db.from("play_players").update({ vote: b.vote }).eq("id", b.id); continue; }
+      if (v.stage === "yn") { const nb = players.find((p) => p.id === v.cands[0]); b.vote = BAD(b.role) ? (BAD(nb?.role) ? "n" : "y") : rand(2) ? "y" : "n"; if (b.vote === "y") await db.from("play_players").update({ vote: "y" }).eq("id", b.id); continue; }
       const pool = v.cands ? v.cands.map((id: string) => players.find((p) => p.id === id)!).filter(Boolean) : alive;
       const opts = pool.filter((p: P) => p.id !== b.id && !(BAD(b.role) && BAD(p.role)));
       b.vote = (opts.length ? pick(opts) : pick(pool.filter((p: P) => p.id !== b.id)))?.id ?? null;
@@ -630,7 +635,7 @@ Deno.serve(async (req) => {
         // صوت مكشوف، ويمكن تغييره أو إلغاؤه حتى ينتهي الوقت
         const v = pub.vote;
         if (ph !== "vote" || !me.alive || !v || v.stage === "def") return json({ error: "phase" }, 409);
-        if ((v.stage === "lock" || v.stage === "yn") && v.cands.includes(me.id)) return json({ error: "locked" }, 409);
+        if ((v.tie || v.stage === "yn") && v.cands.includes(me.id)) return json({ error: "locked" }, 409);
         const selfOk = !(room.priv?.selfUsed ?? {})[me.id] && v.stage === "vote";
         const t = b.v === null || b.v === me.vote ? null : v.stage === "yn" ? (b.v === "y" || b.v === "n" ? b.v : undefined) : isAlive(b.v) && (b.v !== me.id || selfOk) && (!v.cands || v.cands.includes(b.v)) ? b.v : undefined;
         if (t === undefined) return json({ error: "ballot" }, 400);
@@ -680,7 +685,7 @@ Deno.serve(async (req) => {
         // الترشيح: أثناء دورك في الكلام فقط، شخص واحد في النهار، ولا يُرشَّح نفس الشخص مرتين
         const t = pub.talk, noms = pub.noms ?? [];
         if (ph !== "day" || pub.cfg?.nominate === false || !t || t.done || now() < t.at) return json({ error: "phase" }, 409);
-        if (t.o[t.i] !== me.id) return json({ error: "not_you" }, 403);
+        if (t.o[t.i] !== me.id || (pub.muted ?? []).includes(me.id)) return json({ error: "not_you" }, 403);
         if (noms.some((n: any) => n.by === me.id)) return json({ error: "nom_done" }, 409);
         if (!isAlive(b.t) || b.t === me.id || noms.some((n: any) => n.t === b.t)) return json({ error: "pick" }, 400);
         ok = await saveRoom(room, { pub: { ...pub, noms: [...noms, { t: b.t, by: me.id }] } }); break;
