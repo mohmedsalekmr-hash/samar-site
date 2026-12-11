@@ -1,0 +1,166 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>تجربة الكرت 3 · صعاليك</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--red:#d7261e;--ivory:#f1ebe0;--dust:#a39a90}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#070505;color:var(--ivory);font-family:"IBM Plex Sans Arabic",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+body{display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px);background:radial-gradient(85% 50% at 50% 44%,#2a0b09 0%,#0d0707 60%,#070505 100%);transition:background 1.2s}
+body.dark{background:radial-gradient(85% 50% at 50% 44%,#120505 0%,#050303 60%,#030202 100%)}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--dust)}
+.top b{color:var(--ivory);font:800 17px "Noto Kufi Arabic"}
+.scene{flex:1;width:100%;display:grid;place-items:center;perspective:1100px}
+.wrap{position:relative;width:min(80vw,340px);aspect-ratio:5/7}
+.glow{position:absolute;inset:-9%;border-radius:44px;background:radial-gradient(closest-side,#d7261e99,#d7261e00 76%);filter:blur(20px);animation:breathe 4.5s ease-in-out infinite;transition:opacity 1s}
+.glow.fast{animation-duration:.9s}
+.glow.off{opacity:0}
+@keyframes breathe{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+.card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,1.3,.5,1)}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:20px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 1px #3a2a2a,0 30px 60px -10px #000}
+.face img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.front{transform:rotateY(180deg)}
+.back .logo{transition:opacity .5s}
+.board{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;background:#050404;opacity:0;transition:opacity .5s}
+.board.on{opacity:1}
+.board::before{content:"";position:absolute;inset:12px;border-radius:13px;box-shadow:inset 0 0 0 1px #ffffff14}
+.board small{color:var(--dust);font-size:13px;letter-spacing:1px;margin-bottom:10px}
+.board .t{font:800 26px/1.65 "Noto Kufi Arabic";opacity:0;transform:translateY(8px);transition:opacity .7s,transform .9s}
+.board .t.in{opacity:1;transform:none}
+.board .t em{font-style:normal;color:#ff5247}
+.board .num{font:800 120px/1 "Noto Kufi Arabic";opacity:0;transform:scale(1.5);transition:none}
+.board .num.go{animation:num 1s ease-out forwards}
+@keyframes num{0%{opacity:0;transform:scale(1.6)}25%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.85)}}
+.board .wm{position:absolute;bottom:22px;width:72px;opacity:.2}
+/* الموت: باهت بلا روح */
+.dead img{filter:grayscale(1) brightness(.5) contrast(.9) sepia(.15)}
+.dead{box-shadow:0 0 0 1px #2a2a2a,0 30px 60px -10px #000!important}
+.dead::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 40%,transparent,#000a)}
+/* السيف */
+.slash{position:absolute;inset:-20%;pointer-events:none;z-index:4;opacity:0}
+.slash i{position:absolute;left:50%;top:50%;width:160%;height:4px;margin-left:-80%;background:linear-gradient(90deg,transparent,#fff 40%,#fff 60%,transparent);box-shadow:0 0 18px #fff,0 0 40px #ff5247;transform:rotate(-58deg) scaleX(0)}
+.slash.go{opacity:1}.slash.go i{animation:cut .32s ease-out forwards}
+@keyframes cut{to{transform:rotate(-58deg) scaleX(1)}}
+.half{position:absolute;inset:0;border-radius:20px;overflow:hidden;z-index:3;display:none}
+.half img{width:100%;height:100%;object-fit:cover}
+.half.a{clip-path:polygon(0 0,100% 0,100% 18%,0 82%)}
+.half.b{clip-path:polygon(100% 18%,100% 100%,0 100%,0 82%)}
+.half.go{display:block}
+.half.a.go{animation:fa 1.3s cubic-bezier(.4,0,.6,1) .05s forwards}
+.half.b.go{animation:fb 1.3s cubic-bezier(.4,0,.6,1) .05s forwards}
+@keyframes fa{to{transform:translate(-26px,-40px) rotate(-7deg);opacity:0}}
+@keyframes fb{to{transform:translate(26px,60px) rotate(6deg);opacity:0}}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8}
+.flash.go{animation:fl .5s ease-out}
+@keyframes fl{0%{opacity:.55}100%{opacity:0}}
+.saved{box-shadow:0 0 0 1.5px #e9d8a6,0 0 70px -6px #ffd98a99,0 30px 60px -10px #000!important}
+.cap{min-height:58px;text-align:center;margin-top:8px}
+.cap b{display:block;font:800 21px "Noto Kufi Arabic"}
+.cap span{color:var(--dust);font-size:14px}
+.cap .in{animation:capin .6s both}
+@keyframes capin{from{opacity:0;transform:translateY(6px)}}
+.hint{font-size:13px;color:var(--dust);min-height:20px;text-align:center}
+.bar{display:flex;gap:8px;margin-top:10px;width:100%;max-width:380px}
+.bar button{flex:1;height:46px;border-radius:999px;border:0;background:#1a1212;box-shadow:inset 0 0 0 1.5px #3a2a2a;color:var(--ivory);font:600 13.5px "IBM Plex Sans Arabic"}
+.bar button.r{background:var(--red);box-shadow:none}
+.bar button:disabled{opacity:.35}
+.gate{position:fixed;inset:0;background:#070505f2;display:grid;place-items:center;z-index:9;text-align:center;padding:30px}
+.gate button{margin-top:18px;height:52px;padding:0 30px;border-radius:999px;border:0;background:var(--red);color:#fff;font:700 16px "IBM Plex Sans Arabic"}
+.gate h2{font:800 22px "Noto Kufi Arabic"}
+.gate p{color:var(--dust);font-size:14px;line-height:1.8;margin-top:8px}
+</style></head><body>
+<div class="flash" id="flash"></div>
+<div class="gate" id="gate"><div><h2>تجربة الكرت 3</h2><p>اضغط على الكرت مطوّلاً لترى شخصيتك.<br>ثم جرّب إعلان الصباح.<br><b>شغّل الصوت</b></p><button id="go">ابدأ</button></div></div>
+<div class="top"><span>تجربة</span><b>صعاليك</b><span>نسخة 3</span></div>
+<div class="scene" id="scene"><div class="wrap" id="wrap"><div class="glow" id="glow"></div>
+  <div class="card" id="card">
+    <div class="face back" id="back"><img class="logo" src="/img/c-back.webp?v=2" alt="">
+      <div class="board" id="board"><small id="bS"></small><div class="num" id="num"></div><div class="t" id="bT"></div><img class="wm" src="/img/logo-alpha.webp" alt=""></div></div>
+    <div class="face front" id="front"><img id="frontImg" src="/img/c-cit.webp?v=2" alt=""></div>
+  </div>
+  <div class="half a" id="ha"><img id="haI" src="" alt=""></div><div class="half b" id="hb"><img id="hbI" src="" alt=""></div>
+  <div class="slash" id="slash"><i></i></div>
+</div></div>
+<div class="cap" id="cap"></div>
+<p class="hint" id="hint">اضغط مطوّلاً لترى شخصيتك</p>
+<div class="bar"><button id="bRole">بدّل شخصيتي</button><button class="r" id="bKill">صباح فيه غدر</button><button class="r" id="bSave">صباح فيه إنقاذ</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const IMG=k=>`/img/c-${k}.webp?v=${k==="assas"?3:2}`;
+const ROLES=[["cit","مواطن صالح"],["saal","صعلوك"],["shsaal","شيخ الصعاليك"],["shsal","شيخ الصالحين"],["asi","الآسي"],["assas","العسّاس"]];
+let ri=0,busy=false;
+ROLES.forEach(r=>{const i=new Image();i.src=IMG(r[0])});
+const snd={};["flip","kill","save"].forEach(k=>{const a=new Audio(`/sfx/${k}.mp3`);a.preload="auto";snd[k]=a});
+const play=(k,v=.8)=>{try{const a=snd[k].cloneNode();a.volume=v;a.play()}catch(e){}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+// موسيقى درامية مولّدة في الهاتف: نغمة عميقة تتصاعد، ونبض قلب يتسارع
+let AC=null;
+function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+function drone(sec){const c=ac(),t=c.currentTime,out=c.createGain();out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.38,t+sec*.8);out.gain.linearRampToValueAtTime(0,t+sec+.6);
+  const f=c.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(220,t);f.frequency.exponentialRampToValueAtTime(1400,t+sec);f.connect(out);out.connect(c.destination);
+  [[55,"sawtooth",.5],[55.6,"sawtooth",.5],[82.4,"triangle",.4],[110,"sine",.25]].forEach(([fr,ty,g])=>{const o=c.createOscillator(),gg=c.createGain();o.type=ty;o.frequency.setValueAtTime(fr,t);o.frequency.linearRampToValueAtTime(fr*1.06,t+sec);gg.gain.value=g;o.connect(gg);gg.connect(f);o.start(t);o.stop(t+sec+.7)});}
+function beat(at,v){const c=ac(),t=c.currentTime+at;[0,.16].forEach((d,i)=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(70,t+d);o.frequency.exponentialRampToValueAtTime(38,t+d+.14);g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(v*(i?.6:1),t+d+.01);g.gain.exponentialRampToValueAtTime(.001,t+d+.22);o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+.25)})}
+function heart(sec){let at=0,gap=1.1;while(at<sec){beat(at,.35+at/sec*.5);at+=gap;gap=Math.max(.42,gap*.9)}}
+function hit(){const c=ac(),t=c.currentTime,n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate*1.2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);n.buffer=b;const f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=900;const g=c.createGain();g.gain.value=.7;n.connect(f);f.connect(g);g.connect(c.destination);n.start(t);
+  const o=c.createOscillator(),og=c.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(30,t+1);og.gain.setValueAtTime(.6,t);og.gain.exponentialRampToValueAtTime(.001,t+1.2);o.connect(og);og.connect(c.destination);o.start(t);o.stop(t+1.3)}
+function swish(){const c=ac(),t=c.currentTime,n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate*.35,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/d.length);n.buffer=b;const f=c.createBiquadFilter();f.type="bandpass";f.frequency.setValueAtTime(1500,t);f.frequency.exponentialRampToValueAtTime(6000,t+.3);const g=c.createGain();g.gain.value=.8;n.connect(f);f.connect(g);g.connect(c.destination);n.start(t)}
+function chime(){const c=ac(),t=c.currentTime;[523.3,659.3,784,1046.5].forEach((fr,i)=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=fr;g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.18,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.12+1.6);o.connect(g);g.connect(c.destination);o.start(t+i*.12);o.stop(t+i*.12+1.7)})}
+
+$("go").onclick=()=>{ac();Object.values(snd).forEach(a=>{a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})});$("gate").remove()};
+
+// الضغط المطوّل يقلب الكرت
+const card=$("card");let pressT=null,peek=false;
+$("wrap").addEventListener("pointerdown",()=>{if(busy)return;pressT=setTimeout(()=>{peek=true;card.classList.add("flip");play("flip");buzz(15);$("hint").textContent="أفلِت إصبعك لتنقلب الكرت"},230)});
+function up(){clearTimeout(pressT);if(peek){peek=false;card.classList.remove("flip");play("flip");$("hint").textContent="اضغط مطوّلاً لترى شخصيتك"}}
+addEventListener("pointerup",up);addEventListener("pointercancel",up);
+$("bRole").onclick=()=>{ri=(ri+1)%ROLES.length;$("frontImg").src=IMG(ROLES[ri][0]);$("hint").textContent=`شخصيتك الآن: ${ROLES[ri][1]}`};
+
+// اللوحة على ظهر الكرت
+const board=$("board"),bT=$("bT"),num=$("num");
+async function say(html,ms){bT.classList.remove("in");await wait(350);bT.innerHTML=html;void bT.offsetWidth;bT.classList.add("in");await wait(ms)}
+async function countdown(){num.style.display="";bT.style.display="none";for(let i=5;i>=1;i--){num.textContent=i;num.classList.remove("go");void num.offsetWidth;num.classList.add("go");buzz(10);await wait(1000)}num.style.display="none";bT.style.display=""}
+function lock(v){busy=v;["bRole","bKill","bSave"].forEach(b=>$(b).disabled=v)}
+async function intro(){
+  lock(true);document.body.classList.add("dark");$("cap").innerHTML="";$("hint").textContent="";
+  board.classList.add("on");$("bS").textContent="انتهى الليل";
+  drone(9.5);heart(9);$("glow").classList.add("fast");
+  await countdown();
+  $("bS").textContent="الصباح · اليوم الثاني";
+  await say("هل غدر الصعاليك<br>بأحدٍ الليلة؟",2600);
+}
+async function outro(){
+  await wait(4200);
+  $("front").classList.remove("dead","saved");card.classList.remove("flip");play("flip",.6);await wait(800);
+  $("frontImg").src=IMG(ROLES[ri][0]);board.classList.remove("on");bT.innerHTML="";bT.classList.remove("in");
+  document.body.classList.remove("dark");$("glow").classList.remove("fast","off");$("cap").innerHTML="";$("hint").textContent="اضغط مطوّلاً لترى شخصيتك";lock(false);
+}
+$("bKill").onclick=async()=>{
+  await intro();
+  await say("نعم…",1200);
+  hit();buzz([30,60,90]);await say("غدروا الليلة بـ<br><em>أحمد</em>",2200);
+  // تنقلب الكرت فتظهر شخصية الضحية، ثم يقطعها السيف
+  $("frontImg").src=IMG("assas");card.classList.add("flip");play("flip");await wait(1100);
+  $("cap").innerHTML=`<div class="in"><b>أحمد</b><span>كان العسّاس</span></div>`;await wait(900);
+  $("haI").src=$("hbI").src=IMG("assas");
+  swish();$("slash").classList.add("go");await wait(260);
+  $("front").classList.add("dead");$("glow").classList.add("off");
+  $("ha").classList.add("go");$("hb").classList.add("go");$("flash").classList.add("go");play("kill",.6);buzz(60);
+  await wait(1400);$("slash").classList.remove("go");$("ha").classList.remove("go");$("hb").classList.remove("go");$("flash").classList.remove("go");
+  await outro();
+};
+$("bSave").onclick=async()=>{
+  await intro();
+  await say("حاولوا…",1500);
+  await say("لكنّ <em style='color:#ffd98a'>الآسي</em><br>كان أسرع منهم",2000);
+  $("frontImg").src=IMG("asi");$("front").classList.add("saved");card.classList.add("flip");play("flip");chime();buzz([20,40,20]);await wait(1000);
+  $("cap").innerHTML=`<div class="in"><b>لم يمت أحد الليلة</b><span>الآسي أنقذ <b style="display:inline;font-size:15px;color:var(--ivory)">أحمد</b></span></div>`;
+  await outro();
+};
+</script>
+</body></html>
