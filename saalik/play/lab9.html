@@ -1,0 +1,150 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>تجربة 9 · كشف شيخ الصالحين</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#000;color:#f1ebe0;font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.full{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#shade{position:fixed;inset:0;background:radial-gradient(75% 60% at 50% 52%,#0003,#000b);transition:background 1s;z-index:1}
+body.dim #shade{background:radial-gradient(70% 55% at 50% 50%,#0009,#000f)}
+canvas#fx{position:fixed;inset:0;z-index:7;pointer-events:none}
+/* أشعة خلف الكرت عند الإعلان */
+#rays{position:fixed;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;z-index:2;pointer-events:none;opacity:0;transition:opacity 1.4s;
+  background:repeating-conic-gradient(from 0deg,#cfe0ff14 0 6deg,#0000 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 55%);mask:radial-gradient(circle,#000 0,#0000 55%);animation:spin 40s linear infinite}
+#rays.on{opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* كرتي الخاصة */
+#mine{position:fixed;left:50%;top:50%;width:min(62vw,40vh,300px);aspect-ratio:5/7;z-index:4;perspective:1300px;transform:translate(-50%,-50%);touch-action:none}
+#mine .c,#pub .c{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,1.2,.5,1)}
+#mine .c.up,#pub .c.up{transform:rotateY(180deg)}
+.f{position:absolute;inset:0;border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 1px #ffffff1a,0 30px 60px -12px #000}
+.f img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.fr{transform:rotateY(180deg)}
+#mine .hint{position:absolute;left:0;right:0;top:-46px;text-align:center;font:700 13px "Noto Kufi Arabic";color:#cfe0ff;opacity:0;transition:opacity .2s;white-space:nowrap}
+#mine .hint i{display:block;width:12px;height:12px;margin:0 auto 6px;border-top:2.5px solid #cfe0ff;border-left:2.5px solid #cfe0ff;transform:rotate(45deg);animation:up 1s ease-in-out infinite}
+@keyframes up{50%{transform:translateY(-5px) rotate(45deg)}}
+#mine.peek.sh .hint{opacity:1}
+#mineTip{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 13vh);text-align:center;font-size:13px;color:#cfc6b9;z-index:4;transition:opacity .3s}
+/* تأكيد الكشف */
+#ask{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 9vh);z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;pointer-events:none;transition:opacity .25s}
+#ask.on{opacity:1;pointer-events:auto}
+#ask p{font:800 16px "Noto Kufi Arabic";text-align:center;line-height:1.7;text-shadow:0 2px 10px #000}
+#ask p small{display:block;font:500 12.5px system-ui;color:#cfc6b9}
+#ask div{display:flex;gap:10px}
+#ask button{height:50px;padding:0 24px;border-radius:999px;border:0;font:800 15px "Noto Kufi Arabic"}
+#yes{background:#f1ebe0;color:#0b0a0a}#no{background:#0009;color:#f1ebe0;box-shadow:inset 0 0 0 1px #fff4}
+/* الكرت العامة: تراها المدينة كلها */
+#pub{position:fixed;left:50%;top:50%;width:min(62vw,40vh,300px);aspect-ratio:5/7;z-index:5;perspective:1300px;transform:translate(-50%,-50%) translateY(110vh)}
+#pub .glow{position:absolute;inset:-14%;border-radius:40px;filter:blur(30px);background:#7ea6ff66;opacity:0;transition:opacity 1s;z-index:-1}
+#pub.g .glow{opacity:1}
+#pub .sheen{position:absolute;inset:0;border-radius:16px;overflow:hidden;pointer-events:none;transform:rotateY(180deg);backface-visibility:hidden}
+#pub .sheen::after{content:"";position:absolute;inset:-30%;background:linear-gradient(105deg,transparent 40%,#fff6 50%,transparent 60%);transform:translateX(-70%)}
+#pub.shine .sheen::after{animation:sheen 1s ease-out .2s both}
+@keyframes sheen{to{transform:translateX(70%)}}
+#pname{position:absolute;left:0;right:0;top:-54px;text-align:center;font:800 clamp(21px,6vw,27px) "Noto Kufi Arabic";text-shadow:0 2px 12px #000;opacity:0;transition:opacity .5s}
+#pname.in{opacity:1}
+#pname::after{content:"";display:block;width:26px;height:2px;margin:4px auto 0;background:#7ea6ff}
+/* الختم: صوته بصوتين */
+#seal{position:absolute;top:-6%;left:-10%;width:34%;aspect-ratio:1;border-radius:50%;z-index:3;display:grid;place-items:center;opacity:0;transform:scale(2.4) rotate(-30deg);
+  background:radial-gradient(circle at 38% 32%,#f7f2e8,#d9cfbd 70%,#b9ad97);box-shadow:0 10px 24px #000a,inset 0 0 0 3px #0b0a0a,inset 0 0 0 5px #b9ad97;color:#0b0a0a}
+#seal b{font:900 clamp(22px,7vw,32px)/1 "Noto Kufi Arabic";letter-spacing:-1px}
+#seal small{display:block;font:800 9px "Noto Kufi Arabic";margin-top:2px}
+#seal.in{animation:stamp .5s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes stamp{to{opacity:1;transform:scale(1) rotate(-12deg)}}
+/* الشارة الدائمة بعد الإعلان */
+#chip{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:50%;transform:translateX(-50%) translateY(-80px);z-index:6;display:flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border-radius:999px;background:#0b0a0acc;box-shadow:inset 0 0 0 1px #7ea6ff66;transition:transform .6s cubic-bezier(.2,1.3,.4,1);white-space:nowrap}
+#chip.in{transform:translateX(-50%)}
+#chip img{width:30px;height:42px;object-fit:cover;border-radius:5px}
+#chip span{font:800 13.5px "Noto Kufi Arabic"}#chip em{font-style:normal;background:#f1ebe0;color:#0b0a0a;border-radius:999px;padding:0 8px;font:900 13px "Noto Kufi Arabic"}
+#cap{position:fixed;top:calc(env(safe-area-inset-top) + 8vh);left:0;right:0;padding:0 16px;text-align:center;z-index:6;font:800 clamp(19px,5.6vw,24px)/1.6 "Noto Kufi Arabic";text-shadow:0 2px 14px #000}
+#cap .w{display:inline-block;opacity:0;transform:translateY(10px);filter:blur(4px);animation:wIn .55s forwards}
+@keyframes wIn{to{opacity:1;transform:none;filter:none}}
+#cap small{display:block;font:700 12px system-ui;color:#bdb4a8;letter-spacing:2px;margin-bottom:4px;opacity:0;animation:wIn .6s forwards}
+#bar{position:fixed;z-index:9;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;opacity:.55}
+#bar button{height:30px;padding:0 12px;border-radius:999px;border:0;background:#000b;color:#fff;font-size:12px;box-shadow:inset 0 0 0 1px #fff3}
+.gate{position:fixed;inset:0;z-index:20;background:#000e;display:grid;place-items:center;text-align:center;padding:30px}
+.gate h2{font-size:22px;font-weight:800}.gate p{color:#a39a90;font-size:14px;line-height:1.8;margin-top:8px}
+.gate button{margin-top:18px;height:52px;padding:0 30px;border-radius:999px;border:0;background:#c8261c;color:#fff;font-size:16px;font-weight:700}
+</style></head><body>
+<img class="full" src="/img/bg/sunrise.webp" alt="">
+<div id="shade"></div><div id="rays"></div>
+<div id="cap"></div>
+<div id="mine"><div class="hint"><i></i>اسحب الكرت إلى الأعلى لتكشف نفسك</div>
+  <div class="c" id="mc"><div class="f"><img src="/img/c-back.webp?v=2" alt=""></div><div class="f fr"><img id="mface" src="/img/c-shsal.webp?v=2" alt=""></div></div></div>
+<div id="mineTip">اضغط على كرتك مطوّلاً لتراها</div>
+<div id="ask"><p>تكشف نفسك أمام الجميع؟<small>سيعرف الكل أنك شيخ الصالحين، ويصير صوتك بصوتين.<br>والصعاليك سيعرفونك أيضاً.</small></p><div><button id="yes">نعم، اكشفني</button><button id="no">تراجع</button></div></div>
+<div id="pub"><span class="glow"></span><div id="pname">فاطمة</div>
+  <div class="c" id="pc"><div class="f"><img src="/img/c-back.webp?v=2" alt=""></div><div class="f fr"><img src="/img/c-shsal.webp?v=2" alt=""></div></div><span class="sheen"></span>
+  <div id="seal"><div style="text-align:center"><b dir="ltr">×٢</b><small>صوتان</small></div></div></div>
+<div id="chip"><img src="/img/c-shsal.webp?v=2" alt=""><span>شيخ الصالحين: فاطمة</span><em dir="ltr">×٢</em></div>
+<canvas id="fx"></canvas>
+<div id="bar"><button id="bMe">أنا: شيخ الصالحين</button><button id="bSim" hidden>محاكاة: أعلن أحدهم</button><button id="bAgain">أعد التجربة</button></div>
+<div class="gate" id="gate"><div><h2>تجربة 9: كشف شيخ الصالحين</h2><p>أنت شيخ الصالحين في النهار.<br>اضغط على كرتك مطوّلاً لتراها،<br>ثم اسحبها إلى الأعلى لتكشف نفسك للمدينة.<br>وبدّل إلى «لاعب آخر» لترى ما يراه الباقون.</p><button id="go">ابدأ</button></div></div>
+<script>
+const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
+let AC;function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.state==="suspended"&&AC.resume();return AC}
+const SFX={},RAW={};["flip1","flip2","deal"].forEach(k=>{RAW[k]=fetch(`/sfx/${k}.mp3`).then(r=>r.arrayBuffer()).catch(()=>null)});
+async function decodeAll(){const c=ac();for(const k in RAW){try{const b=await RAW[k];if(b&&!SFX[k])SFX[k]=await c.decodeAudioData(b.slice(0))}catch(e){}}}
+function sfx(k,v=.9){const c=ac(),b=SFX[k];if(!b)return;const n=c.createBufferSource(),g=c.createGain();g.gain.value=v;n.buffer=b;n.connect(g);g.connect(c.destination);n.start()}
+let fi=0;const flip=(v=.6)=>sfx((fi++%2)?"flip2":"flip1",v);
+function thump(v=.6){const c=ac(),t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(45,t+.18);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.3)}
+// نغمة هادئة واحدة عند الإعلان (جرس خفيف، بلا مبالغة)
+function bell(v=.16){const c=ac(),t=c.currentTime;[[523.25,1],[783.99,.5],[1046.5,.25]].forEach(([f,a])=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+2.4);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+2.5)})}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+async function cap(small,text,ms){const c=$("cap");c.innerHTML="";await wait(60);
+  c.innerHTML=(small?`<small>${small}</small>`:"")+text.split(" ").map((w,i)=>`<span class="w" style="animation-delay:${i*120}ms">${w}</span>`).join(" ");await wait(ms)}
+// شرر هادئ أبيض وأزرق
+const fx=$("fx"),fc=fx.getContext("2d"),D=Math.min(2,devicePixelRatio||1);let P=[];
+function rs(){fx.width=innerWidth*D;fx.height=innerHeight*D}rs();addEventListener("resize",rs);
+function burst(n=40){const x=fx.width/2,y=fx.height/2;for(let i=0;i<n;i++){const a=Math.random()*6.28,s=(1.5+Math.random()*4.5)*D;
+  P.push({x:x+(Math.random()-.5)*150*D,y:y+(Math.random()-.5)*210*D,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.5*D,l:1,c:Math.random()<.5?"#f1ebe0":"#9fbaff",r:(.8+Math.random()*1.8)*D})}}
+(function loop(){fc.clearRect(0,0,fx.width,fx.height);P=P.filter(p=>p.l>0);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.08*D;p.vx*=.97;p.l-=.016;fc.globalAlpha=Math.max(0,p.l);fc.fillStyle=p.c;fc.beginPath();fc.arc(p.x,p.y,p.r,0,6.28);fc.fill()}fc.globalAlpha=1;requestAnimationFrame(loop)})();
+
+// ===== كرتي: ضغط مطوّل لأراها، وسحب إلى الأعلى لأكشف نفسي (لشيخ الصالحين فقط) =====
+let isSheikh=true,hold=null,peeking=false,y0=0,dy=0,locked=false,run=0;
+const mine=$("mine"),mc=$("mc");
+function place(){mine.style.transform=`translate(-50%,-50%) translateY(${dy}px) scale(${1+Math.min(.06,-dy/2000)})`}
+mine.addEventListener("pointerdown",e=>{if(locked)return;mine.setPointerCapture(e.pointerId);y0=e.clientY;dy=0;mine.style.transition="none";
+  hold=setTimeout(()=>{peeking=true;mc.classList.add("up");mine.classList.add("peek");flip(.5);buzz(8)},220)});
+mine.addEventListener("pointermove",e=>{if(!peeking||!isSheikh)return;dy=Math.min(0,e.clientY-y0)*.85;place()});
+const release=()=>{clearTimeout(hold);if(!peeking)return;peeking=false;mine.classList.remove("peek");
+  if(isSheikh&&dy<-110){locked=true;mine.style.transition="transform .35s";dy=-Math.min(innerHeight*.12,140);place();$("ask").classList.add("on");$("mineTip").style.opacity=0;buzz(15);return}
+  mc.classList.remove("up");flip(.35);mine.style.transition="transform .35s cubic-bezier(.3,1.3,.5,1)";dy=0;place()};
+mine.addEventListener("pointerup",release);mine.addEventListener("pointercancel",release);
+$("no").onclick=()=>{$("ask").classList.remove("on");mc.classList.remove("up");flip(.35);mine.style.transition="transform .4s cubic-bezier(.3,1.3,.5,1)";dy=0;place();$("mineTip").style.opacity=1;locked=false};
+$("yes").onclick=()=>{$("ask").classList.remove("on");announce(true)};
+
+// ===== الإعلان: نفس المشهد على هواتف الجميع =====
+async function announce(fromMe){const my=++run;locked=true;$("mineTip").style.opacity=0;
+  // كرتي تنزل وتختفي، والكرت العامة تصعد مكانها
+  mine.style.transition="transform .5s cubic-bezier(.5,0,.7,.4),opacity .4s";mine.style.transform="translate(-50%,-50%) translateY(70vh)";mine.style.opacity=0;
+  document.body.classList.add("dim");await wait(500);if(my!==run)return;
+  bell();buzz([20,60,20]);await cap("إعلان للمدينة","أعلن أحدكم عن نفسه…",900);if(my!==run)return;
+  $("rays").classList.add("on");const pub=$("pub");
+  pub.animate([{transform:"translate(-50%,-50%) translateY(110vh) rotate(6deg)"},{transform:"translate(-50%,-50%) translateY(-2vh) rotate(-1deg)",offset:.8},{transform:"translate(-50%,-50%)"}],{duration:900,easing:"cubic-bezier(.2,.8,.25,1)",fill:"forwards"});
+  sfx("deal",.7);await wait(950);$("pname").classList.add("in");await wait(700);if(my!==run)return;
+  pub.classList.add("shine");$("pc").classList.add("up");flip(.7);await wait(450);pub.classList.add("g");burst(36);
+  await cap("","فاطمة هي شيخ الصالحين",1300);if(my!==run)return;
+  $("seal").classList.add("in");await wait(330);thump(.55);buzz(30);
+  await cap("","صوتها الآن بصوتين في كل تصويت",2600);if(my!==run)return;
+  // الكرت تصغر وتبقى شارة دائمة في أعلى الشاشة لكل اللاعبين
+  pub.classList.remove("g");$("pname").classList.remove("in");$("rays").classList.remove("on");
+  pub.animate([{transform:"translate(-50%,-50%)",opacity:1},{transform:"translate(-50%,-50%) translateY(-38vh) scale(.12)",opacity:0}],{duration:650,easing:"cubic-bezier(.6,0,.4,1)",fill:"forwards"});
+  await wait(500);$("chip").classList.add("in");flip(.3);document.body.classList.remove("dim");
+  await cap("","تكلّموا الآن، وقرّروا من يخرج",2000)}
+
+function reset(){run++;locked=false;peeking=false;dy=0;P=[];
+  ["ask","rays","chip","pname","seal"].forEach(i=>$(i).classList.remove("on","in"));$("pub").className="";$("pub").getAnimations().forEach(a=>a.cancel());$("pc").classList.remove("up");
+  document.body.classList.remove("dim");$("cap").innerHTML="";mc.classList.remove("up");mine.style.transition="none";mine.style.opacity=1;place();
+  $("mface").src=isSheikh?"/img/c-shsal.webp?v=2":"/img/c-cit.webp?v=2";mine.classList.toggle("sh",isSheikh);
+  $("mineTip").style.opacity=1;$("mineTip").textContent="اضغط على كرتك مطوّلاً لتراها";$("bSim").hidden=isSheikh}
+$("bMe").onclick=()=>{isSheikh=!isSheikh;$("bMe").textContent=isSheikh?"أنا: شيخ الصالحين":"أنا: لاعب آخر";reset()};
+$("bSim").onclick=()=>{if(!locked)announce(false)};
+$("bAgain").onclick=reset;
+$("go").onclick=async()=>{ac();await decodeAll();$("gate").remove();reset()};
+</script>
+</body></html>
