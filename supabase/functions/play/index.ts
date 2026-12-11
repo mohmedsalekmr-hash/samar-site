@@ -14,7 +14,7 @@ function secretKey(): string {
 }
 const db = createClient(Deno.env.get("SUPABASE_URL")!, secretKey(), { auth: { persistSession: false } });
 
-const MIN = 3, MAX = 15, NIGHT_S = 30, VOTE_S = 30, EXTRA_S = 10, AUTO_S = 9, ROOMS_PER_HOUR = 15;
+const MIN = 3, MAX = 15, NIGHT_S = 30, VOTE_S = 30, EXTRA_S = 10, AUTO_S = 15, ROOMS_PER_HOUR = 15;
 const BOT_NAMES = ["أحمد", "فاطمة", "سالم", "عيشة", "مريم", "يحيى", "خديجة", "إبراهيم", "زينب", "المختار", "آمنة", "الشيخ"];
 const BAD = (r?: string | null) => r === "saal" || r === "shsaal";
 const now = () => Date.now();
@@ -121,6 +121,8 @@ async function afterBallots(room: Room, players: P[]) {
   if (selfers.length) { const priv = { ...(room.priv ?? {}) }; priv.selfUsed = { ...(priv.selfUsed ?? {}), ...Object.fromEntries(selfers.map((id) => [id, true])) }; room.priv = priv; await db.from("play_rooms").update({ priv }).eq("id", room.id); }
   room.pub = { ...room.pub, prev };
   for (const [vid, tid] of Object.entries(prev)) { stAdd(room, vid, "votes"); if (BAD(players.find((p) => p.id === tid)?.role)) stAdd(room, vid, "votesBad"); }
+  const who2 = (id: string) => { const p = players.find((x) => x.id === id); return { id, name: p?.name ?? "", role: p?.role ?? null }; };
+  tlPush(room, { k: "votes", n: room.pub.day ?? 0, stage: v.stage, b: Object.entries(prev).map(([vid, tid]) => ({ by: who2(vid), t: who2(tid as string) })) });
   await db.from("play_rooms").update({ priv: room.priv }).eq("id", room.id);
   const nobody = () => saveRoom(room, { phase: "out", pub: { ...room.pub, vote: null, out: null, since: now(), deadline: now() + AUTO_S * 1000 } });
   if (!top.length) return nobody();
@@ -189,6 +191,7 @@ async function resolveNight(room: Room, players: P[]) {
     save: asi && saveRaw ? { by: who(asi.id), t: who(saveRaw), ok: !!kill && saveRaw === kill && !!save } : null,
     checks: checks.map((c) => { const t = players.find((p) => p.id === c.night.t); return { by: who(c.id), t: who(c.night.t), bad: !!t && BAD(t.role) && t.role !== "shsaal" }; }),
     mute: mute ? { by: muter ? who(muter.id) : null, t: who(mute) } : null,
+    doubts: alive.filter((p) => T[p.id] === "doubt" && p.night?.t).map((p) => ({ by: who(p.id), t: who(p.night.t) })),
     expelled: expelled.map((p) => who(p.id)) });
   if (victimId) { killers.forEach((p) => stAdd(room, p.id, "kills")); if (N <= 1) stAdd(room, victimId, "fnk"); }
   if (asi && kill && saveRaw === kill && save) stAdd(room, asi.id, "saves");
