@@ -137,10 +137,10 @@
     }
     // من خرج من الصالحين: وصية اختيارية، يختار من يظنه صعلوكاً فتُختم
     if (!m.alive && !BAD(m.role) && ["day", "night", "out", "dawn"].includes(ph) && (m.guessNeed > 0 || m.guess)) {
-      if (m.guess) { const w = (S.wills || []).find(x => x.id === m.id); A += `<div class="snote">${w && w.open ? (w.ok ? "صدقت وصيتك" : "لم تصدق وصيتك") : `وصيتك مختومة: <b>${esc(nm(m.guess[0]))}</b> · تُفتح حين ينكشف أو في النهاية`}</div>`; }
+      if (m.guess) { const w = (S.wills || []).find(x => x.id === m.id); A += `<div class="snote">${w && w.open ? (w.ok ? "صدقت وصيتك" : "لم تصدق وصيتك") : `وصيتك مختومة: <b>${esc(nm(m.guess[0]))}</b> · تُفتح حين يُكشف كرت ${esc(nm(m.guess[0]))} أو في النهاية`}</div>`; }
       else { A += `<button class="sbtn ln" id="sGuess">اكتب وصيتك (اختياري)</button>`;
         const wk = "swl:" + S.code + ":" + S.pub.game; let asked = false; try { asked = !!localStorage.getItem(wk); } catch {}
-        if (!asked && !el.querySelector(".swill")) { try { localStorage.setItem(wk, "1"); } catch {} setTimeout(() => { if (!running && S.me && !S.me.guess) willUI(); }, 500); } }
+        if (!asked && !el.querySelector(".swill")) setTimeout(() => { if (running || !S.me || S.me.alive || S.me.guess || el.querySelector(".swill")) return; try { localStorage.setItem(wk, "1"); } catch {} willUI(); }, 700); }
     }
     V.hint.innerHTML = hint; renderFace();
     if (V.A.dataset.h !== A) { V.A.dataset.h = A; V.A.innerHTML = A; wireActs(); }
@@ -168,10 +168,10 @@
     y.onclick = async () => { if (!pick) return; const id = pick; y.disabled = true;
       d.querySelector(".wbt").style.opacity = 0; d.querySelectorAll(".wc:not(.on)").forEach(x => x.style.opacity = 0);
       const c = d.querySelector(".wc.on"), r = c.getBoundingClientRect();
-      d.insertAdjacentHTML("beforeend", `<div class="wpack">${envH("big")}<p>خُتمت وصيتك</p><span>تُفتح حين ينكشف ${esc(nm(id))} أو في نهاية اللعبة</span></div>`);
+      d.insertAdjacentHTML("beforeend", `<div class="wpack">${envH("big")}<p>خُتمت وصيتك</p><span>تُفتح حين يُكشف كرت ${esc(nm(id))} أو في نهاية اللعبة</span></div>`);
       const pk = d.querySelector(".wpack"), ev = pk.querySelector(".wenv"), er = ev.getBoundingClientRect();
       await c.animate([{transform: "none"}, {transform: `translate(${er.left + er.width / 2 - (r.left + r.width / 2)}px,${er.top + er.height / 2 - (r.top + r.height / 2)}px) scale(.35)`, opacity: 0}], {duration: 600, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards"}).finished;
-      pk.classList.add("in"); flip(.4); await wait(450); ev.classList.add("shut"); await wait(420); stamp(); buzz([20, 40, 20]); ev.classList.add("sealed");
+      pk.classList.add("in"); d.querySelector(".wtop").style.opacity = 0; flip(.4); await wait(450); ev.classList.add("shut"); await wait(420); stamp(); buzz([20, 40, 20]); ev.classList.add("sealed");
       act("guess", {t: [id]}, s => { s.me.guess = [id]; });
       await wait(2200); d.classList.remove("in"); setTimeout(() => d.remove(), 300); };
   }
@@ -787,7 +787,7 @@
       // الدور يُقرأ من الكرت نفسه، والعنوان يقول ماذا يعني للمدينة
       await cap("نهاية التصويت", bad ? "صعلوك أقل في المدينة" : "خسرت المدينة واحداً من أهلها", 2400, bad ? "" : "r");
       const wb = bad ? (S.wills || []).filter(w => w.open && w.t && w.t.id === o.id).map(w => w.id === S.me.id ? "أنت" : w.name) : [];
-      if (wb.length) await cap("", "وصّى به: " + wb.join("، "), 2000);
+      if (wb.length) await cap("", "في وصية: " + wb.join("، "), 2000);
       setTimeout(() => d.classList.remove("g"), 2600); fire(5.4); buzz([30, 60, 30]);
       await burn(cv, face, 4600); d.querySelector(".nm").classList.remove("in"); await wait(700);
       if (o.id === S.me.id) await cap("لك وحدك", "انتهت لعبتك · تابع بصمت", 2600);
@@ -808,7 +808,7 @@
       cd.classList.add("up"); flip(.6); await wait(700); ev.classList.add("down");
       fx.burst(["#e8c766", "#f1ebe0"], 40); thump(.5);
       await cap("لك وحدك", "صدقت وصيتك!", 1800);
-      await cap("", `كان ${w.t.name} ${ROLE_NAME[w.t.role] || "صعلوكاً"}`, 2200);
+      await cap("", `${w.t.name} · ${ROLE_NAME[w.t.role] || ""}`, 2200);
       await cap("", "", 0);
       const nb = document.querySelector('.gnav button[data-tab="1"]'), to = nb ? nb.getBoundingClientRect() : {left: innerWidth / 2, top: innerHeight, width: 0, height: 0}, r = cd.getBoundingClientRect();
       cd.animate([{transform: "translate(-50%,-125%)", opacity: 1}, {transform: `translate(calc(-50% + ${to.left + to.width / 2 - (r.left + r.width / 2)}px),calc(-125% + ${to.top + to.height / 2 - (r.top + r.height / 2)}px)) scale(.08) rotate(-20deg)`, opacity: .2}], {duration: 560, easing: "cubic-bezier(.5,0,.8,.3)", fill: "forwards"});
@@ -840,7 +840,7 @@
       const w = S.pub.winner, good = w !== "saalik", tc = good ? "#ff5247" : "#cfc6b9"; V.C.style.setProperty("--tc", tc); V.C.classList.toggle("tbad", !good);
       const ps = S.players.slice().sort((a, b) => a.seat - b.seat), grid = document.createElement("div"); grid.className = "egrid"; V.C.appendChild(grid);
       const cards = ps.map(p => { const d = document.createElement("div"); d.className = "ep" + (p.alive ? "" : " out"); d.style.opacity = 0; d.style.transform = "translateY(30px)";
-        d.innerHTML = `<div class="c"><div class="sf"><img src="${BACK}" alt=""></div><div class="sf fr"><img src="${img(p.role)}" alt=""></div></div><div class="nm">${esc(p.id === S.me.id ? "أنت" : p.name)}${(() => { const wb = BAD(p.role) ? (S.wills || []).filter(w => w.t && w.t.id === p.id).map(w => w.id === S.me.id ? "أنت" : w.name) : []; return wb.length ? `<small class="wby">وصّى به: ${esc(wb.join("، "))}</small>` : ""; })()}</div>`; grid.appendChild(d); return d; });
+        d.innerHTML = `<div class="c"><div class="sf"><img src="${BACK}" alt=""></div><div class="sf fr"><img src="${img(p.role)}" alt=""></div></div><div class="nm">${esc(p.id === S.me.id ? "أنت" : p.name)}${(() => { const wb = BAD(p.role) ? (S.wills || []).filter(w => w.t && w.t.id === p.id).map(w => w.id === S.me.id ? "أنت" : w.name) : []; return wb.length ? `<small class="wby">في وصية: ${esc(wb.join("، "))}</small>` : ""; })()}</div>`; grid.appendChild(d); return d; });
       const n = ps.length, cols = n <= 4 ? n : n <= 8 ? 4 : 5, rows = Math.ceil(n / cols), W = innerWidth, H = innerHeight, gx = 10, gy = 34;
       const cw = Math.min((W - 28 - (cols - 1) * gx) / cols, ((H * .62 - (rows - 1) * gy) / rows) * 5 / 7, 120), ch = cw * 1.4, tw = cols * cw + (cols - 1) * gx, th = rows * ch + (rows - 1) * gy, x0 = (W - tw) / 2, y0 = H * .16 + (H * .66 - th) / 2;
       cards.forEach((c, i) => { const r = Math.floor(i / cols), k = i % cols; c.style.width = cw + "px"; c.style.height = ch + "px"; c.style.left = (W - x0 - (k + 1) * cw - k * gx) + "px"; c.style.top = (y0 + r * (ch + gy)) + "px"; });
@@ -986,7 +986,7 @@
       }
       ev.push({o: n.d * 2 + 1, t: "الليلة " + (ORD[n.d] || n.d), C, open}); });
     const WL = S.wills || [], wby = o => BAD(o.role) ? WL.filter(w => w.open && w.t && w.t.name === o.name).map(w => w.id === S.me.id ? "أنت" : w.name) : [];
-    outs.forEach(o => { const b = wby(o); ev.push({o: (o.day || 0) * 2 + (o.kind === "out" ? 0 : .5), t: o.kind === "out" ? "النهار " + o.day : "غادر اللعبة", C: [mini({art: img(o.role), dead: 1, rib: o.kind === "out" ? "أخرجته المدينة" : o.kind === "kicked" ? "أُخرج" : "غادر", k: ROLE_NAME[o.role] || "", t: esc(o.name), s: b.length ? "وصّى به: " + esc(b.join("، ")) : ""})], open: 1}); });
+    outs.forEach(o => { const b = wby(o); ev.push({o: (o.day || 0) * 2 + (o.kind === "out" ? 0 : .5), t: o.kind === "out" ? "النهار " + o.day : "غادر اللعبة", C: [mini({art: img(o.role), dead: 1, rib: o.kind === "out" ? "أخرجته المدينة" : o.kind === "kicked" ? "أُخرج" : "غادر", k: ROLE_NAME[o.role] || "", t: esc(o.name), s: b.length ? "في وصية: " + esc(b.join("، ")) : ""})], open: 1}); });
     if (ev.length) h += `<div class="jttl">ما جرى</div>` + ev.sort((a, b) => b.o - a.o).map(e => `<div class="jsec"><b>${e.t}</b>${e.open ? `<div class="jgrid">${e.C.join("")}</div>` : `<p class="jhint">المس كرت ${e.t} في الأعلى لتكشف ما جرى</p>`}</div>`).join("");
     // الوصايا: مختومة حتى ينكشف المذكور أو تنتهي اللعبة
     if (WL.length) h += `<div class="jttl">الوصايا</div><div class="jgrid jwl">${WL.map(w => { const mine = w.id === S.me.id, tn = w.t ? (w.t.id === S.me.id ? "بك" : "بـ" + esc(w.t.name)) : "";
