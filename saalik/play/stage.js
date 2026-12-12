@@ -116,7 +116,7 @@
       const th = !m.alive || done; // بعد اختيارك: الكرت تعرض ما يجري في الليل
       setHud(""); showNight(!th); V.my.classList.toggle("hide", !th);
       const after = hostIn ? (host ? "أيقِظ المدينة حين ينتهي الجميع" : "ضع هاتفك وانتظر حتى يوقظ المضيف المدينة") : S.pub.allDone ? "تستيقظ المدينة بعد لحظات" : "ضع هاتفك · تستيقظ المدينة وحدها حين ينتهي الجميع";
-      const opt = T === "doubt" && !done ? `<div class="snote">اختيارك اختياري، ولا يراه أحد غيرك</div>` : "";
+      const opt = T === "doubt" && !done ? `<div class="snote">اختر من تشكّ فيه لتتابع ما يجري في الليل · لا يراه أحد غيرك</div>` : "";
       if (m.alive && st !== "wait") A = done ? "" : opt;
       if (host && m.alive) A = (done ? "" : opt) + `<button class="sbtn red" id="sWake" ${S.pub.allDone ? "" : "disabled"}><img src="/img/fx/sun.svg" alt="" style="width:24px;filter:invert(1)">أيقِظ المدينة</button><div class="snote">${S.pub.allDone ? "انتهى أصحاب الأدوار · أيقِظ المدينة متى شئت" : "لا تستيقظ المدينة قبل أن ينتهي أصحاب الأدوار"}</div>`;
       else if (!m.alive) A = `<div class="snote">خرجت من اللعبة · تابع بصمت</div>`;
@@ -197,19 +197,21 @@
   /* ---------- وجه الكرت يقول المرحلة، والسحب يقلّب الخطوات ---------- */
   const ICN = {tap: "/img/tap.svg", talk: "/img/fx/talk.svg", vote: "/img/fx/vote.svg", out: "/img/fx/out.svg", sun: "/img/fx/sun.svg", moon: "/img/fx/moon.svg", mute: "/img/fx/mute.svg", blade: "/img/fx/blade.svg", lantern: "/img/fx/lantern.svg", shield: "/img/fx/shield.svg"};
   const TH = {key: "", shown: 0, due: {}};
-  const thSteps = () => { const p = S.pub.prog || {}; return [["kill", "الصعاليك اختاروا ضحيتهم", "blade"], ["sil", "وأسكتوا واحداً", "mute"], ["check", "العسّاس سأل", "lantern"], ["save", "الآسي حمى", "shield"]].filter(x => p[x[0]] !== null && p[x[0]] !== undefined); };
+  // مجموعات الليل: الاغتيال والتسكيت معاً، ثم العسّاس، ثم الآسي
+  const thGroups = () => { const p = S.pub.prog || {}, has = k => p[k] !== null && p[k] !== undefined, g = [];
+    const a = [["kill", "الصعاليك اختاروا ضحيتهم", "blade"], ["sil", "وأسكتوا واحداً", "mute"]].filter(x => has(x[0])); if (a.length) g.push(a);
+    if (has("check")) g.push([["check", "العسّاس سأل", "lantern"]]); if (has("save")) g.push([["save", "الآسي حمى", "shield"]]); return g; };
   function thPage(){
-    const st = thSteps(), n = st.length, hostIn = S.players.some(p => p.host && p.alive);
-    if (TH.shown >= n && n && S.pub.allDone) return {k: "الليل", t: "انتهى الليل", s: hostIn ? (S.me.host ? "أيقِظ المدينة" : "ينتظر المضيف ليوقظ المدينة") : "تستيقظ المدينة بعد لحظات", ic: "sun"};
-    if (!TH.shown) return {k: "الليل", t: "المدينة نائمة", s: "الصعاليك يتحرّكون…", ic: "moon", pulse: 1};
-    const x = st[Math.min(TH.shown, n) - 1]; return {k: `الليل · ${TH.shown} من ${n}`, t: x[1], s: TH.shown < n ? "…" : "ضع هاتفك", ic: x[2]};
+    const g = thGroups(), n = g.length, hostIn = S.players.some(p => p.host && p.alive), end = n && TH.shown >= n && S.pub.allDone;
+    const rows = []; g.forEach((grp, i) => grp.forEach(x => rows.push({ic: x[2], t: x[1], on: i < TH.shown})));
+    return {k: "الليل", t: end ? "انتهى الليل" : "المدينة نائمة", rows, s: end ? (hostIn ? (S.me.host ? "أيقِظ المدينة" : "ينتظر المضيف ليوقظ المدينة") : "تستيقظ المدينة بعد لحظات") : "ضع هاتفك وتابع"};
   }
   function thTick(){
     if (!S || S.phase !== "night") return; const key = S.code + ":" + S.pub.game + ":" + S.pub.day;
     if (TH.key !== key) { TH.key = key; TH.shown = 0; TH.due = {}; }
-    const st = thSteps(), nx = st[TH.shown], p = S.pub.prog || {}; if (!nx || p[nx[0]] !== true) return;
-    if (!TH.due[nx[0]]) TH.due[nx[0]] = Date.now() + 2500 + Math.random() * 4000; // تأخير عشوائي: لا يُربط بلمسة أحد
-    else if (Date.now() >= TH.due[nx[0]]) { TH.shown++; if (el && !running) renderFace(); }
+    const g = thGroups(), nx = g[TH.shown], p = S.pub.prog || {}; if (!nx || !nx.every(x => p[x[0]] === true)) return;
+    if (!TH.due[TH.shown]) TH.due[TH.shown] = Date.now() + 2500 + Math.random() * 4000; // تأخير عشوائي: لا يُربط بلمسة أحد
+    else if (Date.now() >= TH.due[TH.shown]) { TH.shown++; if (el && !running) renderFace(); }
   }
   function facePages(){
     const ph = S.phase, m = S.me, d = S.pub.day || 1, dead = m.alive ? "" : "خرجت من اللعبة · تابع بصمت";
@@ -231,7 +233,7 @@
   function renderFace(){
     const pages = facePages(), key = S.phase + ":" + S.pub.day + ":" + pages.length; if (key !== pgKey) { pgKey = key; pgI = 0; }
     const p = pages[Math.min(pgI, pages.length - 1)];
-    const h = `<div class="pin"><img class="pic${p.ic === "mute" || p.ic === "tap" ? " red" : ""}${p.pulse ? " pulse" : ""}" src="${ICN[p.ic] || ICN.sun}" alt=""><small>${esc(p.k)}</small><b>${esc(p.t)}</b><span>${esc(p.s || "")}</span></div>` + (pages.length > 1 ? `<div class="pnav"><em>اسحب الكرت</em><span>${pages.map((_, i) => `<i class="${i === pgI ? "on" : ""}"></i>`).join("")}</span></div>` : "");
+    const h = `<div class="pin">${p.rows ? "" : `<img class="pic${p.ic === "mute" || p.ic === "tap" ? " red" : ""}" src="${ICN[p.ic] || ICN.sun}" alt="">`}<small>${esc(p.k)}</small><b>${esc(p.t)}</b>${p.rows ? `<ul class="prow">${p.rows.map(r => `<li class="${r.on ? "on" : ""}"><img class="${r.ic === "mute" ? "red" : ""}" src="${ICN[r.ic]}" alt=""><u>${esc(r.t)}</u></li>`).join("")}</ul>` : ""}<span>${esc(p.s || "")}</span></div>` + (pages.length > 1 ? `<div class="pnav"><em>اسحب الكرت</em><span>${pages.map((_, i) => `<i class="${i === pgI ? "on" : ""}"></i>`).join("")}</span></div>` : "");
     if (h === faceH) return; const first = !faceH; faceH = h;
     if (first) { V.pf.innerHTML = h; return; }
     V.pf.classList.add("turn"); setTimeout(() => { V.pf.innerHTML = faceH; V.pf.classList.remove("turn"); if (!V.my.classList.contains("hide")) flip(.3); }, 210);
