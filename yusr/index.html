@@ -171,33 +171,35 @@ section,section.wrap{padding-top:56px}
 .lead{color:var(--mut);margin:-8px 0 16px;max-width:640px}
 
 /* صفحة اللعبة: تأخذ هوية اللعبة نفسها بين رأس وذيل «يُسر» */
-.gp{--gbg:#0b0a0a;--gpan:#161313;--gfg:#f1ebe0;--gmut:#a39a90;--gac:#d7261e;--gacfg:#fff;background:var(--gbg);color:var(--gfg);padding-bottom:64px;margin-bottom:-64px}
-.gp h1,.gp h2,.gp h3,.gp .tl,.gp figcaption,.gp .facts b,.gp .tiles b,.gp .price{font-family:"Noto Kufi Arabic",var(--hd);color:var(--gfg)}
+/* صفحة لعبة الكروت: هوية يُسر هي الطاغية، اللعبة مجرد منتج (قرار 12 ديسمبر 2026) */
+.gp{--gbg:var(--ivory);--gpan:#fff;--gfg:var(--ink);--gmut:var(--mut);--gac:var(--blue);--gacfg:#fff;background:var(--gbg);color:var(--gfg)}
+.gp h1,.gp h2,.gp .facts b,.gp .tiles b,.gp .price{color:var(--blue)}.gp .band h2{color:#fff}.gp h3,.gp figcaption{color:var(--ink)}
 .gp section.wrap:first-child{padding-top:28px}
 .gp .crumb{color:var(--gmut)}.gp .crumb a{color:var(--gfg)}
-.gp .info h1{font-size:clamp(40px,6vw,68px);font-weight:900;line-height:1.3}
-.gp .info .tl{color:var(--gac);font-size:19px}
+.gp .info h1{font-size:clamp(34px,5vw,54px);font-weight:800;line-height:1.35}
+.gp .info .tl{color:var(--ink);font-size:18px}
 .gp .ds,.gp .lead,.gp .facts span,.gp .tiles span,.gp .st p,.gp .rowx small,.gp figcaption small{color:var(--gmut)}
-.gp .tag{background:#ffffff18!important;color:var(--gfg)}
-.gp .facts div,.gp .buy,.gp .st,.gp .tiles div{background:var(--gpan)!important;box-shadow:inset 0 0 0 1px #ffffff14}
-.gp .st b{background:var(--gac)!important;color:var(--gacfg)}
-.gp .cta{background:var(--gac);color:var(--gacfg);box-shadow:0 12px 28px -12px var(--gac)}
+
+.gp .facts div,.gp .buy,.gp .st{background:#fff!important;box-shadow:0 10px 26px -20px #5b21b666}
+.gp .tiles div:nth-child(3n+1){background:var(--sky)}.gp .tiles div:nth-child(3n+2){background:var(--sunL)}.gp .tiles div:nth-child(3n){background:var(--turqL)}
+.gp .st b{background:var(--sun)!important;color:var(--ink)}
+
 .gp .price small{color:var(--gmut)}
-.gp .badge{background:#ffffff14;color:var(--gfg)}
-.gp .sub{color:var(--gfg);text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--gac)}
+
+
 .gp .sh h2{font-size:clamp(24px,3.2vw,34px)}
-.gp .sh h2::after{content:"";display:block;width:34px;height:3px;background:var(--gac);margin-top:6px}
-.gp .gal .main{background:#000;border-radius:22px;box-shadow:inset 0 0 0 1px #ffffff14}
-.gp .gal .main img{max-width:none;max-height:none;width:100%;height:100%;object-fit:cover;filter:none}.gp .tiles b{color:var(--gfg)}.gp .tiles span{color:var(--gmut)}.gp .band h2,.gp .band p{color:var(--gfg)}.gp .facts b{color:var(--gfg)}
-.gp .thumbs button{background:#000}.gp .thumbs button.on{outline-color:var(--gac)}
-.gp .band{background:var(--gpan);box-shadow:inset 0 0 0 1px #ffffff14}.gp .band .blob{display:none}.gp .band .cta.y{background:var(--gac);color:var(--gacfg)}
+.gp .sh h2::after{content:"";display:block;width:38px;height:5px;border-radius:5px;background:var(--sun);margin-top:6px}
+.gp .gal .main{background:var(--sky);border-radius:28px}
+.gp .gal .main img{max-width:none;max-height:none;width:100%;height:100%;object-fit:cover;filter:none}
+
+
 .team{margin-top:26px}.team h3{font-size:18px;font-weight:800;display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .team h3 small{font:400 14px var(--tx);color:var(--gmut)}
-.team h3::before{content:"";width:9px;height:9px;background:var(--gac);transform:rotate(45deg)}
+.team h3::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--sun)}
 .cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 @media(max-width:860px){.cgrid{grid-template-columns:1fr 1fr;gap:12px}}
 .cgrid figure{margin:0;cursor:zoom-in}
-.cgrid img{width:100%;display:block;border-radius:14px;box-shadow:0 0 0 1px #ffffff1f,0 22px 40px -18px #000;transition:transform .3s}
+.cgrid img{width:100%;display:block;border-radius:14px;box-shadow:0 22px 40px -22px #1f1637aa;transition:transform .3s}
 .cgrid figure:hover img{transform:translateY(-6px) rotate(-1.2deg)}
 #lb{position:fixed;inset:0;z-index:60;background:#000d;display:none;place-items:center;padding:20px;cursor:zoom-out}
 #lb.on{display:grid}#lb img{max-width:min(92vw,560px);max-height:92vh;border-radius:18px;box-shadow:0 40px 80px #000}
@@ -248,17 +250,17 @@ section,section.wrap{padding-top:56px}
 .oc .cta{height:46px;margin-top:12px}
 
 /* حلقة الكروت ثلاثية الأبعاد (من سَمَر) */
-.belt{--cw:clamp(140px,19vw,240px);position:relative;height:calc(var(--cw) * 2.1 + 30px);perspective:1700px;perspective-origin:50% 42%;margin-top:10px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}
+.belt{--cw:clamp(130px,17vw,220px);position:relative;height:calc(var(--cw) * 2.1 + 30px);perspective:1700px;perspective-origin:50% 42%;margin:10px auto 0;width:min(1120px,calc(100% - 32px));border-radius:36px;background:radial-gradient(120% 90% at 80% 10%,#7c3aed,var(--blue) 55%,var(--blueD));touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}
 .belt.drag{cursor:grabbing}
 .ring{position:absolute;inset:0;transform-style:preserve-3d}
 .belt .card{position:absolute;top:50%;left:50%;width:var(--cw);aspect-ratio:520/726;margin:0;translate:-50% -50%;transform-style:preserve-3d;background:none;border:0;padding:0;cursor:pointer;will-change:transform}
 .belt .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:5%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 30px 50px -26px #000,0 0 0 1px #ffffff1c;pointer-events:none;-webkit-user-drag:none}
 .belt .card img.b{transform:rotateY(180deg)}
 .beltbar{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
-.gp .ghostb{height:54px;padding:0 26px;border-radius:999px;background:none;color:var(--gfg);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gfg) 40%,transparent);font:700 15px var(--hd);border:0;cursor:pointer}
+.gp .ghostb{height:54px;padding:0 26px;border-radius:999px;background:#fff;color:var(--blue);box-shadow:inset 0 0 0 2px var(--sky);font:700 15px var(--hd);border:0;cursor:pointer}
 .gp button.cta{border:0;cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:center;margin-top:20px;font-size:14.5px;color:var(--gmut)}
-.legend b{color:var(--gfg);font-family:var(--hd)}.legend i{display:inline-block;width:8px;height:8px;background:var(--gac);transform:rotate(45deg);margin-inline-end:8px}
+.legend b{color:var(--gfg);font-family:var(--hd)}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--sun);margin-inline-end:8px}
 .gp .cgrid{justify-content:center;grid-template-columns:repeat(auto-fit,minmax(150px,230px))}
 .gp .cgrid figcaption{text-align:center;margin-top:10px;font-size:15px}.gp .cgrid figcaption small{display:block;font:400 13px var(--tx)}
 #lb{perspective:1600px}
@@ -463,11 +465,11 @@ let ringRun=0;
 function gamePage(p){const g=p.game,th=g.theme||{},cat=p.categories[0],shots=(g.shots&&g.shots.length?g.shots:p.images),ring=g.cards.length>=5;
   const groups=[...new Set(g.cards.map(c=>c.group).filter(Boolean))];
   const el=$("prod");el.className="gp";
-  el.style.cssText=`--gbg:${th.bg};--gfg:${th.fg};--gac:${th.accent};--gacfg:${th.bg};--gpan:color-mix(in srgb,${th.fg} 7%,${th.bg});--gmut:color-mix(in srgb,${th.fg} 62%,${th.bg})`;
+  el.style.cssText=""; // لا ألوان خاصة باللعبة: الصفحة بهوية يُسر
   el.innerHTML=`<section class="wrap"><div class="crumb"><a href="#/shop">المنتجات</a> ‹ <a href="#/shop/${cat}">${CATS[cat][0]}</a> ‹ ${esc(p.name)}</div>
   <div class="pd"><div class="gal"><div class="main" id="gMain"><img src="${esc(shots[0]||"")}" alt="${esc(p.name)}"></div>
     ${shots.length>1?`<div class="thumbs">${shots.map((u,i)=>`<button class="${i?"":"on"}" data-u="${esc(u)}"><img src="${esc(u)}" alt=""></button>`).join("")}</div>`:""}</div>
-   <div class="info"><h1>${esc(p.name)}</h1><div class="tl">${esc(g.tagline||p.summary)}</div><p class="ds" style="white-space:pre-line">${esc(p.description)}</p>
+   <div class="info">${p.categories.map(k=>CATS[k]?`<span class="tag" style="background:${CATS[k][2]};display:inline-block;margin:0 0 0 6px">${CATS[k][0]}</span>`:"").join("")}<h1>${esc(p.name)}</h1><div class="tl">${esc(g.tagline||p.summary)}</div><p class="ds" style="white-space:pre-line">${esc(p.description)}</p>
     <div class="facts">${(g.facts||[]).map(f=>`<div><b dir="ltr">${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("")}</div>
     <div class="buy">${priceHtml(p)}<button class="cta" id="buyBtn" type="button">احجز نسختك</button></div>
     ${g.badge?`<div class="badge">${esc(g.badge)}</div>`:""}</div></div></section>

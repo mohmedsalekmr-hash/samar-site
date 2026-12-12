@@ -197,9 +197,10 @@ input[type=color]{height:44px;padding:4px;cursor:pointer}
   <div class="opts"><label><input type="checkbox" id="eIsGame">هذا المنتج لعبة كروت، وله صفحة بقالب الألعاب</label></div>
   <div id="eGame" hidden>
     <div class="gbox">
-      <h3>الهوية</h3>
+      <h3>التعريف</h3>
       <label>الجملة تحت الاسم</label><input id="gTag" maxlength="120" placeholder="خمّنها.. تحفظها">
-      <div class="g3">
+      <!-- كل صفحات المنتجات تأخذ هوية يُسر؛ ألوان اللعبة لم تعد تُستعمل في الموقع وتبقى محفوظة فقط -->
+      <div class="g3" hidden>
         <div><label>لون الخلفية</label><input type="color" id="gBg"></div>
         <div><label>لون الكتابة</label><input type="color" id="gFg"></div>
         <div><label>اللون المميِّز</label><input type="color" id="gAc"></div>
