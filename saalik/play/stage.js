@@ -100,7 +100,7 @@
   const setHud = (t, s = "") => { V.hud.querySelector("b").textContent = t; V.hud.querySelector("span").textContent = s; };
   function base(){
     const ph = S.phase, m = S.me, al = S.players.filter(p => p.alive), host = m.host;
-    el.classList.toggle("day", ph === "day" || ph === "dawn" || ph === "out" || ph === "end");
+    el.classList.toggle("day", ph === "day" || ph === "dawn" || ph === "out" || ph === "end"); el.classList.remove("nsl");
     V.C.classList.remove("on");
     const sh = S.pub.shsalShown && S.players.find(p => p.id === S.pub.shsalShown && p.alive);
     V.chip.classList.toggle("in", !!sh && ph !== "night");
@@ -118,12 +118,12 @@
     } else if (ph === "night") { stopDeal();
       const T = m.task, st = m.alive ? stepOf() : "", done = st === "done" || (T === "doubt" && !!m.night?.t), hostIn = S.players.some(p => p.host && p.alive);
       const th = !m.alive || done; // بعد اختيارك: الكرت تعرض ما يجري في الليل
-      setHud(""); showNight(!th); V.my.classList.toggle("hide", !th);
+      setHud(""); showNight(!th); V.my.classList.add("hide"); el.classList.toggle("nsl", th);
+      hint = th ? `<div class="nslp"><b>${m.alive ? "المدينة نائمة" : "خرجت من اللعبة"}</b><span>${m.alive ? (S.pub.allDone ? (hostIn ? (host ? "انتهى الجميع" : "انتهى الجميع · ينتظر المضيف ليوقظ المدينة") : "تستيقظ المدينة بعد لحظات") : "ننتظر الآخرين · ضع هاتفك") : "تابع بصمت"}</span></div>` : "";
       const after = hostIn ? (host ? "أيقِظ المدينة حين ينتهي الجميع" : "ضع هاتفك وانتظر حتى يوقظ المضيف المدينة") : S.pub.allDone ? "تستيقظ المدينة بعد لحظات" : "ضع هاتفك · تستيقظ المدينة وحدها حين ينتهي الجميع";
       const opt = "";
       if (m.alive && st !== "wait") A = done ? "" : opt;
-      if (host && m.alive) A = (done ? "" : opt) + `<button class="sbtn red" id="sWake" ${S.pub.allDone ? "" : "disabled"}><img src="/img/fx/sun.svg" alt="" style="width:24px;filter:invert(1)">أيقِظ المدينة</button><div class="snote">${S.pub.allDone ? "انتهى أصحاب الأدوار · أيقِظ المدينة متى شئت" : "لا تستيقظ المدينة قبل أن ينتهي أصحاب الأدوار"}</div>`;
-      else if (!m.alive) A = `<div class="snote">خرجت من اللعبة · تابع بصمت</div>`;
+      if (host && m.alive && th && S.pub.allDone) A = `<button class="sbtn red" id="sWake"><img src="/img/fx/sun.svg" alt="" style="width:24px;filter:invert(1)">أيقِظ المدينة</button>`;
     } else {
       showNight(false); V.my.classList.remove("hide");
       if (ph === "day") {
@@ -389,8 +389,14 @@
   // المهمة التي يُختار لها الآن (للعنوان والحركة والعلامة)
   const curTask = () => { const T = S.me.task, st = N?.step || stepOf(); return st === "s" || (T === "silence") ? "silence" : T === "both" ? "kill" : T; };
   const pickOf = () => (curTask() === "silence" ? S.me.night?.s : S.me.night?.t) || null;
-  function cands(){ const m = S.me, k = curTask(), mates = k === "kill" ? (m.team || []).map(t => t.id) : [];
-    return S.players.filter(p => p.alive); } // كل الهواتف ترى نفس عدد الكروت، مهما كان الدور
+  // من يحق لي اختياره الليلة (القواعد الثابتة فقط)
+  function okPick(id){ const m = S.me, k = curTask();
+    if (id === m.id && k !== "save" && k !== "silence") return false;
+    if (k === "kill" && (m.team || []).some(t => t.id === id)) return false;
+    if (k === "silence" && ((m.kill && id === m.kill.id) || (m.silenced || []).includes(id))) return false;
+    if (k === "save" && id === m.lastSave) return false;
+    return true; }
+  function cands(){ return S.players.filter(p => p.alive && (N?.wait || okPick(p.id))); } // الطاولة فيها ما يمكن اختياره فقط
   // لماذا لا يُختار هذا اللاعب؟
   function blocked(id){ const m = S.me, k = curTask();
     if (id === m.id && k !== "save" && k !== "silence") return "هذا أنت";
@@ -462,7 +468,10 @@
     const m = S.me, many = cs.length > 6;
     const T = curTask(), killers = (m.team || []).filter(t => t.alive && t.task !== "silence"), solo = !killers.length, both = m.task === "both";
     const TT = {kill: [solo ? "مَن تغتال الليلة؟" : "مَن تغتالون الليلة؟", both ? "ثم تختار من تُسكته · لا يُغيَّر الاختيار" : solo ? "اختيار واحد لا يُغيَّر" : "اتفقوا على اسم واحد · ترى اختيار رفيقك"], silence: ["مَن تُسكت غداً؟", N?.wait ? "انتظر رفيقك يختار الضحية أولاً" : S.players.length === 3 && (S.pub.day || 1) <= 1 ? "الليلة الأولى بلا اغتيال · تستطيع أن تُسكت نفسك" : "لا يتكلم ولا يبرّر، ويصوّت فقط · لا يُسكت أحد مرتين"], save: ["مَن تحمي الليلة؟", "احمِ نفسك أو غيرك · لا تكرّر الاسم ليلتين"], check: ["عمّن تسأل الليلة؟", "سؤال واحد · يصلك الجواب في الصباح"], doubt: ["بمَن تشكّ الليلة؟", "اختياري · يعرف صاحبه وحده في الصباح"]}[T] || ["اختر لاعباً", ""];
-    V.N.innerHTML = `<div class="ntop" id="nTop"><span class="ntq">${TT[0]}${TT[1] ? `<small>${TT[1]}</small>` : ""}</span></div>` + (many ? `<div class="ngrid"></div><div id="nVeil"></div><div id="nBigN"></div><div id="nBig"><img src="${BACK}" alt=""><span class="fx"></span><span class="frame"><i></i><i></i></span><span class="plq"><span></span><b>اختيارك</b><span></span></span></div><div id="nBigH"><div class="chip"><img src="/img/tap.svg" alt="" style="filter:invert(1)"><span>المس الكرت مرة أخرى للتأكيد</span></div><small>أو المس خارجها للرجوع</small></div>`
+    V.N.innerHTML = `<div class="ntop" id="nTop"><span class="ntq">${TT[0]}${TT[1] ? `<small>${TT[1]}</small>` : ""}</span></div><div class="ngrid"></div><button class="ncf" id="nCf">${N?.wait ? "انتظر رفيقك يختار الضحية أولاً" : "المس كرت من تختاره"}</button>` + mineBtn();
+    N = {step: N?.step || "t", wait: !!N?.wait, cs, chosen: pickOf(), mates: "", busy: false};
+    tableNight(cs); wireMine(); return;
+    V.N.innerHTML = "" + (many ? `<div class="ngrid"></div><div id="nVeil"></div><div id="nBigN"></div><div id="nBig"><img src="${BACK}" alt=""><span class="fx"></span><span class="frame"><i></i><i></i></span><span class="plq"><span></span><b>اختيارك</b><span></span></span></div><div id="nBigH"><div class="chip"><img src="/img/tap.svg" alt="" style="filter:invert(1)"><span>المس الكرت مرة أخرى للتأكيد</span></div><small>أو المس خارجها للرجوع</small></div>`
       : `<div class="nname"></div><div class="ndeck"></div><div class="ndots"></div><div class="nconf"><img src="/img/tap.svg" alt="" style="filter:invert(1)">المس مرة أخرى للتأكيد</div>`)
       + mineBtn();
     N = {step: N?.step || "t", wait: !!N?.wait, cs, chosen: pickOf(), mates: "", busy: false};
@@ -555,6 +564,45 @@
       if (N.chosen) { const old = cards.find((c, i) => cs[i].id === N.chosen); old && old.classList.remove("chosen"); }
       await confirmPick(id, cards[cur]); cards[cur].classList.add("chosen"); thump(.4); buzz([15, 30, 20]); lock = false; layout();
     }
+  }
+  // الطاولة: تُخلط الكروت ثم تُفرش بأسماء اللاعبين، لمسة تختار وزر يؤكد
+  function tableNight(cs){
+    const grid = V.N.querySelector(".ngrid"), cf = q("nCf"), m = S.me, task = curTask();
+    const mateOf = id => task === "silence" && (m.team || []).find(t => t.id === id);
+    const cards = cs.map(p => { const d = document.createElement("div"); d.className = "gc tb"; const mt = mateOf(p.id);
+      d.innerHTML = `<img src="${mt ? img(mt.role) : BACK}" alt="">${mt ? "" : `<span class="gn">${esc(p.id === m.id ? "أنت" : nm(p.id))}</span>`}<span class="mk"></span><span class="fx"></span><span class="note"></span>`;
+      grid.appendChild(d); return d; });
+    let slots = [], sel = -1, lock = true;
+    function compute(){ const n = cs.length, W = innerWidth, H = innerHeight, cols = n <= 4 ? 2 : n <= 9 ? 3 : 4, rows = Math.ceil(n / cols), gx = 12, gy = 14, top = H * .17, avail = H * .58;
+      const w = Math.min(n <= 4 ? 150 : 128, (W - 28 - (cols - 1) * gx) / cols, ((avail - (rows - 1) * gy) / rows) * 5 / 7), h = w * 1.4, x0 = (W - (cols * w + (cols - 1) * gx)) / 2, y0 = top + (avail - (rows * h + (rows - 1) * gy)) / 2;
+      slots = cs.map((_, i) => { const r = Math.floor(i / cols), c = i % cols, inRow = Math.min(cols, n - r * cols), off = (cols - inRow) * (w + gx) / 2; return {x: W - x0 - off - (c + 1) * w - c * gx + (Math.random() * 8 - 4), y: y0 + r * (h + gy) + (Math.random() * 8 - 4), w, h, rot: Math.random() * 7 - 3.5}; });
+      cards.forEach((c, i) => { c.style.width = slots[i].w + "px"; c.style.height = slots[i].h + "px"; c.querySelector(".gn") && (c.querySelector(".gn").style.fontSize = Math.round(slots[i].w * .17) + "px"); }); }
+    const put = (i, extra = "") => { const c = cards[i], s = slots[i]; c.style.left = s.x + "px"; c.style.top = s.y + "px"; c.style.transform = `rotate(${s.rot}deg)${extra}`; };
+    compute();
+    N.staticMark = () => cards.forEach((c, i) => { c.classList.toggle("chosen", N.chosen === cs[i].id); c.querySelector(".mk").innerHTML = markHTML(cs[i].id); });
+    (async () => { const W = innerWidth, H = innerHeight, s = slots[0];
+      cards.forEach(c => { c.style.transition = "none"; c.style.left = (W - s.w) / 2 + "px"; c.style.top = (H - s.h) / 2 - 20 + "px"; c.style.opacity = 0; });
+      void grid.offsetWidth; await wait(40); cards.forEach(c => { c.style.opacity = 1; }); await wait(350);
+      while (running || el.classList.contains("cine")) await wait(120);
+      if (!calm) { await riffle(cards, s.w * .62, 4); cards.forEach(c => { c.style.transition = "none"; c.style.transform = ""; c.style.zIndex = ""; }); void grid.offsetWidth; }
+      cards.forEach(c => { c.style.transition = ""; });
+      for (let i = 0; i < cards.length; i++) { put(i); if (i % 2 === 0) flip(.3, 1.4); await wait(calm ? 0 : 60); }
+      await wait(400); snd("deal", .5); N.staticMark(); lock = false; })();
+    cards.forEach((c, i) => c.onclick = () => {
+      if (lock || N.busy || N.wait || N.chosen) return;
+      sel = i; buzz(8); flip(.3, 1.5);
+      cards.forEach((x, j) => { x.classList.toggle("sel", j === i); x.classList.toggle("dimc", j !== i); x.style.zIndex = j === i ? 30 : ""; put(j, j === i ? " translateY(-8px) scale(1.07)" : ""); });
+      cf.textContent = `أكّد: ${cs[i].id === m.id ? "نفسك" : mateOf(cs[i].id) ? "رفيقك" : nm(cs[i].id)}`; cf.classList.add("on"); });
+    cf.onclick = async () => {
+      if (lock || sel < 0 || N.busy || N.chosen) return; lock = true; const i = sel, c = cards[i], id = cs[i].id;
+      cf.classList.remove("on"); cf.classList.add("gone");
+      cards.forEach((x, j) => { if (j !== i) x.style.opacity = 0; });
+      // الكرت المختار يكبر في الوسط ثم تظهر حركة الدور
+      const W = innerWidth, H = innerHeight, s = slots[i], sc = Math.min(2.1, (W * .56) / s.w);
+      c.classList.remove("sel", "dimc"); c.style.left = (W - s.w) / 2 + "px"; c.style.top = (H - s.h) / 2 - 30 + "px"; c.style.transform = `scale(${sc})`;
+      await wait(480);
+      await confirmPick(id, c); thump(.4); buzz([15, 30, 20]);
+    };
   }
   // كثيرون (7 إلى 15): كل الكروت معاً، اللمسة تفتح الكرت في الوسط، والثانية تؤكد
   function gridNight(cs){

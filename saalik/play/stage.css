@@ -457,3 +457,18 @@ body.daylock .shint{display:none}
 #stg.day .smy{top:40%;width:min(58vw,31vh,280px)}
 .srow2{display:flex;gap:8px;width:100%;max-width:min(86vw,340px)}.srow2 .sbtn{flex:1;min-width:0!important;padding:0 10px}
 @media (max-height:720px){#stg.day .smy{top:39%;width:min(50vw,27vh,240px)}}
+
+/* ===== الليل: طاولة الكروت (12 ديسمبر) ===== */
+.gc.tb{cursor:pointer;transition:left .5s cubic-bezier(.2,.85,.25,1),top .5s cubic-bezier(.2,.85,.25,1),transform .45s cubic-bezier(.3,1.1,.4,1),opacity .4s,filter .3s;border-radius:12px}
+.gc.tb .gn{padding:22% 4px 9%;font-family:var(--display)}
+.gc.tb.sel{box-shadow:0 0 0 3px #f1ebe0,0 0 40px 4px #f1ebe055}
+.gc.tb.dimc{filter:brightness(.5)}
+.ncf{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:8;height:56px;border-radius:16px;border:0;font:800 17px var(--display);background:#1c1a19d9;color:#8d857b;transition:background .25s,color .25s,opacity .3s}
+.ncf.on{background:#f1ebe0;color:#111}
+.ncf.gone{opacity:0;pointer-events:none}
+.nslp{position:fixed;left:0;right:0;top:58%;text-align:center;z-index:5;pointer-events:none}
+.nslp b{display:block;font:800 30px var(--display);color:#f1ebe0;text-shadow:0 4px 20px #000}
+.nslp span{display:block;margin-top:4px;font-size:15px;color:#cfc6b9}
+#stg .sbg.n{transition:opacity 1.2s,filter 1.2s,transform 2s}
+#stg.nsl .sbg.n{filter:brightness(1.2);transform:scale(1.06)}
+#stg.nsl .smoon{opacity:0!important}
