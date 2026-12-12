@@ -377,3 +377,8 @@ body.stg .gnav{background:#0b0a0aee}
 .prow img{width:24px!important;height:24px!important;object-fit:contain!important;filter:invert(1);flex:none}.prow img.red{filter:none}
 .prow u{text-decoration:none;font:700 clamp(13.5px,4vw,16px) var(--display);color:#f1ebe0;text-align:right}
 .pin{width:100%}.prow u{flex:1}
+body.daylock .gnav{display:none!important}
+.sbtn.rd{background:#d7261e;color:#fff}
+body.daylock .sact{bottom:calc(env(safe-area-inset-bottom) + 18px)!important}
+body.daylock .smy{top:36%;width:min(70vw,38vh,340px)}
+body.daylock .shint{display:none}

@@ -63,7 +63,7 @@
     if (S.phase === "end") return !seen.has(endKey()) && !!S.me.role;
     return PHASES.includes(S.phase) && !!S.me.role;
   }
-  function hide(){ if (el) el.classList.remove("on"); document.body.classList.remove("stg"); }
+  function hide(){ if (el) el.classList.remove("on"); document.body.classList.remove("stg", "daylock"); }
 
   let lastPh = null, lastGame = null, queue = [], running = false;
   function enqueue(kind, key, data){ if (key && seen.has(key)) return; if (key) mark(key); queue.push({kind, data}); }
@@ -126,7 +126,7 @@
         const first = (S.pub.day || 1) <= 1;
         setHud("");
         if (!first && m.alive) A = `<button class="sbtn ln" id="sOut">خرجتُ بالتصويت</button>`;
-        if (m.leader) A = `<button class="sbtn iv" id="sSleep">حلّ الليل</button>` + A + (host ? "" : `<div class="snote">خرج المضيف، فصار لك زر «حلّ الليل»</div>`);
+        if (m.leader) A = (first ? "" : `<button class="sbtn rd" id="sVO">أخرِج من نال أكثر الأصوات</button>`) + `<button class="sbtn iv" id="sSleep">حلّ الليل</button>` + A + (host ? "" : `<div class="snote">خرج المضيف، فصار لك زر «حلّ الليل»</div>`);
       } else if (ph === "out") { const hostIn = S.players.some(p => p.host && p.alive); setHud(""); hint = m.leader ? "" : hostIn ? "ينتظر المضيف ليحلّ الليل" : "يحلّ الليل بعد لحظات"; if (m.leader) A = `<button class="sbtn iv" id="sSleep">حلّ الليل</button>`; }
       else setHud("");
     }
@@ -154,12 +154,22 @@
     d.querySelector("[data-n]").onclick = () => d.remove();
     y.onclick = () => { d.remove(); const t = [...pick]; act("guess", {t}, s => { s.me.guess = t; }); };
   }
-  function wireActs(){
+  // المضيف يختار من نال أكثر الأصوات
+  function voPick(){
+    const d = document.createElement("div"); d.className = "sask sgs";
+    d.innerHTML = `<b>من نال أكثر الأصوات؟</b><p>اختر اللاعب الذي أخرجته المدينة بعد التبرير وإعادة التصويت</p><div class="chips">${S.players.filter(p => p.alive).map(p => `<button data-id="${p.id}">${esc(p.name)}</button>`).join("")}</div><div class="row"><button class="sbtn ln" data-n>تراجع</button></div>`;
+    el.appendChild(d); d.querySelector("[data-n]").onclick = () => d.remove();
+    d.querySelectorAll(".chips button").forEach(b => b.onclick = () => { d.remove(); voAsk(b.dataset.id); });
+  }
+  // في النقاش والتصويت يُقفل الهاتف: لا تبويبات، فقط أزرار المرحلة
+  function dayLock(){ const on = !!S && (S.phase === "day" || S.phase === "out") && !!el && el.classList.contains("on"); document.body.classList.toggle("daylock", on); if (on && tab !== 0) { tab = 0; setTimeout(render, 0); } }
+  function wireActs(){ dayLock();
     const o = q("sOut"), s = q("sSleep"), w = q("sWake");
     if (o) o.onclick = () => ask("هل أخرجتك المدينة؟", "اضغط «نعم» فقط إذا نلت أكثر الأصوات بعد التبرير وإعادة التصويت. ستنكشف كرتك للجميع وتخرج من اللعبة.", "نعم، أخرجتني", () => act("votedout"));
     if (s) s.onclick = () => S.phase === "out" || (S.pub.day || 1) <= 1 ? act("sleep") : ask("يحلّ الليل دون أن يخرج أحد؟", "إذا أخرجت المدينة أحداً فليضغط «خرجتُ بالتصويت» على هاتفه أولاً، لتنكشف كرته.", "نعم، حلّ الليل", () => act("sleep"));
     if (w) w.onclick = () => { if (S.pub.allDone) act("wake"); };
     const g = q("sGuess"); if (g) g.onclick = guessUI;
+    const v = q("sVO"); if (v) v.onclick = voPick;
   }
 
   /* ---------- كرتي: ضغط مطوّل لأراها، ضغطتان لأرى رفاقي، وسحب للأعلى لكشف شيخ الصالحين ---------- */
@@ -316,7 +326,7 @@
     return ""; }
   let revBusy = false, topT = 0;
   // من تأخّر في دوره: تنبيه على هاتفه وحده
-  setInterval(() => { if (!el || !S || !S.me) return; thTick(); if (S.phase === "night" && sndOn && el.classList.contains("on")) ambOn(); else ambOff(); let late = false;
+  setInterval(() => { if (!el || !S || !S.me) return; thTick(); dayLock(); if (S.phase === "night" && sndOn && el.classList.contains("on")) ambOn(); else ambOff(); let late = false;
     if (S.phase === "night" && S.me.alive && !running && !revBusy) { const st = stepOf(); late = ((st === "t" && S.me.task !== "doubt") || st === "s") && Date.now() + skew - (S.pub.since || 0) > 25000; }
     let n = el.querySelector(".slate"); if (late && !n) { n = document.createElement("div"); n.className = "slate"; n.textContent = "المدينة تنتظرك"; el.appendChild(n); } else if (!late && n) n.remove(); }, 1000);
   function updNight(){
