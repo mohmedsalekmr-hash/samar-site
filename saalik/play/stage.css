@@ -1,4 +1,4 @@
-/* ===== مسرح اللعبة: الكرت هي كل شيء، والخلفية إضاءة فقط ===== */
+/* ===== مسرح اللعبة: الكرت هي كل شيء، والخلفية إضاءة فقط ===== */ 
 #stg{position:fixed;inset:0;z-index:20;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;display:none}
 #stg.on{display:block}
 #stg .sbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.2s}
