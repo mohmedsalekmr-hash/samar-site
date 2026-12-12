@@ -107,6 +107,12 @@ const canSilence = (players: P[], priv: any, killT: string | null) => players.so
 const allDone = (players: P[], priv?: any) => { const T = tasks(players), kt = killInfo(players).t, sil = canSilence(players, priv, kt);
   return players.filter((p) => p.alive).every((p) => { const k = T[p.id], n = p.night ?? {};
   return k === "doubt" ? true : k === "silence" ? !!n.s || (!!kt && !sil) : k === "both" ? !!n.t && (!!n.s || !sil) : !!n.t; }); };
+// ما أُنجز في الليل حتى الآن (للعرض على كل الهواتف بلا أسماء). null = الدور غير موجود
+function progOf(players: P[], priv: any) {
+  const T = tasks(players), alive = players.filter((p) => p.alive), k = killInfo(players);
+  const sl = alive.find((p) => SILS.includes(T[p.id])), as = alive.find((p) => T[p.id] === "check"), asi = alive.find((p) => T[p.id] === "save");
+  return { kill: k.ready, sil: !sl ? null : k.ready && (!!sl.night?.s || !canSilence(players, priv, k.t)), check: as ? !!as.night?.t : null, save: asi ? !!asi.night?.t : null };
+}
 const hostOut = (players: P[]) => { const h = players.find((p) => p.is_host); return !h || !h.alive || h.is_bot; };
 // من يُحلّ الليل في النهار: المضيف، وإن خرج فأول لاعب باقٍ في الترتيب
 const leaderId = (players: P[]) => { const h = players.find((p) => p.is_host); return h && h.alive ? h.id : players.filter((p) => p.alive && !p.is_bot).sort((a, b) => a.seat - b.seat)[0]?.id ?? null; };
@@ -139,7 +145,7 @@ async function startNight(room: Room, players?: P[]) {
   await db.from("play_players").update({ night: null, vote: null }).eq("room_id", room.id);
   if (players) for (const p of players) if (p.alive && BAD(p.role)) stAdd(room, p.id, "daysBad");
   if (players) players.forEach((p) => (p.night = null));
-  return saveRoom(room, { phase: "night", priv: room.priv ?? {}, pub: { ...room.pub, ready: [], vote: null, out: null, news: null, muted: [], prev: null, kickNote: null, allDone: false, since: now(), deadline: null } });
+  return saveRoom(room, { phase: "night", priv: room.priv ?? {}, pub: { ...room.pub, ready: [], vote: null, out: null, news: null, muted: [], prev: null, kickNote: null, allDone: false, prog: null, since: now(), deadline: null } });
 }
 async function resolveNight(room: Room, players: P[]) {
   const alive = players.filter((p) => p.alive), T = tasks(players), priv = { ...(room.priv ?? {}) };
@@ -153,13 +159,15 @@ async function resolveNight(room: Room, players: P[]) {
   const dmax = dc.size ? Math.max(...dc.values()) : 0;
   const doubted = [...dc.entries()].filter(([id, n]) => n === dmax && id !== victimId).map(([id]) => id);
   const muted = silT && silT !== victimId ? silT : null;
+  const asker = alive.find((p) => T[p.id] === "check" && p.night?.t), asked = asker ? players.find((p) => p.id === asker.night.t) : null;
   const dead = victimId ? [players.find((p) => p.id === victimId)!] : [];
   dead.forEach((p) => (p.alive = false));
   // الصباح نفسه عند الجميع: لا أسماء غير الضحية، ولا يُذكر من حمى ولا من سأل عنه العسّاس
   const news = {
     victim: victimId ? { id: victimId, name: nm(players, victimId), role: players.find((p) => p.id === victimId)!.role } : null,
     saved: !!kill && !victimId,
-    check: null, // جواب العسّاس سرّ له وحده
+    check: asked ? { ok: asked.role === "saal" } : null, // للجميع: أصاب أم أخطأ، بلا اسم
+    doubted: doubted.slice(0, 2).map((id) => ({ id, name: nm(players, id) })),
     muted: muted ? { id: muted, name: nm(players, muted) } : null,
   };
   Object.assign(priv, { lastSave: saveRaw, doubted, silenced: [...(priv.silenced ?? []), ...(silT ? [silT] : [])] });
@@ -191,9 +199,9 @@ async function advance(room: Room, players: P[]): Promise<boolean | null> {
   if (ph === "cards" && players.every((p) => p.ready)) return toDay(room, players);
   if (ph === "night") {
     // المضيف يوقظ المدينة. لكن إذا كان المضيف قد خرج، تستيقظ وحدها حين ينتهي أصحاب الأدوار
-    const done = allDone(players, room.priv);
-    if (done && hostOut(players)) { if (pub.deadline && late) return resolveNight(room, players); if (!pub.deadline) return saveRoom(room, { pub: { ...pub, allDone: true, deadline: now() + AUTO_WAKE_S * 1000 } }); return null; }
-    if (!!pub.allDone !== done) return saveRoom(room, { pub: { ...pub, allDone: done, deadline: null } });
+    const done = allDone(players, room.priv), prog = progOf(players, room.priv), pch = JSON.stringify(pub.prog ?? null) !== JSON.stringify(prog);
+    if (done && hostOut(players)) { if (pub.deadline && late) return resolveNight(room, players); if (!pub.deadline) return saveRoom(room, { pub: { ...pub, allDone: true, prog, deadline: now() + AUTO_WAKE_S * 1000 } }); return null; }
+    if (!!pub.allDone !== done || pch) return saveRoom(room, { pub: { ...pub, allDone: done, prog, deadline: null } });
     return null;
   }
   if (ph === "out" && late) return startNight(room, players);
