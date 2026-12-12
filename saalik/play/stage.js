@@ -309,8 +309,8 @@
     if (sh) P.push({k: "كشف نفسه", t: me(sh), s: "شيخ الصالحين · صوته بصوتين", art: img("shsal")});
     return P;
   }
-  let pgAuto = 0, pgHold = 0;
-  setInterval(() => { if (!el || !S || S.phase !== "day" || running || peeking || Date.now() < pgHold || V.my.classList.contains("hide")) return; if (facePages().length > 1 && ++pgAuto % 5 === 0) { pgI = (pgI + 1) % facePages().length; renderFace(); } }, 1000);
+  let pgAuto = 0, pgHold = 0, pgDone = "";
+  setInterval(() => { if (!el || !S || S.phase !== "day" || running || peeking || Date.now() < pgHold || V.my.classList.contains("hide")) return; const n = facePages().length, k = S.code + S.pub.game + ":" + S.pub.day + ":" + n; if (pgDone === k) return; if (n > 1 && ++pgAuto % 5 === 0) { pgI = (pgI + 1) % n; if (pgI === 0) pgDone = k; renderFace(); } }, 1000) // مرة واحدة على كل الكروت ثم يثبت على كرت المرحلة;
   let pgI = 0, pgKey = "", faceH = "";
   function renderFace(){
     const pages = facePages(), key = S.phase + ":" + S.pub.day + ":" + pages.length; if (key !== pgKey) { pgKey = key; pgI = 0; }
