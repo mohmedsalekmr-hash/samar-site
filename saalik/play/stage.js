@@ -463,6 +463,15 @@
     }
     flip(.4); buzz(12); // الصوت نفسه لكل الأدوار
   }
+  // خلط الرزمة كما في التوزيع: نصفها يميناً ونصفها يساراً ثم تتداخل
+  async function riffle(cards, dx, rounds){
+    for (let t = 0; t < rounds; t++) {
+      cards.forEach((c, i) => { c.style.transition = "transform 170ms cubic-bezier(.45,.05,.3,1)"; c.style.transform = `translate(${(i % 2 ? 1 : -1) * dx}px,${(Math.random() - .5) * 12}px) rotate(${i % 2 ? 9 : -9}deg)`; });
+      flip(.3, 1.15 + t * .06); buzz(6); await wait(180);
+      shuffle(cards).forEach((c, i) => { c.style.transition = "transform 150ms cubic-bezier(.45,.05,.3,1)"; c.style.zIndex = 1 + i; c.style.transform = `translate(${(Math.random() - .5) * 6}px,${-i * 1.5}px) rotate(${(Math.random() - .5) * 7}deg)`; });
+      await wait(160);
+    }
+  }
   // قليلون (حتى 6): رزمة كروت تُسحب، لمسة تحدد ولمسة تؤكد
   function deckNight(cs){
     const deck = V.N.querySelector(".ndeck"), nameEl = V.N.querySelector(".nname"), dots = V.N.querySelector(".ndots"), conf = V.N.querySelector(".nconf");
@@ -483,7 +492,8 @@
     N.staticMark = () => cards.forEach((c, i) => { const ch = N.chosen === cs[i].id; c.classList.toggle("chosen", ch); c.querySelector(".mk").innerHTML = markHTML(cs[i].id); const f = c.querySelector(".fx"); f.innerHTML = ""; f.style.background = ""; });
     // خلط قصير عند البداية
     (async () => { lock = true; cards.forEach(c => { c.style.transition = "transform .22s cubic-bezier(.3,.7,.3,1)"; });
-      if (!calm) for (let r = 0; r < 3; r++) { cards.forEach((c, i) => { const s = i % 2 ? 1 : -1; c.style.transform = `translate(${s * (38 + Math.random() * 30)}px,${(Math.random() - .5) * 26}px) rotate(${s * (6 + Math.random() * 8)}deg)`; c.style.zIndex = Math.floor(Math.random() * 9); }); flip(.35, 1.25); await wait(170); cards.forEach(c => c.style.transform = `rotate(${(Math.random() - .5) * 4}deg)`); await wait(150); }
+      await wait(350); while (running || el.classList.contains("cine")) await wait(120); // ينتظر نهاية المشهد كي يُرى الخلط
+      if (!calm) { await riffle(cards, deck.clientWidth * .34, 5); cards.forEach(c => { c.style.transition = "transform .45s cubic-bezier(.3,1.15,.4,1)"; }); layout(); flip(.5); await wait(460); }
       cards.forEach(c => c.style.transition = ""); layout(); snd("deal", .6); N.staticMark(); lock = false; })();
     deck.addEventListener("pointerdown", e => { if (lock || N.busy) return; sx = e.clientX; dx = 0; moved = false; cards[cur].classList.add("drag"); try { deck.setPointerCapture(e.pointerId); } catch {} });
     deck.addEventListener("pointermove", e => { if (sx == null) return; const d = e.clientX - sx; if (!moved && Math.abs(d) < 10) return; moved = true; dx = d; layout(dx); nameEl.style.opacity = Math.max(0, 1 - Math.abs(dx) / 90); conf.classList.remove("on"); });
@@ -515,7 +525,10 @@
     N.staticMark = () => cards.forEach((c, i) => { c.classList.toggle("chosen", N.chosen === cs[i].id); c.querySelector(".mk").innerHTML = markHTML(cs[i].id); });
     (async () => { const W = innerWidth, H = innerHeight, s = slots[0];
       cards.forEach(c => { c.style.transition = "none"; c.style.left = (W - s.w) / 2 + "px"; c.style.top = (H - s.h) / 2 + "px"; c.style.opacity = 0; });
-      void grid.offsetWidth; await wait(40); cards.forEach(c => { c.style.transition = ""; c.style.opacity = 1; }); await wait(100);
+      void grid.offsetWidth; await wait(40); cards.forEach(c => { c.style.opacity = 1; }); await wait(100);
+      await wait(350); while (running || el.classList.contains("cine")) await wait(120);
+      if (!calm) { await riffle(cards, s.w * .62, 4); cards.forEach(c => { c.style.transition = "none"; c.style.transform = ""; c.style.zIndex = ""; }); void grid.offsetWidth; }
+      cards.forEach(c => { c.style.transition = ""; });
       for (let i = 0; i < cards.length; i++) { cards[i].style.left = slots[i].x + "px"; cards[i].style.top = slots[i].y + "px"; if (i % 2 === 0) flip(.3, 1.4); await wait(calm ? 0 : 50); }
       await wait(400); snd("deal", .5); N.staticMark(); lock = false; })();
     function from(i){ big.style.transition = "none"; big.style.transform = "none"; const r = big.getBoundingClientRect(), s = slots[i]; return `translate(${s.x - r.left}px,${s.y - r.top}px) scale(${s.w / r.width})`; }
