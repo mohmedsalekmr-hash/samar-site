@@ -15,6 +15,16 @@ function secretKey(): string {
 }
 const db = createClient(Deno.env.get("SUPABASE_URL")!, secretKey(), { auth: { persistSession: false } });
 
+// ===== حدود الطلبات المتكررة (جدول rate_events + دالة rl_hit) =====
+async function sha(s: string) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(h)].slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join(""); }
+const clientIp = (req: Request) => (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+// يعيد عدد أحداث هذا المفتاح في النافذة؛ إن تعطلت القاعدة لا نمنع أحداً (0)
+async function hits(kind: string, key: string, windowS: number, record = true): Promise<number> {
+  const { data, error } = await db.rpc("rl_hit", { p_kind: kind, p_key: key, p_window_s: windowS, p_record: record });
+  if (error) { console.error("rl_hit", error.message); return 0; }
+  return Number(data ?? 0);
+}
+
 const GAME: Record<string, string> = { saalik: "لعبة صعاليك", quran: "لعبة خمّن السورة" };
 const ITEM: Record<string, string> = { tee: "تيشيرت", hoodie: "هودي" };
 const MAX_FAILS = 8;          // محاولات خاطئة لكل رقم هاتف في الساعة
@@ -30,6 +40,8 @@ Deno.serve(async (req) => {
   if (phone.length < 8 || phone.length > 12) return json({ error: "phone" }, 400);
   if (!/^S-\d{4}$/.test(code)) return json({ error: "code" }, 400);
 
+  // 40 بحثاً في الساعة لكل جهاز، مهما تغيّر رقم الهاتف
+  if (await hits("lookup_ip", await sha("yusr-lookup:" + clientIp(req)), 3600) > 40) return json({ error: "too_many" }, 429);
   const since = new Date(Date.now() - 3600_000).toISOString();
   const { count: fails } = await db.from("order_lookups").select("id", { count: "exact", head: true }).eq("phone", phone).gte("created_at", since);
   if ((fails ?? 0) >= MAX_FAILS) return json({ error: "too_many" }, 429);

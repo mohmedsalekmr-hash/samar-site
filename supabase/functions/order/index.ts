@@ -20,6 +20,16 @@ function secretKey(): string {
 }
 const db = createClient(Deno.env.get("SUPABASE_URL")!, secretKey(), { auth: { persistSession: false } });
 
+// ===== حدود الطلبات المتكررة (جدول rate_events + دالة rl_hit) =====
+async function sha(s: string) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(h)].slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join(""); }
+const clientIp = (req: Request) => (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+// يعيد عدد أحداث هذا المفتاح في النافذة؛ إن تعطلت القاعدة لا نمنع أحداً (0)
+async function hits(kind: string, key: string, windowS: number, record = true): Promise<number> {
+  const { data, error } = await db.rpc("rl_hit", { p_kind: kind, p_key: key, p_window_s: windowS, p_record: record });
+  if (error) { console.error("rl_hit", error.message); return 0; }
+  return Number(data ?? 0);
+}
+
 
 // ===== قارئ الإيصالات بالذكاء الاصطناعي =====
 // يقرأ صورة الإيصال ويقارنها بالطلب. لا يؤكد أي دفع وحده: يكتب ملاحظة يراها صاحب المتجر في صفحة الإدارة.
@@ -97,6 +107,11 @@ Deno.serve(async (req) => {
   let b: any;
   try { b = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
 
+  // حماية من الإغراق: 15 طلباً في الساعة لكل جهاز، و300 طلب في الساعة للموقع كله
+  const ip = await sha("yusr-order:" + clientIp(req));
+  if (await hits("order_ip", ip, 3600) > 15) return json({ error: "too_many" }, 429);
+  if (await hits("order_all", "*", 3600) > 300) return json({ error: "busy" }, 429);
+
   const name = clean(b.name, 60), phone = digits(b.phone);
   if (name.length < 2) return json({ error: "name" }, 400);
   if (phone.length < 8 || phone.length > 12) return json({ error: "phone" }, 400);
@@ -165,6 +180,8 @@ Deno.serve(async (req) => {
       if (receipt) {
         const up = await db.storage.from("receipts").upload(row.receipt_path as string, receipt, { contentType: mime });
         if (up.error) await db.from("reservations").update({ receipt_path: null, admin_note: "تعذّر حفظ صورة الإيصال" }).eq("order_code", code);
+        // قراءة الإيصال بالذكاء الاصطناعي بحد أقصى 150 إيصالاً في اليوم، حتى لا يُستنزف رصيد الـAPI
+        else if (await hits("ai_receipt", "*", 86400) > 150) await db.from("reservations").update({ admin_note: "لم يُقرأ الإيصال تلقائياً (تجاوز الحد اليومي). راجعه يدوياً أو اضغط «أعد قراءة الإيصال»." }).eq("order_code", code);
         else { const job = checkReceipt(code).catch((e) => console.error(e)); try { (globalThis as any).EdgeRuntime?.waitUntil(job); } catch { /* */ } }
       }
       return json({ code, amount, pay_status: row.pay_status });

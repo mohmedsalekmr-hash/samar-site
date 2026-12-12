@@ -14,6 +14,16 @@ function secretKey(): string {
 }
 const db = createClient(Deno.env.get("SUPABASE_URL")!, secretKey(), { auth: { persistSession: false } });
 
+// ===== حدود الطلبات المتكررة (جدول rate_events + دالة rl_hit) =====
+async function sha(s: string) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(h)].slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join(""); }
+const clientIp = (req: Request) => (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+// يعيد عدد أحداث هذا المفتاح في النافذة؛ إن تعطلت القاعدة لا نمنع أحداً (0)
+async function hits(kind: string, key: string, windowS: number, record = true): Promise<number> {
+  const { data, error } = await db.rpc("rl_hit", { p_kind: kind, p_key: key, p_window_s: windowS, p_record: record });
+  if (error) { console.error("rl_hit", error.message); return 0; }
+  return Number(data ?? 0);
+}
+
 
 // ===== قارئ الإيصالات بالذكاء الاصطناعي =====
 // يقرأ صورة الإيصال ويقارنها بالطلب. لا يؤكد أي دفع وحده: يكتب ملاحظة يراها صاحب المتجر في صفحة الإدارة.
@@ -99,7 +109,10 @@ Deno.serve(async (req) => {
   const key = Deno.env.get("ADMIN_KEY") ?? "";
   const given = req.headers.get("x-admin-key") ?? "";
   if (key.length < 6) return json({ error: "not_configured" }, 503);
-  if (!(await same(given, key))) { await new Promise((r) => setTimeout(r, 800)); return json({ error: "auth" }, 401); }
+  // قفل بعد 10 محاولات خاطئة من نفس الجهاز خلال 15 دقيقة (ضد تخمين كلمة السر)
+  const ip = await sha("yusr-admin:" + clientIp(req));
+  if (await hits("admin_fail", ip, 900, false) >= 10) return json({ error: "locked" }, 429);
+  if (!(await same(given, key))) { await hits("admin_fail", ip, 900); await new Promise((r) => setTimeout(r, 800)); return json({ error: "auth" }, 401); }
 
   let b: any; try { b = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
 
