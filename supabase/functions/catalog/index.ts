@@ -63,6 +63,20 @@ function cleanGame(g: any) {
   };
 }
 
+// لقطة ثابتة للموقع في المخزن العام: الصفحة تقرؤها بدل قاعدة البيانات، فلا يضغط الزوار على القاعدة،
+// ويبقى الموقع يعمل إن تعطلت القاعدة. تُحدَّث بعد كل حفظ أو حذف أو تعديل نصوص.
+async function writeSnapshot() {
+  const [{ data: products, error }, { data: content }] = await Promise.all([
+    db.from("products").select("*").in("status", ["published", "soon"]).order("sort").order("created_at"),
+    db.from("site_content").select("key, value"),
+  ]);
+  if (error || !products) { console.error("snapshot", error); return false; }
+  const body = JSON.stringify({ at: new Date().toISOString(), products, content: Object.fromEntries((content ?? []).map((r) => [r.key, r.value])) });
+  const { error: e2 } = await db.storage.from("catalog").upload("snapshot/site.json", new Blob([body], { type: "application/json" }), { upsert: true, contentType: "application/json", cacheControl: "60" });
+  if (e2) { console.error("snapshot upload", e2); return false; }
+  return true;
+}
+
 async function listProducts() {
   const [{ data: products, error }, { data: files }] = await Promise.all([
     db.from("products").select("*").order("sort").order("created_at"),
@@ -124,6 +138,7 @@ Deno.serve(async (req) => {
       if (error.code === "23505") return json({ error: "slug_taken", message: "هذا الرابط المختصر مستعمل في منتج آخر." }, 409);
       console.error("p_save", error); return json({ error: "db" }, 500);
     }
+    await writeSnapshot();
     return json({ product: data });
   }
 
@@ -132,6 +147,7 @@ Deno.serve(async (req) => {
     const { error } = await db.from("products").delete().eq("id", b.id);
     if (error) return json({ error: "db" }, 500);
     if (f?.path) await db.storage.from("downloads").remove([f.path]);
+    await writeSnapshot();
     return json({ ok: true });
   }
 
@@ -177,8 +193,11 @@ Deno.serve(async (req) => {
     if (!rows.length) return json({ error: "empty" }, 400);
     const { error } = await db.from("site_content").upsert(rows);
     if (error) { console.error("c_set", error); return json({ error: "db" }, 500); }
+    await writeSnapshot();
     return json({ ok: true });
   }
+
+  if (b.action === "snap") return (await writeSnapshot()) ? json({ ok: true }) : json({ error: "snapshot" }, 500);
 
   return json({ error: "action" }, 400);
 });

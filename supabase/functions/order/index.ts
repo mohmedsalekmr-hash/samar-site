@@ -170,9 +170,10 @@ Deno.serve(async (req) => {
     Object.assign(row, { pay_status: "awaiting", payer_phone: payer || phone, txn_ref: ref || null });
   }
 
-  // رمز طلب قصير وسهل القراءة، مع إعادة المحاولة عند التكرار
+  // رمز طلب عشوائي من 6 خانات (حروف وأرقام بلا المتشابهة مثل 0/O و1/I): قرابة 900 مليون احتمال، صعب التخمين
+  const ALPHA = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
   for (let i = 0; i < 6; i++) {
-    const code = "S-" + (1000 + Math.floor(Math.random() * 9000));
+    const code = "Y-" + Array.from(crypto.getRandomValues(new Uint8Array(6)), (x) => ALPHA[x % ALPHA.length]).join("");
     if (receipt) row.receipt_path = `${code}-${Date.now()}.${ext}`;
     row.order_code = code;
     const { error } = await db.from("reservations").insert(row);

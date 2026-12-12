@@ -263,6 +263,7 @@ async function api(fn, body){
   const j = await r.json().catch(() => ({}));
   if (r.status === 401){ logout("كلمة السر غير صحيحة."); throw new Error("auth"); }
   if (r.status === 503){ logout("كلمة السر لم تُضبط بعد في Supabase."); throw new Error("cfg"); }
+  if (r.status === 429 && j.error === "locked"){ logout("محاولات خاطئة كثيرة من هذا الجهاز. انتظر 15 دقيقة ثم حاول."); throw new Error("locked"); }
   if (!r.ok) throw new Error(j.message || j.error || r.status);
   return j;
 }
@@ -326,7 +327,10 @@ $("chRefresh").onclick = () => loadChats().then(() => toast("تم التحديث
 
 // ===== المنتجات =====
 let products = [], cur = null, imgs = [];
-async function loadProducts(){ const j = await api("catalog", {action:"p_list"}); products = j.products || []; drawProducts(); }
+async function loadProducts(){ const j = await api("catalog", {action:"p_list"}); products = j.products || []; drawProducts(); refreshSnapshot(); }
+// عند فتح اللوحة نجدّد اللقطة الثابتة التي يقرؤها الموقع (لا تُظهر شيئاً، وإن فشلت لا تؤثر)
+let snapped = false;
+function refreshSnapshot(){ if (snapped) return; snapped = true; api("catalog", {action:"snap"}).catch(() => { snapped = false; }); }
 function drawProducts(){
   $("pList").innerHTML = products.length ? products.map(p => `<div class="prow" data-id="${esc(p.id)}">
     <div class="th" style="background-image:url('${esc(p.images[0] || "")}')"></div>

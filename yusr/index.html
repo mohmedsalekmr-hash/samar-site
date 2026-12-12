@@ -366,7 +366,7 @@ footer a:hover{color:#fff}
   <h1>طلباتي</h1><p style="color:var(--mut);margin-bottom:18px">اكتب رقم هاتفك ورقم أحد طلباتك لترى طلباتك وتحمّل ملفاتك.</p>
   <form class="box" id="oForm" novalidate>
     <div class="fld"><label for="oPhone">رقم الهاتف</label><input id="oPhone" inputmode="numeric" autocomplete="tel" maxlength="8" dir="ltr" placeholder="8 أرقام" style="text-align:end"></div>
-    <div class="fld"><label for="oCode">رقم الطلب</label><input id="oCode" maxlength="6" dir="ltr" autocomplete="off" placeholder="S-1234" style="text-align:end"></div>
+    <div class="fld"><label for="oCode">رقم الطلب</label><input id="oCode" maxlength="9" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="Y-4K7Q2M" style="text-align:end"></div>
     <div class="perr" id="oErr" role="alert"></div>
     <button class="cta pbtn" id="oBtn" type="submit">اعرض طلباتي</button>
     <p class="note">رقم الطلب يظهر لك بعد إتمام الطلب. إن أضعته، راسلنا على واتساب.</p>
@@ -531,8 +531,21 @@ function applyContent(c){const set=(k,v)=>document.querySelectorAll(`[data-c="${
   for(const k of ["hero_text","band_title","band_text","about_title","about_text"])if(c[k])set(k,c[k]);
   if(c.hero_title){const w=String(c.hero_title).trim().split(/\s+/),last=w.pop();document.querySelectorAll('[data-c="hero_title"]').forEach(e=>e.innerHTML=esc(w.join(" "))+" <u>"+esc(last)+"</u>")}
   if(/^\d{8,15}$/.test(c.whatsapp||"")){WA=c.whatsapp;document.querySelectorAll("a[data-wa]").forEach(a=>a.href="https://wa.me/"+WA)}}
-get("products?select=*&order=sort.asc,created_at.asc").then(d=>{if(Array.isArray(d)&&d.length)P=d}).catch(()=>{}).finally(()=>{loaded=true;route()});
-get("site_content?select=key,value").then(d=>applyContent(Object.fromEntries(d.map(r=>[r.key,r.value])))).catch(()=>{});
+/* تحميل المنتجات والنصوص، من الأسرع والأخف على القاعدة إلى الاحتياط:
+   1) لقطة ثابتة في المخزن (تُحدَّث عند كل حفظ من لوحة الإدارة، ولا تلمس قاعدة البيانات)
+   2) قاعدة البيانات مباشرة
+   3) آخر نسخة ناجحة محفوظة في متصفح الزائر
+   4) النسخة المضمّنة في الصفحة */
+const SNAP=BASE+"/storage/v1/object/public/catalog/snapshot/site.json";
+function useData(d){if(Array.isArray(d.products)&&d.products.length)P=d.products;if(d.content)applyContent(d.content)}
+async function loadData(){let d=null;
+  try{const r=await fetch(SNAP);if(r.ok){const j=await r.json();if(Array.isArray(j.products)&&j.products.length)d=j}}catch{}
+  if(!d)try{const [ps,cs]=await Promise.all([get("products?select=*&order=sort.asc,created_at.asc"),get("site_content?select=key,value")]);
+    if(Array.isArray(ps)&&ps.length)d={products:ps,content:Object.fromEntries(cs.map(r=>[r.key,r.value]))}}catch{}
+  if(d){try{localStorage.setItem("yusr_data",JSON.stringify(d))}catch{}}
+  else try{d=JSON.parse(localStorage.getItem("yusr_data")||"null")}catch{}
+  if(d)useData(d);loaded=true;route()}
+loadData();
 /* ===== الطلب والدفع =====
    نفس خطوات الدفع في سَمَر: الاسم والهاتف، ثم المحفظة، ثم رقم العملية أو صورة الإيصال.
    الطلب يذهب إلى دالة order: هي التي تقرأ السعر من جدول المنتجات وتولّد رمز الطلب. */
@@ -617,7 +630,7 @@ async function lookup(phone,code){const err=$("oErr"),btn=$("oBtn");err.textCont
       :o.pay_status==="rejected"?'<p class="note">لم نستطع التأكد من الدفع. راسلنا على واتساب لنحلّ الأمر.</p>':""}</div>`).join("")}
 $("oForm").onsubmit=e=>{e.preventDefault();const ph=$("oPhone").value,cd=$("oCode").value.trim();
   if(!PHONE_OK(ph)){$("oErr").textContent="رقم الهاتف: 8 أرقام تبدأ بـ 2 أو 3 أو 4.";return}
-  if(!/^s?-?\d{4}$/i.test(cd)){$("oErr").textContent="رقم الطلب مثل: S-1234";return}lookup(ph,cd)};
+  if(!/^(s-?\d{4}|y-?[a-z0-9]{6})$/i.test(cd.replace(/\s/g,""))){$("oErr").textContent="رقم الطلب مثل: Y-4K7Q2M";return}lookup(ph,cd)};
 function goOrders(phone,code){closePay();location.hash="#/orders";$("oPhone").value=phone;$("oCode").value=code;lookup(phone,code)}
 </script>
 </body></html>

@@ -36,9 +36,11 @@ Deno.serve(async (req) => {
   let b: any; try { b = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
 
   const phone = String(b.phone ?? "").replace(/\D/g, "");
-  const code = String(b.code ?? "").trim().toUpperCase().replace(/^S?-?(\d{4})$/, "S-$1");
+  // يقبل الرقم القديم S-1234 والجديد Y-4K7Q2M، بشرطة أو بدونها
+  const raw = String(b.code ?? "").toUpperCase().replace(/\s/g, "");
+  const code = /^S-?\d{4}$/.test(raw) ? "S-" + raw.slice(-4) : /^Y-?[2-9A-HJKMNP-Z]{6}$/.test(raw) ? "Y-" + raw.slice(-6) : "";
   if (phone.length < 8 || phone.length > 12) return json({ error: "phone" }, 400);
-  if (!/^S-\d{4}$/.test(code)) return json({ error: "code" }, 400);
+  if (!code) return json({ error: "code" }, 400);
 
   // 40 بحثاً في الساعة لكل جهاز، مهما تغيّر رقم الهاتف
   if (await hits("lookup_ip", await sha("yusr-lookup:" + clientIp(req)), 3600) > 40) return json({ error: "too_many" }, 429);
