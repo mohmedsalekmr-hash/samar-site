@@ -382,3 +382,12 @@ body.daylock .gnav{display:none!important}
 body.daylock .sact{bottom:calc(env(safe-area-inset-bottom) + 18px)!important}
 body.daylock .smy{top:36%;width:min(70vw,38vh,340px)}
 body.daylock .shint{display:none}
+/* المدينة نائمة: قمر يتنفّس ونجوم تومض */
+.slp{position:relative;width:46%;aspect-ratio:1;margin-bottom:10%;display:grid;place-items:center}
+.slp::before{content:"";position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(circle,#f1ebe033 0,#f1ebe00d 45%,transparent 68%);animation:slpG 4.2s ease-in-out infinite}
+.slp img{width:62%!important;height:auto!important;object-fit:contain!important;filter:invert(1) drop-shadow(0 0 14px #f1ebe066);animation:slpM 4.2s ease-in-out infinite}
+.slp i{position:absolute;width:4px;height:4px;border-radius:50%;background:#f1ebe0;animation:slpS 2.6s ease-in-out infinite}
+.slp i:nth-child(1){left:4%;top:18%}.slp i:nth-child(2){right:2%;top:8%;animation-delay:.7s;width:3px;height:3px}.slp i:nth-child(3){right:10%;bottom:14%;animation-delay:1.3s}.slp i:nth-child(4){left:14%;bottom:4%;animation-delay:1.9s;width:3px;height:3px}.slp i:nth-child(5){left:46%;top:-6%;animation-delay:.3s;width:2.5px;height:2.5px}
+@keyframes slpG{0%,100%{transform:scale(.86);opacity:.55}50%{transform:scale(1.12);opacity:1}}
+@keyframes slpM{0%,100%{transform:translateY(3px) rotate(-5deg)}50%{transform:translateY(-5px) rotate(4deg)}}
+@keyframes slpS{0%,100%{opacity:.12;transform:scale(.6)}50%{opacity:1;transform:scale(1.25)}}
