@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" href="/play/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/play/stage.css?v=8">
+<link rel="stylesheet" href="/play/stage.css?v=10">
 <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" onload="window.qrReady && qrReady()"></script>
 <style>
 :root{color-scheme:dark;--ink:#060606;--card:#0d0c0c;--chip:#151313;--line:#262321;--ivory:#f1ece2;--dust:#a39c91;--red:#d7261e;--display:"Noto Kufi Arabic",system-ui,sans-serif;--body:"IBM Plex Sans Arabic",system-ui,sans-serif}
@@ -725,6 +725,42 @@ body.testing .bar{bottom:calc(env(safe-area-inset-bottom) + 64px)}
 .tl2 .mb{display:flex;flex-direction:column;gap:6px;padding:8px 0 2px}
 .tl2 .vr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
 .tl2 .vn{min-width:26px;height:26px;border-radius:50%;background:#2a2626;display:grid;place-items:center;font-size:13px;font-weight:700}
+.gnav button{position:relative}
+.gnav .nb{position:absolute;top:0;right:22px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font:800 11px/18px var(--display);font-style:normal;text-align:center;animation:nbP 1.4s ease-in-out infinite}
+@keyframes nbP{50%{transform:scale(1.18)}}
+.jnow{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#a39a90;margin:2px 0 12px}
+.jnow .jph{font:800 15px var(--display);color:var(--ivory)}
+.jst{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.jmu{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:#141211;box-shadow:inset 0 0 0 1px #f1ebe033}
+.jmu>img{width:34px;filter:invert(1)}.jmu>img.th{filter:none;width:30px;height:42px;object-fit:cover;border-radius:5px}
+.jmu small{display:block;font-size:12px;color:#a39a90}.jmu b{font:800 17px var(--display)}
+.jttl{font:800 14px var(--display);color:#cfc6b9;margin:18px 0 10px;display:flex;align-items:center;gap:10px}
+.jttl::after{content:"";flex:1;height:1px;background:#2a2625}
+.jempty{padding:22px;border-radius:14px;background:#141211;color:#8d857b;font-size:13.5px;text-align:center}
+.jrow{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 10px;margin:0 -16px;padding-inline:calc(50% - min(31vw,120px));scrollbar-width:none}
+.jrow::-webkit-scrollbar{display:none}
+.jc{flex:0 0 min(62vw,240px);scroll-snap-align:center;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.jin{position:relative;aspect-ratio:5/7;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #ffffff24,0 18px 34px -14px #000;transition:transform .23s ease-in;z-index:2}
+.jin.turn{transform:rotateY(90deg) scale(.96)}
+.jg{position:absolute;left:0;right:0;top:0;aspect-ratio:5/7;border-radius:14px;background:#0a0909;box-shadow:0 0 0 1px #ffffff1c;z-index:1;opacity:0}
+.jc:not(.open) .jg{opacity:1}.jc:not(.open) .jg:nth-child(1){transform:translate(7px,-6px) rotate(3deg)}.jc:not(.open) .jg:nth-child(2){transform:translate(-6px,-3px) rotate(-2.5deg)}
+.jc.shuf .jg:nth-child(1){animation:jS1 .38s ease-in-out infinite}.jc.shuf .jg:nth-child(2){animation:jS2 .38s ease-in-out infinite}.jc.shuf .jin{animation:jS3 .38s ease-in-out infinite}
+@keyframes jS1{50%{transform:translate(58px,-10px) rotate(13deg)}}@keyframes jS2{50%{transform:translate(-58px,6px) rotate(-12deg)}}@keyframes jS3{50%{transform:translateY(-12px) rotate(2deg)}}
+.jf{position:absolute;inset:0}.jimg{width:100%;height:100%;object-fit:cover;display:block}.jimg.dead{filter:grayscale(1) brightness(.6)}
+.jnew{position:absolute;top:10px;left:10px;font:800 11.5px var(--display);font-style:normal;background:var(--red);color:#fff;border-radius:999px;padding:3px 10px;animation:nbP 1.4s ease-in-out infinite}
+.jcap{position:absolute;left:0;right:0;bottom:0;padding:30% 10px 14px;text-align:center;background:linear-gradient(transparent,#000 42%)}
+.jcap small,.jf.mu small{display:block;font-size:12.5px;color:#cfc6b9}
+.jcap b{display:block;font:800 clamp(20px,6vw,24px) var(--display);margin:1px 0}.jcap span{font-size:12.5px;color:#ff8a80}
+.jf.mu{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:14px;background:radial-gradient(circle at 50% 36%,#1d1a19,#000 70%)}
+.jf.mu .ji{width:44%;filter:invert(1);margin-bottom:8px}
+.jf.mu b{font:800 clamp(22px,6.4vw,26px) var(--display)}.jf.mu span{font-size:12px;color:#a39a90;line-height:1.6}
+.jlb{display:flex;justify-content:space-between;align-items:center;margin-top:9px;padding:0 4px}
+.jlb b{font:800 14px var(--display)}.jlb span{font-size:12px;color:#8d857b;display:flex;gap:5px;align-items:center}
+.jlb i{width:7px;height:7px;border-radius:4px;background:#fff;opacity:.3}.jlb i.on{opacity:1;width:16px}
+.jouts{display:flex;flex-direction:column;gap:8px}
+.jouts>div{display:grid;grid-template-columns:34px 1fr;column-gap:12px;align-items:center;padding:8px 12px;border-radius:12px;background:#141211}
+.jouts img{grid-row:1/3;width:34px;height:48px;object-fit:cover;border-radius:5px;filter:grayscale(1) brightness(.75)}
+.jouts b{font:800 15px var(--display)}.jouts span{font-size:12px;color:#a39a90}
 </style>
 </head>
 <body>
@@ -1182,7 +1218,7 @@ function guessSheet(){
 const mutedNote = () => { const mu = (S.pub.muted || []).map(P).filter(p => p && p.alive); return mu.length ? `<div class="gnote">${I.mute(16)}<span>مُسكَت اليوم: <b>${mu.map(p => you(p.id)).join("، ")}</b> · لا يتكلم ولا يبرر، لكنه يصوّت</span></div>` : ""; };
 const shsalNote = () => { const s = S.pub.shsalShown && P(S.pub.shsalShown); return s && s.alive ? `<div class="gnote">${I.crown(16)}<span><b>${you(s.id)}</b> شيخ الصالحين: صوته بصوتين</span></div>` : ""; };
 const waiting = ids => ids.length ? `<div class="wait">ننتظر: <b>${ids.map(you).join("، ")}</b></div>` : "";
-const nav = () => `<nav class="gnav">${[["كرتي", I.card(22)], ["اللاعبون", I.users(22)], ["القواعد", I.book(22)]].map(([t, s], i) => `<button class="${tab === i ? "on" : ""}" data-tab="${i}">${s}<span>${t}</span></button>`).join("")}</nav>`;
+const nav = () => `<nav class="gnav">${[["كرتي", I.card(22)], ["المدينة", I.users(22)], ["القواعد", I.book(22)]].map(([t, s], i) => `<button class="${tab === i ? "on" : ""}" data-tab="${i}">${s}<span>${t}</span>${i === 1 && tab !== 1 && window.Stage && Stage.badge() ? `<i class="nb">${Stage.badge()}</i>` : ""}</button>`).join("")}</nav>`;
 const sndBtn = () => `<button class="sndb" id="bSnd" aria-label="${sndOn ? "كتم الصوت" : "تشغيل الصوت"}">${sndOn ? ic('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>', 18) : I.mute(18)}</button>`;
 const scr = (bg, inner) => `<div class="scr g ${bg}">${sndBtn()}${inner}</div>${nav()}`;
 
@@ -1355,7 +1391,7 @@ function vEnd(){
 function vPlayersTab(){
   const host = me().host && S.phase !== "end";
   const g = S.players.slice().sort((a, b) => (b.alive - a.alive) || a.seat - b.seat).map(p => `<div class="${p.alive ? "" : "dead"}${p.role ? " open" : ""}" ${p.role ? `data-full="${p.role}" data-who="${esc(p.id === me().id ? "أنت" : p.name)}"` : ""}><img src="${p.alive && p.role !== "shsal" ? IMG.back : IMG[p.role] || IMG.back}" alt=""><b>${sn(p.id)}${(S.pub.muted || []).includes(p.id) && p.alive ? I.mute(13) : ""} ${you(p.id)}</b><span>${p.alive ? (p.role === "shsal" ? "شيخ الصالحين" : "في المدينة") : RA[p.role] || "خرج"}</span>${host && p.alive && p.id !== me().id ? `<button class="kick" data-kickg="${p.id}">اطلب إخراجه</button>` : ""}</div>`).join("");
-  return scr("", `<div class="head"><b>اللاعبون</b><span class="pill">${alive().length} من ${S.players.length} في المدينة</span></div><div class="wg small">${g}</div>
+  return scr("", `<div class="head" style="padding-inline-start:54px"><b>المدينة</b></div>${window.Stage ? Stage.journalHTML() : ""}<div class="wg small">${g}</div>
     <p class="note c">اضغط على كرت مكشوف لتعرف قدرته${host ? " · انقطع الإنترنت عن أحدهم؟ اطلب إخراجه، ويخرج إذا وافق نصف اللاعبين" : ""}</p>
     <div class="gbar"><button class="btn b-line b-sm" id="mLeave" style="color:#ff6a5f">${I.door(18)} اخرج من الغرفة</button></div>`);
 }
@@ -1841,6 +1877,7 @@ function wire(){
   });
   on("bInstall", async () => { if (!window._bip) return; window._bip.prompt(); try { await window._bip.userChoice; } catch {} window._bip = null; render(); });
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = +b.dataset.tab; render(); scrollTo(0, 0); });
+  if (tab === 1 && window.Stage) Stage.wireJournal();
   document.querySelectorAll("[data-vc]").forEach(b => b.onclick = () => { const id = b.dataset.vc, t = me().vote === id ? null : id; act("ballot", {v: t}, s => { s.me.vote = t; const q = s.players.find(x => x.id === s.me.id); if (q) q.v = t; }); });
   document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
     const id = b.dataset.t, m = me();
@@ -1967,6 +2004,6 @@ const afterIntro = () => { if (!sess?.token && !ls("samar_tut_seen") && !hashCod
 let introSeen = false; try { introSeen = !!sessionStorage.getItem("samar_intro"); } catch {}
 if (introSeen) { $("intro").remove(); afterIntro(); } else runIntro(afterIntro);
 </script>
-<script src="/play/stage.js?v=8"></script>
+<script src="/play/stage.js?v=10"></script>
 </body>
 </html>

@@ -69,6 +69,7 @@
     if (!handles()) { hide(); if (S && S.phase !== lastPh) { lastPh = S.phase; lastGame = S.pub?.game; } return; }
     build(); load(); el.classList.add("on"); document.body.classList.add("stg");
     const ph = S.phase, g = S.pub.game, d = S.pub.day, pub = S.pub;
+    if (pub.news && (ph === "dawn" || ph === "end")) jSave(pub.news);
     if (lastGame !== null && lastGame !== g) { lastPh = null; resetNight(); }
     const was = lastPh;
     if (was === "cards" && ph === "day") enqueue("video", null, "sunrise");
@@ -507,9 +508,9 @@
       const over = S.phase === "end";
       if (!over && n.muted && S.players.find(p => p.id === n.muted.id && p.alive)) {
         const meM = n.muted.id === S.me.id, st = document.createElement("div"); st.className = "cstamp";
-        st.innerHTML = `<img src="/img/fx/mute.svg" alt=""><b>${meM ? "أنت" : esc(n.muted.name)}</b><span>${meM ? "أسكتك الصعاليك اليوم" : "أسكته الصعاليك اليوم"} · يصوّت فقط</span>`;
+        st.innerHTML = `<small>${meM ? "أسكتك الصعاليك اليوم" : "أسكت الصعاليك اليوم"}</small><div class="ring"><img src="/img/fx/mute.svg" alt=""></div><b>${meM ? "أنت" : esc(n.muted.name)}</b><span>لا يتكلم ولا يبرّر · يصوّت فقط</span>`;
         V.C.appendChild(st); requestAnimationFrame(() => st.classList.add("in")); thump(.45); buzz([10, 30, 10]);
-        await wait(3400); st.classList.remove("in"); await wait(350); st.remove();
+        await wait(3800); st.classList.remove("in"); await wait(350); st.remove();
       }
       // ٣) للعسّاس وحده: جواب سؤاله
       const ak = n.asked || (S.me.role === "assas" && S.me.alive && S.me.asked);
@@ -596,11 +597,12 @@
       await cap("", "", 0);
       loseC.forEach((c, i) => c.animate([{transform: "none", opacity: 1}, {transform: `translateY(${H * .7}px) rotate(${(i % 2 ? 1 : -1) * (12 + i * 4)}deg)`, opacity: 0}], {duration: 750, delay: i * 70, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards"}));
       flip(.35, .8); await wait(650 + loseC.length * 70);
-      const nw = winC.length, bw = nw <= 2 ? Math.min(W * .38, 170) : nw <= 4 ? Math.min(W * .28, 130) : Math.min(W * .2, 100), bh = bw * 1.4, sp = bw * (nw <= 2 ? .78 : .7), cy = H * .3;
+      const nw = winC.length, topY = 64, availH = Math.max(150, H - 360 - topY);
+      const bw = Math.min(nw <= 2 ? Math.min(W * .38, 170) : nw <= 4 ? Math.min(W * .28, 130) : Math.min(W * .2, 100), (availH - 30) / 1.4), bh = bw * 1.4, sp = bw * (nw <= 2 ? 1.06 : nw <= 4 ? .76 : .7), cy = topY + (availH - 26) / 2;
       winC.forEach((c, i) => { const k = i - (nw - 1) / 2; c.style.zIndex = 10 + i;
         const pr = ps[cards.indexOf(c)]; c.querySelector(".c").outerHTML = `<div class="flat"><img src="${img(pr.role)}" alt=""></div>`;
         setTimeout(() => { c.style.transition = "left .85s cubic-bezier(.2,1.1,.3,1),top .85s cubic-bezier(.2,1.1,.3,1),width .85s,height .85s,transform .85s cubic-bezier(.2,1.2,.3,1),filter .6s";
-          c.style.left = (W / 2 - bw / 2 - k * sp) + "px"; c.style.top = (cy - bh / 2 + Math.abs(k) * 10) + "px"; c.style.width = bw + "px"; c.style.height = bh + "px"; c.style.transform = `rotate(${-k * 7}deg)`;
+          c.style.left = (W / 2 - bw / 2 - k * sp) + "px"; c.style.top = (cy - bh / 2 + Math.abs(k) * 10) + "px"; c.style.width = bw + "px"; c.style.height = bh + "px"; c.style.transform = `rotate(${-k * (nw <= 2 ? 5 : 7)}deg)`;
           c.classList.add("hero"); flip(.45, 1 + i * .05); buzz(12);
           setTimeout(() => { fx.burst(good ? ["#ff5247", "#f1ebe0"] : ["#3a3633", "#8a8580"], 18); thump(.3); }, 700); }, i * 260); });
       await wait(900 + nw * 260);
@@ -608,7 +610,7 @@
       const me = S.players.find(p => p.id === S.me.id) || {}, won = BAD(S.me.role) !== good;
       const res = document.createElement("div"); res.className = "eres";
       res.innerHTML = `<div class="tm">${good ? "طلع النهار على المدينة" : "حلّ الليل إلى الأبد"}</div><h1>انتصر <span>${good ? "الصالحون" : "الصعاليك"}</span></h1><div class="lnr"></div>
-        <div class="emine"><img src="${img(S.me.role)}" alt=""><div><b>${won ? "فزت" : "خسرت"}</b><small>${esc(S.me.name)} · ${ROLE_NAME[S.me.role] || ""}${me.alive ? "" : " · خرجت قبل النهاية"}</small></div></div>
+        <div class="emine"><img src="${img(S.me.role)}" alt=""><div><b>${won ? "فزت" : "خسرت"}</b><span>${esc(S.me.name)}</span><small>${ROLE_NAME[S.me.role] || ""}${me.alive ? "" : " · خرجت قبل النهاية"}</small></div></div>
         <div class="eacts"><button class="sbtn iv" id="eStats">النتائج والإحصائيات</button></div>`;
       await cap("", "", 0); V.C.appendChild(res); V.C.classList.add("final", "wfan"); tune(good); buzz(won ? [30, 60, 30] : [60]);
       good ? fx.rain(["#ff5247", "#f1ebe0", "#c8261c"]) : fx.rain(["#8a8580", "#3a3633", "#1c1a19"], 40);
@@ -655,5 +657,59 @@
     requestAnimationFrame(frame);
   }); }
 
-  window.Stage = {handles, sync, hide, busy: () => running};
+  /* ---------- سجلّ المدينة: ما حدث في كل ليلة (المعلومات العلنية فقط) ---------- */
+  const jKey = () => "sj:" + S.code + ":" + S.pub.game;
+  function jLoad(){ try { return JSON.parse(localStorage.getItem(jKey()) || "{}"); } catch { return {}; } }
+  function jSave(n){ if (!n || !S.pub.day) return; const j = jLoad(), d = S.pub.day; if (j[d]) return;
+    j[d] = {victim: n.victim || null, saved: !!n.saved, muted: n.muted || null}; try { localStorage.setItem(jKey(), JSON.stringify(j)); } catch {} }
+  function nights(){ const j = jLoad(), out = {};
+    (S.pub.hist || []).filter(h => h.kind === "night").forEach(h => out[h.day] = {victim: h.victim ? {name: h.victim, role: h.role} : null, saved: !h.victim, muted: undefined});
+    Object.keys(j).forEach(d => out[d] = j[d]);
+    return Object.keys(out).map(Number).sort((a, b) => b - a).map(d => ({d, ...out[d]})); }
+  const jSeenKey = () => "sjs:" + S.code + ":" + S.pub.game;
+  const jSeen = () => { try { return new Set(JSON.parse(localStorage.getItem(jSeenKey()) || "[]")); } catch { return new Set(); } };
+  function badge(){ if (!S || !S.me || !S.me.role || S.phase === "end" || S.phase === "lobby") return 0; const sn = jSeen(); return nights().filter(n => !sn.has(n.d)).length; }
+  const JF = {}; // وجه كل كرت في السجل: 0 مغلق، 1 الاغتيال، 2 التسكيت
+  const ORD = ["", "الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة", "السابعة", "الثامنة", "التاسعة", "العاشرة"];
+  function jFace(n, f){
+    if (f === 2) { const m = n.muted; return `<div class="jf mu"><img class="ji" src="/img/fx/mute.svg" alt=""><small>أسكت الصعاليك</small><b>${m === undefined ? "—" : m ? esc(m.id === S.me.id ? "أنت" : m.name) : "لا أحد"}</b><span>${m ? "لا يتكلم ولا يبرّر · يصوّت فقط" : m === undefined ? "لم يُسجَّل على هذا الهاتف" : "لم يُسكَت أحد هذه الليلة"}</span></div>`; }
+    if (n.victim) return `<div class="jf"><img class="jimg dead" src="${img(n.victim.role)}" alt=""><div class="jcap"><small>اغتال الصعاليك</small><b>${esc(n.victim.id === S.me.id ? "أنت" : n.victim.name)}</b><span>${ROLE_NAME[n.victim.role] || ""}</span></div></div>`;
+    return `<div class="jf"><img class="jimg" src="${img("asi")}" alt=""><div class="jcap"><small>لم يمت أحد</small><b>حمى الآسي بنجاح</b></div></div>`;
+  }
+  function journalHTML(){
+    if (!S || !S.me || !S.me.role || S.phase === "lobby") return "";
+    const ns = nights(), sn = jSeen(), ph = S.phase, al = S.players.filter(p => p.alive);
+    const mu = (S.pub.muted || [])[0], muP = (ph === "day" || ph === "out") && mu && S.players.find(p => p.id === mu && p.alive);
+    const sh = S.pub.shsalShown && S.players.find(p => p.id === S.pub.shsalShown && p.alive);
+    const outs = (S.pub.hist || []).filter(h => h.kind === "out" || h.kind === "left" || h.kind === "kicked");
+    const now = {cards: "ليلة التعارف", day: (S.pub.day || 1) <= 1 ? "النهار الأول · لا تصويت" : "النهار " + S.pub.day, out: "النهار " + S.pub.day, night: "الليل · المدينة نائمة", dawn: "الصباح", end: "انتهت اللعبة"}[ph] || "";
+    let h = `<div class="jnow"><span class="jph">${now}</span><span>${al.length} من ${S.players.length} في المدينة</span></div>`;
+    if (muP || sh) h += `<div class="jst">${muP ? `<div class="jmu"><img src="/img/fx/mute.svg" alt=""><div><small>المُسكَت اليوم</small><b>${esc(mu === S.me.id ? "أنت" : muP.name)}</b></div></div>` : ""}${sh ? `<div class="jmu sh"><img src="${img("shsal")}" alt="" class="th"><div><small>شيخ الصالحين · صوته بصوتين</small><b>${esc(sh.id === S.me.id ? "أنت" : sh.name)}</b></div></div>` : ""}</div>`;
+    h += `<div class="jttl">سجلّ الليالي</div>`;
+    if (!ns.length) h += `<div class="jempty">لم تمرّ ليلة بعد · بعد كل ليلة يظهر هنا كرتها</div>`;
+    else h += `<div class="jrow">${ns.map(n => { const f = JF[n.d] ?? (sn.has(n.d) ? 1 : 0); JF[n.d] = f;
+      return `<div class="jc${f ? " open" : ""}" data-jn="${n.d}"><div class="jg"></div><div class="jg"></div><div class="jin">${f ? jFace(n, f) : `<div class="jf back"><img class="jimg" src="${BACK}" alt=""><i class="jnew">جديد</i></div>`}</div><div class="jlb"><b>الليلة ${ORD[n.d] || n.d}</b><span>${f ? `<i class="${f === 1 ? "on" : ""}"></i><i class="${f === 2 ? "on" : ""}"></i>` : "المس الكرت لتكشفه"}</span></div></div>`; }).join("")}</div>`;
+    if (outs.length) h += `<div class="jttl">من خرج</div><div class="jouts">${outs.map(o => `<div><img src="${img(o.role)}" alt=""><b>${esc(o.name)}</b><span>${ROLE_NAME[o.role] || ""} · ${o.kind === "out" ? "بالتصويت في النهار " + o.day : "غادر اللعبة"}</span></div>`).join("")}</div>`;
+    return h + `<div class="jttl">اللاعبون</div>`;
+  }
+  function wireJournal(){
+    document.querySelectorAll("[data-jn]").forEach(c => c.onclick = async () => {
+      if (c.dataset.busy) return; const d = +c.dataset.jn, n = nights().find(x => x.d === d); if (!n) return;
+      c.dataset.busy = 1; try { unlockAudio(); load(); } catch {}
+      const inn = c.querySelector(".jin"), first = !JF[d];
+      if (first) { // خلط الكروت قبل الكشف
+        c.classList.add("shuf"); for (let i = 0; i < 4; i++) { flip(.3, 1.2 + i * .08); buzz(6); await wait(190); } c.classList.remove("shuf");
+        const sn = jSeen(); sn.add(d); try { localStorage.setItem(jSeenKey(), JSON.stringify([...sn])); } catch {}
+      }
+      const f = first ? 1 : JF[d] === 1 ? 2 : 1; JF[d] = f;
+      inn.classList.add("turn"); flip(.45); await wait(230);
+      inn.innerHTML = jFace(n, f); c.classList.add("open");
+      c.querySelector(".jlb span").innerHTML = `<i class="${f === 1 ? "on" : ""}"></i><i class="${f === 2 ? "on" : ""}"></i>`;
+      inn.classList.remove("turn"); if (first || f === 2) thump(.3);
+      await wait(260); delete c.dataset.busy;
+      if (first) document.querySelectorAll(".gnav .nb").forEach(b => { if (!badge()) b.remove(); });
+    });
+  }
+
+  window.Stage = {handles, sync, hide, busy: () => running, journalHTML, wireJournal, badge};
 })();
