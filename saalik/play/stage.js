@@ -71,7 +71,7 @@
     if (!handles()) { hide(); if (S && S.phase !== lastPh) { lastPh = S.phase; lastGame = S.pub?.game; } return; }
     build(); load(); el.classList.add("on"); document.body.classList.add("stg");
     const ph = S.phase, g = S.pub.game, d = S.pub.day, pub = S.pub;
-    if (pub.news && (ph === "dawn" || ph === "end")) jSave(pub.news);
+    if (pub.news && (ph === "dawn" || (ph === "end" && !pub.out))) jSave(pub.news);
     if (lastGame !== null && lastGame !== g) { lastPh = null; resetNight(); }
     const was = lastPh;
     if (was === "cards" && ph === "day") enqueue("video", null, "sunrise");
@@ -730,7 +730,7 @@
   const jKey = () => "sj:" + S.code + ":" + S.pub.game;
   function jLoad(){ try { return JSON.parse(localStorage.getItem(jKey()) || "{}"); } catch { return {}; } }
   function jSave(n){ if (!n || !S.pub.day) return; const j = jLoad(), d = S.pub.day; if (j[d]) return;
-    j[d] = {victim: n.victim || null, saved: !!n.saved, muted: n.muted || null}; try { localStorage.setItem(jKey(), JSON.stringify(j)); } catch {} }
+    j[d] = {victim: n.victim || null, saved: !!n.saved, muted: n.muted || null, check: n.check || null}; try { localStorage.setItem(jKey(), JSON.stringify(j)); } catch {} }
   function nights(){ const j = jLoad(), out = {};
     (S.pub.hist || []).filter(h => h.kind === "night").forEach(h => out[h.day] = {victim: h.victim ? {name: h.victim, role: h.role} : null, saved: !h.victim, muted: undefined});
     Object.keys(j).forEach(d => out[d] = j[d]);
@@ -742,6 +742,7 @@
   const ORD = ["", "الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة", "السابعة", "الثامنة", "التاسعة", "العاشرة"];
   function jFace(n, f){
     if (f === 2) { const m = n.muted; return `<div class="jf mu"><img class="ji" src="/img/fx/mute.svg" alt=""><small>أسكت الصعاليك</small><b>${m === undefined ? "—" : m ? esc(m.id === S.me.id ? "أنت" : m.name) : "لا أحد"}</b><span>${m ? "لا يتكلم ولا يبرّر · يصوّت فقط" : m === undefined ? "لم يُسجَّل على هذا الهاتف" : "لم يُسكَت أحد هذه الليلة"}</span></div>`; }
+    if (f === 3) { const c = n.check; return `<div class="jf"><img class="jimg${c && !c.ok ? " dead" : ""}" src="${img("assas")}" alt=""><div class="jcap"><small>العسّاس</small><b>${c === undefined ? "—" : c ? (c.ok ? "سأل وأصاب" : "سأل وأخطأ") : "لم يسأل"}</b><span>${c ? (c.ok ? "عرف صعلوكاً" : "لم يجد صعلوكاً") : ""}</span></div></div>`; }
     if (n.victim) return `<div class="jf"><img class="jimg dead" src="${img(n.victim.role)}" alt=""><div class="jcap"><small>اغتال الصعاليك</small><b>${esc(n.victim.id === S.me.id ? "أنت" : n.victim.name)}</b><span>${ROLE_NAME[n.victim.role] || ""}</span></div></div>`;
     return `<div class="jf"><img class="jimg" src="${img("asi")}" alt=""><div class="jcap"><small>لم يمت أحد</small><b>حمى الآسي بنجاح</b></div></div>`;
   }
@@ -757,8 +758,21 @@
     h += `<div class="jttl">سجلّ الليالي</div>`;
     if (!ns.length) h += `<div class="jempty">لم تمرّ ليلة بعد · بعد كل ليلة يظهر هنا كرتها</div>`;
     else h += `<div class="jrow">${ns.map(n => { const f = JF[n.d] ?? (sn.has(n.d) ? 1 : 0); JF[n.d] = f;
-      return `<div class="jc${f ? " open" : ""}" data-jn="${n.d}"><div class="jg"></div><div class="jg"></div><div class="jin">${f ? jFace(n, f) : `<div class="jf back"><img class="jimg" src="${BACK}" alt=""><i class="jnew">جديد</i></div>`}</div><div class="jlb"><b>الليلة ${ORD[n.d] || n.d}</b><span>${f ? `<i class="${f === 1 ? "on" : ""}"></i><i class="${f === 2 ? "on" : ""}"></i>` : "المس الكرت لتكشفه"}</span></div></div>`; }).join("")}</div>`;
-    if (outs.length) h += `<div class="jttl">من خرج</div><div class="jouts">${outs.map(o => `<div><img src="${img(o.role)}" alt=""><b>${esc(o.name)}</b><span>${ROLE_NAME[o.role] || ""} · ${o.kind === "out" ? "بالتصويت في النهار " + o.day : "غادر اللعبة"}</span></div>`).join("")}</div>`;
+      return `<div class="jc${f ? " open" : ""}" data-jn="${n.d}"><div class="jg"></div><div class="jg"></div><div class="jin">${f ? jFace(n, f) : `<div class="jf back"><img class="jimg" src="${BACK}" alt=""><i class="jnew">جديد</i></div>`}</div><div class="jlb"><b>الليلة ${ORD[n.d] || n.d}</b><span>${f ? `<i class="${f === 1 ? "on" : ""}"></i><i class="${f === 2 ? "on" : ""}"></i><i class="${f === 3 ? "on" : ""}"></i>` : "المس الكرت لتكشفه"}</span></div></div>`; }).join("")}</div>`;
+    // ما جرى: كل ليلة وكل نهار بالترتيب، الأحدث أولاً
+    const ev = [], ic = (k, red) => `<img class="${red ? "red" : ""}" src="/img/fx/${k}.svg" alt="">`, me = x => esc(x.id === S.me.id ? "أنت" : x.name);
+    ns.forEach(n => { const open = sn.has(n.d) || ph === "end", L = [];
+      if (!open) L.push(`<li class="dim">اكشف كرت الليلة لترى ما جرى</li>`);
+      else { L.push(n.victim ? `<li>${ic("blade")}<span>اغتيل <b>${me(n.victim)}</b> · ${ROLE_NAME[n.victim.role] || ""}</span></li>` : `<li>${ic("shield")}<span>فشل الاغتيال · <b>حمى الآسي</b></span></li>`);
+        if (n.muted !== undefined) L.push(`<li>${ic("mute", 1)}<span>${n.muted ? `أُسكت <b>${me(n.muted)}</b>` : "لم يُسكَت أحد"}</span></li>`);
+        if (n.check) L.push(`<li>${ic("lantern")}<span>العسّاس <b>${n.check.ok ? "سأل وأصاب" : "سأل وأخطأ"}</b></span></li>`); }
+      ev.push({o: n.d * 2 + 1, t: "الليلة " + (ORD[n.d] || n.d), L}); });
+    const maxD = ph === "end" || ph === "night" || ph === "dawn" ? (S.pub.day || 0) : (S.pub.day || 0) - 1;
+    for (let d = 2; d <= maxD; d++) { const os = outs.filter(o => o.day === d && o.kind === "out");
+      ev.push({o: d * 2, t: "النهار " + d, L: os.length ? os.map(o => `<li>${ic("out")}<span>أخرجت المدينة <b>${esc(o.name)}</b> · ${ROLE_NAME[o.role] || ""}</span></li>`) : [`<li class="dim">${ic("vote")}<span>لم تُخرج المدينة أحداً</span></li>`]}); }
+    if (ph === "out") outs.filter(o => o.day === S.pub.day && o.kind === "out").forEach(o => ev.push({o: o.day * 2, t: "النهار " + o.day, L: [`<li>${ic("out")}<span>أخرجت المدينة <b>${esc(o.name)}</b> · ${ROLE_NAME[o.role] || ""}</span></li>`]}));
+    outs.filter(o => o.kind !== "out").forEach(o => ev.push({o: o.day * 2 + .5, t: "غادر اللعبة", L: [`<li>${ic("out")}<span><b>${esc(o.name)}</b> · ${ROLE_NAME[o.role] || ""}</span></li>`]}));
+    if (ev.length) h += `<div class="jttl">ما جرى</div><div class="jtl">${ev.sort((a, b) => b.o - a.o).map(e => `<div><b>${e.t}</b><ul>${e.L.join("")}</ul></div>`).join("")}</div>`;
     return h + `<div class="jttl">اللاعبون</div>`;
   }
   let jScroll = null;
@@ -778,10 +792,10 @@
         c.classList.add("shuf"); for (let i = 0; i < 4; i++) { flip(.3, 1.2 + i * .08); buzz(6); await wait(190); } c.classList.remove("shuf");
         const sn = jSeen(); sn.add(d); try { localStorage.setItem(jSeenKey(), JSON.stringify([...sn])); } catch {}
       }
-      const f = first ? 1 : JF[d] === 1 ? 2 : 1; JF[d] = f;
+      const f = first ? 1 : JF[d] % 3 + 1; JF[d] = f;
       inn.classList.add("turn"); flip(.45); await wait(230);
       inn.innerHTML = jFace(n, f); c.classList.add("open");
-      c.querySelector(".jlb span").innerHTML = `<i class="${f === 1 ? "on" : ""}"></i><i class="${f === 2 ? "on" : ""}"></i>`;
+      c.querySelector(".jlb span").innerHTML = `<i class="${f === 1 ? "on" : ""}"></i><i class="${f === 2 ? "on" : ""}"></i><i class="${f === 3 ? "on" : ""}"></i>`;
       inn.classList.remove("turn"); if (first || f === 2) stamp();
       await wait(260); delete c.dataset.busy;
       if (first) document.querySelectorAll(".gnav .nb").forEach(b => { if (!badge()) b.remove(); });

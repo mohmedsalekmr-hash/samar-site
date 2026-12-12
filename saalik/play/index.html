@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" href="/play/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/play/stage.css?v=15">
+<link rel="stylesheet" href="/play/stage.css?v=16">
 <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" onload="window.qrReady && qrReady()"></script>
 <style>
 :root{color-scheme:dark;--ink:#060606;--card:#0d0c0c;--chip:#151313;--line:#262321;--ivory:#f1ece2;--dust:#a39c91;--red:#d7261e;--display:"Noto Kufi Arabic",system-ui,sans-serif;--body:"IBM Plex Sans Arabic",system-ui,sans-serif}
@@ -757,6 +757,13 @@ body.testing .bar{bottom:calc(env(safe-area-inset-bottom) + 64px)}
 .jlb{display:flex;justify-content:space-between;align-items:center;margin-top:9px;padding:0 4px}
 .jlb b{font:800 14px var(--display)}.jlb span{font-size:12px;color:#8d857b;display:flex;gap:5px;align-items:center}
 .jlb i{width:7px;height:7px;border-radius:4px;background:#fff;opacity:.3}.jlb i.on{opacity:1;width:16px}
+.jtl{display:flex;flex-direction:column;gap:8px}
+.jtl>div{padding:11px 14px;border-radius:12px;background:#141211;border-inline-start:3px solid #d7261e}
+.jtl>div>b{display:block;font:800 13px var(--display);color:#d7261e;margin-bottom:7px}
+.jtl ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.jtl li{display:flex;align-items:center;gap:10px;font-size:14.5px;color:#cfc6b9;line-height:1.5}.jtl li b{font-family:var(--display);color:#f1ebe0}
+.jtl li.dim{color:#8d857b;font-size:13px}
+.jtl img{width:20px;height:20px;object-fit:contain;filter:invert(1);flex:none}.jtl img.red{filter:none}
 .jouts{display:flex;flex-direction:column;gap:8px}
 .jouts>div{display:grid;grid-template-columns:34px 1fr;column-gap:12px;align-items:center;padding:8px 12px;border-radius:12px;background:#141211}
 .jouts img{grid-row:1/3;width:34px;height:48px;object-fit:cover;border-radius:5px;filter:grayscale(1) brightness(.75)}
@@ -2006,6 +2013,6 @@ const afterIntro = () => { if (!sess?.token && !ls("samar_tut_seen") && !hashCod
 let introSeen = false; try { introSeen = !!sessionStorage.getItem("samar_intro"); } catch {}
 if (introSeen) { $("intro").remove(); afterIntro(); } else runIntro(afterIntro);
 </script>
-<script src="/play/stage.js?v=15"></script>
+<script src="/play/stage.js?v=16"></script>
 </body>
 </html>
