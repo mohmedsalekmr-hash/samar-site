@@ -451,3 +451,5 @@ body.daylock .shint{display:none}
 @keyframes stIn{from{opacity:0;transform:translateX(-50%) translateY(-20px)}}
 .part .ic{position:relative!important;left:auto;top:auto;display:block;margin:20% auto 0}
 .part .qm{position:relative;display:block;width:100%;top:auto;margin-top:8%;transform-origin:50% 60%}
+/* شاشة كرتي خالية من الأخبار: كل ما جرى في «المدينة» */
+#stg .schip,#stg .smute{display:none!important}
