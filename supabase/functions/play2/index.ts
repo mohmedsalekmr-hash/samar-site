@@ -127,7 +127,7 @@ const DAWN_S = 32;
 // الكروت على الطاولة: كل كرت مقلوب فيه دور حقيقي، ومن يأخذ كرتاً يُرفع من أمام الباقين
 async function startCards(room: Room, players: P[]) {
   const roles = shuffle(rolesFor(players.length)), free = shuffle(roles.map((_, i) => i)), taken: number[] = [], got: Record<string, string> = {};
-  for (const b of players.filter((p) => p.is_bot)) { const i = free.pop()!; taken.push(i); got[b.id] = roles[i]; }
+  if (!room.solo) for (const b of players.filter((p) => p.is_bot)) { const i = free.pop()!; taken.push(i); got[b.id] = roles[i]; } // في التجربة يختار اللاعب أولاً، ثم يأخذ الآليون الباقي
   const base = { day: 0, game: (room.pub.game ?? 0) + 1, solo: room.solo, hist: [], ready: [], muted: [], cfg: room.pub.cfg ?? null, deckN: roles.length, taken };
   if (!(await saveRoom(room, { phase: "cards", pub: { ...base, dealing: true }, priv: { deck: roles } }))) return false;
   await Promise.all(players.map((p) => db.from("play_players").update({ role: got[p.id] ?? null, last_role: p.role ?? p.last_role, alive: true, ready: p.is_bot, night: null, vote: null, log: [] }).eq("id", p.id)));
@@ -478,7 +478,7 @@ Deno.serve(async (req) => {
     const { error } = await db.from("play_players").insert({ room_id: room.id, token_hash: hash, name, seat, is_host: act !== "join", user_id: uid, seen_at: new Date().toISOString() });
     if (error) return json({ error: "db" }, 500);
     if (act === "solo") {
-      const n = Math.max(5, Math.min(9, parseInt(b.bots) || 6));
+      const n = Math.max(2, Math.min(9, parseInt(b.bots) || 5)); // عدد اللاعبين الآليين (المجموع = n + أنت)
       const names = shuffle(BOT_NAMES.filter((x) => x !== name)).slice(0, n);
       await db.from("play_players").insert(names.map((bn, i) => ({ room_id: room!.id, token_hash: "bot:" + newToken(), name: bn, seat: i + 2, is_bot: true, ready: true })));
       const fresh = await loadRoom(room.id);
@@ -530,6 +530,8 @@ Deno.serve(async (req) => {
         if ((pub.taken ?? []).includes(i)) return json({ error: "taken" }, 409);
         if (!(await saveRoom(room, { pub: { ...pub, taken: [...(pub.taken ?? []), i] } }))) continue;
         await db.from("play_players").update({ role: deck[i] }).eq("id", me.id);
+        if (room.solo) { const left = shuffle(deck.map((_, k) => k).filter((k) => k !== i && !(pub.taken ?? []).includes(k)));
+          await Promise.all(players.filter((p) => p.is_bot && !p.role).map((p, k) => db.from("play_players").update({ role: deck[left[k]] }).eq("id", p.id))); }
         return fresh();
       }
       case "ready": {

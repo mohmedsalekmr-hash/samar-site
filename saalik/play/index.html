@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" href="/play/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/play/stage.css?v=29">
+<link rel="stylesheet" href="/play/stage.css?v=30">
 <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" onload="window.qrReady && qrReady()"></script>
 <style>
 :root{color-scheme:dark;--ink:#060606;--card:#0d0c0c;--chip:#151313;--line:#262321;--ivory:#f1ece2;--dust:#a39c91;--red:#d7261e;--display:"Noto Kufi Arabic",system-ui,sans-serif;--body:"IBM Plex Sans Arabic",system-ui,sans-serif}
@@ -770,6 +770,7 @@ body.testing .bar{bottom:calc(env(safe-area-inset-bottom) + 64px)}
 .jouts b{font:800 15px var(--display)}.jouts span{font-size:12px;color:#a39a90}
 .kick.vo{background:var(--ivory)!important;color:#0b0a0a!important;font-weight:800}
 .jmu>img[src*="mute.svg"],.jf.mu .ji{filter:none!important}
+.pcount{display:flex;gap:8px;justify-content:center;margin:6px 0 14px}.pcount button{width:44px;height:44px;border-radius:12px;border:1px solid #3a3330;background:#141211;color:#f1ebe0;font:800 18px var(--display)}.pcount button.on{background:#d7261e;border-color:#d7261e}
 </style>
 </head>
 <body>
@@ -1007,10 +1008,11 @@ function vNewGame(){
 // نافذة من الأسفل: رمز الغرفة و/أو الاسم، ثم الدخول
 function goSheet(mode){
   const needName = !acct, join_ = mode === "join";
-  if (!join_ && !needName) { const name = acct.profile?.name || ""; const go = () => join(mode === "solo" ? {act: "solo", name} : {act: "create", name}); return ls("samar_tut_seen") ? go() : openTut(go); }
-  const T = {join: ["ادخل غرفة", "اكتب الرمز الظاهر في هاتف المضيف."], host: ["أنشئ غرفة", "اكتب اسمك كما يناديك أصحابك."], solo: ["جرّب وحدك", "ستلعب مع 6 لاعبين آليين."]}[mode];
+  if (!join_ && !needName && mode !== "solo") { const name = acct.profile?.name || ""; const go = () => join(mode === "solo" ? {act: "solo", name} : {act: "create", name}); return ls("samar_tut_seen") ? go() : openTut(go); }
+  const T = {join: ["ادخل غرفة", "اكتب الرمز الظاهر في هاتف المضيف."], host: ["أنشئ غرفة", "اكتب اسمك كما يناديك أصحابك."], solo: ["جرّب وحدك", "كم لاعباً في المدينة؟ أنت والباقون آليون."]}[mode];
   const d = sheet(`<form id="fSh" class="shf"><b class="sh-t">${T[0]}</b><p class="sub">${T[1]}</p>
     ${join_ ? `<label class="c4">${[0, 1, 2, 3].map(i => `<span data-c4="${i}"></span>`).join("")}<input id="shCd" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" value="${window._typedCode || ""}"></label>` : ""}
+    ${mode === "solo" ? `<div class="pcount">${[3, 4, 5, 6, 7, 8].map(n => `<button type="button" data-pc="${n}" class="${n === (+ls("samar_solo_n") || 6) ? "on" : ""}">${n}</button>`).join("")}</div>` : ""}
     ${needName ? `<input id="shNm" class="field" maxlength="16" autocomplete="off" placeholder="اسمك في المدينة" value="${esc(ls("samar_play_name") || "")}">` : ""}
     <p class="serr" id="shErr"></p>
     <div class="shb">${join_ ? `<button type="button" class="btn b-line" id="shClr">امسح</button>` : ""}<button class="btn b-red" type="submit">${join_ ? "ادخل" : mode === "solo" ? "ابدأ" : "أنشئ الغرفة"}</button></div></form>`);
@@ -1018,13 +1020,14 @@ function goSheet(mode){
   const paint = () => { const v = (cd.value || "").replace(/\D/g, "").slice(0, 4); cd.value = v; d.querySelectorAll("[data-c4]").forEach((b, i) => { b.textContent = v[i] || ""; b.classList.toggle("on", i === Math.min(v.length, 3) && document.activeElement === cd); }); };
   if (cd) { cd.oninput = () => { paint(); if (cd.value.length === 4 && nm && !nm.value) nm.focus(); }; cd.onfocus = cd.onblur = paint; paint(); setTimeout(() => cd.focus(), 60); d.querySelector("#shClr").onclick = () => { cd.value = ""; paint(); cd.focus(); }; }
   else if (nm) setTimeout(() => nm.focus(), 60);
+  d.querySelectorAll("[data-pc]").forEach(b => b.onclick = () => { ls("samar_solo_n", b.dataset.pc); d.querySelectorAll("[data-pc]").forEach(x => x.classList.toggle("on", x === b)); });
   d.querySelector("#fSh").onsubmit = e => {
     e.preventDefault(); unlockAudio();
     const code = cd ? cd.value : "", name = nm ? nm.value.trim() : acct.profile?.name || "";
     if (join_ && !/^\d{4}$/.test(code)) return E("الرمز من 4 أرقام");
     if (name.length < 2) return E(MSG.name);
     ls("samar_play_name", name); homeMode = mode === "join" ? "phones" : mode; closeSheet();
-    const go = () => join(join_ ? {act: "join", code, name} : mode === "solo" ? {act: "solo", name} : {act: "create", name});
+    const go = () => join(join_ ? {act: "join", code, name} : mode === "solo" ? {act: "solo", name, bots: (+ls("samar_solo_n") || 6) - 1} : {act: "create", name});
     if (!ls("samar_tut_seen")) openTut(go); else go();
   };
 }
@@ -1852,7 +1855,7 @@ function wire(){
     if (!hosting && homeMode !== "solo" && !/^\d{4}$/.test(code)) { err = "اكتب رمز الغرفة (4 أرقام)"; return render(); }
     if (name.length < 2) { err = MSG.name; return render(); }
     const solo = homeMode === "solo" && !(location.hash.match(/\d{4}/));
-    const go = () => join(solo ? {act: "solo", name} : hosting ? {act: "create", name} : {act: "join", code, name});
+    const go = () => join(solo ? {act: "solo", name, bots: (+ls("samar_solo_n") || 6) - 1} : hosting ? {act: "create", name} : {act: "join", code, name});
     if (!ls("samar_tut_seen")) openTut(go); else go();
   };
   if ($("qr") && window.qrcode) { const q = qrcode(0, "H"); q.addData(location.origin + "/play/#" + S.code); q.make(); $("qr").innerHTML = q.createSvgTag({cellSize: 6, margin: 0, scalable: true}).replace(/fill="#000000"/g, 'fill="#0d0c0c"').replace(/fill="#ffffff"/g, 'fill="#ffffff"'); }
@@ -2013,6 +2016,6 @@ const afterIntro = () => { if (!sess?.token && !ls("samar_tut_seen") && !hashCod
 let introSeen = false; try { introSeen = !!sessionStorage.getItem("samar_intro"); } catch {}
 if (introSeen) { $("intro").remove(); afterIntro(); } else runIntro(afterIntro);
 </script>
-<script src="/play/stage.js?v=29"></script>
+<script src="/play/stage.js?v=30"></script>
 </body>
 </html>
