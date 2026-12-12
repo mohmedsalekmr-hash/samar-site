@@ -118,7 +118,7 @@
       const th = !m.alive || done; // بعد اختيارك: الكرت تعرض ما يجري في الليل
       setHud(""); showNight(!th); V.my.classList.toggle("hide", !th);
       const after = hostIn ? (host ? "أيقِظ المدينة حين ينتهي الجميع" : "ضع هاتفك وانتظر حتى يوقظ المضيف المدينة") : S.pub.allDone ? "تستيقظ المدينة بعد لحظات" : "ضع هاتفك · تستيقظ المدينة وحدها حين ينتهي الجميع";
-      const opt = T === "doubt" && !done ? `<div class="snote">اختر من تشكّ فيه · لا يراه أحد غيرك</div>` : "";
+      const opt = "";
       if (m.alive && st !== "wait") A = done ? "" : opt;
       if (host && m.alive) A = (done ? "" : opt) + `<button class="sbtn red" id="sWake" ${S.pub.allDone ? "" : "disabled"}><img src="/img/fx/sun.svg" alt="" style="width:24px;filter:invert(1)">أيقِظ المدينة</button><div class="snote">${S.pub.allDone ? "انتهى أصحاب الأدوار · أيقِظ المدينة متى شئت" : "لا تستيقظ المدينة قبل أن ينتهي أصحاب الأدوار"}</div>`;
       else if (!m.alive) A = `<div class="snote">خرجت من اللعبة · تابع بصمت</div>`;
@@ -349,9 +349,12 @@
   const curTask = () => { const T = S.me.task, st = N?.step || stepOf(); return st === "s" || (T === "silence") ? "silence" : T === "both" ? "kill" : T; };
   const pickOf = () => (curTask() === "silence" ? S.me.night?.s : S.me.night?.t) || null;
   function cands(){ const m = S.me, k = curTask(), mates = k === "kill" ? (m.team || []).map(t => t.id) : [];
-    return S.players.filter(p => p.alive && !mates.includes(p.id) && (p.id !== m.id || k === "save" || k === "silence")); }
+    return S.players.filter(p => p.alive); } // كل الهواتف ترى نفس عدد الكروت، مهما كان الدور
   // لماذا لا يُختار هذا اللاعب؟
   function blocked(id){ const m = S.me, k = curTask();
+    if (id === m.id && k !== "save" && k !== "silence") return "هذا أنت";
+    if (k === "kill" && (m.team || []).some(t => t.id === id)) return "هذا رفيقك";
+    if (N?.wait) return "انتظر رفيقك يختار الضحية أولاً";
     if (k === "silence") { if (m.kill && id === m.kill.id) return "سيُغتال الليلة، اختر غيره"; if ((m.silenced || []).includes(id)) return "أُسكت في ليلة سابقة، ولا يُسكت مرتين"; }
     if (k === "save" && id === m.lastSave) return "حميته في الليلة الماضية، اختر غيره";
     if ((k === "kill" || k === "check") && pickOf() && pickOf() !== id) return k === "kill" ? "اخترت ولا يمكن التغيير" : "سؤال واحد في الليلة · يصلك الجواب في الصباح";
@@ -363,7 +366,8 @@
     let n = el.querySelector(".slate"); if (late && !n) { n = document.createElement("div"); n.className = "slate"; n.textContent = "المدينة تنتظرك"; el.appendChild(n); } else if (!late && n) n.remove(); }, 1000);
   function updNight(){
     const m = S.me, step = stepOf();
-    if (step === "wait") { if (NK !== "wait") { NK = "wait"; N = {step}; V.N.innerHTML = `<div class="nwait"><img src="/img/fx/mute.svg" alt=""><b>انتظر رفيقك</b><span>يختار الصعاليك من يغتالونه أولاً،<br>ثم تختار أنت من تُسكته</span></div>` + mineBtn(); wireMine(); } return; }
+    // ينتظر رفيقه: نفس الكروت كالجميع، لكنها مقفلة حتى تُحسم الضحية
+    if (step === "wait") { const wk = "w" + S.code + ":" + S.pub.game + ":" + S.pub.day; if (NK !== wk) { NK = wk; N = {step: "s", wait: true}; buildNight(cands()); } return; }
     if (revBusy) return;
     const k = (step === "s" ? "s" : "t"), cs = (N = N && N.step === k ? N : {step: k}, cands());
     const key = S.code + ":" + S.pub.game + ":" + S.pub.day + ":" + k + ":" + cs.map(p => p.id).join(",");
@@ -416,14 +420,13 @@
   function buildNight(cs){
     const m = S.me, many = cs.length > 6;
     const T = curTask(), killers = (m.team || []).filter(t => t.alive && t.task !== "silence"), solo = !killers.length, both = m.task === "both";
-    const TT = {kill: [solo ? "مَن تغتال الليلة؟" : "مَن تغتالون الليلة؟", both ? "ثم تختار من تُسكته · لا يُغيَّر الاختيار" : solo ? "اختيار واحد لا يُغيَّر" : "اتفقوا على اسم واحد · ترى اختيار رفيقك"], silence: ["مَن تُسكت غداً؟", "لا يتكلم ولا يبرّر، ويصوّت فقط · لا يُسكت أحد مرتين"], save: ["مَن تحمي الليلة؟", "احمِ نفسك أو غيرك · لا تكرّر الاسم ليلتين"], check: ["عمّن تسأل الليلة؟", "سؤال واحد · يصلك الجواب في الصباح"], doubt: ["بمَن تشكّ الليلة؟", "اختياري · يعرف صاحبه وحده في الصباح"]}[T] || ["اختر لاعباً", ""];
-    V.N.innerHTML = `<div class="ntop" id="nTop"><span class="tt">${TT[0]}${TT[1] ? `<small>${TT[1]}</small>` : ""}</span><span class="th">المس هنا للتذكير</span></div>` + (many ? `<div class="ngrid"></div><div id="nVeil"></div><div id="nBigN"></div><div id="nBig"><img src="${BACK}" alt=""><span class="fx"></span><span class="frame"><i></i><i></i></span><span class="plq"><span></span><b>اختيارك</b><span></span></span></div><div id="nBigH"><div class="chip"><img src="/img/tap.svg" alt="" style="filter:invert(1)"><span>المس الكرت مرة أخرى للتأكيد</span></div><small>أو المس خارجها للرجوع</small></div>`
+    const TT = {kill: [solo ? "مَن تغتال الليلة؟" : "مَن تغتالون الليلة؟", both ? "ثم تختار من تُسكته · لا يُغيَّر الاختيار" : solo ? "اختيار واحد لا يُغيَّر" : "اتفقوا على اسم واحد · ترى اختيار رفيقك"], silence: ["مَن تُسكت غداً؟", N?.wait ? "انتظر رفيقك يختار الضحية أولاً" : "لا يتكلم ولا يبرّر، ويصوّت فقط · لا يُسكت أحد مرتين"], save: ["مَن تحمي الليلة؟", "احمِ نفسك أو غيرك · لا تكرّر الاسم ليلتين"], check: ["عمّن تسأل الليلة؟", "سؤال واحد · يصلك الجواب في الصباح"], doubt: ["بمَن تشكّ الليلة؟", "اختياري · يعرف صاحبه وحده في الصباح"]}[T] || ["اختر لاعباً", ""];
+    V.N.innerHTML = `<div class="ntop" id="nTop"><span class="ntq">${TT[0]}${TT[1] ? `<small>${TT[1]}</small>` : ""}</span></div>` + (many ? `<div class="ngrid"></div><div id="nVeil"></div><div id="nBigN"></div><div id="nBig"><img src="${BACK}" alt=""><span class="fx"></span><span class="frame"><i></i><i></i></span><span class="plq"><span></span><b>اختيارك</b><span></span></span></div><div id="nBigH"><div class="chip"><img src="/img/tap.svg" alt="" style="filter:invert(1)"><span>المس الكرت مرة أخرى للتأكيد</span></div><small>أو المس خارجها للرجوع</small></div>`
       : `<div class="nname"></div><div class="ndeck"></div><div class="ndots"></div><div class="nconf"><img src="/img/tap.svg" alt="" style="filter:invert(1)">المس مرة أخرى للتأكيد</div>`)
       + mineBtn();
-    N = {step: N?.step || "t", cs, chosen: pickOf(), mates: "", busy: false};
+    N = {step: N?.step || "t", wait: !!N?.wait, cs, chosen: pickOf(), mates: "", busy: false};
     many ? gridNight(cs) : deckNight(cs);
-    const top = q("nTop"); clearTimeout(topT); topT = setTimeout(() => top.classList.add("fade"), 4500);
-    top.onclick = () => { top.classList.remove("fade"); clearTimeout(topT); topT = setTimeout(() => top.classList.add("fade"), 3000); };
+
     wireMine(); // «كرتي» في الليل: اضغط مطوّلاً لتظهر كرتك فوق الاختيار
   }
   async function confirmPick(id, host){
@@ -476,14 +479,14 @@
   function deckNight(cs){
     const deck = V.N.querySelector(".ndeck"), nameEl = V.N.querySelector(".nname"), dots = V.N.querySelector(".ndots"), conf = V.N.querySelector(".nconf");
     nameEl.style.top = innerHeight <= 720 ? `calc(47% - min(58vw,32vh,280px)*.7 - 76px)` : `calc(50% - min(68vw,41vh,320px)*.7 - 84px)`;
-    const cards = cs.map(p => { const d = document.createElement("div"); d.className = "ncd"; d.innerHTML = `<img src="${BACK}" alt="">${p.id === S.me.id ? '<span class="me">أنت</span>' : ""}<span class="mk"></span><span class="fx"></span><span class="frame"><i></i><i></i></span><span class="plq"><span></span><b>اختيارك</b><span></span></span><span class="note"></span>`; deck.appendChild(d); return d; });
+    const cards = cs.map(p => { const d = document.createElement("div"); d.className = "ncd"; d.innerHTML = `<img src="${BACK}" alt=""><span class="cnm">${esc(p.id === S.me.id ? "أنت" : nm(p.id))}</span><span class="mk"></span><span class="fx"></span><span class="frame"><i></i><i></i></span><span class="plq"><span></span><b>اختيارك</b><span></span></span><span class="note"></span>`; deck.appendChild(d); return d; });
     dots.innerHTML = cs.map(() => "<i></i>").join("");
     let cur = Math.max(0, N.chosen ? cs.findIndex(p => p.id === N.chosen) : cs.findIndex(p => !blocked(p.id))), sel = -1, sx = null, dx = 0, moved = false, lock = false;
     function layout(x = 0){
       const n = cards.length, pr = Math.min(1, Math.abs(x) / 140);
       cards.forEach((c, i) => { const k = (i - cur + n) % n; let t;
         if (k === 0) t = `translate(${x}px,${Math.abs(x) * .08 + (sel === i ? -10 : 0)}px) rotate(${x / 16}deg) scale(${sel === i && !x ? 1.03 : 1})`;
-        else if (k <= 3) { const kk = Math.max(0, k - pr); t = `translate(${kk * -7}px,${kk * -11}px) rotate(${kk * (k % 2 ? -2.5 : 2.5)}deg) scale(${1 - kk * .05})`; }
+        else if (k <= 3) { const kk = Math.max(0, k - pr); t = `translate(${(k % 2 ? -1 : 1) * kk * 5}px,${kk * -12}px) rotate(${kk * (k % 2 ? -2.5 : 2.5)}deg) scale(${1 - kk * .05})`; }
         else t = "translate(0,-30px) scale(.85)";
         c.style.transform = t; c.style.zIndex = n - k; c.style.opacity = k > 3 ? 0 : 1; });
       nameEl.textContent = nm(cs[cur].id); [...dots.children].forEach((d, i) => d.classList.toggle("on", i === cur));
@@ -517,7 +520,7 @@
     const grid = V.N.querySelector(".ngrid"), big = q("nBig"), veil = q("nVeil"), bn = q("nBigN"), bh = q("nBigH");
     const cards = cs.map((p, i) => { const d = document.createElement("div"); d.className = "gc"; d.innerHTML = `<img src="${BACK}" alt=""><span class="mk"></span><span class="gn">${esc(nm(p.id))}</span><span class="note"></span>`; d.onclick = () => openCard(i); grid.appendChild(d); return d; });
     let slots = [], open = -1, lock = true;
-    function compute(){ const n = cs.length, W = innerWidth, H = innerHeight, cols = n <= 12 ? 3 : 4, rows = Math.ceil(n / cols), gx = 10, gy = 12, top = H * .14, avail = H * .6;
+    function compute(){ const n = cs.length, W = innerWidth, H = innerHeight, cols = n <= 12 ? 3 : 4, rows = Math.ceil(n / cols), gx = 10, gy = 12, top = H * .19, avail = H * .56;
       const w = Math.min((W - 32 - (cols - 1) * gx) / cols, ((avail - (rows - 1) * gy) / rows) * 5 / 7, 150), h = w * 1.4, tw = cols * w + (cols - 1) * gx, th = rows * h + (rows - 1) * gy, x0 = (W - tw) / 2, y0 = top + (avail - th) / 2;
       slots = cs.map((_, i) => { const r = Math.floor(i / cols), c = i % cols, inRow = Math.min(cols, n - r * cols), off = (cols - inRow) * (w + gx) / 2; return {x: W - x0 - off - (c + 1) * w - c * gx, y: y0 + r * (h + gy), w, h}; });
       cards.forEach((c, i) => { c.style.width = slots[i].w + "px"; c.style.height = slots[i].h + "px"; }); }
