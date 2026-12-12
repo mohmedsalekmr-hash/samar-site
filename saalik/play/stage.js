@@ -247,13 +247,15 @@
     const safe = v => `max(calc(env(safe-area-inset-top) + ${v[0]}px), ${v[1]}px)`, my = Math.max(both ? 104 : 56, ct - 40);
     V.mute.style.top = safe([both ? 104 : 56, my]); V.chip.style.top = !V.chip.classList.contains("in") ? "" : safe([56, both ? my - 50 : ct - 50]); }
   addEventListener("resize", () => requestAnimationFrame(placeChips));
+  // تلميح شيخ الصالحين وهو يسحب كرته
+  function upHint(t, go){ let h = el.querySelector(".supl"); if (!t) { if (h) h.remove(); return; } if (!h) { h = document.createElement("div"); h.className = "supl"; el.appendChild(h); } h.textContent = t; h.classList.toggle("go", !!go); }
   function place(){ V.my.style.transform = `translate(-50%,-50%) translateY(${dy}px)`; }
   // لمسة واحدة: تنكشف الكرت 3 ثوانٍ ثم تنطفئ. ضغط مطوّل: تبقى مكشوفة ما دام الإصبع عليها
   let tapT = 0, autoT = 0, held = false, downAt = 0;
   function peekOn(){ if (peeking) return; peeking = true; V.myC.classList.add("up"); V.my.classList.add("peek"); flip(.45); buzz(8); }
   function peekOff(){
-    clearTimeout(autoT); if (!peeking) return; peeking = false; V.my.classList.remove("peek");
-    if (held && canUp() && dy < -110) {
+    clearTimeout(autoT); const wasHeld = held; held = false; upHint(""); if (!peeking) return; peeking = false; V.my.classList.remove("peek");
+    if (wasHeld && canUp() && dy < -110) {
       V.my.style.transition = "transform .35s"; dy = -Math.min(innerHeight * .12, 140); place();
       ask("تكشف نفسك أمام الجميع؟", "سيعرف الكل أنك شيخ الصالحين، ويصير صوتك بصوتين. والصعاليك سيعرفونك أيضاً.", "نعم، اكشفني", () => { reset(); act("reveal_shsal"); })
         .querySelector("[data-n]").addEventListener("click", reset);
@@ -330,19 +332,19 @@
       try { c.setPointerCapture(e.pointerId); } catch {}
       y0 = e.clientY; x0 = e.clientX; lx = 0; swiping = false; dy = 0; c.style.transition = "none";
       clearTimeout(autoT);
-      holdT = setTimeout(() => { held = true; peekOn(); }, 260);
+      holdT = setTimeout(() => { held = true; peekOn(); if (canUp()) upHint("اسحب الكرت إلى الأعلى لتكشف نفسك"); }, 260);
     });
-    c.addEventListener("pointermove", e => { lx = e.clientX - x0; if (!held && Math.abs(lx) > 14) { swiping = true; clearTimeout(holdT); } if (!held || !peeking || !canUp()) return; dy = Math.min(0, e.clientY - y0) * .85; place(); });
+    c.addEventListener("pointermove", e => { lx = e.clientX - x0; if (!held && Math.abs(lx) > 14) { swiping = true; clearTimeout(holdT); } if (!held || !peeking || !canUp()) return; dy = Math.min(0, e.clientY - y0) * .85; place(); upHint(dy < -110 ? "اترك الكرت ليُعلَن أنك شيخ الصالحين" : "اسحب الكرت إلى الأعلى لتكشف نفسك", dy < -110); });
     const up = () => {
       clearTimeout(holdT);
-      if (held) { held = false; return peekOff(); }
+      if (held) return peekOff();
       if (swiping) { swiping = false; if (Math.abs(lx) > 40 && !peeking) turnPage(lx < 0 ? 1 : -1); return; }
       if (performance.now() - downAt > 600) return;
       // لمسة: إن كانت مكشوفة تنطفئ، وإلا تنكشف 3 ثوانٍ (ننتظر قليلاً لنميّز اللمستين عند الصعاليك)
       if (peeking) return peekOff();
       clearTimeout(tapT); tapT = setTimeout(() => { peekOn(); autoT = setTimeout(peekOff, 3000); }, hasMates() ? 300 : 0);
     };
-    c.addEventListener("pointerup", up); c.addEventListener("pointercancel", () => { clearTimeout(holdT); if (held) { held = false; peekOff(); } });
+    c.addEventListener("pointerup", up); c.addEventListener("pointercancel", () => { clearTimeout(holdT); if (held) peekOff(); });
   }
   // رفاق الصعلوك: كرتك وكروتهم في مروحة، كل كرت تنقلب وفوقها الاسم، ثم ترجع بعد 5 ثوانٍ
   async function showFan(){
