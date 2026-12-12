@@ -522,13 +522,13 @@ Deno.serve(async (req) => {
       case "votedout": {
         // خرجت بالتصويت وجهاً لوجه: اللاعب نفسه يضغط، فتنكشف كرته عند الجميع
         if (ph !== "day" || !me.alive) return json({ error: "phase" }, 409);
-        if ((pub.day ?? 0) <= 1) return json({ error: "first_day" }, 409); // النهار الأول للتعارف: لا تصويت
+        if ((pub.day ?? 0) <= 1 && players.length > 3) return json({ error: "first_day" }, 409); // النهار الأول للتعارف: لا تصويت
         ok = await exitPlayer(room, players, me, "vote"); break;
       }
       case "voteout": {
         // المضيف يُخرج من نال أكثر الأصوات (إن لم يضغط اللاعب بنفسه)
         if ((!me.is_host && me.id !== leaderId(players)) || ph !== "day") return json({ error: "phase" }, 409);
-        if ((pub.day ?? 0) <= 1) return json({ error: "first_day" }, 409);
+        if ((pub.day ?? 0) <= 1 && players.length > 3) return json({ error: "first_day" }, 409);
         const t = players.find((p) => p.id === b.id && p.alive);
         if (!t) return json({ error: "pick" }, 400);
         ok = await exitPlayer(room, players, t, "vote"); break;

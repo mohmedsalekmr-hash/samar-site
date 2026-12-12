@@ -9,6 +9,8 @@
   const ROLE_LINE = {saal: ["صعلوك", 1], shsaal: ["شيخ الصعاليك", 1], cit: ["بريء · مواطن صالح", 0], asi: ["بريء · الآسي", 0], assas: ["بريء · العسّاس", 0], shsal: ["بريء · شيخ الصالحين", 0]};
   const ROLE_NAME = {saal: "صعلوك", shsaal: "شيخ الصعاليك", cit: "مواطن صالح", asi: "الآسي", assas: "العسّاس", shsal: "شيخ الصالحين"};
   const PHASES = ["cards", "day", "night", "out", "dawn"];
+  // يوم التعارف (بلا تصويت) فقط من 4 لاعبين فأكثر. مع 3 يبدأ التصويت من النهار الأول
+  const intro = () => (S.pub.day || 1) <= 1 && S.players.length > 3;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const nm = id => id === S.me.id ? "أنت" : (S.players.find(p => p.id === id)?.name || "");
   const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
@@ -36,7 +38,7 @@
   function build(){
     if (el) return;
     el = document.createElement("div"); el.id = "stg";
-    el.innerHTML = `<img class="sbg n" src="/img/bg/night.webp" alt=""><img class="sbg d" src="/img/bg/sunrise.webp" alt=""><video id="stgV" muted playsinline preload="auto"></video><div class="sshade"></div>
+    el.innerHTML = `<img class="sbg n" src="/img/bg/night.webp" alt=""><img class="sbg d" src="/img/bg/sunrise.webp" alt=""><div class="smoon"></div><video id="stgV" muted playsinline preload="auto"></video><div class="sshade"></div>
       <div class="shud" id="stgH"><b></b><span></span></div>
       <div class="schip" id="stgChip"><img src="${img("shsal")}" alt=""><span></span><em dir="ltr">×٢</em></div>
       <div class="smute" id="stgMute"><img src="/img/fx/mute.svg" alt=""><span></span></div>
@@ -125,7 +127,7 @@
     } else {
       showNight(false); V.my.classList.remove("hide");
       if (ph === "day") {
-        const first = (S.pub.day || 1) <= 1;
+        const first = intro();
         setHud("");
         if (!first && m.alive) A = `<button class="sbtn ln" id="sOut">خرجتُ بالتصويت</button>`;
         if (m.leader) A = (first ? "" : `<button class="sbtn rd" id="sVO">أخرِج من نال أكثر الأصوات</button>`) + `<button class="sbtn iv" id="sSleep">حلّ الليل</button>` + A + (host ? "" : `<div class="snote">خرج المضيف، فصار لك زر «حلّ الليل»</div>`);
@@ -168,7 +170,7 @@
   function wireActs(){ dayLock();
     const o = q("sOut"), s = q("sSleep"), w = q("sWake");
     if (o) o.onclick = () => ask("هل أخرجتك المدينة؟", "اضغط «نعم» فقط إذا نلت أكثر الأصوات بعد التبرير وإعادة التصويت. ستنكشف كرتك للجميع وتخرج من اللعبة.", "نعم، أخرجتني", () => act("votedout"));
-    if (s) s.onclick = () => S.phase === "out" || (S.pub.day || 1) <= 1 ? act("sleep") : ask("يحلّ الليل دون أن يخرج أحد؟", "إذا أخرجت المدينة أحداً فليضغط «خرجتُ بالتصويت» على هاتفه أولاً، لتنكشف كرته.", "نعم، حلّ الليل", () => act("sleep"));
+    if (s) s.onclick = () => S.phase === "out" || intro() ? act("sleep") : ask("يحلّ الليل دون أن يخرج أحد؟", "إذا أخرجت المدينة أحداً فليضغط «خرجتُ بالتصويت» على هاتفه أولاً، لتنكشف كرته.", "نعم، حلّ الليل", () => act("sleep"));
     if (w) w.onclick = () => { if (S.pub.allDone) act("wake"); };
     const g = q("sGuess"); if (g) g.onclick = guessUI;
     const v = q("sVO"); if (v) v.onclick = voPick;
@@ -265,7 +267,7 @@
     if (ph === "cards") return [{k: "ليلة التعارف", t: "هذه كرتك", s: "المس الكرت لترى دورك · اضغط مطوّلاً لتبقى ظاهرة", ic: "tap"}];
     if (ph === "night") return [thPage()];
     if (ph === "day") {
-      if (d <= 1) return [{k: "النهار الأول", t: "يوم التعارف", s: dead || "تعارفوا وتكلّموا · لا تصويت اليوم", ic: "talk"}];
+      if (intro()) return [{k: "النهار الأول", t: "يوم التعارف", s: dead || "تعارفوا وتكلّموا · لا تصويت اليوم", ic: "talk"}];
       const mu = (S.pub.muted || [])[0] === m.id && m.alive;
       return [{k: "النهار " + d, t: mu ? "أنت مُسكَت اليوم" : "نقاش ثم تصويت", s: dead || (mu ? "لا تتكلم ولا تبرّر · يحقّ لك التصويت فقط" : "اسحب الكرت لترى الخطوات"), ic: mu ? "mute" : "sun"},
         {k: "الخطوة ١ من ٣", t: "تناقشوا", s: "من تشكّون فيه؟ ولماذا؟", ic: "talk"},
@@ -810,7 +812,7 @@
     const mu = (S.pub.muted || [])[0], muP = (ph === "day" || ph === "out") && mu && S.players.find(p => p.id === mu && p.alive);
     const sh = S.pub.shsalShown && S.players.find(p => p.id === S.pub.shsalShown && p.alive);
     const outs = (S.pub.hist || []).filter(h => h.kind === "out" || h.kind === "left" || h.kind === "kicked");
-    const now = {cards: "ليلة التعارف", day: (S.pub.day || 1) <= 1 ? "النهار الأول · لا تصويت" : "النهار " + S.pub.day, out: "النهار " + S.pub.day, night: "الليل · المدينة نائمة", dawn: "الصباح", end: "انتهت اللعبة"}[ph] || "";
+    const now = {cards: "ليلة التعارف", day: intro() ? "النهار الأول · لا تصويت" : "النهار " + S.pub.day, out: "النهار " + S.pub.day, night: "الليل · المدينة نائمة", dawn: "الصباح", end: "انتهت اللعبة"}[ph] || "";
     let h = `<div class="jnow"><span class="jph">${now}</span><span>${al.length} من ${S.players.length} في المدينة</span></div>`;
     if (muP || sh) h += `<div class="jst">${muP ? `<div class="jmu"><img src="/img/fx/mute.svg" alt=""><div><small>المُسكَت اليوم</small><b>${esc(mu === S.me.id ? "أنت" : muP.name)}</b></div></div>` : ""}${sh ? `<div class="jmu sh"><img src="${img("shsal")}" alt="" class="th"><div><small>شيخ الصالحين · صوته بصوتين</small><b>${esc(sh.id === S.me.id ? "أنت" : sh.name)}</b></div></div>` : ""}</div>`;
     h += `<div class="jttl">سجلّ الليالي</div>`;
@@ -860,6 +862,6 @@
     });
   }
 
-  const canVO = () => !!S && S.phase === "day" && (S.pub.day || 1) > 1 && !!(S.me.host || S.me.leader);
+  const canVO = () => !!S && S.phase === "day" && !intro() && !!(S.me.host || S.me.leader);
   window.Stage = {handles, sync, hide, busy: () => running, journalHTML, wireJournal, badge, canVO};
 })();

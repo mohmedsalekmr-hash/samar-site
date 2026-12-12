@@ -427,3 +427,6 @@ body.daylock .shint{display:none}
 .mface.dq img.bk{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover!important;filter:brightness(.1) grayscale(1)!important}
 .mface.dq b{position:absolute;inset:0;display:grid;place-items:center;font:900 clamp(80px,26vw,130px)/1 var(--display);color:#e0322a;text-shadow:0 0 30px #e0322a88,0 6px 18px #000;animation:dqP 2.2s ease-in-out infinite}
 @keyframes dqP{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.08) rotate(4deg)}}
+/* القمر يخفت حين يظهر كرت فوقه، فلا يبدو كقبعة */
+#stg .smoon{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .9s;background:radial-gradient(circle at 50% 25.5%,#000 0,#000 15.5vh,#000d 18vh,transparent 25vh)}
+#stg:not(.cine):not(.day):has(.smy:not(.hide)) .smoon,#stg:not(.cine):has(#stgN.on) .smoon,#stg:has(.sdeal) .smoon{opacity:.92}
