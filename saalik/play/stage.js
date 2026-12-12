@@ -69,7 +69,7 @@
 
   let lastPh = null, lastGame = null, queue = [], running = false;
   function enqueue(kind, key, data){ if (key && seen.has(key)) return; if (key) mark(key); queue.push({kind, data}); }
-  function sync(){
+  function sync(){ try { toastEvents(); } catch {}
     if (!handles()) { hide(); if (S && S.phase !== lastPh) { lastPh = S.phase; lastGame = S.pub?.game; } return; }
     build(); load(); el.classList.add("on"); document.body.classList.add("stg");
     const ph = S.phase, g = S.pub.game, d = S.pub.day, pub = S.pub;
@@ -166,7 +166,7 @@
     d.querySelectorAll(".chips button").forEach(b => b.onclick = () => { d.remove(); voAsk(b.dataset.id); });
   }
   // في النقاش والتصويت يُقفل الهاتف: لا تبويبات، فقط أزرار المرحلة
-  function dayLock(){ const on = !!S && (S.phase === "day" || S.phase === "out") && !!el && el.classList.contains("on"); document.body.classList.toggle("daylock", on); if (on && tab !== 0) { tab = 0; setTimeout(render, 0); } }
+  function dayLock(){ const on = false; /* النهار بنفس الخيارات: لا يُقفل شيء */ document.body.classList.toggle("daylock", on); if (on && tab !== 0) { tab = 0; setTimeout(render, 0); } }
   function wireActs(){ dayLock();
     const o = q("sOut"), s = q("sSleep"), w = q("sWake");
     if (o) o.onclick = () => ask("هل أخرجتك المدينة؟", "اضغط «نعم» فقط إذا نلت أكثر الأصوات بعد التبرير وإعادة التصويت. ستنكشف كرتك للجميع وتخرج من اللعبة.", "نعم، أخرجتني", () => act("votedout"));
@@ -289,25 +289,39 @@
     if (ph === "day") {
       if (intro()) return [{k: "النهار الأول", t: "يوم التعارف", s: dead || "تعارفوا وتكلّموا · لا تصويت اليوم", ic: "talk"}];
       const mu = (S.pub.muted || [])[0] === m.id && m.alive;
-      return [{k: "النهار " + d, t: mu ? "أنت مُسكَت اليوم" : "نقاش ثم تصويت", s: dead || (mu ? "لا تتكلم ولا تبرّر · يحقّ لك التصويت فقط" : "اسحب الكرت لترى الخطوات"), ic: mu ? "mute" : "sun"},
-        {k: "الخطوة ١ من ٣", t: "تناقشوا", s: "من تشكّون فيه؟ ولماذا؟", ic: "talk"},
-        {k: "الخطوة ٢ من ٣", t: "صوّتوا برفع الأيدي", s: "من نال أكثر الأصوات يبرّر، ثم يُعاد التصويت", ic: "vote"},
-        {k: "الخطوة ٣ من ٣", t: "من أخرجته المدينة", s: "يضغط «خرجتُ بالتصويت» فتنكشف كرته للجميع", ic: "out"}];
+      return [{k: "النهار " + d, t: mu ? "أنت مُسكَت اليوم" : "تناقشوا ثم صوّتوا", s: dead || (mu ? "لا تتكلم ولا تبرّر · يحقّ لك التصويت فقط" : "من نال أكثر الأصوات يبرّر، ثم يُعاد التصويت"), ic: mu ? "mute" : "talk"}, ...newsPages()];
     }
     if (ph === "out") { const o = S.pub.out; return [{k: "النهار " + d, t: "قالت المدينة كلمتها", s: o ? (o.id === m.id ? "أخرجتك المدينة · تابع بصمت" : `خرج ${o.name} · ${ROLE_NAME[o.role] || ""}`) : "", ic: "out"}]; }
     if (ph === "dawn") return [{k: "الصباح", t: "تكلّموا الآن", s: "ناقشوا ما جرى الليلة", ic: "talk"}];
     return [{k: "", t: "انتهت اللعبة", s: "", ic: "sun"}];
   }
+  // ما جرى حتى الآن: كروت بشكل اللعبة، تتبدل وحدها أو بالسحب
+  function newsPages(){
+    const n = S.pub.news || {}, me = x => x.id === S.me.id ? "أنت" : x.name, P = [];
+    if (n.nokill) P.push({k: "الليلة الماضية", t: "بلا اغتيال", s: "الليلة الأولى: الصعلوك يُسكت فقط", art: BACK});
+    else if (n.victim) P.push({k: "اغتال الصعاليك", t: me(n.victim), s: ROLE_NAME[n.victim.role] || "", art: img(n.victim.role), dead: 1});
+    else if (n.saved) P.push({k: "فشل الاغتيال", t: "حمى الآسي بنجاح", s: "لم يمت أحد الليلة", art: img("asi")});
+    const mu = (S.pub.muted || [])[0], muP = mu && S.players.find(p => p.id === mu);
+    if (muP) P.push({k: "أسكت الصعاليك", t: me(muP), s: "لا يتكلم ولا يبرّر اليوم · يصوّت فقط", mute: 1});
+    if (n.check) P.push({k: "العسّاس", t: n.check.ok ? "سأل وأصاب" : "سأل وأخطأ", s: n.check.ok ? "عرف صعلوكاً" : "لم يجد صعلوكاً", art: img("assas"), dead: !n.check.ok});
+    (n.doubted || []).forEach(x => P.push({k: "أكثر من شكّت فيه المدينة", t: me(x), s: "الليلة الماضية", q: 1}));
+    const sh = S.pub.shsalShown && S.players.find(p => p.id === S.pub.shsalShown);
+    if (sh) P.push({k: "كشف نفسه", t: me(sh), s: "شيخ الصالحين · صوته بصوتين", art: img("shsal")});
+    return P;
+  }
+  let pgAuto = 0, pgHold = 0;
+  setInterval(() => { if (!el || !S || S.phase !== "day" || running || peeking || Date.now() < pgHold || V.my.classList.contains("hide")) return; if (facePages().length > 1 && ++pgAuto % 5 === 0) { pgI = (pgI + 1) % facePages().length; renderFace(); } }, 1000);
   let pgI = 0, pgKey = "", faceH = "";
   function renderFace(){
     const pages = facePages(), key = S.phase + ":" + S.pub.day + ":" + pages.length; if (key !== pgKey) { pgKey = key; pgI = 0; }
     const p = pages[Math.min(pgI, pages.length - 1)];
-    const h = `<div class="pin">${p.sleep ? `<div class="slp"><i></i><i></i><i></i><i></i><i></i><img src="/img/fx/moon.svg" alt=""></div>` : ""}${p.rows || p.sleep ? "" : `<img class="pic${p.ic === "mute" || p.ic === "tap" ? " red" : ""}" src="${ICN[p.ic] || ICN.sun}" alt="">`}<small>${esc(p.k)}</small><b>${esc(p.t)}</b>${p.rows ? `<ul class="prow">${p.rows.map(r => `<li class="${r.on ? "on" : ""}"><img class="${r.ic === "mute" ? "red" : ""}" src="${ICN[r.ic]}" alt=""><u>${esc(r.t)}</u></li>`).join("")}</ul>` : ""}<span>${esc(p.s || "")}</span></div>` + (pages.length > 1 ? `<div class="pnav"><span>${pages.map((_, i) => `<i class="${i === pgI ? "on" : ""}"></i>`).join("")}</span></div>` : "");
+    const nav = pages.length > 1 ? `<div class="pnav"><span>${pages.map((_, i) => `<i class="${i === pgI ? "on" : ""}"></i>`).join("")}</span></div>` : "";
+    const h = p.art || p.mute || p.q ? `<div class="part${p.dead ? " dead" : ""}${p.mute ? " mu" : ""}${p.q ? " qq" : ""}">${p.art ? `<img src="${p.art}" alt="">` : p.mute ? `<img class="ic" src="/img/fx/mute.svg" alt="">` : `<b class="qm">؟</b>`}<div class="pcap"><small>${esc(p.k)}</small><b>${esc(p.t)}</b><span>${esc(p.s || "")}</span></div></div>` + nav : `<div class="pin">${p.sleep ? `<div class="slp"><i></i><i></i><i></i><i></i><i></i><img src="/img/fx/moon.svg" alt=""></div>` : ""}${p.rows || p.sleep ? "" : `<img class="pic${p.ic === "mute" || p.ic === "tap" ? " red" : ""}" src="${ICN[p.ic] || ICN.sun}" alt="">`}<small>${esc(p.k)}</small><b>${esc(p.t)}</b>${p.rows ? `<ul class="prow">${p.rows.map(r => `<li class="${r.on ? "on" : ""}"><img class="${r.ic === "mute" ? "red" : ""}" src="${ICN[r.ic]}" alt=""><u>${esc(r.t)}</u></li>`).join("")}</ul>` : ""}<span>${esc(p.s || "")}</span></div>` + nav;
     if (h === faceH) return; const first = !faceH; faceH = h;
     if (first) { V.pf.innerHTML = h; return; }
     V.pf.classList.add("turn"); setTimeout(() => { V.pf.innerHTML = faceH; V.pf.classList.remove("turn"); if (!V.my.classList.contains("hide")) flip(.3); }, 210);
   }
-  function turnPage(dir){ const n = facePages().length; if (n < 2) return; pgI = (pgI + dir + n) % n; buzz(8); renderFace(); }
+  function turnPage(dir){ const n = facePages().length; if (n < 2) return; pgHold = Date.now() + 9000; pgI = (pgI + dir + n) % n; buzz(8); renderFace(); }
   /* ---------- موسيقى الليل: طنين خافت وريح، نفسها على كل الهواتف ---------- */
   let amb = null;
   function ambOn(){
@@ -818,7 +832,16 @@
     return Object.keys(out).map(Number).sort((a, b) => b - a).map(d => ({d, ...out[d]})); }
   const jSeenKey = () => "sjs:" + S.code + ":" + S.pub.game;
   const jSeen = () => { try { return new Set(JSON.parse(localStorage.getItem(jSeenKey()) || "[]")); } catch { return new Set(); } };
-  function badge(){ if (!S || !S.me || !S.me.role || S.phase === "end" || S.phase === "lobby") return 0; const sn = jSeen(); return nights().filter(n => !sn.has(n.d)).length; }
+  // أحداث المدينة (خروج، مغادرة، كشف شيخ الصالحين): إشعار على «المدينة» وتنبيه قصير على الشاشة
+  const evKey = () => "sje:" + S.code + ":" + S.pub.game;
+  const evList = () => [...(S.pub.hist || []).filter(h => ["out", "left", "kicked"].includes(h.kind)).map((h, i) => `${h.kind}:${h.name}:${i}`), ...(S.pub.shsalShown ? ["sh:" + S.pub.shsalShown] : [])];
+  const evSeen = () => { try { return new Set(JSON.parse(localStorage.getItem(evKey()) || "[]")); } catch { return new Set(); } };
+  function evMarkSeen(){ try { localStorage.setItem(evKey(), JSON.stringify(evList())); } catch {} }
+  function badge(){ if (!S || !S.me || !S.me.role || S.phase === "end" || S.phase === "lobby") return 0; const sn = jSeen(), es = evSeen(); return nights().filter(n => !sn.has(n.d)).length + evList().filter(e => !es.has(e)).length; }
+  let toastK = "";
+  function toastEvents(){ if (!S || !S.pub) return; const hs = (S.pub.hist || []).filter(h => h.kind === "left" || h.kind === "kicked"), last = hs[hs.length - 1], k = last ? S.code + S.pub.game + hs.length : "";
+    if (!last || k === toastK) { if (!toastK) toastK = k; return; } toastK = k; toast(`${last.kind === "kicked" ? "أُخرج" : "غادر"} ${last.name} · ${ROLE_NAME[last.role] || ""}`); }
+  function toast(t){ const d = document.createElement("div"); d.className = "stoast"; d.textContent = t; document.body.appendChild(d); flip(.3); buzz(10); setTimeout(() => d.classList.add("bye"), 3600); setTimeout(() => d.remove(), 4100); }
   const JF = {}; // وجه كل كرت في السجل: 0 مغلق، 1 الاغتيال، 2 التسكيت
   const ORD = ["", "الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة", "السابعة", "الثامنة", "التاسعة", "العاشرة"];
   function jFace(n, f){
@@ -834,6 +857,7 @@
     const mu = (S.pub.muted || [])[0], muP = (ph === "day" || ph === "out") && mu && S.players.find(p => p.id === mu && p.alive);
     const sh = S.pub.shsalShown && S.players.find(p => p.id === S.pub.shsalShown && p.alive);
     const outs = (S.pub.hist || []).filter(h => h.kind === "out" || h.kind === "left" || h.kind === "kicked");
+    evMarkSeen();
     const now = {cards: "ليلة التعارف", day: intro() ? "النهار الأول · لا تصويت" : "النهار " + S.pub.day, out: "النهار " + S.pub.day, night: "الليل · المدينة نائمة", dawn: "الصباح", end: "انتهت اللعبة"}[ph] || "";
     let h = `<div class="jnow"><span class="jph">${now}</span><span>${al.length} من ${S.players.length} في المدينة</span></div>`;
     if (muP || sh) h += `<div class="jst">${muP ? `<div class="jmu"><img src="/img/fx/mute.svg" alt=""><div><small>المُسكَت اليوم</small><b>${esc(mu === S.me.id ? "أنت" : muP.name)}</b></div></div>` : ""}${sh ? `<div class="jmu sh"><img src="${img("shsal")}" alt="" class="th"><div><small>شيخ الصالحين · صوته بصوتين</small><b>${esc(sh.id === S.me.id ? "أنت" : sh.name)}</b></div></div>` : ""}</div>`;
