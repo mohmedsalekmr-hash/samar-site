@@ -63,7 +63,7 @@
     if (S.phase === "end") return !seen.has(endKey()) && !!S.me.role;
     return PHASES.includes(S.phase) && !!S.me.role;
   }
-  function hide(){ if (el) el.classList.remove("on"); document.body.classList.remove("stg", "daylock"); }
+  function hide(){ stopDeal(); if (el) el.classList.remove("on"); document.body.classList.remove("stg", "daylock"); }
 
   let lastPh = null, lastGame = null, queue = [], running = false;
   function enqueue(kind, key, data){ if (key && seen.has(key)) return; if (key) mark(key); queue.push({kind, data}); }
@@ -110,8 +110,10 @@
     if (ph === "cards") {
       const ready = S.players.find(p => p.id === m.id)?.ready, waitN = S.players.filter(p => !p.ready).length;
       setHud(""); hint = ready ? (waitN ? `ننتظر ${waitN === 1 ? "لاعباً واحداً" : waitN === 2 ? "لاعبَين" : waitN + " لاعبين"} يرون كروتهم` : "") : "غطِّ الشاشة عن جيرانك";
-      showNight(false); V.my.classList.remove("hide");
-    } else if (ph === "night") {
+      showNight(false);
+      if (!ready && dealKey !== S.code + ":" + S.pub.game) { V.my.classList.add("hide"); hint = ""; startDeal(); }
+      else if (!dealEl) V.my.classList.remove("hide");
+    } else if (ph === "night") { stopDeal();
       const T = m.task, st = m.alive ? stepOf() : "", done = st === "done" || (T === "doubt" && !!m.night?.t), hostIn = S.players.some(p => p.host && p.alive);
       const th = !m.alive || done; // بعد اختيارك: الكرت تعرض ما يجري في الليل
       setHud(""); showNight(!th); V.my.classList.toggle("hide", !th);
@@ -186,6 +188,40 @@
     const h = L.join(""); if (V.info.dataset.h !== h) { V.info.dataset.h = h; V.info.innerHTML = h; }
     V.my.classList.toggle("canup", canUp());
   }
+  /* ---------- توزيع الكروت: تُخلط وتتحرك، وتختار واحدة بيدك ---------- */
+  let dealKey = "", dealEl = null, dealT = 0;
+  function stopDeal(){ clearInterval(dealT); if (dealEl) { dealEl.remove(); dealEl = null; } }
+  async function startDeal(){
+    if (dealEl) return; const key = S.code + ":" + S.pub.game, n = Math.max(3, Math.min(6, S.players.length));
+    const d = dealEl = document.createElement("div"); d.className = "sdeal";
+    d.innerHTML = `<div class="dttl"><b>اختر كرتك</b><span>المس واحدة لتنكشف لك · غطِّ الشاشة عن جيرانك</span></div>` + Array.from({length: n}, () => `<div class="dc"><img src="${BACK}" alt=""></div>`).join("");
+    el.appendChild(d); const cs = [...d.querySelectorAll(".dc")];
+    const W = el.clientWidth, H = el.clientHeight, w = Math.min(W * .27, H * .17, 120), h = w * 1.4, per = n <= 4 ? 2 : 3, rows = Math.ceil(n / per), gx = w * 1.16, gy = h * 1.12;
+    cs.forEach(c => { c.style.width = w + "px"; });
+    const slot = i => { const r = Math.floor(i / per), inRow = r === rows - 1 ? n - r * per : per, k = i - r * per; return [(k - (inRow - 1) / 2) * gx, (r - (rows - 1) / 2) * gy + H * .02]; };
+    let order = cs.map((_, i) => i);
+    const put = (c, x, y, rot, ms) => { c.style.transition = `transform ${ms}ms cubic-bezier(.45,.05,.3,1)`; c.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px) rotate(${rot}deg)`; };
+    const lay = ms => order.forEach((ci, si) => { const [x, y] = slot(si); cs[ci].style.zIndex = 1 + si; put(cs[ci], x, y, (Math.random() - .5) * 5, ms); });
+    cs.forEach((c, i) => put(c, (i - n / 2) * 2, -i * 1.5, (i - n / 2) * 2.5, 0)); // رزمة واحدة في الوسط
+    await wait(60); d.classList.add("in"); await wait(520);
+    for (let t = 0; t < 5 && dealEl === d; t++) { // خلط: نصف الرزمة يمين ونصفها يسار ثم تتداخل
+      cs.forEach((c, i) => put(c, (i % 2 ? 1 : -1) * w * .62, (Math.random() - .5) * 10, (i % 2 ? 9 : -9), 170)); flip(.3, 1.15 + t * .06); buzz(6); await wait(180);
+      shuffle(cs).forEach((c, i) => { c.style.zIndex = 1 + i; put(c, (Math.random() - .5) * 6, -i * 1.5, (Math.random() - .5) * 7, 150); }); await wait(160);
+    }
+    if (dealEl !== d) return; order = shuffle(order); lay(520); flip(.5); await wait(560); if (dealEl !== d) return; d.classList.add("pick");
+    // تبقى تتحرك: كرتان تتبادلان مكانيهما كل لحظة
+    dealT = setInterval(() => { if (dealEl !== d || d.classList.contains("gone")) return; const a = Math.floor(Math.random() * n); let b = Math.floor(Math.random() * (n - 1)); if (b >= a) b++;
+      [order[a], order[b]] = [order[b], order[a]]; [a, b].forEach((si, k) => { const [x, y] = slot(si), c = cs[order[si]]; c.style.zIndex = 20 + k; put(c, x, y, (Math.random() - .5) * 5, 620); }); flip(.18, 1.3); }, 1700);
+    cs.forEach(c => c.onclick = async () => {
+      if (d.classList.contains("gone")) return; d.classList.add("gone"); clearInterval(dealT); dealKey = key; try { unlockAudio(); } catch {}
+      const cst = getComputedStyle(V.my), myW = parseFloat(cst.width) || Math.min(W * .74, H * .43, 360), ty = (parseFloat(cst.top) || H * .42) - H / 2;
+      cs.forEach(o => { if (o === c) return; const a = Math.random() * 6.28; o.style.transition = "transform .55s cubic-bezier(.5,0,.8,.4),opacity .45s"; o.style.opacity = 0; o.style.transform = `translate(-50%,-50%) translate(${Math.cos(a) * W}px,${Math.sin(a) * H * .7}px) rotate(${(Math.random() - .5) * 90}deg)`; });
+      c.style.zIndex = 50; c.style.transition = "transform .6s cubic-bezier(.3,1.15,.4,1)"; c.style.transform = `translate(-50%,-50%) translate(0px,${ty}px) scale(${myW / w})`; flip(.5); buzz(14);
+      await wait(640); V.my.style.transition = "none"; V.my.classList.remove("hide"); stopDeal(); await wait(30); V.my.style.transition = "";
+      peekOn(); autoT = setTimeout(peekOff, 3500);
+    });
+  }
+  function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   function place(){ V.my.style.transform = `translate(-50%,-50%) translateY(${dy}px)`; }
   // لمسة واحدة: تنكشف الكرت 3 ثوانٍ ثم تنطفئ. ضغط مطوّل: تبقى مكشوفة ما دام الإصبع عليها
   let tapT = 0, autoT = 0, held = false, downAt = 0;

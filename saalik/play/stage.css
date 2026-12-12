@@ -391,3 +391,16 @@ body.daylock .shint{display:none}
 @keyframes slpG{0%,100%{transform:scale(.86);opacity:.55}50%{transform:scale(1.12);opacity:1}}
 @keyframes slpM{0%,100%{transform:translateY(3px) rotate(-5deg)}50%{transform:translateY(-5px) rotate(4deg)}}
 @keyframes slpS{0%,100%{opacity:.12;transform:scale(.6)}50%{opacity:1;transform:scale(1.25)}}
+/* توزيع الكروت */
+.sdeal{position:absolute;inset:0;z-index:5;opacity:0;transition:opacity .35s}
+.sdeal.in{opacity:1}
+.sdeal .dc{position:absolute;left:50%;top:50%;aspect-ratio:5/7;border-radius:10px;overflow:hidden;box-shadow:0 10px 26px #000c,0 0 0 1px #ffffff26;will-change:transform;pointer-events:none;-webkit-tap-highlight-color:transparent}
+.sdeal.pick .dc{pointer-events:auto;cursor:pointer}
+.sdeal .dc img{width:100%;height:100%;object-fit:cover;display:block}
+.sdeal.pick:not(.gone) .dc{animation:dcG 2.4s ease-in-out infinite}
+@keyframes dcG{0%,100%{box-shadow:0 10px 26px #000c,0 0 0 1px #ffffff26}50%{box-shadow:0 10px 26px #000c,0 0 0 1px #ffffff55,0 0 22px #e0322755}}
+.dttl{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);text-align:center;opacity:0;transition:opacity .5s}
+.sdeal.pick .dttl{opacity:1}.sdeal.gone .dttl{opacity:0}
+.dttl b{display:block;font:800 clamp(24px,7.4vw,32px) var(--display);color:#f1ebe0}
+.dttl span{font-size:14px;color:#cfc6b9}
+#stg.cine .sdeal{opacity:0!important;pointer-events:none}
