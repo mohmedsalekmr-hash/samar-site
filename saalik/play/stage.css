@@ -472,3 +472,37 @@ body.daylock .shint{display:none}
 #stg .sbg.n{transition:opacity 1.2s,filter 1.2s,transform 2s}
 #stg.nsl .sbg.n{filter:brightness(1.2);transform:scale(1.06)}
 #stg.nsl .smoon{opacity:0!important}
+
+/* ===== الصباح: كروت تتجمع على الشاشة (12 ديسمبر) ===== */
+#stgC .dwn{position:absolute;inset:0;padding:calc(env(safe-area-inset-top) + 56px) 16px 110px;display:flex;flex-direction:column;align-items:center;opacity:0;transition:opacity .5s}
+#stgC .dwn.in{opacity:1}
+.dh2{text-align:center;margin-bottom:22px;transition:opacity .4s}.dh2 b{display:block;font:800 clamp(22px,6.5vw,26px) var(--display);color:#f1ebe0}.dh2 span{font-size:14px;color:#a39c91}
+.dgr{display:grid;grid-template-columns:repeat(2,auto);gap:16px 22px;justify-content:center}
+.dgr.one{grid-template-columns:repeat(2,auto)}
+.dsl{width:min(29vw,16vh,124px);aspect-ratio:5/8.6;position:relative}
+.dsl::after{content:"";position:absolute;left:0;right:0;bottom:0;aspect-ratio:5/7;border:1.5px dashed #3a3532;border-radius:10px}
+.dsl:has(.dwk)::after{display:none}
+.dwk{--w:min(29vw,16vh,124px);width:var(--w);text-align:center;opacity:0;transform:translateY(60px) rotate(-3deg);transition:transform .5s cubic-bezier(.2,1.2,.4,1),opacity .3s}
+.dwk.in{opacity:1;transform:none}
+.dbig .dwk{--w:min(56vw,34vh,230px)}
+.dwk .dn{display:block;margin-bottom:6px;font:800 calc(var(--w) * .13 + 4px)/1.25 var(--display);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcv{position:relative;aspect-ratio:5/7;perspective:900px}
+.d3{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,1.4,.5,1)}
+.dwk.fl .d3{transform:rotateY(180deg)}
+.dwk.flat .d3{transition:none}
+.df{position:absolute;inset:0;border-radius:calc(var(--w) * .09);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#0e0d0c;box-shadow:0 0 0 1px #ffffff1c,0 18px 36px -12px #000}
+.df.r{transform:rotateY(180deg);box-shadow:0 0 0 1px #ffffff1c,0 0 26px -4px #e0322acc}
+.dwk.au .df.r{box-shadow:0 0 0 2px #e7c36a,0 0 30px -2px #e7c36a88}
+.df img{width:100%;height:100%;object-fit:cover;display:block;transition:filter .9s}
+.dwk.gr .df.r>img{filter:grayscale(1) brightness(.42)}
+.dbl{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(80% 60% at 50% 40%,#221d1b,#090808)}
+.dbl img{width:56%;margin-bottom:22%}.dbl.q b{font:800 calc(var(--w) * .62) var(--display);color:#3a3532;margin-bottom:18%}
+.db{position:absolute;left:7%;right:7%;bottom:6%;border-radius:calc(var(--w) * .06);text-align:center;font:800 calc(var(--w) * .1 + 3px)/1.6 var(--display);font-style:normal;opacity:0;transform:scale(1.5);transition:transform .3s cubic-bezier(.3,1.6,.5,1),opacity .2s;background:#e0322a;color:#fff}
+.dwk.bd .db{opacity:1;transform:none}
+.db.w{background:#f1ebe0;color:#111}.db.a{background:#e7c36a;color:#111}.db.g{background:#3a3532;color:#f1ebe0}
+.dbig{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:60px;pointer-events:none;background:#000c;opacity:0;transition:opacity .35s}
+.dbig.on{opacity:1}
+.dsay{margin-top:18px;text-align:center;padding:0 20px;opacity:0;transform:translateY(8px);transition:.4s;min-height:80px}
+.dsay.in{opacity:1;transform:none}.dsay b{display:block;font:800 clamp(20px,6vw,24px)/1.4 var(--display);color:#f1ebe0}.dsay span{font-size:15px;color:#a39c91}
+.dtap{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 96px);text-align:center;font:800 15px var(--display);color:#f1ebe0;opacity:0;transition:opacity .4s;z-index:4}
+.dtap.in{opacity:1;animation:dtb 1.6s infinite}@keyframes dtb{50%{opacity:.45}}

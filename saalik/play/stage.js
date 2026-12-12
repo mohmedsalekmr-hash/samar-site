@@ -708,43 +708,50 @@
     async video(k){ V.my.classList.add("hide"); showNight(false); V.A.innerHTML = ""; V.A.dataset.h = ""; setHud(""); await playVideo(k); },
 
     // الصباح: نفس المشهد عند الجميع. الشك وحده يظهر لصاحبه فقط
+    // الصباح: كل كرت يظهر كاملاً مع جملة، ثم يصغر ويأخذ مكانه. لا يذهب شيء حتى يلمس اللاعب الشاشة
     async dawn(n){
       V.my.classList.add("hide"); showNight(false); V.A.innerHTML = ""; V.A.dataset.h = ""; setHud("");
       await playVideo("sunrise"); openC(); el.classList.add("dim");
-      const day = (S.pub.day || 0) + 1, small = `الصباح · النهار ${day}`, over = S.phase === "end", me = S.me.id;
+      const day = (S.pub.day || 0) + 1, over = S.phase === "end", me = S.me.id, who = x => x.id === me ? "أنت" : x.name;
       const meV = n.victim && n.victim.id === me;
       if (meV) await personal(img(n.victim.role), "غُدر بك هذه الليلة");
-      // ١) الصعاليك: الاغتيال والتسكيت معاً
-      let row = mrow(); await cap(small, "ماذا فعل الصعاليك؟", 700);
-      const a = n.nokill ? null : n.victim ? mcard(row, {label: "اغتالوا", face: img(n.victim.role), name: meV ? "أنت" : n.victim.name, sub: ROLE_NAME[n.victim.role] || "", halo: "red", ink: 1})
-        : mcard(row, {label: "حاولوا الاغتيال", html: `<div class="mface nf"><img class="w" src="/img/fx/blade.svg" alt=""><i></i></div>`, name: "فشل الاغتيال", sub: "لم يمت أحد الليلة"});
+      const I2 = [];
+      if (n.nokill) I2.push({face: BACK, band: "بلا اغتيال", bc: "g", name: "الليلة الأولى", t: "الليلة الأولى بلا اغتيال", s: "الصعلوك يُسكت فقط"});
+      else if (n.victim) I2.push({face: img(n.victim.role), band: "اغتيال", bc: "r", grey: 1, name: who(n.victim), t: meV ? "اغتالك الصعاليك" : `اغتال الصعاليك ${n.victim.name}`, s: ROLE_NAME[n.victim.role] || "", snd: "kill"});
+      else if (n.saved) I2.push({face: img("asi"), band: "أنقذ", bc: "w", name: "لم يمت أحد", t: "أنقذ الآسي الضحية", s: "حاول الصعاليك الاغتيال، ولم يمت أحد", snd: "save"});
       const mu = !over && n.muted && S.players.find(p => p.id === n.muted.id && p.alive);
-      const b = mu ? mcard(row, {label: "وأسكتوا", html: `<div class="mface"><img src="/img/fx/mute.svg" alt=""></div>`, name: n.muted.id === me ? "أنت" : n.muted.name, sub: "يصوّت فقط اليوم"}) : null;
-      const ab = [a, b].filter(Boolean); if (!ab.length) { row.remove(); } else {
-      row.classList.toggle("one", ab.length < 2); await mdeal(ab);
-      if (a) await mshow(a); if (a && n.victim) { snd("kill", .5); fx.burst("#ff5247", 36); a.classList.add("dead"); } else thump(.4);
-      if (b) { if (a) await wait(350); await mshow(b); stamp(); }
-      await hold(4200); await mclear(row); }
-      if (!over) {
-        // ٢) العسّاس: أصاب أم أخطأ (الاسم له وحده)
-        if (n.check) {
-          row = mrow(); row.classList.add("one"); await cap(small, "وماذا عن العسّاس؟", 600);
-          const ak = n.asked || (S.me.role === "assas" && S.me.asked);
-          const c = mcard(row, {label: "العسّاس", face: img("assas"), name: n.check.ok ? "سأل وأصاب" : "سأل وأخطأ", sub: ak ? `لك وحدك: ${esc(ak.name)} ${ak.ans === "صعلوك" ? "صعلوك" : "ليس صعلوكاً"}` : n.check.ok ? "عرف صعلوكاً" : "لم يجد صعلوكاً", halo: n.check.ok ? "red" : ""});
-          await mshow(c); n.check.ok ? stamp() : thump(.3); await hold(3800); await mclear(row);
-        }
-        // ٣) الآسي إن حمى، ثم أكثر من شكّت فيه المدينة
-        const ds = (Array.isArray(n.doubted) ? n.doubted : []).filter(d => S.players.find(p => p.id === d.id && p.alive)).slice(0, n.saved ? 1 : 2);
-        if (n.saved || ds.length) {
-          row = mrow(); await cap(small, n.saved ? "من أنقذ المدينة؟" : "وبمن تشكّ المدينة؟", 600);
-          const cs = [];
-          if (n.saved) cs.push([mcard(row, {label: "الآسي", face: img("asi"), name: "حمى بنجاح", sub: "أنقذ من اختاره الصعاليك", halo: "red"}), "save"]);
-          ds.forEach(d => cs.push([mcard(row, {label: "أكثر من شُكّ فيه", html: `<div class="mface dq"><b>؟</b></div>`, name: d.id === me ? "أنت" : d.name, sub: "أكثر من شكّت فيه المدينة الليلة"}), "q"]));
-          row.classList.toggle("one", cs.length < 2); await mdeal(cs.map(x => x[0]));
-          for (const [c, k] of cs) { await mshow(c); k === "save" ? snd("save", .6) : thump(.35); await wait(400); }
-          await hold(4000); await mclear(row);
-        }
+      if (mu) I2.push({mute: 1, band: "إسكات", bc: "r", name: who(n.muted), t: n.muted.id === me ? "أسكتك الصعاليك" : `أسكت الصعاليك ${n.muted.name}`, s: "لا يتكلم اليوم، ويصوّت فقط"});
+      if (!over && n.check) I2.push(n.check.ok ? {face: img("assas"), band: "أصاب", bc: "a", gold: 1, name: "العسّاس", t: "كشف العسّاس صعلوكاً", s: "هو وحده يعرف من هو"} : {face: img("assas"), band: "أخطأ", bc: "g", grey: 1, name: "العسّاس", t: "لم يكشف العسّاس صعلوكاً", s: "سأل عن لاعب صالح"});
+      const ds = over ? [] : (Array.isArray(n.doubted) ? n.doubted : []).filter(d => S.players.find(p => p.id === d.id && p.alive)).slice(0, 2);
+      if (ds.length) { const nn = ds.map(who).join(" و"); I2.push({q: 1, band: "متّهم", bc: "g", name: nn, t: ds.length === 1 && ds[0].id === me ? "اتّهمك المواطنون أكثر من غيرك" : `اتّهم المواطنون ${ds.map(d => d.name).join(" و")} أكثر من غيره`, s: "اتّهام فقط، وليس دليلاً"}); }
+      if (!I2.length) { el.classList.remove("dim"); closeC(); return; }
+      const faceH = o => o.mute ? `<div class="dbl"><img src="/img/fx/mute.svg" alt=""></div>` : o.q ? `<div class="dbl q"><b>؟</b></div>` : `<img src="${o.face}" alt="">`;
+      const cardH = o => `<div class="dwk${o.grey ? " gr" : ""}${o.gold ? " au" : ""}"><b class="dn">${esc(o.name)}</b><div class="dcv"><div class="d3"><div class="df"><img src="${BACK}" alt=""></div><div class="df r">${faceH(o)}<i class="db ${o.bc}">${o.band}</i></div></div></div></div>`;
+      V.C.insertAdjacentHTML("beforeend", `<div class="dwn"><div class="dh2"><b>صباح النهار ${day}</b><span>هذا ما حدث في الليل</span></div><div class="dgr${I2.length > 2 ? "" : " one"}">${I2.map(() => `<div class="dsl"></div>`).join("")}</div></div><div class="dbig"></div><div class="dtap">المس الشاشة لتكمل</div>`);
+      const W = V.C.querySelector(".dwn"), slots = [...W.querySelectorAll(".dsl")], big = V.C.querySelector(".dbig"), tap = V.C.querySelector(".dtap");
+      await wait(60); W.classList.add("in"); await wait(500);
+      for (let i = 0; i < I2.length; i++) { const o = I2[i];
+        big.innerHTML = cardH(o) + `<div class="dsay"><b>${esc(o.t)}</b><span>${esc(o.s)}</span></div>`; big.classList.add("on");
+        const k = big.querySelector(".dwk"), say = big.querySelector(".dsay");
+        await wait(40); k.classList.add("in"); flip(.4); await wait(450); k.classList.add("fl"); flip(.6); buzz(15); await wait(520); k.classList.add("bd");
+        if (o.snd) snd(o.snd, .5); else if (o.bc === "r") stamp(); else thump(.35);
+        if (o.snd === "kill") fx.burst("#ff5247", 30);
+        say.classList.add("in"); await wait(2600);
+        // يصغر ويأخذ مكانه
+        say.classList.remove("in"); big.classList.remove("on");
+        const f = k.getBoundingClientRect(), s = slots[i].getBoundingClientRect(), sc = s.width / f.width;
+        await k.animate([{transform: "none"}, {transform: `translate(${(s.left + s.width / 2) - (f.left + f.width / 2)}px,${(s.top + f.height * sc / 2) - (f.top + f.height / 2)}px) scale(${sc})`}], {duration: 560, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards"}).finished;
+        slots[i].innerHTML = cardH(o); slots[i].firstChild.classList.add("in", "fl", "bd", "flat"); big.innerHTML = ""; await wait(200);
       }
+      tap.classList.add("in");
+      await new Promise(r => { const f = () => { V.C.removeEventListener("pointerup", f); r(); }; setTimeout(() => V.C.addEventListener("pointerup", f), 300); });
+      tap.classList.remove("in");
+      // الكروت تطير إلى «المدينة»
+      const nb = document.querySelector('.gnav button[data-tab="1"]'), to = nb ? nb.getBoundingClientRect() : {left: innerWidth / 2, top: innerHeight, width: 0, height: 0};
+      W.querySelector(".dh2").style.opacity = 0;
+      const ks = slots.map(s => s.firstChild).filter(Boolean);
+      ks.forEach((x, i) => { const r = x.getBoundingClientRect(); x.animate([{transform: "none", opacity: 1}, {transform: `translate(${to.left + to.width / 2 - (r.left + r.width / 2)}px,${to.top + to.height / 2 - (r.top + r.height / 2)}px) scale(.08) rotate(-20deg)`, opacity: .2}], {duration: 520, delay: i * 90, easing: "cubic-bezier(.5,0,.8,.3)", fill: "forwards"}); });
+      flip(.4); await wait(520 + ks.length * 90);
       el.classList.remove("dim"); closeC();
     },
 
