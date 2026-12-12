@@ -225,7 +225,7 @@
   // الشارات فوق الكرت مباشرة، لا تلمسه
   function placeChips(){ if (!V.my || !el) return; const cs = getComputedStyle(V.my), w = parseFloat(cs.width), t = parseFloat(cs.top); if (!w || !t) return;
     const ct = t - w * .7, both = V.chip.classList.contains("in") && V.mute.classList.contains("in");
-    const my = Math.max(both ? 104 : 56, ct - 40); V.mute.style.top = my + "px"; V.chip.style.top = (both ? Math.max(52, my - 50) : Math.max(56, ct - 50)) + "px"; }
+    const my = Math.max(both ? 104 : 56, ct - 40); V.mute.style.top = my + "px"; V.chip.style.top = !V.chip.classList.contains("in") ? "" : (both ? Math.max(52, my - 50) : Math.max(56, ct - 50)) + "px"; }
   addEventListener("resize", () => requestAnimationFrame(placeChips));
   function place(){ V.my.style.transform = `translate(-50%,-50%) translateY(${dy}px)`; }
   // لمسة واحدة: تنكشف الكرت 3 ثوانٍ ثم تنطفئ. ضغط مطوّل: تبقى مكشوفة ما دام الإصبع عليها
@@ -273,7 +273,7 @@
         {k: "الخطوة ٣ من ٣", t: "من أخرجته المدينة", s: "يضغط «خرجتُ بالتصويت» فتنكشف كرته للجميع", ic: "out"}];
     }
     if (ph === "out") { const o = S.pub.out; return [{k: "النهار " + d, t: "قالت المدينة كلمتها", s: o ? (o.id === m.id ? "أخرجتك المدينة · تابع بصمت" : `خرج ${o.name} · ${ROLE_NAME[o.role] || ""}`) : "", ic: "out"}]; }
-    if (ph === "dawn") return [{k: "الصباح", t: "تكلّموا الآن", s: "يبدأ النهار بعد لحظات", ic: "sun"}];
+    if (ph === "dawn") return [{k: "الصباح", t: "تكلّموا الآن", s: "ناقشوا ما جرى الليلة", ic: "talk"}];
     return [{k: "", t: "انتهت اللعبة", s: "", ic: "sun"}];
   }
   let pgI = 0, pgKey = "", faceH = "";
@@ -583,7 +583,9 @@
   function mcard(row, o){ const d = document.createElement("div"); d.className = "mc" + (o.halo === "red" ? " hr" : o.halo === "black" ? " hb" : "");
     d.innerHTML = `<small>${o.label || ""}</small><div class="c"><div class="sf"><img src="${BACK}" alt=""></div><div class="sf fr">${o.html || `<img src="${o.face}" alt="">`}${o.ink ? `<span class="ink"></span><img class="stab" src="/img/fx/blade.svg" alt="">` : ""}</div></div><b>${esc(o.name || "")}</b><span>${o.sub || ""}</span>`;
     row.appendChild(d); return d; }
-  async function mshow(d){ await wait(40); d.classList.add("in"); flip(.4); await wait(480);
+  // كل كروت الشاشة تدخل معاً مقلوبة، ثم تنقلب واحدة واحدة
+  async function mdeal(ds){ await wait(40); ds.forEach((d, i) => setTimeout(() => d.classList.add("in"), i * 140)); flip(.4); await wait(480 + ds.length * 140); }
+  async function mshow(d){ if (!d.classList.contains("in")) { await wait(40); d.classList.add("in"); flip(.4); await wait(480); }
     d.querySelector(".c").animate([{transform: "rotateY(0) scale(1)"}, {transform: "rotateY(180deg) scale(1.08)"}, {transform: "rotateY(360deg) scale(1)"}], {duration: 700, easing: "cubic-bezier(.4,0,.2,1)"}); flip(.3, 1.4); await wait(740);
     d.querySelector(".c").classList.add("up"); flip(.6); buzz(15); await wait(430); d.classList.add("rv"); }
   async function mclear(row){ row.classList.add("bye"); await cap("", "", 0); await wait(380); row.remove(); }
@@ -634,9 +636,9 @@
         : mcard(row, {label: "حاولوا الاغتيال", html: `<div class="mface nf"><img class="w" src="/img/fx/blade.svg" alt=""><i></i></div>`, name: "فشل الاغتيال", sub: "لم يمت أحد الليلة"});
       const mu = !over && n.muted && S.players.find(p => p.id === n.muted.id && p.alive);
       const b = mu ? mcard(row, {label: "وأسكتوا", html: `<div class="mface"><img src="/img/fx/mute.svg" alt=""></div>`, name: n.muted.id === me ? "أنت" : n.muted.name, sub: "يصوّت فقط اليوم"}) : null;
-      row.classList.toggle("one", !b);
+      row.classList.toggle("one", !b); await mdeal(b ? [a, b] : [a]);
       await mshow(a); if (n.victim) { snd("kill", .5); fx.burst("#ff5247", 36); a.classList.add("dead"); } else thump(.4);
-      if (b) { await wait(500); await mshow(b); stamp(); }
+      if (b) { await wait(350); await mshow(b); stamp(); }
       await hold(4200); await mclear(row);
       if (!over) {
         // ٢) العسّاس: أصاب أم أخطأ (الاسم له وحده)
@@ -652,12 +654,11 @@
           row = mrow(); await cap(small, n.saved ? "من أنقذ المدينة؟" : "وبمن تشكّ المدينة؟", 600);
           const cs = [];
           if (n.saved) cs.push([mcard(row, {label: "الآسي", face: img("asi"), name: "حمى بنجاح", sub: "أنقذ من اختاره الصعاليك", halo: "red"}), "save"]);
-          ds.forEach(d => cs.push([mcard(row, {label: "أكثر من شُكّ فيه", html: `<div class="mface nf"><img class="w" src="/img/fx/q.svg" alt=""></div>`, name: d.id === me ? "أنت" : d.name, sub: "هكذا ترى المدينة"}), "q"]));
-          row.classList.toggle("one", cs.length < 2);
+          ds.forEach(d => cs.push([mcard(row, {label: "أكثر من شُكّ فيه", html: `<div class="mface dq"><b>؟</b></div>`, name: d.id === me ? "أنت" : d.name, sub: "أكثر من شكّت فيه المدينة الليلة"}), "q"]));
+          row.classList.toggle("one", cs.length < 2); await mdeal(cs.map(x => x[0]));
           for (const [c, k] of cs) { await mshow(c); k === "save" ? snd("save", .6) : thump(.35); await wait(400); }
           await hold(4000); await mclear(row);
         }
-        await cap("", "تكلّموا الآن", 3000);
       }
       el.classList.remove("dim"); closeC();
     },
