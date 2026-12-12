@@ -23,7 +23,7 @@ async function same(a: string, b: string) {
   return d === 0;
 }
 
-const CATS = ["play", "organize", "learn", "islamic"];
+const CATS = ["play", "organize", "learn", "islamic", "create"];
 const KIND = ["print", "digital"];
 const STATUS = ["draft", "soon", "published"];
 const CONTENT_KEYS = ["hero_title", "hero_text", "band_title", "band_text", "about_title", "about_text", "whatsapp"];
