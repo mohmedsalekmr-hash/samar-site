@@ -675,11 +675,11 @@
       await dealIn(d); d.querySelector(".nm").classList.add("in");
       el.classList.add("dim"); await wait(2000);
       await reveal(d); thump(.5); await wait(450);
-      await cap("", line, 2600, bad ? "" : "r");
-      plaque(d, ROLE_NAME[o.role] || "", bad ? "#cfc6b9" : "#ff6a5e"); await wait(1400);
+      // الدور يُقرأ من الكرت نفسه، والعنوان يقول ماذا يعني للمدينة
+      await cap("نهاية التصويت", bad ? "صعلوك أقل في المدينة" : "خسرت المدينة واحداً من أهلها", 2400, bad ? "" : "r");
       setTimeout(() => d.classList.remove("g"), 2600); fire(5.4); buzz([30, 60, 30]);
-      await burn(cv, face, 4600); await wait(900);
-      await cap("", o.id === S.me.id ? "انتهت لعبتك · تابع بصمت" : bad ? "صعلوك أقل في المدينة" : "خسرت المدينة واحداً من أهلها", 2800);
+      await burn(cv, face, 4600); d.querySelector(".nm").classList.remove("in"); await wait(700);
+      if (o.id === S.me.id) await cap("لك وحدك", "انتهت لعبتك · تابع بصمت", 2600);
       el.classList.remove("dim"); closeC();
     },
 
