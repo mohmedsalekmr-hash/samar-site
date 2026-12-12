@@ -23,6 +23,8 @@
   const thump = (v = .55) => tone((c, t) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(45, t + .18); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .25); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .3); });
   const bell = (v = .15) => tone((c, t) => [[523.25, 1], [783.99, .5], [1046.5, .25]].forEach(([f, a]) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * a, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + 2.4); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 2.5); }));
   const tune = up => tone((c, t) => (up ? [523.25, 659.25, 783.99] : [392, 349.23, 293.66]).forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(), s = t + i * .18; o.type = up ? "sine" : "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(.13, s + .02); g.gain.exponentialRampToValueAtTime(.001, s + 1.8); o.connect(g); g.connect(c.destination); o.start(s); o.stop(s + 1.9); }));
+  const stamp = () => tone((c, t) => { const o = c.createOscillator(), g = c.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(52, t + .13); g.gain.setValueAtTime(.7, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .32);
+    const len = c.sampleRate * .07 | 0, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len); const n = c.createBufferSource(), ng = c.createGain(), lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2200; n.buffer = b; ng.gain.value = .32; n.connect(lp); lp.connect(ng); ng.connect(c.destination); n.start(t); });
   // نار خفيفة: طقطقة ورق وهمس، بلا هدير
   const fire = sec => tone((c, t) => { const len = Math.floor(c.sampleRate * sec), b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < len; i++) { const e = Math.min(1, i / (c.sampleRate * .6)) * Math.min(1, (len - i) / (c.sampleRate * 1.2)); d[i] += (Math.random() * 2 - 1) * .012 * e;
@@ -470,7 +472,9 @@
   async function dealOut(d, dir = 1){ d.animate([{transform: "translate(-50%,-50%)"}, {transform: `translate(-50%,-50%) translateX(${dir * 110}vw) rotate(${dir * 18}deg)`}], {duration: 480, easing: "cubic-bezier(.6,0,.8,.4)", fill: "forwards"}); flip(.35); await wait(500); d.remove(); }
   function openC(){ V.C.innerHTML = "<canvas></canvas>"; fx.init(V.C.querySelector("canvas")); V.C.classList.add("on"); V.C.classList.remove("final"); }
   function closeC(){ V.C.classList.remove("on", "final"); V.C.innerHTML = "<canvas></canvas>"; fx.init(V.C.querySelector("canvas")); fx.clear(); }
+  const vidSeen = {};
   async function playVideo(k, rate = 2.2){
+    const gk = k + ":" + S.code + ":" + S.pub.game; if (vidSeen[gk]) rate = 7; vidSeen[gk] = 1;
     const v = V.vid; if (!V[k]) { el.classList.toggle("day", k === "sunrise"); return wait(600); }
     v.src = V[k]; v.currentTime = 0; v.playbackRate = rate;
     try { await v.play(); } catch { el.classList.toggle("day", k === "sunrise"); return; }
@@ -494,11 +498,14 @@
         await cap(small, meV ? "غدر بك الصعاليك الليلة…" : "غدر الصعاليك الليلة بـ…", 1700);
         const v = rcard(img(n.victim.role), meV ? S.me.name : nm(n.victim.id), "#d7261e88"); await dealIn(v); v.querySelector(".nm").classList.add("in"); await wait(900);
         await reveal(v); snd("kill", .5); await wait(1100);
-        const sl = document.createElement("div"); sl.className = "cslash"; V.C.appendChild(sl); await wait(230);
-        const hv = document.createElement("div"); hv.innerHTML = `<div class="half a"><img src="${img(n.victim.role)}" alt=""></div><div class="half b"><img src="${img(n.victim.role)}" alt=""></div>`; v.appendChild(hv);
-        v.classList.add("dead"); v.classList.remove("g"); const fl = document.createElement("div"); fl.className = "cflash"; V.C.appendChild(fl);
-        fx.burst("#ff5247", 50); thump(); buzz(80); await wait(500);
-        plaque(v, ROLE_NAME[n.victim.role] + " · ضحية الليلة", "#ff6a5e"); await wait(3000); await cap("", "", 0); await dealOut(v, -1); sl.remove(); fl.remove();
+        const bl = document.createElement("img"); bl.src = "/img/fx/blade.svg"; bl.className = "cblade"; v.appendChild(bl);
+        const cut = document.createElement("span"); cut.className = "ccut"; v.appendChild(cut);
+        bl.animate([{opacity: 0, transform: "translate(70%,-80%) rotate(-135deg) scale(1.2)"}, {opacity: 1, transform: "translate(0,0) rotate(-135deg)", offset: .45}, {opacity: 1, transform: "translate(-75%,85%) rotate(-135deg)", offset: .85}, {opacity: 0, transform: "translate(-95%,105%) rotate(-135deg)"}], {duration: 620, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards"});
+        await wait(230); cut.classList.add("in"); flip(.6, 1.7); thump(.6); buzz(80); fx.burst("#ff5247", 40);
+        await wait(320); v.classList.add("dead"); v.classList.remove("g");
+        v.animate([{transform: "translate(-50%,-50%)"}, {transform: "translate(-50%,-50%) translateY(10px) rotate(-5deg)"}], {duration: 900, easing: "cubic-bezier(.3,0,.2,1)", fill: "forwards"});
+        await wait(700);
+        plaque(v, ROLE_NAME[n.victim.role] + " · ضحية الليلة", "#ff6a5e"); await wait(3200); await cap("", "", 0); await dealOut(v, -1);
       } else if (n.saved) {
         await cap(small, "حاول الصعاليك الغدر الليلة…", 1600);
         const a = rcard(img("asi"), "", HALO(false)); await dealIn(a); await reveal(a); snd("save", .6); fx.burst(["#ff5247", "#f1ebe0"], 40);
@@ -507,10 +514,14 @@
       // ٢) للجميع: المُسكَت اليوم
       const over = S.phase === "end";
       if (!over && n.muted && S.players.find(p => p.id === n.muted.id && p.alive)) {
-        const meM = n.muted.id === S.me.id, st = document.createElement("div"); st.className = "cstamp";
-        st.innerHTML = `<small>${meM ? "أسكتك الصعاليك اليوم" : "أسكت الصعاليك اليوم"}</small><div class="ring"><img src="/img/fx/mute.svg" alt=""></div><b>${meM ? "أنت" : esc(n.muted.name)}</b><span>لا يتكلم ولا يبرّر · يصوّت فقط</span>`;
-        V.C.appendChild(st); requestAnimationFrame(() => st.classList.add("in")); thump(.45); buzz([10, 30, 10]);
-        await wait(3800); st.classList.remove("in"); await wait(350); st.remove();
+        const meM = n.muted.id === S.me.id;
+        await cap("", meM ? "وأسكتك الصعاليك اليوم" : "وأسكت الصعاليك اليوم…", 1300);
+        const m = rcard(BACK, meM ? "أنت" : n.muted.name, "#e0322a55", "#e0322a");
+        m.querySelector(".fr>img").outerHTML = `<div class="mface"><img src="/img/fx/mute.svg" alt=""></div>`;
+        await dealIn(m); await wait(350);
+        m.querySelector(".c").animate([{transform: "rotate(0)"}, {transform: "rotate(-4deg)"}, {transform: "rotate(4deg)"}, {transform: "rotate(-3deg)"}, {transform: "rotate(3deg)"}, {transform: "rotate(0)"}], {duration: 620}); buzz([12, 40, 12, 40, 12]); flip(.25, 1.6); await wait(660);
+        await reveal(m); stamp(); m.querySelector(".nm").classList.add("in");
+        await wait(450); plaque(m, "لا يتكلم ولا يبرّر · يصوّت فقط", "#f1ebe0"); await wait(3600); await cap("", "", 0); await dealOut(m, 1);
       }
       // ٣) للعسّاس وحده: جواب سؤاله
       const ak = n.asked || (S.me.role === "assas" && S.me.alive && S.me.asked);
@@ -531,7 +542,7 @@
         m.appendChild(ic); ic.animate([{opacity: 0, transform: "scale(2) rotate(-20deg)"}, {opacity: 1, transform: "scale(1)"}], {duration: 420, easing: "cubic-bezier(.2,1.4,.4,1)", fill: "forwards"}); thump(.45); buzz([20, 40, 20]);
         plaque(m, "سرّ بينك وبين هاتفك", "#f1ebe0"); await wait(3000); await cap("", "", 0); await dealOut(m, 1);
       }
-      if (S.phase !== "end") await cap("", "تكلّموا الآن", 1800);
+      if (S.phase !== "end") await cap("", "تكلّموا الآن", 3000);
       el.classList.remove("dim"); closeC();
     },
 
@@ -548,9 +559,8 @@
       el.classList.add("dim"); await wait(2000);
       await reveal(d); thump(.5); await wait(450);
       await cap("", line, 2600, bad ? "" : "r");
-      d.classList.remove("g"); d.querySelector(".nm").classList.remove("in"); fire(5.4); buzz([30, 60, 30]);
-      const ash = document.createElement("div"); ash.className = "cash"; ash.innerHTML = `<b>${esc(who)}</b><span style="color:${bad ? "#cfc6b9" : "#ff5247"}">${ROLE_NAME[o.role] || ""}</span>`; V.C.appendChild(ash);
-      setTimeout(() => ash.classList.add("in"), 3200);
+      plaque(d, ROLE_NAME[o.role] || "", bad ? "#cfc6b9" : "#ff6a5e"); await wait(1400);
+      setTimeout(() => d.classList.remove("g"), 2600); fire(5.4); buzz([30, 60, 30]);
       await burn(cv, face, 4600); await wait(900);
       await cap("", bad ? "صعلوك أقل في المدينة" : "خسرت المدينة واحداً من أهلها", 2800);
       el.classList.remove("dim"); closeC();
@@ -692,7 +702,15 @@
     if (outs.length) h += `<div class="jttl">من خرج</div><div class="jouts">${outs.map(o => `<div><img src="${img(o.role)}" alt=""><b>${esc(o.name)}</b><span>${ROLE_NAME[o.role] || ""} · ${o.kind === "out" ? "بالتصويت في النهار " + o.day : "غادر اللعبة"}</span></div>`).join("")}</div>`;
     return h + `<div class="jttl">اللاعبون</div>`;
   }
+  let jScroll = null;
+  function voAsk(id){ const p = S.players.find(x => x.id === id); if (!p) return;
+    const d = document.createElement("div"); d.className = "sask jask";
+    d.innerHTML = `<b>أخرجت المدينة ${esc(p.name)}؟</b><p>اضغط «نعم» فقط إذا نال أكثر الأصوات بعد التبرير وإعادة التصويت. ستنكشف كرته للجميع ويخرج من اللعبة.</p><div class="row"><button class="sbtn iv" data-y>نعم، أخرجته</button><button class="sbtn ln" data-n>تراجع</button></div>`;
+    document.body.appendChild(d); d.querySelector("[data-n]").onclick = () => d.remove();
+    d.querySelector("[data-y]").onclick = () => { d.remove(); tab = 0; act("voteout", {id}); }; }
   function wireJournal(){
+    const row = document.querySelector(".jrow"); if (row) { if (jScroll !== null) row.scrollLeft = jScroll; row.onscroll = () => { jScroll = row.scrollLeft; }; }
+    document.querySelectorAll("[data-vo]").forEach(b => b.onclick = e => { e.stopPropagation(); voAsk(b.dataset.vo); });
     document.querySelectorAll("[data-jn]").forEach(c => c.onclick = async () => {
       if (c.dataset.busy) return; const d = +c.dataset.jn, n = nights().find(x => x.d === d); if (!n) return;
       c.dataset.busy = 1; try { unlockAudio(); load(); } catch {}
@@ -705,11 +723,12 @@
       inn.classList.add("turn"); flip(.45); await wait(230);
       inn.innerHTML = jFace(n, f); c.classList.add("open");
       c.querySelector(".jlb span").innerHTML = `<i class="${f === 1 ? "on" : ""}"></i><i class="${f === 2 ? "on" : ""}"></i>`;
-      inn.classList.remove("turn"); if (first || f === 2) thump(.3);
+      inn.classList.remove("turn"); if (first || f === 2) stamp();
       await wait(260); delete c.dataset.busy;
       if (first) document.querySelectorAll(".gnav .nb").forEach(b => { if (!badge()) b.remove(); });
     });
   }
 
-  window.Stage = {handles, sync, hide, busy: () => running, journalHTML, wireJournal, badge};
+  const canVO = () => !!S && S.phase === "day" && (S.pub.day || 1) > 1 && !!(S.me.host || S.me.leader);
+  window.Stage = {handles, sync, hide, busy: () => running, journalHTML, wireJournal, badge, canVO};
 })();

@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" href="/play/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/play/stage.css?v=10">
+<link rel="stylesheet" href="/play/stage.css?v=11">
 <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" onload="window.qrReady && qrReady()"></script>
 <style>
 :root{color-scheme:dark;--ink:#060606;--card:#0d0c0c;--chip:#151313;--line:#262321;--ivory:#f1ece2;--dust:#a39c91;--red:#d7261e;--display:"Noto Kufi Arabic",system-ui,sans-serif;--body:"IBM Plex Sans Arabic",system-ui,sans-serif}
@@ -761,6 +761,8 @@ body.testing .bar{bottom:calc(env(safe-area-inset-bottom) + 64px)}
 .jouts>div{display:grid;grid-template-columns:34px 1fr;column-gap:12px;align-items:center;padding:8px 12px;border-radius:12px;background:#141211}
 .jouts img{grid-row:1/3;width:34px;height:48px;object-fit:cover;border-radius:5px;filter:grayscale(1) brightness(.75)}
 .jouts b{font:800 15px var(--display)}.jouts span{font-size:12px;color:#a39a90}
+.kick.vo{background:var(--ivory)!important;color:#0b0a0a!important;font-weight:800}
+.jmu>img[src*="mute.svg"],.jf.mu .ji{filter:none!important}
 </style>
 </head>
 <body>
@@ -1390,9 +1392,9 @@ function vEnd(){
 }
 function vPlayersTab(){
   const host = me().host && S.phase !== "end";
-  const g = S.players.slice().sort((a, b) => (b.alive - a.alive) || a.seat - b.seat).map(p => `<div class="${p.alive ? "" : "dead"}${p.role ? " open" : ""}" ${p.role ? `data-full="${p.role}" data-who="${esc(p.id === me().id ? "أنت" : p.name)}"` : ""}><img src="${p.alive && p.role !== "shsal" ? IMG.back : IMG[p.role] || IMG.back}" alt=""><b>${sn(p.id)}${(S.pub.muted || []).includes(p.id) && p.alive ? I.mute(13) : ""} ${you(p.id)}</b><span>${p.alive ? (p.role === "shsal" ? "شيخ الصالحين" : "في المدينة") : RA[p.role] || "خرج"}</span>${host && p.alive && p.id !== me().id ? `<button class="kick" data-kickg="${p.id}">اطلب إخراجه</button>` : ""}</div>`).join("");
+  const g = S.players.slice().sort((a, b) => (b.alive - a.alive) || a.seat - b.seat).map(p => `<div class="${p.alive ? "" : "dead"}${p.role ? " open" : ""}" ${p.role ? `data-full="${p.role}" data-who="${esc(p.id === me().id ? "أنت" : p.name)}"` : ""}><img src="${p.alive && p.role !== "shsal" ? IMG.back : IMG[p.role] || IMG.back}" alt=""><b>${sn(p.id)}${(S.pub.muted || []).includes(p.id) && p.alive ? I.mute(13) : ""} ${you(p.id)}</b><span>${p.alive ? (p.role === "shsal" ? "شيخ الصالحين" : "في المدينة") : RA[p.role] || "خرج"}</span>${window.Stage && Stage.canVO() && p.alive && p.id !== me().id ? `<button class="kick vo" data-vo="${p.id}">أخرجته المدينة</button>` : ""}${host && p.alive && p.id !== me().id ? `<button class="kick" data-kickg="${p.id}">${window.Stage && Stage.canVO() ? "انقطع؟ اطلب إخراجه" : "اطلب إخراجه"}</button>` : ""}</div>`).join("");
   return scr("", `<div class="head" style="padding-inline-start:54px"><b>المدينة</b></div>${window.Stage ? Stage.journalHTML() : ""}<div class="wg small">${g}</div>
-    <p class="note c">اضغط على كرت مكشوف لتعرف قدرته${host ? " · انقطع الإنترنت عن أحدهم؟ اطلب إخراجه، ويخرج إذا وافق نصف اللاعبين" : ""}</p>
+    ${window.Stage && Stage.canVO() ? `<p class="note c" style="color:#f1ebe0">بعد التصويت: اضغط «أخرجته المدينة» تحت اسم من نال أكثر الأصوات، أو يضغط هو «خرجتُ بالتصويت» على هاتفه</p>` : ""}<p class="note c">اضغط على كرت مكشوف لتعرف قدرته${host ? " · انقطع الإنترنت عن أحدهم؟ اطلب إخراجه، ويخرج إذا وافق نصف اللاعبين" : ""}</p>
     <div class="gbar"><button class="btn b-line b-sm" id="mLeave" style="color:#ff6a5f">${I.door(18)} اخرج من الغرفة</button></div>`);
 }
 function rulesHTML(){
@@ -1400,7 +1402,7 @@ function rulesHTML(){
   return sec(I.card(20), "ليلة التعارف", "كل واحد يلمس كرته فتنكشف 3 ثوانٍ، أو يضغط عليها مطوّلاً لتبقى ظاهرة. والصعلوك يلمسها مرتين ليرى رفاقه.")
     + sec(I.moon(20), "الليل", "الكل يختار كرت لاعب في نفس الوقت، حتى لا يُعرف أحد من يده. الصعلوك يغتال أولاً، ثم يرى شيخ الصعاليك من سيُغتال فيختار من يُسكته (لا يُسكت أحد مرتين في اللعبة). والآسي يحمي، والعسّاس يسأل، والباقون يختارون من يشكّون فيه (اختياري). حين ينتهي أصحاب الأدوار يوقظ المضيف المدينة، وإذا خرج المضيف تستيقظ وحدها.")
     + sec(I.sun(20), "الصباح", "يرى الجميع: من غُدر به، أو أن الآسي حمى بنجاح، ثم من أُسكت اليوم. والعسّاس يصله جواب سؤاله وحده، وأكثر من شُكّ فيه يعرف ذلك وحده على هاتفه.")
-    + sec(I.hand(20), "النهار والتصويت", "نقاش وتصويت وجهاً لوجه بأصواتكم وأيديكم. من قرّرت المدينة إخراجه يضغط على هاتفه «خرجتُ بالتصويت»، فتنكشف كرته للجميع. ثم يضغط المضيف «حلّ الليل». النهار الأول للتعارف فقط، بلا تصويت. والمُسكَت لا يتكلم ولا يبرّر، ويحقّ له التصويت فقط.")
+    + sec(I.hand(20), "النهار والتصويت", "نقاش وتصويت وجهاً لوجه بأصواتكم وأيديكم. من قرّرت المدينة إخراجه يضغط على هاتفه «خرجتُ بالتصويت»، أو يضغط المضيف «أخرجته المدينة» من صفحة «المدينة»، فتنكشف كرته للجميع. ثم يضغط المضيف «حلّ الليل». النهار الأول للتعارف فقط، بلا تصويت. والمُسكَت لا يتكلم ولا يبرّر، ويحقّ له التصويت فقط.")
     + sec(I.crown(20), "شيخ الصالحين", "متى شاء في النهار: يضغط على كرته مطوّلاً ثم يسحبها إلى الأعلى، فيُعلَن للجميع ويصير صوته بصوتين.")
     + sec(I.door(20), "إذا انقطع أحدهم أو رفض الخروج", "يطلب المضيف إخراجه من صفحة «اللاعبون»، ويخرج فقط إذا وافق نصف اللاعبين على الأقل خلال دقيقة.")
     + sec(I.trophy(20), "الفوز", "الصالحون: بإخراج كل الصعاليك. الصعاليك: إذا صار عددهم مثل عدد الصالحين.")
@@ -2004,6 +2006,6 @@ const afterIntro = () => { if (!sess?.token && !ls("samar_tut_seen") && !hashCod
 let introSeen = false; try { introSeen = !!sessionStorage.getItem("samar_intro"); } catch {}
 if (introSeen) { $("intro").remove(); afterIntro(); } else runIntro(afterIntro);
 </script>
-<script src="/play/stage.js?v=10"></script>
+<script src="/play/stage.js?v=11"></script>
 </body>
 </html>
