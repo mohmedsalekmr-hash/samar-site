@@ -320,6 +320,14 @@ function guessList(room: Room, players: P[]) {
     return { id, name: p?.name ?? "", role: p?.role ?? null, n: x.n ?? 0, need: x.need ?? t.length, t, hits, ok: hits === t.length && t.length === (x.need ?? t.length) };
   }).filter((x) => x.name);
 }
+// الوصايا للجميع: من كتب ومتى، والمذكور لا يظهر حتى ينكشف (يخرج) أو تنتهي اللعبة
+function willsPub(room: Room, players: P[], end: boolean) {
+  const g = room.priv?.guess ?? {};
+  return Object.entries(g).map(([id, x]: [string, any]) => {
+    const p = players.find((q) => q.id === id), tid = (x.t ?? [])[0], t = players.find((q) => q.id === tid), open = end || !t || !t.alive;
+    return { id, name: p?.name ?? "", n: x.n ?? 0, open, t: open && t ? { id: t.id, name: t.name, role: t.role } : null, ok: open && t ? BAD(t.role) : null };
+  }).filter((w) => w.name);
+}
 const BADGES = [
   { id: "kill", name: "أول غدر", ok: (a: any) => a.kills >= 1 },
   { id: "assas", name: "عسّاس لا يخطئ", ok: (a: any) => a.checksBad >= 3 },
@@ -421,8 +429,8 @@ function view(room: Room, players: P[], me: P) {
   if (me.role === "asi") mine.lastSave = room.priv?.lastSave ?? null;
   mine.selfUsed = !!(room.priv?.selfUsed ?? {})[me.id];
   if (room.phase === "dawn" || (room.phase === "end" && room.pub.news)) mine.doubted = (room.priv?.doubted ?? []).includes(me.id);
-  if (!me.alive && !BAD(me.role) && !end) { mine.guess = room.priv?.guess?.[me.id]?.t ?? null; mine.guessNeed = players.filter((p) => p.alive && BAD(p.role)).length; }
-  return { code: room.code, version: room.version, phase: room.phase, solo: room.solo, pub: room.pub, players: list, me: mine, now: now(), tl: end ? room.priv?.tl ?? [] : undefined, guesses: end ? guessList(room, players) : undefined };
+  if (!me.alive && !BAD(me.role) && !end) { mine.guess = room.priv?.guess?.[me.id]?.t ?? null; mine.guessNeed = players.some((p) => p.alive && BAD(p.role)) ? 1 : 0; }
+  return { wills: willsPub(room, players, end), code: room.code, version: room.version, phase: room.phase, solo: room.solo, pub: room.pub, players: list, me: mine, now: now(), tl: end ? room.priv?.tl ?? [] : undefined, guesses: end ? guessList(room, players) : undefined };
 }
 
 Deno.serve(async (req) => {
@@ -603,11 +611,13 @@ Deno.serve(async (req) => {
         ok = await saveRoom(room, { pub: { ...pub, cfg } }); break;
       }
       case "guess": {
+        // الوصية: من خرج من الصالحين يختار شخصاً واحداً يظنه صعلوكاً. تبقى مختومة حتى ينكشف أو تنتهي اللعبة
         if (me.alive || BAD(me.role) || !["day", "vote", "night", "out", "dawn"].includes(ph)) return json({ error: "phase" }, 409);
         if (room.priv?.guess?.[me.id]) return json({ error: "done" }, 409);
-        const need = alive.filter((p) => BAD(p.role)).length, t = [...new Set(Array.isArray(b.t) ? b.t : [])].filter(isAlive) as string[];
-        if (!need || t.length !== need) return json({ error: "pick" }, 400);
-        const priv = { ...(room.priv ?? {}) }; priv.guess = { ...(priv.guess ?? {}), [me.id]: { t, n: pub.day ?? 0, need } };
+        if (!alive.some((p) => BAD(p.role))) return json({ error: "pick" }, 400);
+        const t = [...new Set(Array.isArray(b.t) ? b.t : [])].filter((x) => isAlive(x) && x !== me.id) as string[];
+        if (t.length !== 1) return json({ error: "pick" }, 400);
+        const priv = { ...(room.priv ?? {}) }; priv.guess = { ...(priv.guess ?? {}), [me.id]: { t, n: pub.day ?? 0, need: 1 } };
         ok = await saveRoom(room, { priv }); break;
       }
       case "reveal_shsal": {

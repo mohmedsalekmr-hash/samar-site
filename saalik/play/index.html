@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" href="/play/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/play/stage.css?v=34">
+<link rel="stylesheet" href="/play/stage.css?v=35">
 <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" onload="window.qrReady && qrReady()"></script>
 <style>
 :root{color-scheme:dark;--ink:#060606;--card:#0d0c0c;--chip:#151313;--line:#262321;--ivory:#f1ece2;--dust:#a39c91;--red:#d7261e;--display:"Noto Kufi Arabic",system-ui,sans-serif;--body:"IBM Plex Sans Arabic",system-ui,sans-serif}
@@ -1255,15 +1255,15 @@ function openPeek(){
 }
 const guessBox = () => {
   const m = me(); if (m.guessNeed === undefined || !m.guessNeed) return "";
-  if (m.guess) return `<div class="gs done">${ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>', 22)}<div><b>تخمينك: ${m.guess.map(you).join("، ")}</b><span>يُكشف في نهاية اللعبة</span></div></div>`;
-  return `<button class="gs" id="bGuess">${ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>', 22)}<div><b>فرصتك: خمّن من بقي من الصعاليك</b><span>اختر ${m.guessNeed === 1 ? "اسماً واحداً" : m.guessNeed === 2 ? "اسمين" : m.guessNeed + " أسماء"}. إذا أصبت تصير «صائد الصعاليك»</span></div></button>`;
+  if (m.guess) return `<div class="gs done">${ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>', 22)}<div><b>وصيتك: ${m.guess.map(you).join("، ")}</b><span>مختومة حتى ينكشف أو تنتهي اللعبة</span></div></div>`;
+  return `<button class="gs" id="bGuess">${ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>', 22)}<div><b>اكتب وصيتك (اختياري)</b><span>اختر من تظن أنه صعلوك. إذا صدقت تصير «صائد الصعاليك»</span></div></button>`;
 };
 const deadNote = () => !me().alive && S.phase !== "end" ? `<div class="gnote">${I.eye(16)}<span>خرجت من اللعبة. تابع بصمت ولا تكشف شيئاً.</span></div>${guessBox()}` : "";
 function guessSheet(){
   const need = me().guessNeed, pick = new Set();
-  const d = sheet(`<b class="sh-t">من بقي من الصعاليك؟</b><p class="sub">اختر ${need === 1 ? "اسماً واحداً" : need === 2 ? "اسمين" : need + " أسماء"}. لا يرى أحد تخمينك حتى تنتهي اللعبة، ولا تستطيع تغييره بعد التثبيت.</p>
+  const d = sheet(`<b class="sh-t">وصيتك</b><p class="sub">اختر من تظن أنه صعلوك. تُختم ولا يراها أحد حتى ينكشف أو تنتهي اللعبة، ولا تتغير بعد الختم.</p>
     <div class="nl">${alive().map(p => `<button class="nm2" data-g="${p.id}">${esc(p.name)}</button>`).join("")}</div>
-    <button class="btn b-red" id="gOk" disabled>ثبّت تخميني</button><button class="btn b-line b-sm" data-close>لاحقاً</button>`);
+    <button class="btn b-red" id="gOk" disabled>اختم الوصية</button><button class="btn b-line b-sm" data-close>لاحقاً</button>`);
   d.querySelector("[data-close]").onclick = closeSheet;
   const ok = d.querySelector("#gOk");
   d.querySelectorAll("[data-g]").forEach(b => b.onclick = () => {
@@ -1757,7 +1757,7 @@ function podium(){
 }
 function hunters(){
   const G = S.guesses || []; if (!G.length) return "";
-  return `<div class="ttl">تخمين من خرجوا</div><div class="hunt">${G.map(g => `<div class="${g.ok ? "ok" : ""}"><img src="${AV(g.role)}" alt=""><div style="flex:1"><b>${you(g.id)} ${g.ok ? `<em>كشف الصعاليك</em>` : `<em class="no">لا حظ</em>`}</b><span>${g.t.map(t => `<i class="${BAD(t.role) ? "y" : "n"}">${esc(t.name)}</i>`).join("")}</span></div>${g.ok ? ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>', 26) : ""}</div>`).join("")}</div>`;
+  return `<div class="ttl">الوصايا</div><div class="hunt">${G.map(g => `<div class="${g.ok ? "ok" : ""}"><img src="${AV(g.role)}" alt=""><div style="flex:1"><b>${you(g.id)} ${g.ok ? `<em>صدقت</em>` : `<em class="no">لم تصدق</em>`}</b><span>${g.t.map(t => `<i class="${BAD(t.role) ? "y" : "n"}">${esc(t.name)}</i>`).join("")}</span></div>${g.ok ? ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>', 26) : ""}</div>`).join("")}</div>`;
 }
 const cnt = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? `${n} ${few}` : `${n} ${many}`;
 function vTimeline(){
@@ -2088,6 +2088,6 @@ const afterIntro = () => { if (!sess?.token && !ls("samar_tut_seen") && !hashCod
 let introSeen = false; try { introSeen = !!sessionStorage.getItem("samar_intro"); } catch {}
 if (introSeen) { $("intro").remove(); afterIntro(); } else runIntro(afterIntro);
 </script>
-<script src="/play/stage.js?v=34"></script>
+<script src="/play/stage.js?v=35"></script>
 </body>
 </html>
