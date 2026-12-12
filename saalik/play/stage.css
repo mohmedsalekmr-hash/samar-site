@@ -380,7 +380,7 @@ body.stg .gnav{background:#0b0a0aee}
 body.daylock .gnav{display:none!important}
 .sbtn.rd{background:#d7261e;color:#fff}
 body.daylock .sact{bottom:calc(env(safe-area-inset-bottom) + 18px)!important}
-body.daylock .smy{top:36%;width:min(70vw,38vh,340px)}
+body.daylock .smy{top:40%;width:min(66vw,36vh,330px)}
 body.daylock .shint{display:none}
 /* المدينة نائمة: قمر يتنفّس ونجوم تومض */
 .slp{position:relative;width:46%;aspect-ratio:1;margin-bottom:10%;display:grid;place-items:center}
@@ -415,3 +415,10 @@ body.daylock .shint{display:none}
 .ndots{top:calc(45% + 26px + min(66vw,36vh,310px)*.7 + 14px)}
 .shint{top:calc(45% + min(74vw,43vh,360px)*.7 + 16px)}
 @media (max-height:720px){.ntop{top:calc(env(safe-area-inset-top) + 50px);font-size:19px}.ntop small{font-size:12.5px}.smy{top:43%}.ndeck{top:calc(44% + 22px);width:min(56vw,31vh,270px)}.ndots{top:calc(44% + 22px + min(56vw,31vh,270px)*.7 + 8px)}.shint{top:calc(43% + min(64vw,35vh,320px)*.7 + 12px)}}
+/* ترتيب النصوص */
+.pface b{font-size:clamp(22px,6.6vw,30px);white-space:nowrap}
+.pface .pin span{max-width:96%}
+.sask{background:#000000ec;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.sask p{max-width:300px;text-wrap:balance}
+.snote{text-wrap:balance}
+@media (max-height:720px){body.daylock .smy{top:43%;width:min(54vw,28vh,270px)}.pface b{font-size:clamp(17px,5.2vw,20px)}.pface .pic{width:28%!important;margin-bottom:6%}.pface .pin span{font-size:12.5px}}

@@ -105,7 +105,7 @@
     if (sh) V.chip.querySelector("span").textContent = "شيخ الصالحين: " + nm(sh.id);
     V.face.src = img(m.role); V.my.classList.toggle("dead", !m.alive);
     const mu = (ph === "day" || ph === "out") && (S.pub.muted || [])[0], muP = mu && S.players.find(p => p.id === mu && p.alive);
-    V.mute.classList.toggle("in", !!muP); V.mute.style.top = sh && ph !== "night" ? "calc(env(safe-area-inset-top) + 130px)" : ""; if (muP) V.mute.querySelector("span").innerHTML = mu === m.id ? "أنت المُسكَت اليوم" : `المُسكَت اليوم: <b>${esc(muP.name)}</b>`;
+    V.mute.classList.toggle("in", !!muP); requestAnimationFrame(placeChips); if (muP) V.mute.querySelector("span").innerHTML = mu === m.id ? "أنت المُسكَت اليوم" : `المُسكَت اليوم: <b>${esc(muP.name)}</b>`;
     let A = "", hint = "";
     if (ph === "cards") {
       const ready = S.players.find(p => p.id === m.id)?.ready, waitN = S.players.filter(p => !p.ready).length;
@@ -222,6 +222,11 @@
     });
   }
   function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  // الشارات فوق الكرت مباشرة، لا تلمسه
+  function placeChips(){ if (!V.my || !el) return; const cs = getComputedStyle(V.my), w = parseFloat(cs.width), t = parseFloat(cs.top); if (!w || !t) return;
+    const ct = t - w * .7, both = V.chip.classList.contains("in") && V.mute.classList.contains("in");
+    const my = Math.max(both ? 104 : 56, ct - 40); V.mute.style.top = my + "px"; V.chip.style.top = (both ? Math.max(52, my - 50) : Math.max(56, ct - 50)) + "px"; }
+  addEventListener("resize", () => requestAnimationFrame(placeChips));
   function place(){ V.my.style.transform = `translate(-50%,-50%) translateY(${dy}px)`; }
   // لمسة واحدة: تنكشف الكرت 3 ثوانٍ ثم تنطفئ. ضغط مطوّل: تبقى مكشوفة ما دام الإصبع عليها
   let tapT = 0, autoT = 0, held = false, downAt = 0;
@@ -275,7 +280,7 @@
   function renderFace(){
     const pages = facePages(), key = S.phase + ":" + S.pub.day + ":" + pages.length; if (key !== pgKey) { pgKey = key; pgI = 0; }
     const p = pages[Math.min(pgI, pages.length - 1)];
-    const h = `<div class="pin">${p.sleep ? `<div class="slp"><i></i><i></i><i></i><i></i><i></i><img src="/img/fx/moon.svg" alt=""></div>` : ""}${p.rows || p.sleep ? "" : `<img class="pic${p.ic === "mute" || p.ic === "tap" ? " red" : ""}" src="${ICN[p.ic] || ICN.sun}" alt="">`}<small>${esc(p.k)}</small><b>${esc(p.t)}</b>${p.rows ? `<ul class="prow">${p.rows.map(r => `<li class="${r.on ? "on" : ""}"><img class="${r.ic === "mute" ? "red" : ""}" src="${ICN[r.ic]}" alt=""><u>${esc(r.t)}</u></li>`).join("")}</ul>` : ""}<span>${esc(p.s || "")}</span></div>` + (pages.length > 1 ? `<div class="pnav"><em>اسحب الكرت</em><span>${pages.map((_, i) => `<i class="${i === pgI ? "on" : ""}"></i>`).join("")}</span></div>` : "");
+    const h = `<div class="pin">${p.sleep ? `<div class="slp"><i></i><i></i><i></i><i></i><i></i><img src="/img/fx/moon.svg" alt=""></div>` : ""}${p.rows || p.sleep ? "" : `<img class="pic${p.ic === "mute" || p.ic === "tap" ? " red" : ""}" src="${ICN[p.ic] || ICN.sun}" alt="">`}<small>${esc(p.k)}</small><b>${esc(p.t)}</b>${p.rows ? `<ul class="prow">${p.rows.map(r => `<li class="${r.on ? "on" : ""}"><img class="${r.ic === "mute" ? "red" : ""}" src="${ICN[r.ic]}" alt=""><u>${esc(r.t)}</u></li>`).join("")}</ul>` : ""}<span>${esc(p.s || "")}</span></div>` + (pages.length > 1 ? `<div class="pnav"><span>${pages.map((_, i) => `<i class="${i === pgI ? "on" : ""}"></i>`).join("")}</span></div>` : "");
     if (h === faceH) return; const first = !faceH; faceH = h;
     if (first) { V.pf.innerHTML = h; return; }
     V.pf.classList.add("turn"); setTimeout(() => { V.pf.innerHTML = faceH; V.pf.classList.remove("turn"); if (!V.my.classList.contains("hide")) flip(.3); }, 210);
