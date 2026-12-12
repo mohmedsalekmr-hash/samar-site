@@ -304,7 +304,7 @@
     const mu = (S.pub.muted || [])[0], muP = mu && S.players.find(p => p.id === mu);
     if (muP) P.push({k: "أسكت الصعاليك", t: me(muP), s: "لا يتكلم ولا يبرّر اليوم · يصوّت فقط", mute: 1});
     if (n.check) P.push({k: "العسّاس", t: n.check.ok ? "سأل وأصاب" : "سأل وأخطأ", s: n.check.ok ? "عرف صعلوكاً" : "لم يجد صعلوكاً", art: img("assas"), dead: !n.check.ok});
-    (n.doubted || []).forEach(x => P.push({k: "أكثر من شكّت فيه المدينة", t: me(x), s: "الليلة الماضية", q: 1}));
+    (n.doubted || []).forEach(x => P.push({k: "أكثر من اتّهمه المواطنون", t: me(x), s: "الليلة الماضية", q: 1}));
     const sh = S.pub.shsalShown && S.players.find(p => p.id === S.pub.shsalShown);
     if (sh) P.push({k: "كشف نفسه", t: me(sh), s: "شيخ الصالحين · صوته بصوتين", art: img("shsal")});
     return P;
@@ -467,7 +467,7 @@
   function buildNight(cs){
     const m = S.me, many = cs.length > 6;
     const T = curTask(), killers = (m.team || []).filter(t => t.alive && t.task !== "silence"), solo = !killers.length, both = m.task === "both";
-    const TT = {kill: [solo ? "مَن تغتال الليلة؟" : "مَن تغتالون الليلة؟", both ? "ثم تختار من تُسكته · لا يُغيَّر الاختيار" : solo ? "اختيار واحد لا يُغيَّر" : "اتفقوا على اسم واحد · ترى اختيار رفيقك"], silence: ["مَن تُسكت غداً؟", N?.wait ? "انتظر رفيقك يختار الضحية أولاً" : S.players.length === 3 && (S.pub.day || 1) <= 1 ? "الليلة الأولى بلا اغتيال · تستطيع أن تُسكت نفسك" : "لا يتكلم ولا يبرّر، ويصوّت فقط · لا يُسكت أحد مرتين"], save: ["مَن تحمي الليلة؟", "احمِ نفسك أو غيرك · لا تكرّر الاسم ليلتين"], check: ["عمّن تسأل الليلة؟", "سؤال واحد · يصلك الجواب في الصباح"], doubt: ["بمَن تشكّ الليلة؟", "اختياري · يعرف صاحبه وحده في الصباح"]}[T] || ["اختر لاعباً", ""];
+    const TT = {kill: [solo ? "مَن تغتال الليلة؟" : "مَن تغتالون الليلة؟", both ? "ثم تختار من تُسكته · لا يُغيَّر الاختيار" : solo ? "اختيار واحد لا يُغيَّر" : "اتفقوا على اسم واحد · ترى اختيار رفيقك"], silence: ["مَن تُسكت غداً؟", N?.wait ? "انتظر رفيقك يختار الضحية أولاً" : S.players.length === 3 && (S.pub.day || 1) <= 1 ? "الليلة الأولى بلا اغتيال · تستطيع أن تُسكت نفسك" : "لا يتكلم ولا يبرّر، ويصوّت فقط · لا يُسكت أحد مرتين"], save: ["مَن تحمي الليلة؟", "احمِ نفسك أو غيرك · لا تكرّر الاسم ليلتين"], check: ["عمّن تسأل الليلة؟", "سؤال واحد · يصلك الجواب في الصباح"], doubt: ["مَن تتّهم الليلة؟", "أكثر من يُتّهم يُعلَن للجميع في الصباح"]}[T] || ["اختر لاعباً", ""];
     V.N.innerHTML = `<div class="ntop" id="nTop"><span class="ntq">${TT[0]}${TT[1] ? `<small>${TT[1]}</small>` : ""}</span></div><div class="ngrid"></div><button class="ncf" id="nCf">${N?.wait ? "انتظر رفيقك يختار الضحية أولاً" : "المس كرت من تختاره"}</button>` + mineBtn();
     N = {step: N?.step || "t", wait: !!N?.wait, cs, chosen: pickOf(), mates: "", busy: false};
     tableNight(cs); wireMine(); return;
@@ -941,7 +941,7 @@
         else if (n.saved) C.push(mini({art: img("asi"), ok: 1, k: "الآسي", t: "حمى بنجاح", s: "لم يمت أحد"}));
         if (n.muted) C.push(mini({dk: 1, ic: "/img/fx/mute.svg", k: "أُسكت", t: me(n.muted), s: "يصوّت فقط يومها"}));
         if (n.check) C.push(mini({art: img("assas"), ok: n.check.ok, k: "العسّاس", t: n.check.ok ? "سأل وأصاب" : "سأل وأخطأ", s: n.check.ok ? "عرف صعلوكاً" : "لم يجد صعلوكاً"}));
-        (n.doubted || []).forEach(x => C.push(mini({dk: 1, q: 1, k: "شكّ المواطنون في", t: me(x), s: "أكثر من غيره"})));
+        (n.doubted || []).forEach(x => C.push(mini({dk: 1, q: 1, k: "اتّهم المواطنون", t: me(x), s: "أكثر من غيره"})));
       }
       ev.push({o: n.d * 2 + 1, t: "الليلة " + (ORD[n.d] || n.d), C, open}); });
     outs.forEach(o => ev.push({o: (o.day || 0) * 2 + (o.kind === "out" ? 0 : .5), t: o.kind === "out" ? "النهار " + o.day : "غادر اللعبة", C: [mini({art: img(o.role), dead: 1, rib: o.kind === "out" ? "أخرجته المدينة" : o.kind === "kicked" ? "أُخرج" : "غادر", k: ROLE_NAME[o.role] || "", t: esc(o.name)})], open: 1}));
