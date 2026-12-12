@@ -96,8 +96,10 @@ function killInfo(players: P[]) {
   const ready = ks.length > 0 && ks.every((p) => !!p.night?.t);
   if (!ready) return { ready, t: null as string | null };
   const c = new Map<string, number>(); ks.forEach((p) => c.set(p.night.t, (c.get(p.night.t) ?? 0) + 1));
-  const max = Math.max(...c.values()), t = [...c.entries()].filter(([, n]) => n === max).map(([k]) => k).sort()[0];
-  return { ready, t };
+  // الأكثرية، وعند التعادل يُعتمد اختيار أول من اختار
+  const max = Math.max(...c.values()), top = [...c.entries()].filter(([, n]) => n === max).map(([k]) => k);
+  const first = ks.filter((p) => top.includes(p.night.t)).sort((a, b) => (a.night.at ?? 0) - (b.night.at ?? 0))[0];
+  return { ready, t: first.night.t as string };
 }
 // ينتهي الليل حين يغتال الصعاليك ويُسكتون، ويحمي الآسي، ويسأل العسّاس. الشك اختياري.
 // وإن أُسكت كل الباقين من قبل، يسقط التسكيت.
@@ -229,7 +231,7 @@ async function botTick(room: Room, players: P[]): Promise<boolean> {
     for (const b of bots.filter((b) => !b.night?.t && T[b.id] !== "silence")) {
       const mate = alive.find((p) => KILLS.includes(T[p.id]) && p.night?.t)?.night?.t;
       const t = KILLS.includes(T[b.id]) ? (mate ?? pick(goods).id) : pick(T[b.id] === "save" ? alive.filter((p) => p.id !== room.priv?.lastSave) : alive.filter((p) => p.id !== b.id)).id;
-      b.night = { ...(b.night ?? {}), t };
+      b.night = { ...(b.night ?? {}), t, at: now() };
       if (T[b.id] === "check") { const x = players.find((p) => p.id === t)!; b.log = [...(b.log ?? []), { day: pub.day, id: x.id, name: x.name, ans: x.role === "saal" ? "صعلوك" : "صالح" }]; await db.from("play_players").update({ log: b.log }).eq("id", b.id); }
       await db.from("play_players").update({ night: b.night }).eq("id", b.id); moved = true;
     }
@@ -512,6 +514,7 @@ Deno.serve(async (req) => {
       case "votedout": {
         // خرجت بالتصويت وجهاً لوجه: اللاعب نفسه يضغط، فتنكشف كرته عند الجميع
         if (ph !== "day" || !me.alive) return json({ error: "phase" }, 409);
+        if ((pub.day ?? 0) <= 1) return json({ error: "first_day" }, 409); // النهار الأول للتعارف: لا تصويت
         ok = await exitPlayer(room, players, me, "vote"); break;
       }
       case "sleep": {
@@ -545,7 +548,7 @@ Deno.serve(async (req) => {
         if (KILLS.includes(T) && BAD(players.find((p) => p.id === b.t)?.role)) return json({ error: "pick" }, 400); // لا يغدر الصعلوك برفيقه
         if (T === "check" && me.night?.t) return json(view(room, players, me)); // العسّاس لا يغيّر بعد أن يرى الجواب
         if (T === "check") { const x = players.find((p) => p.id === b.t)!; me.log = [...(me.log ?? []), { day: pub.day, name: x.name, id: x.id, ans: x.role === "saal" ? "صعلوك" : "صالح" }]; await db.from("play_players").update({ log: me.log }).eq("id", me.id); }
-        const n2 = { ...(me.night ?? {}), t: b.t };
+        const n2 = { ...(me.night ?? {}), t: b.t, at: now() };
         await db.from("play_players").update({ night: n2 }).eq("id", me.id); me.night = n2;
         ok = (await advance(room, players)) ?? await saveRoom(room, {}); break;
       }
