@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--display:"Noto Kufi Arabic",sans-serif;--body:"IBM Plex Sans Arabic",sans-serif}
+body{margin:0;background:#2a2a2a;font-family:var(--body);color:#f1ebe0;display:flex;gap:18px;padding:18px;flex-wrap:wrap;width:1290px}
+.ph{width:390px;height:780px;border-radius:34px;overflow:hidden;position:relative;background:#000 url(/img/bg/night.webp) center/cover;display:flex;flex-direction:column;align-items:center}
+.ph.day{background-image:url(/img/bg/sunrise.webp)}
+.ph::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 45%,#000a,#000e)}
+.ph>*{position:relative}
+.lbl{position:absolute;bottom:-1px;left:0;right:0;text-align:center;font:600 13px var(--body);color:#888;display:none}
+.top{margin-top:58px;text-align:center}
+.top small{display:block;font:700 13px var(--display);color:#ff6a5e;letter-spacing:.3px}
+.top b{display:block;font:800 30px/1.4 var(--display)}
+.top span{font-size:14px;color:#cfc6b9}
+.card{position:relative;width:220px;aspect-ratio:5/7;border-radius:16px;overflow:hidden;margin-top:26px;box-shadow:0 0 0 1px #ffffff22,0 30px 60px -10px #000}
+.card img.art{width:100%;height:100%;object-fit:cover;display:block}
+.gold{box-shadow:0 0 0 2px #e0b84d,0 0 60px 4px #e0b84d66,0 30px 60px -10px #000}
+.green{box-shadow:0 0 0 2px #4caf6a,0 0 60px 4px #4caf6a55,0 30px 60px -10px #000}
+.grey img.art{filter:grayscale(1) brightness(.5)}
+.blood::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 34%,#c8261ccc 0,#7a1712aa 34%,transparent 62%);mix-blend-mode:multiply}
+.rib{position:absolute;top:42%;left:-12%;right:-12%;transform:rotate(-14deg);text-align:center;font:800 22px var(--display);padding:6px 0;z-index:2}
+.rib.r{background:#d7261e;color:#fff}.rib.g{background:#3f9a5c;color:#fff}.rib.n{background:#3a3532;color:#e8e1d6}
+.badge{position:absolute;top:10px;left:10px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;z-index:3}
+.badge img{width:26px;filter:invert(1)}
+.badge.gold{background:#e0b84d}.badge.gold img{filter:none}
+.badge.gr{background:#3f9a5c}
+.badge.x{background:#555}
+.nm{margin-top:18px;font:800 28px var(--display)}
+.sub{font-size:14px;color:#cfc6b9;margin-top:4px;text-align:center;padding:0 30px;line-height:1.7}
+.hist{position:absolute;bottom:96px;left:20px;right:20px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.hist span{font:600 12.5px var(--body);padding:6px 12px;border-radius:999px;background:#151211;box-shadow:inset 0 0 0 1px #ffffff1f}
+.hist span.hit{box-shadow:inset 0 0 0 1px #e0b84d;color:#f3d27c}
+.nav{position:absolute;bottom:0;left:0;right:0;height:72px;background:#0b0a0aee;border-top:1px solid #1f1c1a;display:flex;justify-content:space-around;align-items:center;font-size:12px;color:#8d857b}
+.nav .on{color:#f1ebe0}
+.btns{position:absolute;bottom:88px;left:22px;right:22px;display:flex;flex-direction:column;gap:8px}
+.btn{height:46px;border-radius:999px;display:grid;place-items:center;font:800 15px var(--display)}
+.btn.r{background:#d7261e}.btn.w{background:#f1ebe0;color:#0b0a0a}.btn.l{box-shadow:inset 0 0 0 1px #ffffff55}
+.two{display:flex;gap:8px}.two .btn{flex:1}
+.face{width:190px;aspect-ratio:5/7;border-radius:16px;margin-top:30px;background:radial-gradient(circle at 50% 34%,#1c1918,#0b0a0a 68%);box-shadow:inset 0 0 0 1px #ffffff1f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.face img{width:62px;filter:invert(1);margin-bottom:10px}.face small{font:700 13px var(--display);color:#d7261e}.face b{font:800 22px var(--display)}.face span{font-size:12.5px;color:#cfc6b9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;width:330px}
+.mini{position:relative;aspect-ratio:5/7;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px #ffffff22}
+.mini img.art{width:100%;height:100%;object-fit:cover;display:block}
+.mini .cap{position:absolute;left:0;right:0;bottom:0;padding:38% 6px 9px;text-align:center;background:linear-gradient(transparent,#000 50%)}
+.mini .cap small{display:block;font:700 11px var(--display);color:#ff6a5e}.mini .cap b{display:block;font:800 17px var(--display)}.mini .cap span{font-size:11px;color:#cfc6b9}
+.mini.dk{background:radial-gradient(circle at 50% 38%,#2a0f0c,#050303 72%);box-shadow:inset 0 0 0 1px #e0322a55}
+.mini.dk .ic{position:absolute;top:18%;left:0;right:0;text-align:center}
+.mini.dk .ic img{width:70px}
+.mini.dk .q{position:absolute;top:8%;left:0;right:0;text-align:center;font:900 96px/1 var(--display);color:#e0322a;text-shadow:0 0 24px #e0322a88}
+.ok{position:absolute;top:8px;left:8px;width:30px;height:30px;border-radius:50%;background:#e0b84d;display:grid;place-items:center;color:#0b0a0a;font:900 17px var(--display)}
+</style></head><body>
+
+<!-- ١ النهار -->
+<div class="ph day">
+ <div class="face" style="margin-top:120px;width:220px"><img src="/img/fx/talk.svg"><small>النهار 2</small><b>نقاش ثم تصويت</b><span>المس لترى دورك</span></div>
+ <div class="btns"><div class="btn r">أخرِج من نال أكثر الأصوات</div><div class="two"><div class="btn w">حلّ الليل</div><div class="btn l">خرجتُ بالتصويت</div></div></div>
+ <div class="nav"><span>القواعد</span><span>المدينة</span><span class="on">كرتي</span></div>
+</div>
+
+<!-- ٢ العسّاس أصاب -->
+<div class="ph">
+ <div class="top"><small>لك وحدك · العسّاس</small><b>أصبت!</b><span>سألت عن سالم الليلة الأولى</span></div>
+ <div class="card gold"><img class="art" src="/img/c-saal.webp"><div class="rib r">صعلوك</div><div class="badge gold"><img src="/img/fx/lantern.svg"></div></div>
+ <div class="nm">سالم</div>
+ <div class="hist"><span class="hit">سالم · صعلوك</span><span>مريم · ليست صعلوكاً</span></div>
+ <div class="nav"><span>القواعد</span><span class="on">المدينة</span><span>كرتي</span></div>
+</div>
+
+<!-- ٣ العسّاس أخطأ -->
+<div class="ph">
+ <div class="top"><small>لك وحدك · العسّاس</small><b>ليست صعلوكاً</b><span>سألت عن مريم الليلة الثانية</span></div>
+ <div class="card grey"><img class="art" src="/img/c-back.webp"><div class="rib n">ليست صعلوكاً</div><div class="badge x"><img src="/img/fx/lantern.svg"></div></div>
+ <div class="nm">مريم</div>
+ <div class="sub">الجواب لا يكشف دورها، فقط أنها ليست صعلوكاً</div>
+ <div class="hist"><span class="hit">سالم · صعلوك</span><span>مريم · ليست صعلوكاً</span></div>
+ <div class="nav"><span>القواعد</span><span class="on">المدينة</span><span>كرتي</span></div>
+</div>
+
+<!-- ٤ الآسي أنقذ -->
+<div class="ph">
+ <div class="top"><small>لك وحدك · الآسي</small><b>أنقذت فاطمة!</b><span>كانت هدف الصعاليك الليلة</span></div>
+ <div class="card green"><img class="art" src="/img/c-cit.webp"><div class="rib g">أنقذتها</div><div class="badge gr"><img src="/img/fx/shield.svg"></div></div>
+ <div class="nm">فاطمة</div>
+ <div class="sub">بقيت في المدينة بفضلك</div>
+ <div class="nav"><span>القواعد</span><span class="on">المدينة</span><span>كرتي</span></div>
+</div>
+
+<!-- ٥ الآسي لم يستطع -->
+<div class="ph">
+ <div class="top"><small>لك وحدك · الآسي</small><b>لم تستطع حمايته</b><span>حميت مريم، والصعاليك اختاروا يحيى</span></div>
+ <div class="card grey blood"><img class="art" src="/img/c-cit.webp"><div class="rib r">اغتيل</div><div class="badge x"><img src="/img/fx/shield.svg"></div></div>
+ <div class="nm">يحيى</div>
+ <div class="sub">مواطن صالح · غداً تحمي غيره</div>
+ <div class="nav"><span>القواعد</span><span class="on">المدينة</span><span>كرتي</span></div>
+</div>
+
+<!-- ٦ ما جرى للجميع بالكروت -->
+<div class="ph">
+ <div class="top"><small>المدينة</small><b>الليلة الأولى</b></div>
+ <div class="grid">
+  <div class="mini blood"><img class="art" src="/img/c-cit.webp" style="filter:grayscale(1) brightness(.6)"><div class="cap"><small>اغتيل</small><b>يحيى</b><span>مواطن صالح</span></div></div>
+  <div class="mini dk"><div class="ic"><img src="/img/fx/mute.svg"></div><div class="cap"><small>أُسكت</small><b>سالم</b><span>يصوّت فقط اليوم</span></div></div>
+  <div class="mini"><img class="art" src="/img/c-assas.webp"><div class="ok">✓</div><div class="cap"><small>العسّاس</small><b>سأل وأصاب</b><span>عرف صعلوكاً</span></div></div>
+  <div class="mini dk"><div class="q">؟</div><div class="cap"><small>شكّ المواطنون في</small><b>مريم</b><span>أكثر من غيرها</span></div></div>
+ </div>
+ <div class="nav"><span>القواعد</span><span class="on">المدينة</span><span>كرتي</span></div>
+</div>
+</body></html>

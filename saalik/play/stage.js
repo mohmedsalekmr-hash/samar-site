@@ -130,7 +130,7 @@
         const first = intro();
         setHud("");
         if (!first && m.alive) A = `<button class="sbtn ln" id="sOut">خرجتُ بالتصويت</button>`;
-        if (m.leader) A = (first ? "" : `<button class="sbtn rd" id="sVO">أخرِج من نال أكثر الأصوات</button>`) + `<button class="sbtn iv" id="sSleep">حلّ الليل</button>` + A + (host ? "" : `<div class="snote">خرج المضيف، فصار لك زر «حلّ الليل»</div>`);
+        if (m.leader) A = (first ? "" : `<button class="sbtn rd" id="sVO">أخرِج من نال أكثر الأصوات</button>`) + `<div class="srow2"><button class="sbtn iv" id="sSleep">حلّ الليل</button>${A}</div>` + (host ? "" : `<div class="snote">خرج المضيف، فصار لك زر «حلّ الليل»</div>`);
       } else if (ph === "out") { const hostIn = S.players.some(p => p.host && p.alive); setHud(""); hint = m.leader ? "" : hostIn ? "ينتظر المضيف ليحلّ الليل" : "يحلّ الليل بعد لحظات"; if (m.leader) A = `<button class="sbtn iv" id="sSleep">حلّ الليل</button>`; }
       else setHud("");
     }
@@ -289,7 +289,7 @@
     if (ph === "day") {
       if (intro()) return [{k: "النهار الأول", t: "يوم التعارف", s: dead || "تعارفوا وتكلّموا · لا تصويت اليوم", ic: "talk"}];
       const mu = (S.pub.muted || [])[0] === m.id && m.alive;
-      return [{k: "النهار " + d, t: mu ? "أنت مُسكَت اليوم" : "نقاش ثم تصويت", s: dead || (mu ? "لا تتكلم ولا تبرّر · يحقّ لك التصويت فقط" : "المس الكرت لترى دورك · وما جرى تجده في «المدينة»"), ic: mu ? "mute" : "talk"}]; // كرت واحد ثابت: الأخبار في «المدينة»
+      return [{k: "النهار " + d, t: mu ? "أنت مُسكَت اليوم" : "نقاش ثم تصويت", s: dead || (mu ? "لا تتكلم ولا تبرّر · يحقّ لك التصويت فقط" : "المس لترى دورك"), ic: mu ? "mute" : "talk"}]; // كرت واحد ثابت: الأخبار في «المدينة»
     }
     if (ph === "out") { const o = S.pub.out; return [{k: "النهار " + d, t: "قالت المدينة كلمتها", s: o ? (o.id === m.id ? "أخرجتك المدينة · تابع بصمت" : `خرج ${o.name} · ${ROLE_NAME[o.role] || ""}`) : "", ic: "out"}]; }
     if (ph === "dawn") return [{k: "الصباح", t: "تكلّموا الآن", s: "ناقشوا ما جرى الليلة", ic: "talk"}];
@@ -825,7 +825,7 @@
   const jKey = () => "sj:" + S.code + ":" + S.pub.game;
   function jLoad(){ try { return JSON.parse(localStorage.getItem(jKey()) || "{}"); } catch { return {}; } }
   function jSave(n){ if (!n || !S.pub.day) return; const j = jLoad(), d = S.pub.day; if (j[d]) return;
-    j[d] = {victim: n.victim || null, saved: !!n.saved, muted: n.muted || null, check: n.check || null, nokill: !!n.nokill}; try { localStorage.setItem(jKey(), JSON.stringify(j)); } catch {} }
+    j[d] = {victim: n.victim || null, saved: !!n.saved, muted: n.muted || null, check: n.check || null, nokill: !!n.nokill, doubted: n.doubted || []}; try { localStorage.setItem(jKey(), JSON.stringify(j)); } catch {} }
   function nights(){ const j = jLoad(), out = {};
     (S.pub.hist || []).filter(h => h.kind === "night").forEach(h => out[h.day] = {victim: h.victim ? {name: h.victim, role: h.role} : null, saved: !h.victim, muted: undefined});
     Object.keys(j).forEach(d => out[d] = j[d]);
@@ -851,6 +851,18 @@
     if (n.nokill) return `<div class="jf"><img class="jimg" src="${BACK}" alt=""><div class="jcap"><small>الليلة الأولى</small><b>بلا اغتيال</b></div></div>`;
     return `<div class="jf"><img class="jimg" src="${img("asi")}" alt=""><div class="jcap"><small>لم يمت أحد</small><b>حمى الآسي بنجاح</b></div></div>`;
   }
+  // نتيجة خاصة بصاحب القدرة: العسّاس والآسي، يراها وحده في «المدينة»
+  function privCard(){
+    const m = S.me, n = S.pub.news, ph = S.phase; if (ph === "night" || ph === "lobby") return "";
+    const card = o => `<div class="pv ${o.c}"><small>لك وحدك · ${o.who}</small><b class="pvt">${o.title}</b><span class="pvs">${o.sub}</span><div class="pvc"><img class="art" src="${o.art}" alt="">${o.rib ? `<i class="rib ${o.rc}">${o.rib}</i>` : ""}<i class="pvb"><img src="${o.ic}" alt=""></i></div><b class="pvn">${o.name}</b>${o.foot || ""}</div>`;
+    if (m.role === "assas") { const L = (m.log || []).filter(l => l.ans); const l = L[L.length - 1]; if (!l) return ""; const hit = l.ans === "صعلوك";
+      return card({c: hit ? "gold" : "grey", who: "العسّاس", title: hit ? "أصبت!" : "لم تجد صعلوكاً", sub: `سألت عن ${esc(l.name)} الليلة ${ORD[l.day] || l.day}`, art: hit ? img("saal") : BACK, rib: hit ? "صعلوك" : "الجواب: صالح", rc: hit ? "r" : "n", ic: "/img/fx/lantern.svg", name: esc(l.name),
+        foot: `<div class="pvh">${L.map(x => `<span class="${x.ans === "صعلوك" ? "hit" : ""}">${esc(x.name)} · ${x.ans === "صعلوك" ? "صعلوك" : "صالح"}</span>`).join("")}</div>`}); }
+    if (m.role === "asi" && n && !n.nokill && m.lastSave) { const sv = S.players.find(p => p.id === m.lastSave), svn = sv ? (sv.id === m.id ? "نفسك" : esc(sv.name)) : "";
+      if (n.saved) return card({c: "green", who: "الآسي", title: `أنقذت ${svn}!`, sub: "اختاره الصعاليك الليلة، وحميته أنت", art: img("cit"), rib: "نجا", rc: "g", ic: "/img/fx/shield.svg", name: svn, foot: `<p class="pvf">لم يمت أحد الليلة بفضلك</p>`});
+      if (n.victim) return card({c: "grey blood", who: "الآسي", title: "لم تنجح الحماية الليلة", sub: `حميت ${svn}، والصعاليك اختاروا ${esc(n.victim.name)}`, art: img(n.victim.role), rib: "اغتيل", rc: "r", ic: "/img/fx/shield.svg", name: esc(n.victim.name), foot: `<p class="pvf">${ROLE_NAME[n.victim.role] || ""} · غداً تحمي غيره</p>`}); }
+    return "";
+  }
   function journalHTML(){
     if (!S || !S.me || !S.me.role || S.phase === "lobby") return "";
     const ns = nights(), sn = jSeen(), ph = S.phase, al = S.players.filter(p => p.alive);
@@ -859,27 +871,27 @@
     const outs = (S.pub.hist || []).filter(h => h.kind === "out" || h.kind === "left" || h.kind === "kicked");
     evMarkSeen();
     const now = {cards: "ليلة التعارف", day: intro() ? "النهار الأول · لا تصويت" : "النهار " + S.pub.day, out: "النهار " + S.pub.day, night: "الليل · المدينة نائمة", dawn: "الصباح", end: "انتهت اللعبة"}[ph] || "";
-    let h = `<div class="jnow"><span class="jph">${now}</span><span>${al.length} من ${S.players.length} في المدينة</span></div>`;
-    if (muP || sh) h += `<div class="jst">${muP ? `<div class="jmu"><img src="/img/fx/mute.svg" alt=""><div><small>المُسكَت اليوم</small><b>${esc(mu === S.me.id ? "أنت" : muP.name)}</b></div></div>` : ""}${sh ? `<div class="jmu sh"><img src="${img("shsal")}" alt="" class="th"><div><small>شيخ الصالحين · صوته بصوتين</small><b>${esc(sh.id === S.me.id ? "أنت" : sh.name)}</b></div></div>` : ""}</div>`;
+    let h = privCard();
     h += `<div class="jttl">سجلّ الليالي</div>`;
     if (!ns.length) h += `<div class="jempty">لم تمرّ ليلة بعد · بعد كل ليلة يظهر هنا كرتها</div>`;
     else h += `<div class="jrow">${ns.map(n => { const f = JF[n.d] ?? (sn.has(n.d) ? 1 : 0); JF[n.d] = f;
       return `<div class="jc${f ? " open" : ""}" data-jn="${n.d}"><div class="jg"></div><div class="jg"></div><div class="jin">${f ? jFace(n, f) : `<div class="jf back"><img class="jimg" src="${BACK}" alt=""><i class="jnew">جديد</i></div>`}</div><div class="jlb"><b>الليلة ${ORD[n.d] || n.d}</b><span>${f ? `<i class="${f === 1 ? "on" : ""}"></i><i class="${f === 2 ? "on" : ""}"></i><i class="${f === 3 ? "on" : ""}"></i>` : "المس الكرت لتكشفه"}</span></div></div>`; }).join("")}</div>`;
-    // ما جرى: كل ليلة وكل نهار بالترتيب، الأحدث أولاً
-    const ev = [], ic = (k, red) => `<img class="${red ? "red" : ""}" src="/img/fx/${k}.svg" alt="">`, me = x => esc(x.id === S.me.id ? "أنت" : x.name);
-    ns.forEach(n => { const open = sn.has(n.d) || ph === "end", L = [];
-      if (!open) L.push(`<li class="dim">اكشف كرت الليلة لترى ما جرى</li>`);
-      else { L.push(n.nokill ? `<li class="dim">${ic("moon")}<span>ليلة بلا اغتيال</span></li>` : n.victim ? `<li>${ic("blade")}<span>اغتيل <b>${me(n.victim)}</b> · ${ROLE_NAME[n.victim.role] || ""}</span></li>` : `<li>${ic("shield")}<span>فشل الاغتيال · <b>حمى الآسي</b></span></li>`);
-        if (n.muted !== undefined) L.push(`<li>${ic("mute", 1)}<span>${n.muted ? `أُسكت <b>${me(n.muted)}</b>` : "لم يُسكَت أحد"}</span></li>`);
-        if (n.check) L.push(`<li>${ic("lantern")}<span>العسّاس <b>${n.check.ok ? "سأل وأصاب" : "سأل وأخطأ"}</b></span></li>`); }
-      ev.push({o: n.d * 2 + 1, t: "الليلة " + (ORD[n.d] || n.d), L}); });
-    const maxD = ph === "end" || ph === "night" || ph === "dawn" ? (S.pub.day || 0) : (S.pub.day || 0) - 1;
-    for (let d = 2; d <= maxD; d++) { const os = outs.filter(o => o.day === d && o.kind === "out");
-      ev.push({o: d * 2, t: "النهار " + d, L: os.length ? os.map(o => `<li>${ic("out")}<span>أخرجت المدينة <b>${esc(o.name)}</b> · ${ROLE_NAME[o.role] || ""}</span></li>`) : [`<li class="dim">${ic("vote")}<span>لم تُخرج المدينة أحداً</span></li>`]}); }
-    if (ph === "out") outs.filter(o => o.day === S.pub.day && o.kind === "out").forEach(o => ev.push({o: o.day * 2, t: "النهار " + o.day, L: [`<li>${ic("out")}<span>أخرجت المدينة <b>${esc(o.name)}</b> · ${ROLE_NAME[o.role] || ""}</span></li>`]}));
-    outs.filter(o => o.kind !== "out").forEach(o => ev.push({o: o.day * 2 + .5, t: "غادر اللعبة", L: [`<li>${ic("out")}<span><b>${esc(o.name)}</b> · ${ROLE_NAME[o.role] || ""}</span></li>`]}));
-    if (ev.length) h += `<div class="jttl">ما جرى</div><div class="jtl">${ev.sort((a, b) => b.o - a.o).map(e => `<div><b>${e.t}</b><ul>${e.L.join("")}</ul></div>`).join("")}</div>`;
-    return h + `<div class="jttl">اللاعبون</div>`;
+    // ما جرى: كروت لكل ليلة ولكل نهار، الأحدث أولاً
+    const me = x => esc(x.id === S.me.id ? "أنت" : x.name), mini = (o) => `<div class="jm${o.dk ? " dk" : ""}${o.dead ? " dead" : ""}">${o.art ? `<img class="art" src="${o.art}" alt="">` : o.q ? `<b class="q">؟</b>` : `<img class="ic" src="${o.ic}" alt="">`}${o.ok ? `<i class="ok">✓</i>` : ""}${o.rib ? `<i class="rb">${o.rib}</i>` : ""}<div class="cap"><small>${o.k}</small><b>${o.t}</b>${o.s ? `<span>${o.s}</span>` : ""}</div></div>`;
+    const ev = [];
+    ns.forEach(n => { const open = sn.has(n.d) || ph === "end", C = [];
+      if (open) {
+        if (n.nokill) C.push(mini({art: BACK, k: "الليلة الأولى", t: "بلا اغتيال", s: "الصعلوك يُسكت فقط"}));
+        else if (n.victim) C.push(mini({art: img(n.victim.role), dead: 1, k: "اغتيل", t: me(n.victim), s: ROLE_NAME[n.victim.role] || ""}));
+        else if (n.saved) C.push(mini({art: img("asi"), ok: 1, k: "الآسي", t: "حمى بنجاح", s: "لم يمت أحد"}));
+        if (n.muted) C.push(mini({dk: 1, ic: "/img/fx/mute.svg", k: "أُسكت", t: me(n.muted), s: "يصوّت فقط يومها"}));
+        if (n.check) C.push(mini({art: img("assas"), ok: n.check.ok, k: "العسّاس", t: n.check.ok ? "سأل وأصاب" : "سأل وأخطأ", s: n.check.ok ? "عرف صعلوكاً" : "لم يجد صعلوكاً"}));
+        (n.doubted || []).forEach(x => C.push(mini({dk: 1, q: 1, k: "شكّ المواطنون في", t: me(x), s: "أكثر من غيره"})));
+      }
+      ev.push({o: n.d * 2 + 1, t: "الليلة " + (ORD[n.d] || n.d), C, open}); });
+    outs.forEach(o => ev.push({o: (o.day || 0) * 2 + (o.kind === "out" ? 0 : .5), t: o.kind === "out" ? "النهار " + o.day : "غادر اللعبة", C: [mini({art: img(o.role), dead: 1, rib: o.kind === "out" ? "أخرجته المدينة" : o.kind === "kicked" ? "أُخرج" : "غادر", k: ROLE_NAME[o.role] || "", t: esc(o.name)})], open: 1}));
+    if (ev.length) h += `<div class="jttl">ما جرى</div>` + ev.sort((a, b) => b.o - a.o).map(e => `<div class="jsec"><b>${e.t}</b>${e.open ? `<div class="jgrid">${e.C.join("")}</div>` : `<p class="jhint">المس كرت ${e.t} في الأعلى لتكشف ما جرى</p>`}</div>`).join("");
+    return h;
   }
   let jScroll = null;
   function voAsk(id){ const p = S.players.find(x => x.id === id); if (!p) return;
@@ -909,5 +921,5 @@
   }
 
   const canVO = () => !!S && S.phase === "day" && !intro() && !!(S.me.host || S.me.leader);
-  window.Stage = {handles, sync, hide, busy: () => running, journalHTML, wireJournal, badge, canVO};
+  window.Stage = {handles, sync, hide, busy: () => running, journalHTML, wireJournal, badge, canVO, voAsk: id => voAsk(id)};
 })();

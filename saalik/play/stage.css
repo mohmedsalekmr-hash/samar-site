@@ -453,3 +453,7 @@ body.daylock .shint{display:none}
 .part .qm{position:relative;display:block;width:100%;top:auto;margin-top:8%;transform-origin:50% 60%}
 /* شاشة كرتي خالية من الأخبار: كل ما جرى في «المدينة» */
 #stg .schip,#stg .smute{display:none!important}
+/* النهار: الكرت أصغر والأزرار تحته */
+#stg.day .smy{top:40%;width:min(58vw,31vh,280px)}
+.srow2{display:flex;gap:8px;width:100%;max-width:min(86vw,340px)}.srow2 .sbtn{flex:1;min-width:0!important;padding:0 10px}
+@media (max-height:720px){#stg.day .smy{top:39%;width:min(50vw,27vh,240px)}}

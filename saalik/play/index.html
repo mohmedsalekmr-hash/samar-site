@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" href="/play/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/play/stage.css?v=30">
+<link rel="stylesheet" href="/play/stage.css?v=32">
 <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" onload="window.qrReady && qrReady()"></script>
 <style>
 :root{color-scheme:dark;--ink:#060606;--card:#0d0c0c;--chip:#151313;--line:#262321;--ivory:#f1ece2;--dust:#a39c91;--red:#d7261e;--display:"Noto Kufi Arabic",system-ui,sans-serif;--body:"IBM Plex Sans Arabic",system-ui,sans-serif}
@@ -771,6 +771,51 @@ body.testing .bar{bottom:calc(env(safe-area-inset-bottom) + 64px)}
 .kick.vo{background:var(--ivory)!important;color:#0b0a0a!important;font-weight:800}
 .jmu>img[src*="mute.svg"],.jf.mu .ji{filter:none!important}
 .pcount{display:flex;gap:8px;justify-content:center;margin:6px 0 14px}.pcount button{width:44px;height:44px;border-radius:12px;border:1px solid #3a3330;background:#141211;color:#f1ebe0;font:800 18px var(--display)}.pcount button.on{background:#d7261e;border-color:#d7261e}
+
+/* صفحة المدينة: كروت اللاعبين */
+.pgh{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 10px}.pgh b{font:800 16px var(--display)}.pgh span{font-size:13px;color:var(--dust)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+.pc{display:flex;flex-direction:column;align-items:center;text-align:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pcc{position:relative;width:100%;aspect-ratio:5/7;border-radius:11px;overflow:hidden;box-shadow:0 0 0 1px #ffffff1f}
+.pcc img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.pc b{margin-top:7px;font:800 15px var(--display)}.pc span{font-size:11.5px;color:var(--dust);margin-top:2px}
+.pc.me .pcc{box-shadow:0 0 0 2px #f1ece2}
+.pc.sh .pcc{box-shadow:0 0 0 2px #7ea6ff,0 0 18px #7ea6ff55}
+.pc.out .pcc img{filter:grayscale(1) brightness(.5)}.pc.out b{color:#9a928a}
+.ptag{position:absolute;top:7px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 10.5px var(--display);font-style:normal;padding:3px 9px;border-radius:999px}
+.ptag.mu{background:#2a0f0cee;color:#ff6a5e;box-shadow:inset 0 0 0 1px #e0322a88}.ptag.shb{background:#14203aee;color:#9fbaff}
+.pst{position:absolute;top:44%;left:-14%;right:-14%;transform:rotate(-16deg);background:#d7261e;color:#fff;font:800 11.5px var(--display);font-style:normal;padding:4px 0;text-align:center}
+.pc.open{cursor:pointer}
+/* ما جرى: كروت كل ليلة */
+.jsec{margin-bottom:16px}.jsec>b{display:block;font:800 13px var(--display);color:var(--red);margin-bottom:8px}
+.jgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.jm{position:relative;aspect-ratio:5/7;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px #ffffff22;background:#0b0a0a}
+.jm img.art{width:100%;height:100%;object-fit:cover;display:block}
+.jm.dead img.art{filter:grayscale(1) brightness(.55)}.jm.dead::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 34%,#c8261cbb 0,#7a171299 34%,transparent 62%);mix-blend-mode:multiply}
+.jm.dk{background:radial-gradient(circle at 50% 38%,#2a0f0c,#050303 72%);box-shadow:inset 0 0 0 1px #e0322a55}
+.jm img.ic{position:absolute;top:16%;left:0;right:0;margin:auto;width:42%}
+.jm .q{position:absolute;top:6%;left:0;right:0;text-align:center;font:900 92px/1 var(--display);color:#e0322a;text-shadow:0 0 24px #e0322a88}
+.jm .ok{position:absolute;top:8px;left:8px;z-index:2;width:28px;height:28px;border-radius:50%;background:#e0b84d;color:#0b0a0a;display:grid;place-items:center;font:900 16px var(--display);font-style:normal}
+.jm .rb{position:absolute;top:40%;left:-14%;right:-14%;z-index:2;transform:rotate(-16deg);background:#d7261e;color:#fff;font:800 12px var(--display);font-style:normal;padding:4px 0;text-align:center}
+.jm .cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:40% 6px 10px;text-align:center;background:linear-gradient(transparent,#000 52%)}
+.jm .cap small{display:block;font:700 11px var(--display);color:#ff6a5e}.jm .cap b{display:block;font:800 16px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jm .cap span{font-size:11px;color:#cfc6b9}
+.jhint{font-size:13px;color:var(--dust);margin:0}
+/* نتيجة خاصة: العسّاس والآسي */
+.pv{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 12px 20px;margin:4px 0 14px;border-radius:18px;background:radial-gradient(circle at 50% 30%,#1a1716,#0b0a0a 70%);box-shadow:inset 0 0 0 1px #ffffff14;animation:pvIn .6s cubic-bezier(.2,1.2,.4,1)}
+.pv>small{font:700 12.5px var(--display);color:#ff6a5e}.pvt{font:800 26px/1.4 var(--display)}.pvs{font-size:13.5px;color:#cfc6b9}
+.pvc{position:relative;width:min(52vw,210px);aspect-ratio:5/7;border-radius:15px;overflow:hidden;margin-top:16px;box-shadow:0 0 0 1px #ffffff22,0 24px 50px -10px #000}
+.pvc img.art{width:100%;height:100%;object-fit:cover;display:block}
+.pv.gold .pvc{box-shadow:0 0 0 2px #e0b84d,0 0 50px 4px #e0b84d66;animation:pvG 2.6s ease-in-out infinite}.pv.gold .pvb{background:#e0b84d}.pv.gold .pvb img{filter:none}
+.pv.green .pvc{box-shadow:0 0 0 2px #4caf6a,0 0 50px 4px #4caf6a55}.pv.green .pvb{background:#3f9a5c}
+.pv.grey .pvc img.art{filter:grayscale(1) brightness(.5)}.pv.grey .pvb{background:#555}
+.pv.blood .pvc::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 34%,#c8261ccc 0,#7a1712aa 34%,transparent 62%);mix-blend-mode:multiply}
+.pvc .rib{position:absolute;top:42%;left:-14%;right:-14%;z-index:2;transform:rotate(-14deg);font:800 19px var(--display);font-style:normal;padding:5px 0;color:#fff}
+.rib.r{background:#d7261e}.rib.g{background:#3f9a5c}.rib.n{background:#3a3532;color:#e8e1d6}
+.pvc .pvb{position:absolute;top:9px;left:9px;z-index:3;width:42px;height:42px;border-radius:50%;display:grid;place-items:center}.pvc .pvb img{width:24px;filter:invert(1)}
+.pvn{margin-top:14px;font:800 24px var(--display)}.pvf{font-size:13px;color:#cfc6b9;margin:4px 0 0}
+.pvh{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:14px}.pvh span{font:600 12.5px var(--body);padding:5px 12px;border-radius:999px;background:#151211;box-shadow:inset 0 0 0 1px #ffffff1f}.pvh span.hit{box-shadow:inset 0 0 0 1px #e0b84d;color:#f3d27c}
+@keyframes pvIn{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@keyframes pvG{50%{box-shadow:0 0 0 2px #e0b84d,0 0 70px 10px #e0b84d88}}
 </style>
 </head>
 <body>
@@ -1401,11 +1446,33 @@ function vEnd(){
     <button class="btn b-line b-sm" id="bQuit">اخرج من الغرفة</button></div>`);
 }
 function vPlayersTab(){
-  const host = me().host && S.phase !== "end";
-  const g = S.players.slice().sort((a, b) => (b.alive - a.alive) || a.seat - b.seat).map(p => `<div class="${p.alive ? "" : "dead"}${p.role ? " open" : ""}" ${p.role ? `data-full="${p.role}" data-who="${esc(p.id === me().id ? "أنت" : p.name)}"` : ""}><img src="${p.alive && p.role !== "shsal" ? IMG.back : IMG[p.role] || IMG.back}" alt=""><b>${sn(p.id)}${(S.pub.muted || []).includes(p.id) && p.alive ? I.mute(13) : ""} ${you(p.id)}</b><span>${p.alive ? (p.role === "shsal" ? "شيخ الصالحين" : "في المدينة") : RA[p.role] || "خرج"}</span>${window.Stage && Stage.canVO() && p.alive && p.id !== me().id ? `<button class="kick vo" data-vo="${p.id}">أخرجته المدينة</button>` : ""}${host && p.alive && p.id !== me().id ? `<button class="kick" data-kickg="${p.id}">${window.Stage && Stage.canVO() ? "انقطع؟ اطلب إخراجه" : "اطلب إخراجه"}</button>` : ""}</div>`).join("");
-  return scr("", `<div class="head" style="padding-inline-start:54px"><b>المدينة</b></div>${window.Stage ? Stage.journalHTML() : ""}<div class="wg small">${g}</div>
-    ${window.Stage && Stage.canVO() ? `<p class="note c" style="color:#f1ebe0">بعد التصويت: اضغط «أخرجته المدينة» تحت اسم من نال أكثر الأصوات، أو يضغط هو «خرجتُ بالتصويت» على هاتفه</p>` : ""}<p class="note c">اضغط على كرت مكشوف لتعرف قدرته${host ? " · انقطع الإنترنت عن أحدهم؟ اطلب إخراجه، ويخرج إذا وافق نصف اللاعبين" : ""}</p>
+  const host = me().host && S.phase !== "end", H = S.pub.hist || [], mu = S.pub.muted || [];
+  // كيف خرج اللاعب ومتى
+  const how = p => { const o = H.find(x => x.name === p.name && ["out", "left", "kicked"].includes(x.kind)); if (o) return [o.kind === "out" ? "أخرجته المدينة" : o.kind === "kicked" ? "أُخرج" : "غادر", o.kind === "out" ? "النهار " + o.day : ""];
+    const n = H.find(x => x.kind === "night" && x.victim === p.name); return n ? ["اغتيل", "الليلة " + n.day] : ["خرج", ""]; };
+  const card = p => { const mine = p.id === me().id, sh = p.alive && p.role === "shsal", [w, when] = p.alive ? [] : how(p);
+    return `<div class="pc${mine ? " me" : ""}${sh ? " sh" : ""}${p.alive ? "" : " out"}${p.role ? " open" : ""}" data-pid="${p.id}" ${p.role ? `data-full="${p.role}" data-who="${esc(mine ? "أنت" : p.name)}"` : ""}>
+      <div class="pcc"><img src="${p.alive && !sh ? IMG.back : IMG[p.role] || IMG.back}" alt="">${mu.includes(p.id) && p.alive ? `<i class="ptag mu">مُسكَت اليوم</i>` : ""}${sh ? `<i class="ptag shb">شيخ الصالحين ×٢</i>` : ""}${p.alive ? "" : `<i class="pst">${w}</i>`}</div>
+      <b>${mine ? "أنت" : esc(p.name)}</b>${p.alive ? "" : `<span>${RA[p.role] || ""}${when ? " · " + when : ""}</span>`}</div>`; };
+  const al = S.players.filter(p => p.alive).sort((a, b) => a.seat - b.seat), gone = S.players.filter(p => !p.alive);
+  return scr("", `<div class="head" style="padding-inline-start:54px"><b>المدينة</b></div>${window.Stage ? Stage.journalHTML() : ""}
+    <div class="pgh"><b>في المدينة</b><span>${al.length} من ${S.players.length}</span></div><div class="pgrid">${al.map(card).join("")}</div>
+    ${gone.length ? `<div class="pgh"><b>خرجوا</b><span>${gone.length}</span></div><div class="pgrid">${gone.map(card).join("")}</div>` : ""}
+    <p class="note c">اضغط على كرت مكشوف لتعرف قدرته${host ? " · المضيف: اضغط مطوّلاً على كرت لاعب لخيارات الإخراج" : ""}</p>
     <div class="gbar"><button class="btn b-line b-sm" id="mLeave" style="color:#ff6a5f">${I.door(18)} اخرج من الغرفة</button></div>`);
+}
+// خيارات المضيف على كرت لاعب
+function hostMenu(id){
+  const p = S.players.find(x => x.id === id); if (!p || !p.alive || id === me().id) return;
+  const vo = window.Stage && Stage.canVO(), d = sheet(`<b class="sh-t">${esc(p.name)}</b><p class="sub">للمضيف فقط</p>
+    ${vo ? `<button class="btn b-red" id="hmVO" style="width:100%;margin-bottom:8px">أخرجته المدينة بالتصويت</button>` : ""}<button class="btn b-line" id="hmKick" style="width:100%;margin-bottom:8px">انقطع؟ اطلب إخراجه</button><button class="btn b-line" data-close style="width:100%">تراجع</button>`);
+  d.querySelector("[data-close]").onclick = closeSheet;
+  if (vo) d.querySelector("#hmVO").onclick = () => { closeSheet(); Stage.voAsk(id); };
+  d.querySelector("#hmKick").onclick = () => { closeSheet(); setTimeout(() => kickAsk(id), 260); };
+}
+function kickAsk(id){
+  const d = sheet(`<b class="sh-t">${I.door(20)} تطلب إخراج ${esc(nameOf(id))}؟</b><p class="sub" style="line-height:1.8">يظهر الطلب لكل اللاعبين، ويخرج فقط إذا وافق نصفهم على الأقل خلال دقيقة، ويُكشف كرته. استعمله إذا انقطع عنه الإنترنت أو ترك اللعبة.</p><div class="shb"><button class="btn b-line" data-close>تراجع</button><button class="btn b-red" id="kYes">اطلب إخراجه</button></div>`);
+  d.querySelector("[data-close]").onclick = closeSheet; $("kYes").onclick = () => { closeSheet(); act("kick", {id}); };
 }
 function rulesHTML(){
   const sec = (i, t, p) => `<div class="sec">${i}<div><b>${t}</b><p>${p}</p></div></div>`;
@@ -1881,6 +1948,11 @@ function wire(){
   on("bHelp", helpSheet);
   on("mLeave", leaveSheet);
   document.querySelectorAll("[data-full]").forEach(b => b.onclick = e => { if (e.target.closest("[data-kickg]")) return; showRole(b.dataset.full, b.dataset.who); });
+  if (S && S.me?.host && S.phase !== "end") document.querySelectorAll(".pc[data-pid]").forEach(c => { let t = 0, lp = false;
+    c.addEventListener("pointerdown", () => { lp = false; t = setTimeout(() => { lp = true; try { navigator.vibrate(15); } catch {} hostMenu(c.dataset.pid); }, 550); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(e => c.addEventListener(e, () => clearTimeout(t)));
+    c.addEventListener("click", e => { if (lp) { e.stopImmediatePropagation(); lp = false; } }, true);
+    c.addEventListener("contextmenu", e => e.preventDefault()); });
   document.querySelectorAll("[data-kv]").forEach(b => b.onclick = () => act("kickvote", {yes: b.dataset.kv === "1"}));
   document.querySelectorAll("[data-kickg]").forEach(b => b.onclick = () => {
     const id = b.dataset.kickg, d = sheet(`<b class="sh-t">${I.door(20)} تطلب إخراج ${esc(nameOf(id))}؟</b><p class="sub" style="line-height:1.8">يظهر الطلب لكل اللاعبين، ويخرج فقط إذا وافق نصفهم على الأقل خلال دقيقة، ويُكشف كرته. استعمله إذا انقطع عنه الإنترنت أو ترك اللعبة.</p><button class="btn b-red" id="kYes">نعم، اطلب إخراجه</button><button class="btn b-line b-sm" data-close>لا</button>`);
@@ -2016,6 +2088,6 @@ const afterIntro = () => { if (!sess?.token && !ls("samar_tut_seen") && !hashCod
 let introSeen = false; try { introSeen = !!sessionStorage.getItem("samar_intro"); } catch {}
 if (introSeen) { $("intro").remove(); afterIntro(); } else runIntro(afterIntro);
 </script>
-<script src="/play/stage.js?v=30"></script>
+<script src="/play/stage.js?v=32"></script>
 </body>
 </html>
