@@ -202,8 +202,16 @@ section,section.wrap{padding-top:56px}
 .cgrid figure{margin:0;cursor:zoom-in}
 .cgrid img{width:100%;display:block;border-radius:14px;box-shadow:0 22px 40px -22px #1f1637aa;transition:transform .3s}
 .cgrid figure:hover img{transform:translateY(-6px) rotate(-1.2deg)}
-#lb{position:fixed;inset:0;z-index:60;background:#000d;display:none;place-items:center;padding:20px;cursor:zoom-out}
-#lb.on{display:grid}#lb img{max-width:min(92vw,560px);max-height:92vh;border-radius:18px;box-shadow:0 40px 80px #000}
+/* تكبير الكرت: الوجه والظهر، يُقلب بالضغط */
+#lb{position:fixed;inset:0;z-index:60;background:#1f1637e6;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;place-items:center;align-content:center;gap:18px;padding:20px;cursor:zoom-out}
+#lb.on{display:grid;animation:in .25s}
+#lb .fl{position:relative;width:min(78vw,400px,calc((100dvh - 150px) * .716));aspect-ratio:520/726;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1);cursor:pointer}
+#lb .fl.b{transform:rotateY(180deg)}
+#lb .fl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:5%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 40px 80px -20px #000c}
+#lb .fl img.bk{transform:rotateY(180deg)}
+#lb .lbbar{display:flex;gap:10px;justify-content:center}
+#lb .lbbar button{height:44px;padding:0 20px;border-radius:999px;border:0;font:700 14px var(--hd);cursor:pointer;background:#fff;color:var(--blue)}
+#lb .lbbar button.on{background:var(--sun);color:var(--ink)}
 
 /* ورقة الطلب والدفع: نفس خطوات الدفع في سَمَر، بهوية يُسر */
 #pay{position:fixed;inset:0;z-index:70;background:#1f1637b3;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;place-items:center;padding:14px}
@@ -416,7 +424,7 @@ footer a:hover{color:#fff}
     <button class="pback" type="button" id="pok">تم</button>
   </div>
 </div></div>
-<div id="lb"><img alt=""></div>
+<div id="lb" role="dialog" aria-modal="true" aria-label="الكرت"><div class="fl" id="lbf"><img id="lbF" alt=""><img class="bk" id="lbB" alt=""></div><div class="lbbar" id="lbbar"><button type="button" id="lbFace" class="on">الوجه</button><button type="button" id="lbBack">الظهر</button></div></div>
 <footer><div class="wrap">
   <div><img src="img/logo-white.svg" alt="يُسر YUSR" style="height:52px;display:block;margin-bottom:8px"><div>العب، نظّم، وتطوّر</div></div>
   <div class="cols"><a href="#/shop/organize">نظّم</a><a href="#/shop/learn">تعلّم</a><a href="#/shop/islamic">إسلاميات</a><a href="#/shop/create">أبدِع</a><a href="#/shop/play">العب</a><a href="#/about">من نحن</a><a data-wa href="https://wa.me/22230454777">تواصل معنا</a></div>
@@ -475,18 +483,18 @@ function gamePage(p){const g=p.game,th=g.theme||{},cat=p.categories[0],shots=(g.
     <div class="buy">${priceHtml(p)}<button class="cta" id="buyBtn" type="button">احجز نسختك</button></div>
     ${g.badge?`<div class="badge">${esc(g.badge)}</div>`:""}</div></div></section>
   ${g.cards.length?`<section class="wrap"><div class="sh"><h2>${esc(g.cards_title||"الكروت")}</h2></div><p class="lead">${esc(g.cards_text||"")}</p></section>
-   ${ring?`<div class="belt" id="belt"><div class="ring">${g.cards.map(c=>`<button class="card" data-src="${esc(c.img)}" aria-label="${esc(c.name)}"><img src="${esc(c.img)}" alt="${esc(c.name)}" loading="lazy"><img class="b" src="${esc(g.back||c.img)}" alt=""></button>`).join("")}</div></div>
-    <div class="beltbar"><button class="cta" id="gShuffle" type="button">اخلط الكروت</button>${g.back?'<button class="ghostb" id="gHide" type="button">اقلبها كلها</button>':""}</div>
+   ${ring?`<div class="belt" id="belt"><div class="ring">${g.cards.map(c=>`<button class="card" data-src="${esc(c.img)}" data-back="${esc(c.back||g.back||"")}" aria-label="${esc(c.name)}"><img src="${esc(c.img)}" alt="${esc(c.name)}" loading="lazy"><img class="b" src="${esc(c.back||g.back||c.img)}" alt=""></button>`).join("")}</div></div>
+    <div class="beltbar"><button class="cta" id="gShuffle" type="button">اخلط الكروت</button>${g.back||g.cards.some(c=>c.back)?'<button class="ghostb" id="gHide" type="button">اقلبها كلها</button>':""}</div>
     <div class="legend wrap">${groups.map(t=>`<span><i></i><b>${esc(t)}</b> ${[...new Set(g.cards.filter(c=>c.group===t).map(c=>c.name).filter(Boolean))].map(esc).join("، ")}</span>`).join("")}</div>`
-   :`<div class="wrap"><div class="cgrid">${g.cards.map(c=>`<figure data-src="${esc(c.img)}"><img src="${esc(c.img)}" alt="${esc(c.name)}" loading="lazy"><figcaption>${esc(c.name)}<small>${esc(c.group)}</small></figcaption></figure>`).join("")}</div></div>`}`:""}
+   :`<div class="wrap"><div class="cgrid">${g.cards.map(c=>`<figure data-src="${esc(c.img)}" data-back="${esc(c.back||g.back||"")}"><img src="${esc(c.img)}" alt="${esc(c.name)}" loading="lazy"><figcaption>${esc(c.name)}<small>${esc(c.group)}</small></figcaption></figure>`).join("")}</div></div>`}`:""}
   ${(g.how||[]).length?`<section class="wrap"><div class="sh"><h2>طريقة اللعب</h2></div><div class="steps">${g.how.map((h,i)=>`<div class="st"><b>${i+1}</b><div><h3>${esc(h.title)}</h3><p>${esc(h.text)}</p></div></div>`).join("")}</div></section>`:""}
   ${(g.box||[]).length?`<section class="wrap"><div class="sh"><h2>داخل العلبة</h2></div><p class="lead">${esc(g.box_title||"")}</p><div class="tiles">${g.box.map(b=>`<div><b>${esc(b.title)}</b><span>${esc(b.text)}</span></div>`).join("")}</div></section>`:""}
   <div class="wrap"><div class="band"><div><h2>${esc(p.name)}${p.price?"، "+esc(p.price)+" أوقية":""}</h2><p>توصيل داخل نواكشوط. ادفع ببنكيلي، مصرفي، السداد، أو نقداً.</p></div><button class="cta y" id="buyBtn2" type="button">احجز نسختك</button></div></div>`;
   $("buyBtn").onclick=$("buyBtn2").onclick=()=>openPay(p);
   const im=$("gMain").querySelector("img");
   el.querySelectorAll(".thumbs button").forEach(b=>b.onclick=()=>{im.src=b.dataset.u;el.querySelectorAll(".thumbs button").forEach(o=>o.classList.toggle("on",o===b))});
-  const zoom=src=>{$("lb").querySelector("img").src=src;$("lb").classList.add("on")};
-  el.querySelectorAll(".cgrid figure").forEach(f=>f.onclick=()=>zoom(f.dataset.src));
+  const zoom=(src,back)=>openCard(src,back);
+  el.querySelectorAll(".cgrid figure").forEach(f=>f.onclick=()=>zoom(f.dataset.src,f.dataset.back));
   if(ring)initRing($("belt"),$("gShuffle"),$("gHide"),zoom)}
 /* حلقة الكروت: تدور وحدها، تُسحب، تُخلط، وتُقلب (منقولة من سَمَر) */
 function initRing(belt,shuffleBtn,hideBtn,zoom){
@@ -509,7 +517,7 @@ function initRing(belt,shuffleBtn,hideBtn,zoom){
   const mv=e=>{if(!hold)return;const dx=e.clientX-px,now=performance.now(),dt=Math.max(1,now-lastT)/1000;px=e.clientX;lastT=now;moved+=Math.abs(dx);rot+=dx*.22;vel=vel*.6+(dx*.22/dt)*.4};
   const up=()=>{if(!hold)return;hold=false;belt.classList.remove("drag");vel=Math.max(-260,Math.min(260,vel))};
   addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up);
-  bc.forEach(el=>el.addEventListener("click",()=>{if(moved<8)zoom(el.dataset.src)}));
+  bc.forEach(el=>el.addEventListener("click",()=>{if(moved<8)zoom(el.dataset.src,el.dataset.back)}));
   shuffleBtn.onclick=()=>{if(gTarget)return;gTarget=1;
     setTimeout(()=>{for(let i=N-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}rot-=40},800);
     setTimeout(()=>{gTarget=0;vel=-120},1400)};
@@ -581,7 +589,14 @@ async function sendOrder(btn,errEl){if(paying)return;const free=payP.price===0;
     :dig?"سنتحقق من وصول المبلغ، ثم يظهر رابط التحميل في «طلباتي» برقم هاتفك "+ph+"."
     :"سنتحقق من وصول المبلغ ونتصل بك على "+ph+" لنرتّب التوصيل داخل نواكشوط.";
   $("pwa").href="https://wa.me/"+WA+"?text="+encodeURIComponent("السلام عليكم، رقم طلبي "+res.code);$("pmine").hidden=!dig;$("pmine").onclick=()=>goOrders(body.phone,res.code);payShow("ps3")}
-$("lb").onclick=()=>$("lb").classList.remove("on");
+// الكرت المكبّر: الضغط عليه يقلبه بين الوجه والظهر، والضغط خارجه يغلقه
+function openCard(src,back){const f=$("lbf");f.classList.remove("b");$("lbF").src=src;$("lbB").src=back||"";$("lbB").hidden=!back;$("lbbar").hidden=!back;
+  $("lbFace").classList.add("on");$("lbBack").classList.remove("on");$("lb").classList.add("on")}
+function flipCard(toBack){if($("lbbar").hidden)return;$("lbf").classList.toggle("b",toBack);$("lbFace").classList.toggle("on",!toBack);$("lbBack").classList.toggle("on",toBack)}
+$("lb").onclick=e=>{if(e.target===$("lb"))$("lb").classList.remove("on")};
+$("lbf").onclick=()=>flipCard(!$("lbf").classList.contains("b"));
+$("lbFace").onclick=()=>flipCard(false);$("lbBack").onclick=()=>flipCard(true);
+addEventListener("keydown",e=>{if(e.key==="Escape")$("lb").classList.remove("on")});
 $("menu").onclick=()=>$("nav").classList.toggle("open");
 // ===== طلباتي =====
 const PAYL={awaiting:"نتحقق من الدفع",paid:"مدفوع",rejected:"لم يتأكد الدفع",cod:"الدفع عند الاستلام",none:"محجوز"},STL={called:"تواصلنا معك",delivered:"سُلِّم",cancelled:"ملغى"};

@@ -48,7 +48,7 @@ function cleanGame(g: any) {
     cards_title: str(g.cards_title, 80), cards_text: str(g.cards_text, 500),
     back: url(g.back),
     cards: (Array.isArray(g.cards) ? g.cards : []).slice(0, 60)
-      .map((c: any) => ({ img: url(c?.img), name: str(c?.name, 60), group: str(c?.group, 60) })).filter((c: { img: string }) => c.img),
+      .map((c: any) => ({ img: url(c?.img), back: url(c?.back), name: str(c?.name, 60), group: str(c?.group, 60) })).filter((c: { img: string }) => c.img),
     how: pairs(g.how, 8), box_title: str(g.box_title, 120), box: pairs(g.box, 8),
   };
 }
