@@ -37,7 +37,10 @@ async function loadRoom(id: string) {
     db.from("play_rooms").select("id,code,version,phase,pub,priv,solo").eq("id", id).single(),
     db.from("play_players").select("id,user_id,name,seat,is_host,is_bot,alive,role,last_role,ready,night,vote,log,seen_at").eq("room_id", id).order("seat"),
   ]);
-  return { room: room as Room, players: (players ?? []) as P[] };
+  const ps = (players ?? []) as P[];
+  // ثلاثة لاعبين: الليلة الأولى بلا اغتيال، الصعلوك يُسكت فقط (ويستطيع أن يُسكت نفسه)
+  (ps as any).nk = ps.length === 3 && ((room as Room)?.pub?.day ?? 0) <= 1;
+  return { room: room as Room, players: ps };
 }
 const later = (p: PromiseLike<unknown>) => { const q = Promise.resolve(p); try { (globalThis as any).EdgeRuntime?.waitUntil(q); } catch { /* */ } };
 // يحفظ الغرفة فقط إذا لم يغيّرها أحد في نفس اللحظة
@@ -84,7 +87,7 @@ function tasks(players: P[]) {
   const bad = alive.filter((p) => BAD(p.role)).sort((a, b) => a.seat - b.seat), sh = bad.find((p) => p.role === "shsaal");
   const silencer = bad.length <= 1 ? bad[0] : sh ?? bad[0];
   for (const p of alive) {
-    if (BAD(p.role)) t[p.id] = bad.length === 1 ? "both" : p.id === silencer?.id ? (sh ? "silence" : "both") : "kill";
+    if (BAD(p.role)) t[p.id] = (players as any).nk ? "silence" : bad.length === 1 ? "both" : p.id === silencer?.id ? (sh ? "silence" : "both") : "kill";
     else t[p.id] = p.role === "asi" ? "save" : p.role === "assas" ? "check" : "doubt";
   }
   return t;
@@ -93,6 +96,7 @@ const KILLS = ["kill", "both"], SILS = ["silence", "both"];
 // هدف الاغتيال: يُحسم حين يختار كل من عليه الاغتيال (والاختيار لا يُغيَّر). التعادل يُحسم بثبات
 function killInfo(players: P[]) {
   const T = tasks(players), ks = players.filter((p) => p.alive && KILLS.includes(T[p.id]));
+  if (!ks.length && (players as any).nk) return { ready: true, t: null as string | null }; // ليلة بلا اغتيال
   const ready = ks.length > 0 && ks.every((p) => !!p.night?.t);
   if (!ready) return { ready, t: null as string | null };
   const c = new Map<string, number>(); ks.forEach((p) => c.set(p.night.t, (c.get(p.night.t) ?? 0) + 1));
@@ -120,11 +124,13 @@ const AUTO_OUT_S = 22, AUTO_WAKE_S = 5;
 const DAWN_S = 32;
 
 // ===== الانتقالات =====
+// الكروت على الطاولة: كل كرت مقلوب فيه دور حقيقي، ومن يأخذ كرتاً يُرفع من أمام الباقين
 async function startCards(room: Room, players: P[]) {
-  const roles = deal(players);
-  const base = { day: 0, game: (room.pub.game ?? 0) + 1, solo: room.solo, hist: [], ready: [], muted: [], cfg: room.pub.cfg ?? null };
-  if (!(await saveRoom(room, { phase: "cards", pub: { ...base, dealing: true }, priv: {} }))) return false;
-  await Promise.all(players.map((p, i) => db.from("play_players").update({ role: roles[i], last_role: p.role ?? p.last_role, alive: true, ready: p.is_bot, night: null, vote: null, log: [] }).eq("id", p.id)));
+  const roles = shuffle(rolesFor(players.length)), free = shuffle(roles.map((_, i) => i)), taken: number[] = [], got: Record<string, string> = {};
+  for (const b of players.filter((p) => p.is_bot)) { const i = free.pop()!; taken.push(i); got[b.id] = roles[i]; }
+  const base = { day: 0, game: (room.pub.game ?? 0) + 1, solo: room.solo, hist: [], ready: [], muted: [], cfg: room.pub.cfg ?? null, deckN: roles.length, taken };
+  if (!(await saveRoom(room, { phase: "cards", pub: { ...base, dealing: true }, priv: { deck: roles } }))) return false;
+  await Promise.all(players.map((p) => db.from("play_players").update({ role: got[p.id] ?? null, last_role: p.role ?? p.last_role, alive: true, ready: p.is_bot, night: null, vote: null, log: [] }).eq("id", p.id)));
   await db.from("play_rooms").update({ pub: base, version: room.version + 2 }).eq("id", room.id).eq("version", room.version + 1);
   return true;
 }
@@ -169,6 +175,7 @@ async function resolveNight(room: Room, players: P[]) {
     check: asked ? { ok: asked.role === "saal" } : null, // للجميع: أصاب أم أخطأ، بلا اسم
     doubted: doubted.slice(0, 2).map((id) => ({ id, name: nm(players, id) })),
     muted: muted ? { id: muted, name: nm(players, muted) } : null,
+    nokill: !!(players as any).nk,
   };
   Object.assign(priv, { lastSave: saveRaw, doubted, silenced: [...(priv.silenced ?? []), ...(silT ? [silT] : [])] });
   room.priv = priv;
@@ -514,21 +521,33 @@ Deno.serve(async (req) => {
         if (ph === "end" && !pub.recorded) { await recordResults(room, players); continue; }
         ok = await startCards(room, players); break;
       }
+      case "pick": {
+        // يختار كرتاً من الكروت المتبقية على الطاولة
+        if (ph !== "cards") return json({ error: "phase" }, 409);
+        if (me.role) return json(view(room, players, me));
+        const i = Number(b.i), deck: string[] = room.priv?.deck ?? [];
+        if (!Number.isInteger(i) || i < 0 || i >= deck.length) return json({ error: "pick" }, 400);
+        if ((pub.taken ?? []).includes(i)) return json({ error: "taken" }, 409);
+        if (!(await saveRoom(room, { pub: { ...pub, taken: [...(pub.taken ?? []), i] } }))) continue;
+        await db.from("play_players").update({ role: deck[i] }).eq("id", me.id);
+        return fresh();
+      }
       case "ready": {
         if (ph !== "cards") return json({ error: "phase" }, 409);
+        if (!me.role) return json({ error: "pick" }, 409);
         await db.from("play_players").update({ ready: true }).eq("id", me.id); me.ready = true;
         ok = (await advance(room, players)) ?? await saveRoom(room, {}); break;
       }
       case "votedout": {
         // خرجت بالتصويت وجهاً لوجه: اللاعب نفسه يضغط، فتنكشف كرته عند الجميع
         if (ph !== "day" || !me.alive) return json({ error: "phase" }, 409);
-        if ((pub.day ?? 0) <= 1 && players.length > 3) return json({ error: "first_day" }, 409); // النهار الأول للتعارف: لا تصويت
+        if ((pub.day ?? 0) <= 1) return json({ error: "first_day" }, 409); // النهار الأول للتعارف: لا تصويت
         ok = await exitPlayer(room, players, me, "vote"); break;
       }
       case "voteout": {
         // المضيف يُخرج من نال أكثر الأصوات (إن لم يضغط اللاعب بنفسه)
         if ((!me.is_host && me.id !== leaderId(players)) || ph !== "day") return json({ error: "phase" }, 409);
-        if ((pub.day ?? 0) <= 1 && players.length > 3) return json({ error: "first_day" }, 409);
+        if ((pub.day ?? 0) <= 1) return json({ error: "first_day" }, 409);
         const t = players.find((p) => p.id === b.id && p.alive);
         if (!t) return json({ error: "pick" }, 400);
         ok = await exitPlayer(room, players, t, "vote"); break;

@@ -10,7 +10,7 @@
   const ROLE_NAME = {saal: "صعلوك", shsaal: "شيخ الصعاليك", cit: "مواطن صالح", asi: "الآسي", assas: "العسّاس", shsal: "شيخ الصالحين"};
   const PHASES = ["cards", "day", "night", "out", "dawn"];
   // يوم التعارف (بلا تصويت) فقط من 4 لاعبين فأكثر. مع 3 يبدأ التصويت من النهار الأول
-  const intro = () => (S.pub.day || 1) <= 1 && S.players.length > 3;
+  const intro = () => (S.pub.day || 1) <= 1;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const nm = id => id === S.me.id ? "أنت" : (S.players.find(p => p.id === id)?.name || "");
   const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
@@ -40,7 +40,7 @@
     el = document.createElement("div"); el.id = "stg";
     el.innerHTML = `<img class="sbg n" src="/img/bg/night.webp" alt=""><img class="sbg d" src="/img/bg/sunrise.webp" alt=""><div class="smoon"></div><video id="stgV" muted playsinline preload="auto"></video><div class="sshade"></div>
       <div class="shud" id="stgH"><b></b><span></span></div>
-      <div class="schip" id="stgChip"><img src="${img("shsal")}" alt=""><span></span><em dir="ltr">×٢</em></div>
+      <div class="schip" id="stgChip"><img src="${img("shsal")}" alt=""><span></span><em>صوته بصوتين</em></div>
       <div class="smute" id="stgMute"><img src="/img/fx/mute.svg" alt=""><span></span></div>
       <div class="smy" id="stgMy"><div class="sup"><i></i>اسحب الكرت إلى الأعلى لتكشف نفسك</div><div class="c" id="stgMyC"><div class="sf"><img src="${BACK}" alt=""><div class="pface" id="stgPf"></div></div><div class="sf fr"><img id="stgMyF" src="${BACK}" alt=""></div></div><div class="sinfo" id="stgInfo"></div><div class="sfan" id="stgFan"></div></div>
       <div class="shint" id="stgHint"></div>
@@ -63,7 +63,7 @@
   function handles(){
     if (!S || !S.me || tab !== 0) return false;
     if (S.phase === "end") return !seen.has(endKey()) && !!S.me.role;
-    return PHASES.includes(S.phase) && !!S.me.role;
+    return PHASES.includes(S.phase) && (!!S.me.role || S.phase === "cards");
   }
   function hide(){ stopDeal(); if (el) el.classList.remove("on"); document.body.classList.remove("stg", "daylock"); }
 
@@ -105,7 +105,7 @@
     const sh = S.pub.shsalShown && S.players.find(p => p.id === S.pub.shsalShown && p.alive);
     V.chip.classList.toggle("in", !!sh && ph !== "night");
     if (sh) V.chip.querySelector("span").textContent = "شيخ الصالحين: " + nm(sh.id);
-    V.face.src = img(m.role); V.my.classList.toggle("dead", !m.alive);
+    if (m.role) V.face.src = img(m.role); V.my.classList.toggle("dead", !m.alive);
     const mu = (ph === "day" || ph === "out") && (S.pub.muted || [])[0], muP = mu && S.players.find(p => p.id === mu && p.alive);
     V.mute.classList.toggle("in", !!muP); requestAnimationFrame(placeChips); if (muP) V.mute.querySelector("span").innerHTML = mu === m.id ? "أنت المُسكَت اليوم" : `المُسكَت اليوم: <b>${esc(muP.name)}</b>`;
     let A = "", hint = "";
@@ -113,7 +113,7 @@
       const ready = S.players.find(p => p.id === m.id)?.ready, waitN = S.players.filter(p => !p.ready).length;
       setHud(""); hint = ready ? (waitN ? `ننتظر ${waitN === 1 ? "لاعباً واحداً" : waitN === 2 ? "لاعبَين" : waitN + " لاعبين"} يرون كروتهم` : "") : "غطِّ الشاشة عن جيرانك";
       showNight(false);
-      if (!ready && dealKey !== S.code + ":" + S.pub.game) { V.my.classList.add("hide"); hint = ""; startDeal(); }
+      if (!m.role || dealEl) { V.my.classList.add("hide"); hint = ""; if (!m.role) startDeal(); dealSync(); }
       else if (!dealEl) V.my.classList.remove("hide");
     } else if (ph === "night") { stopDeal();
       const T = m.task, st = m.alive ? stepOf() : "", done = st === "done" || (T === "doubt" && !!m.night?.t), hostIn = S.players.some(p => p.host && p.alive);
@@ -191,35 +191,51 @@
     V.my.classList.toggle("canup", canUp());
   }
   /* ---------- توزيع الكروت: تُخلط وتتحرك، وتختار واحدة بيدك ---------- */
-  let dealKey = "", dealEl = null, dealT = 0;
-  function stopDeal(){ clearInterval(dealT); if (dealEl) { dealEl.remove(); dealEl = null; } }
+  // كل كرت على الطاولة فيه دور حقيقي (يحفظه الخادم). من يأخذ كرتاً يُرفع من أمام الباقين
+  let dealEl = null, dealT = 0, dealCs = [], dealKey = "";
+  function stopDeal(){ clearInterval(dealT); if (dealEl) { dealEl.remove(); dealEl = null; } dealCs = []; }
+  // الكروت التي أخذها غيري تطير من الطاولة
+  function dealSync(){ if (!dealEl || !dealEl.classList.contains("pick")) return; const W = el.clientWidth, H = el.clientHeight, left = (S.pub.deckN || dealCs.length) - (S.pub.taken || []).length;
+    (S.pub.taken || []).forEach(i => { const c = dealCs[i]; if (!c || c.dataset.gone || c.dataset.mine) return; c.dataset.gone = 1; const a = Math.random() * 6.28;
+      c.style.transition = "transform .6s cubic-bezier(.5,0,.8,.4),opacity .5s"; c.style.opacity = 0; c.style.transform = `translate(-50%,-50%) translate(${Math.cos(a) * W}px,${Math.sin(a) * H * .7}px) rotate(${(Math.random() - .5) * 90}deg)`; flip(.25, 1.3); });
+    const sp = dealEl.querySelector(".dttl span"); if (sp && !dealEl.classList.contains("gone")) sp.textContent = left > 1 ? `بقي ${left} كروت · المس واحدة لتنكشف لك` : "بقي كرت واحد · إنه لك"; }
   async function startDeal(){
-    if (dealEl) return; const key = S.code + ":" + S.pub.game, n = Math.max(3, Math.min(6, S.players.length));
+    if (dealEl) return;
+    const n = S.pub.deckN || S.players.length;
     const d = dealEl = document.createElement("div"); d.className = "sdeal";
     d.innerHTML = `<div class="dttl"><b>اختر كرتك</b><span>المس واحدة لتنكشف لك · غطِّ الشاشة عن جيرانك</span></div>` + Array.from({length: n}, () => `<div class="dc"><img src="${BACK}" alt=""></div>`).join("");
-    el.appendChild(d); const cs = [...d.querySelectorAll(".dc")];
-    const W = el.clientWidth, H = el.clientHeight, w = Math.min(W * .27, H * .17, 120), h = w * 1.4, per = n <= 4 ? 2 : 3, rows = Math.ceil(n / per), gx = w * 1.16, gy = h * 1.12;
+    el.appendChild(d); const cs = dealCs = [...d.querySelectorAll(".dc")];
+    const W = el.clientWidth, H = el.clientHeight, per = n <= 4 ? 2 : n <= 9 ? 3 : 4, rows = Math.ceil(n / per);
+    const w = Math.min(W * .84 / per / 1.16, H * .56 / rows / 1.4 / 1.12, 120), h = w * 1.4, gx = w * 1.16, gy = h * 1.12;
     cs.forEach(c => { c.style.width = w + "px"; });
-    const slot = i => { const r = Math.floor(i / per), inRow = r === rows - 1 ? n - r * per : per, k = i - r * per; return [(k - (inRow - 1) / 2) * gx, (r - (rows - 1) / 2) * gy + H * .02]; };
+    const slot = i => { const r = Math.floor(i / per), inRow = r === rows - 1 ? n - r * per : per, k = i - r * per; return [(k - (inRow - 1) / 2) * gx, (r - (rows - 1) / 2) * gy + H * .04]; };
     let order = cs.map((_, i) => i);
     const put = (c, x, y, rot, ms) => { c.style.transition = `transform ${ms}ms cubic-bezier(.45,.05,.3,1)`; c.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px) rotate(${rot}deg)`; };
-    const lay = ms => order.forEach((ci, si) => { const [x, y] = slot(si); cs[ci].style.zIndex = 1 + si; put(cs[ci], x, y, (Math.random() - .5) * 5, ms); });
+    const live = () => cs.filter(c => !c.dataset.gone);
     cs.forEach((c, i) => put(c, (i - n / 2) * 2, -i * 1.5, (i - n / 2) * 2.5, 0)); // رزمة واحدة في الوسط
     await wait(60); d.classList.add("in"); await wait(520);
     for (let t = 0; t < 5 && dealEl === d; t++) { // خلط: نصف الرزمة يمين ونصفها يسار ثم تتداخل
       cs.forEach((c, i) => put(c, (i % 2 ? 1 : -1) * w * .62, (Math.random() - .5) * 10, (i % 2 ? 9 : -9), 170)); flip(.3, 1.15 + t * .06); buzz(6); await wait(180);
       shuffle(cs).forEach((c, i) => { c.style.zIndex = 1 + i; put(c, (Math.random() - .5) * 6, -i * 1.5, (Math.random() - .5) * 7, 150); }); await wait(160);
     }
-    if (dealEl !== d) return; order = shuffle(order); lay(520); flip(.5); await wait(560); if (dealEl !== d) return; d.classList.add("pick");
-    // تبقى تتحرك: كرتان تتبادلان مكانيهما كل لحظة
-    dealT = setInterval(() => { if (dealEl !== d || d.classList.contains("gone")) return; const a = Math.floor(Math.random() * n); let b = Math.floor(Math.random() * (n - 1)); if (b >= a) b++;
-      [order[a], order[b]] = [order[b], order[a]]; [a, b].forEach((si, k) => { const [x, y] = slot(si), c = cs[order[si]]; c.style.zIndex = 20 + k; put(c, x, y, (Math.random() - .5) * 5, 620); }); flip(.18, 1.3); }, 1700);
-    cs.forEach(c => c.onclick = async () => {
-      if (d.classList.contains("gone")) return; d.classList.add("gone"); clearInterval(dealT); dealKey = key; try { unlockAudio(); } catch {}
-      const cst = getComputedStyle(V.my), myW = parseFloat(cst.width) || Math.min(W * .74, H * .43, 360), ty = (parseFloat(cst.top) || H * .42) - H / 2;
-      cs.forEach(o => { if (o === c) return; const a = Math.random() * 6.28; o.style.transition = "transform .55s cubic-bezier(.5,0,.8,.4),opacity .45s"; o.style.opacity = 0; o.style.transform = `translate(-50%,-50%) translate(${Math.cos(a) * W}px,${Math.sin(a) * H * .7}px) rotate(${(Math.random() - .5) * 90}deg)`; });
+    if (dealEl !== d) return; order = shuffle(order); order.forEach((ci, si) => { const [x, y] = slot(si); cs[ci].style.zIndex = 1 + si; put(cs[ci], x, y, (Math.random() - .5) * 5, 520); }); flip(.5); await wait(560);
+    if (dealEl !== d) return; d.classList.add("pick"); dealSync();
+    // تبقى تتحرك: كرتان على الطاولة تتبادلان مكانيهما كل لحظة
+    dealT = setInterval(() => { if (dealEl !== d || d.classList.contains("gone")) return; const sl = order.map((ci, si) => si).filter(si => !cs[order[si]].dataset.gone); if (sl.length < 2) return;
+      const a = sl[Math.floor(Math.random() * sl.length)]; let b = a; while (b === a) b = sl[Math.floor(Math.random() * sl.length)];
+      [order[a], order[b]] = [order[b], order[a]]; [a, b].forEach((si, k) => { const [x, y] = slot(si), c = cs[order[si]]; c.style.zIndex = 20 + k; put(c, x, y, (Math.random() - .5) * 5, 620); }); flip(.18, 1.3); }, 1900);
+    cs.forEach((c, ci) => c.onclick = async () => {
+      if (d.classList.contains("gone") || c.dataset.gone) return;
+      if ((S.pub.taken || []).includes(ci)) return dealSync();
+      d.classList.add("gone"); clearInterval(dealT); c.dataset.mine = 1; try { unlockAudio(); } catch {}
+      const cst = getComputedStyle(V.my), myW = parseFloat(cst.width) || Math.min(W * .74, H * .43, 360), ty = (parseFloat(cst.top) || H * .45) - H / 2;
+      live().forEach(o => { if (o === c) return; const a = Math.random() * 6.28; o.style.transition = "transform .55s cubic-bezier(.5,0,.8,.4),opacity .45s"; o.style.opacity = 0; o.style.transform = `translate(-50%,-50%) translate(${Math.cos(a) * W}px,${Math.sin(a) * H * .7}px) rotate(${(Math.random() - .5) * 90}deg)`; });
       c.style.zIndex = 50; c.style.transition = "transform .6s cubic-bezier(.3,1.15,.4,1)"; c.style.transform = `translate(-50%,-50%) translate(0px,${ty}px) scale(${myW / w})`; flip(.5); buzz(14);
-      await wait(640); V.my.style.transition = "none"; V.my.classList.remove("hide"); stopDeal(); await wait(30); V.my.style.transition = "";
+      let ok = false, why = "";
+      try { const [j] = await Promise.all([api({act: "pick", token: sess.token, i: ci}), wait(640)]); apply(j, true); ok = !!S.me.role; } catch (e) { why = e.code; }
+      if (!ok) { // سبقه أحد إلى هذا الكرت: تعود الطاولة بما بقي
+        dealKey = ""; stopDeal(); startDeal(); const t = document.createElement("div"); t.className = "slate"; t.textContent = why === "taken" ? "سبقك أحد إلى هذا الكرت · اختر غيره" : "تعذّر الاتصال · حاول مرة أخرى"; el.appendChild(t); setTimeout(() => t.remove(), 2600); return; }
+      V.face.src = img(S.me.role); V.my.style.transition = "none"; stopDeal(); V.my.classList.remove("hide"); await wait(30); V.my.style.transition = "";
       peekOn(); autoT = setTimeout(peekOff, 3500);
     });
   }
@@ -227,7 +243,9 @@
   // الشارات فوق الكرت مباشرة، لا تلمسه
   function placeChips(){ if (!V.my || !el) return; const cs = getComputedStyle(V.my), w = parseFloat(cs.width), t = parseFloat(cs.top); if (!w || !t) return;
     const ct = t - w * .7, both = V.chip.classList.contains("in") && V.mute.classList.contains("in");
-    const my = Math.max(both ? 104 : 56, ct - 40); V.mute.style.top = my + "px"; V.chip.style.top = !V.chip.classList.contains("in") ? "" : (both ? Math.max(52, my - 50) : Math.max(56, ct - 50)) + "px"; }
+    // لا تصعد أبداً تحت شريط الهاتف العلوي (الساعة والكاميرا)
+    const safe = v => `max(calc(env(safe-area-inset-top) + ${v[0]}px), ${v[1]}px)`, my = Math.max(both ? 104 : 56, ct - 40);
+    V.mute.style.top = safe([both ? 104 : 56, my]); V.chip.style.top = !V.chip.classList.contains("in") ? "" : safe([56, both ? my - 50 : ct - 50]); }
   addEventListener("resize", () => requestAnimationFrame(placeChips));
   function place(){ V.my.style.transform = `translate(-50%,-50%) translateY(${dy}px)`; }
   // لمسة واحدة: تنكشف الكرت 3 ثوانٍ ثم تنطفئ. ضغط مطوّل: تبقى مكشوفة ما دام الإصبع عليها
@@ -376,7 +394,7 @@
     // ينتظر رفيقه: نفس الكروت كالجميع، لكنها مقفلة حتى تُحسم الضحية
     if (step === "wait") { const wk = "w" + S.code + ":" + S.pub.game + ":" + S.pub.day; if (NK !== wk) { NK = wk; N = {step: "s", wait: true}; buildNight(cands()); } return; }
     if (revBusy) return;
-    const k = (step === "s" ? "s" : "t"), cs = (N = N && N.step === k ? N : {step: k}, cands());
+    const k = (step === "s" ? "s" : "t"), cs = (N = N && N.step === k && !N.wait ? N : {step: k}, cands());
     const key = S.code + ":" + S.pub.game + ":" + S.pub.day + ":" + k + ":" + cs.map(p => p.id).join(",");
     if (key !== NK) {
       // قبل التسكيت: يرى المُسكِت من سيُغتال (مع كرت رفيقه إن كان له رفيق)
@@ -427,7 +445,7 @@
   function buildNight(cs){
     const m = S.me, many = cs.length > 6;
     const T = curTask(), killers = (m.team || []).filter(t => t.alive && t.task !== "silence"), solo = !killers.length, both = m.task === "both";
-    const TT = {kill: [solo ? "مَن تغتال الليلة؟" : "مَن تغتالون الليلة؟", both ? "ثم تختار من تُسكته · لا يُغيَّر الاختيار" : solo ? "اختيار واحد لا يُغيَّر" : "اتفقوا على اسم واحد · ترى اختيار رفيقك"], silence: ["مَن تُسكت غداً؟", N?.wait ? "انتظر رفيقك يختار الضحية أولاً" : "لا يتكلم ولا يبرّر، ويصوّت فقط · لا يُسكت أحد مرتين"], save: ["مَن تحمي الليلة؟", "احمِ نفسك أو غيرك · لا تكرّر الاسم ليلتين"], check: ["عمّن تسأل الليلة؟", "سؤال واحد · يصلك الجواب في الصباح"], doubt: ["بمَن تشكّ الليلة؟", "اختياري · يعرف صاحبه وحده في الصباح"]}[T] || ["اختر لاعباً", ""];
+    const TT = {kill: [solo ? "مَن تغتال الليلة؟" : "مَن تغتالون الليلة؟", both ? "ثم تختار من تُسكته · لا يُغيَّر الاختيار" : solo ? "اختيار واحد لا يُغيَّر" : "اتفقوا على اسم واحد · ترى اختيار رفيقك"], silence: ["مَن تُسكت غداً؟", N?.wait ? "انتظر رفيقك يختار الضحية أولاً" : S.players.length === 3 && (S.pub.day || 1) <= 1 ? "الليلة الأولى بلا اغتيال · تستطيع أن تُسكت نفسك" : "لا يتكلم ولا يبرّر، ويصوّت فقط · لا يُسكت أحد مرتين"], save: ["مَن تحمي الليلة؟", "احمِ نفسك أو غيرك · لا تكرّر الاسم ليلتين"], check: ["عمّن تسأل الليلة؟", "سؤال واحد · يصلك الجواب في الصباح"], doubt: ["بمَن تشكّ الليلة؟", "اختياري · يعرف صاحبه وحده في الصباح"]}[T] || ["اختر لاعباً", ""];
     V.N.innerHTML = `<div class="ntop" id="nTop"><span class="ntq">${TT[0]}${TT[1] ? `<small>${TT[1]}</small>` : ""}</span></div>` + (many ? `<div class="ngrid"></div><div id="nVeil"></div><div id="nBigN"></div><div id="nBig"><img src="${BACK}" alt=""><span class="fx"></span><span class="frame"><i></i><i></i></span><span class="plq"><span></span><b>اختيارك</b><span></span></span></div><div id="nBigH"><div class="chip"><img src="/img/tap.svg" alt="" style="filter:invert(1)"><span>المس الكرت مرة أخرى للتأكيد</span></div><small>أو المس خارجها للرجوع</small></div>`
       : `<div class="nname"></div><div class="ndeck"></div><div class="ndots"></div><div class="nconf"><img src="/img/tap.svg" alt="" style="filter:invert(1)">المس مرة أخرى للتأكيد</div>`)
       + mineBtn();
@@ -634,14 +652,15 @@
       if (meV) await personal(img(n.victim.role), "غُدر بك هذه الليلة");
       // ١) الصعاليك: الاغتيال والتسكيت معاً
       let row = mrow(); await cap(small, "ماذا فعل الصعاليك؟", 700);
-      const a = n.victim ? mcard(row, {label: "اغتالوا", face: img(n.victim.role), name: meV ? "أنت" : n.victim.name, sub: ROLE_NAME[n.victim.role] || "", halo: "red", ink: 1})
+      const a = n.nokill ? null : n.victim ? mcard(row, {label: "اغتالوا", face: img(n.victim.role), name: meV ? "أنت" : n.victim.name, sub: ROLE_NAME[n.victim.role] || "", halo: "red", ink: 1})
         : mcard(row, {label: "حاولوا الاغتيال", html: `<div class="mface nf"><img class="w" src="/img/fx/blade.svg" alt=""><i></i></div>`, name: "فشل الاغتيال", sub: "لم يمت أحد الليلة"});
       const mu = !over && n.muted && S.players.find(p => p.id === n.muted.id && p.alive);
       const b = mu ? mcard(row, {label: "وأسكتوا", html: `<div class="mface"><img src="/img/fx/mute.svg" alt=""></div>`, name: n.muted.id === me ? "أنت" : n.muted.name, sub: "يصوّت فقط اليوم"}) : null;
-      row.classList.toggle("one", !b); await mdeal(b ? [a, b] : [a]);
-      await mshow(a); if (n.victim) { snd("kill", .5); fx.burst("#ff5247", 36); a.classList.add("dead"); } else thump(.4);
-      if (b) { await wait(350); await mshow(b); stamp(); }
-      await hold(4200); await mclear(row);
+      const ab = [a, b].filter(Boolean); if (!ab.length) { row.remove(); } else {
+      row.classList.toggle("one", ab.length < 2); await mdeal(ab);
+      if (a) await mshow(a); if (a && n.victim) { snd("kill", .5); fx.burst("#ff5247", 36); a.classList.add("dead"); } else thump(.4);
+      if (b) { if (a) await wait(350); await mshow(b); stamp(); }
+      await hold(4200); await mclear(row); }
       if (!over) {
         // ٢) العسّاس: أصاب أم أخطأ (الاسم له وحده)
         if (n.check) {
@@ -790,7 +809,7 @@
   const jKey = () => "sj:" + S.code + ":" + S.pub.game;
   function jLoad(){ try { return JSON.parse(localStorage.getItem(jKey()) || "{}"); } catch { return {}; } }
   function jSave(n){ if (!n || !S.pub.day) return; const j = jLoad(), d = S.pub.day; if (j[d]) return;
-    j[d] = {victim: n.victim || null, saved: !!n.saved, muted: n.muted || null, check: n.check || null}; try { localStorage.setItem(jKey(), JSON.stringify(j)); } catch {} }
+    j[d] = {victim: n.victim || null, saved: !!n.saved, muted: n.muted || null, check: n.check || null, nokill: !!n.nokill}; try { localStorage.setItem(jKey(), JSON.stringify(j)); } catch {} }
   function nights(){ const j = jLoad(), out = {};
     (S.pub.hist || []).filter(h => h.kind === "night").forEach(h => out[h.day] = {victim: h.victim ? {name: h.victim, role: h.role} : null, saved: !h.victim, muted: undefined});
     Object.keys(j).forEach(d => out[d] = j[d]);
@@ -804,6 +823,7 @@
     if (f === 2) { const m = n.muted; return `<div class="jf mu"><img class="ji" src="/img/fx/mute.svg" alt=""><small>أسكت الصعاليك</small><b>${m === undefined ? "—" : m ? esc(m.id === S.me.id ? "أنت" : m.name) : "لا أحد"}</b><span>${m ? "لا يتكلم ولا يبرّر · يصوّت فقط" : m === undefined ? "لم يُسجَّل على هذا الهاتف" : "لم يُسكَت أحد هذه الليلة"}</span></div>`; }
     if (f === 3) { const c = n.check; return `<div class="jf"><img class="jimg${c && !c.ok ? " dead" : ""}" src="${img("assas")}" alt=""><div class="jcap"><small>العسّاس</small><b>${c === undefined ? "—" : c ? (c.ok ? "سأل وأصاب" : "سأل وأخطأ") : "لم يسأل"}</b><span>${c ? (c.ok ? "عرف صعلوكاً" : "لم يجد صعلوكاً") : ""}</span></div></div>`; }
     if (n.victim) return `<div class="jf"><img class="jimg dead" src="${img(n.victim.role)}" alt=""><div class="jcap"><small>اغتال الصعاليك</small><b>${esc(n.victim.id === S.me.id ? "أنت" : n.victim.name)}</b><span>${ROLE_NAME[n.victim.role] || ""}</span></div></div>`;
+    if (n.nokill) return `<div class="jf"><img class="jimg" src="${BACK}" alt=""><div class="jcap"><small>الليلة الأولى</small><b>بلا اغتيال</b></div></div>`;
     return `<div class="jf"><img class="jimg" src="${img("asi")}" alt=""><div class="jcap"><small>لم يمت أحد</small><b>حمى الآسي بنجاح</b></div></div>`;
   }
   function journalHTML(){
@@ -823,7 +843,7 @@
     const ev = [], ic = (k, red) => `<img class="${red ? "red" : ""}" src="/img/fx/${k}.svg" alt="">`, me = x => esc(x.id === S.me.id ? "أنت" : x.name);
     ns.forEach(n => { const open = sn.has(n.d) || ph === "end", L = [];
       if (!open) L.push(`<li class="dim">اكشف كرت الليلة لترى ما جرى</li>`);
-      else { L.push(n.victim ? `<li>${ic("blade")}<span>اغتيل <b>${me(n.victim)}</b> · ${ROLE_NAME[n.victim.role] || ""}</span></li>` : `<li>${ic("shield")}<span>فشل الاغتيال · <b>حمى الآسي</b></span></li>`);
+      else { L.push(n.nokill ? `<li class="dim">${ic("moon")}<span>ليلة بلا اغتيال</span></li>` : n.victim ? `<li>${ic("blade")}<span>اغتيل <b>${me(n.victim)}</b> · ${ROLE_NAME[n.victim.role] || ""}</span></li>` : `<li>${ic("shield")}<span>فشل الاغتيال · <b>حمى الآسي</b></span></li>`);
         if (n.muted !== undefined) L.push(`<li>${ic("mute", 1)}<span>${n.muted ? `أُسكت <b>${me(n.muted)}</b>` : "لم يُسكَت أحد"}</span></li>`);
         if (n.check) L.push(`<li>${ic("lantern")}<span>العسّاس <b>${n.check.ok ? "سأل وأصاب" : "سأل وأخطأ"}</b></span></li>`); }
       ev.push({o: n.d * 2 + 1, t: "الليلة " + (ORD[n.d] || n.d), L}); });
