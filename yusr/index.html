@@ -280,6 +280,49 @@ footer .cols{display:grid;grid-template-columns:repeat(3,auto);gap:4px 34px}
 footer a:hover{color:#fff}
 .view{display:none}.view.on{display:block;animation:in .35s}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
+
+/* ===== مساعد يُسر (نُقل من صفحة سَمَر القديمة؛ دالة chat على Supabase، والمفتاح لا يصل إلى المتصفح) ===== */
+.bot-fab{position:fixed;z-index:45;left:20px;bottom:20px;display:flex;align-items:center;gap:10px;border:0;cursor:pointer;background:var(--blue);color:#fff;border-radius:999px;padding:7px 18px 7px 7px;box-shadow:0 18px 40px -14px #5b21b6aa;font:600 15px var(--tx);transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .25s}
+.bot-fab:hover{transform:translateY(-3px)}
+.bot-fab .av,.bot-h .av{position:relative;width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.bot-fab .av img,.bot-h .av img{width:64%}
+.bot-fab .av::after{content:"";position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 2px #facc1599;animation:botring 2.4s ease-out infinite}
+@keyframes botring{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.35);opacity:0}}
+.bot-fab.hide{opacity:0;pointer-events:none;transform:scale(.8)}
+.bot{position:fixed;z-index:46;left:20px;bottom:20px;width:min(390px,calc(100vw - 40px));height:min(600px,calc(100dvh - 40px));display:flex;flex-direction:column;background:#fff;border-radius:26px;box-shadow:0 0 0 1px #5b21b61f,0 40px 90px -24px #1f163788;overflow:hidden;transform-origin:left bottom;opacity:0;transform:translateY(16px) scale(.94);pointer-events:none;transition:opacity .3s,transform .45s cubic-bezier(.2,1,.3,1)}
+.bot.on{opacity:1;transform:none;pointer-events:auto}
+.bot-h{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--blue);color:#fff}
+.bot-h b{display:block;font:700 17px/1.3 var(--hd)}.bot-h small{display:flex;align-items:center;gap:6px;font-size:12.5px;opacity:.85}
+.bot-h small i{width:7px;height:7px;border-radius:50%;background:#4ade80}
+.bot-h .x{margin-inline-start:auto;border:0;background:#ffffff26;border-radius:999px;width:36px;height:36px;cursor:pointer;color:#fff;font-size:17px}
+.bot-b{flex:1;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain;background:var(--ivory)}
+.bm{max-width:86%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.75;white-space:pre-wrap;word-wrap:break-word;animation:bmin .35s cubic-bezier(.2,1,.3,1)}
+@keyframes bmin{from{opacity:0;transform:translateY(8px)}}
+.bm.a{align-self:flex-start;background:#fff;color:var(--ink);border-bottom-right-radius:6px;box-shadow:0 1px 0 #5b21b614}
+.bm.u{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-left-radius:6px}
+.bm b{font-weight:700}.bm .li{display:block;padding-inline-start:14px;position:relative}.bm .li::before{content:"•";position:absolute;inset-inline-start:0;color:var(--blue)}
+.bacts{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-start;max-width:90%;animation:bmin .35s .1s both}
+.bacts button{border:0;cursor:pointer;border-radius:999px;padding:9px 16px;font:600 14px var(--tx);background:var(--sun);color:var(--ink);transition:transform .2s}
+.bacts button:hover{transform:translateY(-2px)}.bacts button.wa{background:#25d366;color:#062}
+.bsug{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.bsug button{border:0;cursor:pointer;border-radius:999px;padding:8px 14px;font:500 13.5px var(--tx);background:#fff;color:var(--blue);box-shadow:inset 0 0 0 1px #5b21b633}
+.bsug button:hover{box-shadow:inset 0 0 0 1.5px var(--blue)}
+.btyp{align-self:flex-start;background:#fff;border-radius:18px;padding:14px 18px;display:flex;gap:6px}
+.btyp i{width:8px;height:8px;border-radius:50%;background:var(--blue);animation:bdot 1.2s ease-in-out infinite}.btyp i:nth-child(2){animation-delay:.15s;background:var(--sun)}.btyp i:nth-child(3){animation-delay:.3s;background:var(--turq)}
+@keyframes bdot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.bcards{display:grid;gap:8px;align-self:flex-start;width:min(300px,90%);animation:bmin .4s .1s both}
+.bcard{display:grid;grid-template-columns:60px 1fr auto;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:8px 10px 8px 8px;box-shadow:0 0 0 1px #5b21b61a}
+.bcard img{width:60px;height:60px;border-radius:12px;object-fit:contain;background:var(--sky)}
+.bcard b{display:block;font-size:14.5px;line-height:1.35}.bcard small{color:var(--mut);font-size:13px}
+.bcard button{border:0;cursor:pointer;border-radius:999px;padding:8px 14px;font:600 13.5px var(--tx);background:var(--blue);color:#fff;white-space:nowrap}
+.bot-f{display:flex;align-items:flex-end;gap:8px;padding:10px 12px 12px;border-top:1px solid #5b21b614;background:#fff}
+.bot-f textarea{flex:1;resize:none;max-height:110px;min-height:46px;background:var(--ivory);border:0;border-radius:16px;box-shadow:inset 0 0 0 1px #5b21b622;padding:12px 14px;color:var(--ink);font:16px/1.5 var(--tx);outline:none}
+.bot-f textarea:focus{box-shadow:inset 0 0 0 1.5px var(--blue)}
+.bot-f button{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--blue);color:#fff;cursor:pointer;display:grid;place-items:center}
+.bot-f button:disabled{opacity:.4;cursor:default}
+.bot-note{text-align:center;font-size:11.5px;color:var(--mut);padding:0 12px 10px;background:#fff}
+@media (max-width:560px){.bot-fab{left:14px;bottom:14px;font-size:14px}.bot{left:0;bottom:0;width:100vw;height:100dvh;border-radius:0}}
+@media (prefers-reduced-motion:reduce){.bot,.bot-fab,.bm,.bacts{transition:none;animation:none}.bot-fab .av::after{animation:none}}
 </style></head><body>
 <header><div class="wrap hd">
   <button class="menu" id="menu" aria-label="القائمة"><i></i><i></i><i></i></button>
@@ -424,6 +467,13 @@ footer a:hover{color:#fff}
     <button class="pback" type="button" id="pok">تم</button>
   </div>
 </div></div>
+<button class="bot-fab" id="botFab" type="button" aria-controls="bot" aria-expanded="false"><span class="av" aria-hidden="true"><img src="img/mark.svg" alt=""></span>اسأل مساعد يُسر</button>
+<div class="bot" id="bot" role="dialog" aria-label="مساعد يُسر" aria-hidden="true">
+  <div class="bot-h"><span class="av" aria-hidden="true"><img src="img/mark.svg" alt=""></span><div><b>مساعد يُسر</b><small><i></i>يجيب عن المنتجات والطلب والتوصيل</small></div><button class="x" id="botX" type="button" aria-label="إغلاق">✕</button></div>
+  <div class="bot-b" id="botB" aria-live="polite"></div>
+  <form class="bot-f" id="botF"><textarea id="botIn" rows="1" maxlength="500" placeholder="اكتب سؤالك…" aria-label="سؤالك"></textarea><button type="submit" id="botGo" aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></form>
+  <div class="bot-note">مساعد آلي، قد يخطئ أحياناً. للتأكيد راسلنا على واتساب.</div>
+</div>
 <div id="lb" role="dialog" aria-modal="true" aria-label="الكرت"><div class="fl" id="lbf"><img id="lbF" alt=""><img class="bk" id="lbB" alt=""></div><div class="lbbar" id="lbbar"><button type="button" id="lbFace" class="on">الوجه</button><button type="button" id="lbBack">الظهر</button></div></div>
 <footer><div class="wrap">
   <div><img src="img/logo-white.svg" alt="يُسر YUSR" style="height:52px;display:block;margin-bottom:8px"><div>العب، نظّم، وتطوّر</div></div>
@@ -442,7 +492,7 @@ let WA="22230454777";
 const get=path=>fetch(BASE+"/rest/v1/"+path,{headers:{apikey:PUB}}).then(r=>r.ok?r.json():Promise.reject(r.status));
 const priceHtml=p=>p.price===0?'<div class="price">مجاناً</div>':`<div class="price">${esc(p.price)} <small>أوقية</small></div>`;
 const card=p=>{const live=p.status==="published",c=p.categories[p.categories.length-1]||"play",href=live?(fixOld(p.page_url)||`#/p/${p.slug}`):"";
- return `<a class="pr" ${href?`href="${esc(href)}"`:""}><div class="ph ${p.card_bg?"g-"+esc(p.card_bg):"flat"}" ${p.card_bg?"":`style="background-color:${CATS[p.categories[0]]?.[2]||"var(--sky)"}"`}>${p.images[0]?`<img src="${esc(p.images[0])}" alt="" loading="lazy">`:""}${live?"":'<span class="soon">قريباً</span>'}</div>
+ return `<a class="pr" ${href?`href="${esc(href)}"`:""}${p.page_url?' target="_blank" rel="noopener"':""}><div class="ph ${p.card_bg?"g-"+esc(p.card_bg):"flat"}" ${p.card_bg?"":`style="background-color:${CATS[p.categories[0]]?.[2]||"var(--sky)"}"`}>${p.images[0]?`<img src="${esc(p.images[0])}" alt="" loading="lazy">`:""}${live?"":'<span class="soon">قريباً</span>'}</div>
  <span class="tag" style="background:${CATS[c][2]}">${CATS[c][0]}</span><h3>${esc(p.name)}</h3><div class="d">${esc(p.summary)}</div>
  <div class="row">${live?priceHtml(p)+'<span class="add">التفاصيل</span>':'<div class="price" style="color:#8f88a3;font-size:15px">قريباً</div>'}</div></a>`};
 function home(){$("homeProds").innerHTML=P.filter(p=>p.categories.includes("play")).slice(0,4).map(card).join("")}
@@ -454,7 +504,7 @@ function shop(cat){const c=CATS[cat];$("shopT").textContent=c?c[0]:"كل الم�
 let loaded=false;
 function prod(slug){if(!loaded){$("prod").className="";$("prod").style.cssText="";$("prod").innerHTML='<section class="wrap page"><p style="color:var(--mut)">جارٍ التحميل…</p></section>';return}
   const p=P.find(x=>x.slug===slug&&x.status==="published");if(!p){$("prod").innerHTML='<section class="wrap page"><h1>المنتج غير موجود</h1><p style="margin:10px 0 20px;color:var(--mut)">ربما حُذف أو لم يُنشر بعد.</p><a class="cta" href="#/shop">كل المنتجات</a></section>';return}
-  if(p.page_url){location.replace(fixOld(p.page_url));return}
+  if(p.page_url){open(fixOld(p.page_url),"_blank","noopener");location.replace("#/shop/play");return}
   if(p.game){gamePage(p);return}
   $("prod").style.cssText="";
   const cat=p.categories[0],imgs=p.images.length?p.images:[""];
@@ -636,5 +686,66 @@ $("oForm").onsubmit=e=>{e.preventDefault();const ph=$("oPhone").value,cd=$("oCod
   if(!PHONE_OK(ph)){$("oErr").textContent="رقم الهاتف: 8 أرقام تبدأ بـ 2 أو 3 أو 4.";return}
   if(!/^(s-?\d{4}|y-?[a-z0-9]{6})$/i.test(cd.replace(/\s/g,""))){$("oErr").textContent="رقم الطلب مثل: Y-4K7Q2M";return}lookup(ph,cd)};
 function goOrders(phone,code){closePay();location.hash="#/orders";$("oPhone").value=phone;$("oCode").value=code;lookup(phone,code)}
-</script>
-</body></html>
+
+/* ===== مساعد يُسر =====
+   المحادثة في ذاكرة الصفحة (وsessionStorage)، والردود من دالة chat على Supabase. الأزرار والبطاقات تفتح صفحات «يُسر». */
+(()=>{const fab=$("botFab"),box=$("bot"),body=$("botB"),form=$("botF"),inp=$("botIn"),go=$("botGo");
+let session,hist=[],busy=false,opened=false;
+try{session=sessionStorage.getItem("yusr_bot_s");hist=JSON.parse(sessionStorage.getItem("yusr_bot_h")||"[]")}catch{}
+if(!session){session="y"+Math.random().toString(36).slice(2,12)+Date.now().toString(36);try{sessionStorage.setItem("yusr_bot_s",session)}catch{}}
+const save=()=>{try{sessionStorage.setItem("yusr_bot_h",JSON.stringify(hist.slice(-20)))}catch{}};
+const bySlug=s=>P.find(p=>p.slug===s);
+const openProduct=slug=>{const p=bySlug(slug);if(p&&p.page_url)open(fixOld(p.page_url),"_blank","noopener");else location.hash="#/p/"+slug};
+const wa=()=>open("https://wa.me/"+WA+"?text="+encodeURIComponent("السلام عليكم، عندي سؤال عن يُسر"),"_blank","noopener");
+// أسماء الأزرار القديمة تبقى مفهومة حتى يتحدّث نص المساعد في الخادم
+const ACT={"احجز_صعاليك":["صفحة صعاليك",()=>openProduct("saalik")],"صعاليك":["صفحة صعاليك",()=>openProduct("saalik")],
+ "احجز_السورة":["احجز خمّن السورة",()=>openProduct("khammin")],"السورة":["صفحة خمّن السورة",()=>openProduct("khammin")],
+ "المتجر":["كل المنتجات",()=>location.hash="#/shop"],"المنتجات":["كل المنتجات",()=>location.hash="#/shop"],
+ "طلباتي":["طلباتي",()=>location.hash="#/orders"],"واتساب":["راسلنا على واتساب",wa,"wa"]};
+const KEYMAP={"صعاليك":"saalik","السورة":"khammin"};
+const PROD=k=>{const p=bySlug(KEYMAP[k]||k);return p&&p.status==="published"?{img:p.images[0]||"img/mark.svg",name:p.name,price:p.price,go:()=>openProduct(p.slug)}:null};
+const escB=t=>t.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=t=>escB(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").split("\n").map(l=>/^\s*[-•]\s+/.test(l)?`<span class="li">${l.replace(/^\s*[-•]\s+/,"")}</span>`:l).join("\n").replace(/\n{3,}/g,"\n\n").trim();
+function bubble(role,text,anim=true){
+ const keys=[...text.matchAll(/\[\[زر:([^\]]+)\]\]/g)].map(m=>m[1].trim()).filter(k=>ACT[k]);
+ const prods=[...text.matchAll(/\[\[منتج:([^\]]+)\]\]/g)].map(m=>PROD(m[1].trim())).filter(Boolean).slice(0,2);
+ const clean=text.replace(/\[\[(زر|منتج|مقاس):[^\]]+\]\]/g,"").trim();
+ const d=document.createElement("div");d.className="bm "+(role==="user"?"u":"a");if(!anim)d.style.animation="none";
+ d.innerHTML=role==="user"?escB(clean):fmt(clean);body.appendChild(d);
+ if(prods.length){const g=document.createElement("div");g.className="bcards";
+  prods.forEach(p=>{const c=document.createElement("div");c.className="bcard";
+   c.innerHTML=`<img src="${escB(p.img)}" alt=""><span><b>${escB(p.name)}</b><small>${p.price} أوقية</small></span><button type="button">افتح</button>`;
+   c.querySelector("button").onclick=()=>{p.go();if(innerWidth<=560)toggle(false)};g.appendChild(c)});body.appendChild(g)}
+ const btns=[...new Set(keys)].map(k=>ACT[k]).slice(0,2);
+ if(btns.length){const a=document.createElement("div");a.className="bacts";
+  btns.forEach(([label,fn,cls])=>{const b=document.createElement("button");b.type="button";b.textContent=label;if(cls)b.className=cls;
+   b.onclick=()=>{fn();if(innerWidth<=560)toggle(false)};a.appendChild(b)});body.appendChild(a)}
+ body.scrollTop=body.scrollHeight}
+function welcome(){bubble("assistant","أهلاً بك في **يُسر** 👋\nأنا مساعد الموقع. اسألني عن منتجاتنا، أو الأسعار، أو طريقة الدفع والتوصيل، أو حالة طلبك.");
+ const s=document.createElement("div");s.className="bsug";
+ ["ماذا تبيعون؟","ما هي لعبة خمّن السورة؟","كيف أدفع؟","أين طلبي؟"].forEach(q=>{const b=document.createElement("button");b.type="button";b.textContent=q;b.onclick=()=>{s.remove();send(q)};s.appendChild(b)});body.appendChild(s)}
+function toggle(on){opened=on;box.classList.toggle("on",on);box.setAttribute("aria-hidden",String(!on));fab.classList.toggle("hide",on);fab.setAttribute("aria-expanded",String(on));
+ if(on){if(!body.childElementCount){welcome();hist.forEach(m=>bubble(m.role,m.content,false))}if(innerWidth>560)setTimeout(()=>inp.focus({preventScroll:true}),250);else document.documentElement.style.overflow="hidden"}
+ else{document.documentElement.style.overflow="";box.style.top=box.style.height=box.style.bottom="";fab.focus({preventScroll:true})}}
+async function send(q){q=q.trim();if(!q||busy)return;const sug=body.querySelector(".bsug");if(sug)sug.remove();
+ busy=true;go.disabled=true;bubble("user",q);hist.push({role:"user",content:q});save();
+ const t=document.createElement("div");t.className="btyp";t.innerHTML="<i></i><i></i><i></i>";body.appendChild(t);body.scrollTop=body.scrollHeight;
+ let reply;try{const r=await fetch(BASE+"/functions/v1/chat",{method:"POST",headers:{apikey:PUB,"Content-Type":"application/json"},body:JSON.stringify({session,site:"yusr",messages:hist.slice(-12)})});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===429)reply="وصلت إلى حدّ الأسئلة لهذا اليوم 🙏 لأي سؤال آخر راسلنا على واتساب.\n[[زر:واتساب]]";
+  else if(!r.ok||!j.reply)throw 0;else reply=j.reply}
+ catch{reply="تعذّر الاتصال الآن. جرّب بعد لحظة، أو راسلنا على واتساب.\n[[زر:واتساب]]";hist.pop()}
+ t.remove();bubble("assistant",reply);if(hist.length&&hist[hist.length-1].role==="user"){hist.push({role:"assistant",content:reply});save()}
+ busy=false;go.disabled=false;if(innerWidth>560)inp.focus({preventScroll:true})}
+const vv=window.visualViewport;const fit=()=>{if(!vv||!opened||innerWidth>560){box.style.top=box.style.height=box.style.bottom="";return}
+ box.style.bottom="auto";box.style.top=vv.offsetTop+"px";box.style.height=vv.height+"px";body.scrollTop=body.scrollHeight};
+if(vv){vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit)}
+fab.onclick=()=>{toggle(true);fit()};$("botX").onclick=()=>toggle(false);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&opened)toggle(false)});
+form.addEventListener("submit",e=>{e.preventDefault();const q=inp.value;inp.value="";inp.style.height="";send(q)});
+inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}});
+inp.addEventListener("input",()=>{inp.style.height="auto";inp.style.height=Math.min(inp.scrollHeight,110)+"px"});
+// يختفي الزر أثناء نافذة الدفع
+new MutationObserver(()=>{if(!opened)fab.classList.toggle("hide",$("pay").classList.contains("on"))}).observe($("pay"),{attributes:true,attributeFilter:["class"]});
+})();
+</script></body></html>
