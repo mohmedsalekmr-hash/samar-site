@@ -1,4 +1,4 @@
-// سَمَر — لوحة الإدارة: عرض الطلبات وتأكيد الدفع. محمية بكلمة سر ADMIN_KEY (سرّ في Supabase).
+// يُسر — لوحة الإدارة: عرض الطلبات وتأكيد الدفع. محمية بكلمة سر ADMIN_KEY (سرّ في Supabase).
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
 const CORS = {
@@ -117,16 +117,33 @@ Deno.serve(async (req) => {
   let b: any; try { b = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
 
   if (b.action === "list") {
-    const { data, error } = await db.from("reservations").select("*").order("created_at", { ascending: false }).limit(300);
+    const { data, error } = await db.from("reservations").select("*").order("created_at", { ascending: false }).limit(1000);
     if (error) return json({ error: "db" }, 500);
-    return json({ orders: data });
+    return json({ orders: data, at: new Date().toISOString() });
+  }
+  // الطلبات الجديدة أو المعدّلة منذ آخر تحديث (للتنبيه الحي في اللوحة، خفيف على القاعدة)
+  if (b.action === "since") {
+    const t = new Date(String(b.since ?? ""));
+    if (isNaN(+t)) return json({ error: "since" }, 400);
+    const { data, error } = await db.from("reservations").select("*").gt("created_at", t.toISOString()).order("created_at", { ascending: false }).limit(100);
+    if (error) return json({ error: "db" }, 500);
+    return json({ orders: data, at: new Date().toISOString() });
   }
   if (b.action === "update") {
     const patch: Record<string, unknown> = {};
     if (b.status !== undefined) { if (!STATUS.includes(b.status)) return json({ error: "status" }, 400); patch.status = b.status; }
     if (b.pay_status !== undefined) { if (!PAY.includes(b.pay_status)) return json({ error: "pay_status" }, 400); patch.pay_status = b.pay_status; patch.paid_at = b.pay_status === "paid" ? new Date().toISOString() : null; }
-    if (b.admin_note !== undefined) patch.admin_note = String(b.admin_note).slice(0, 300) || null;
+    if (b.admin_note !== undefined) patch.admin_note = String(b.admin_note).slice(0, 1000) || null;
     if (!Object.keys(patch).length) return json({ error: "empty" }, 400);
+    // سجل ما حدث للطلب ومتى (يظهر في صفحة الطلب)
+    const { data: old } = await db.from("reservations").select("events").eq("id", b.id).single();
+    if (!old) return json({ error: "not_found" }, 404);
+    const now = new Date().toISOString();
+    const ev = [...(Array.isArray(old.events) ? old.events : [])];
+    if (patch.status !== undefined) ev.push({ at: now, what: "status", to: patch.status });
+    if (patch.pay_status !== undefined) ev.push({ at: now, what: "pay", to: patch.pay_status });
+    if (patch.admin_note !== undefined) ev.push({ at: now, what: "note" });
+    patch.events = ev.slice(-60);
     const { data, error } = await db.from("reservations").update(patch).eq("id", b.id).select("*").single();
     if (error) return json({ error: "db" }, 500);
     return json({ order: data });
