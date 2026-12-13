@@ -121,7 +121,7 @@ const hostOut = (players: P[]) => { const h = players.find((p) => p.is_host); re
 // من يُحلّ الليل في النهار: المضيف، وإن خرج فأول لاعب باقٍ في الترتيب
 const leaderId = (players: P[]) => { const h = players.find((p) => p.is_host); return h && h.alive ? h.id : players.filter((p) => p.alive && !p.is_bot).sort((a, b) => a.seat - b.seat)[0]?.id ?? null; };
 const AUTO_OUT_S = 22, AUTO_WAKE_S = 5;
-const DAWN_S = 32;
+const DAWN_S = 3; // الصباح يُعرض على الهواتف، ثم يبدأ النهار مباشرة (شاشة واحدة بدل اثنتين)
 
 // ===== الانتقالات =====
 // الكروت على الطاولة: كل كرت مقلوب فيه دور حقيقي، ومن يأخذ كرتاً يُرفع من أمام الباقين

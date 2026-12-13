@@ -1489,7 +1489,7 @@ function rulesHTML(){
     + `<div class="sec">${I.users(20)}<div><b>الأدوار حسب العدد</b><p>3: صعلوك ومواطنان، والليلة الأولى بلا اغتيال: الصعلوك يُسكت فقط (ويستطيع أن يُسكت نفسه) · 4: صعلوك وآسٍ ومواطنان · 5: صعلوك وآسٍ وعسّاس ومواطنان · من 6: شيخ الصعاليك وصعاليك، وآسٍ وعسّاس وشيخ الصالحين ومواطنون.</p></div></div>`
     + `<div class="rolesrow">${["shsaal", "saal", "asi", "assas", "shsal", "cit"].map(r => `<div><img src="${IMG[r]}" alt=""><span>${RA[r]}</span></div>`).join("")}</div>`;
 }
-const vRulesTab = () => scr("", `<div class="head"><b>القواعد</b></div>${window.Stage ? Stage.rulesHTML() : rulesHTML()}`);
+const vRulesTab = () => scr("", `<div class="head" style="padding-inline-start:54px"><b>القواعد</b></div>${window.Stage ? Stage.rulesHTML() : rulesHTML()}`);
 
 /* ---------- كرت بملء الشاشة: قدرته وفريقه ---------- */
 const RINFO = {
