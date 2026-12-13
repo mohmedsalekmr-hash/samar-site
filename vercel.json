@@ -8,6 +8,16 @@
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)saalik'",
   "redirects": [
     {
+      "source": "/",
+      "destination": "/yusr/",
+      "permanent": false
+    },
+    {
+      "source": "/admin.html",
+      "destination": "/yusr/admin.html",
+      "permanent": false
+    },
+    {
       "source": "/play",
       "destination": "https://saalik-delta.vercel.app/play/",
       "permanent": false
@@ -47,27 +57,6 @@
     },
     {
       "source": "/yusr/admin.html",
-      "headers": [
-        {
-          "key": "X-Frame-Options",
-          "value": "DENY"
-        },
-        {
-          "key": "Content-Security-Policy",
-          "value": "frame-ancestors 'none'"
-        },
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "no-store"
-        }
-      ]
-    },
-    {
-      "source": "/admin.html",
       "headers": [
         {
           "key": "X-Frame-Options",

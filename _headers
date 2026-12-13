@@ -6,13 +6,4 @@
   Content-Security-Policy: frame-ancestors 'self'
 
 # لوحات الإدارة: لا تُعرض داخل مواقع أخرى، ولا تظهر في محركات البحث، ولا تُخزَّن
-/yusr/admin*
-  X-Frame-Options: DENY
-  Content-Security-Policy: frame-ancestors 'none'
-  X-Robots-Tag: noindex, nofollow
-  Cache-Control: no-store
-/admin*
-  X-Frame-Options: DENY
-  Content-Security-Policy: frame-ancestors 'none'
-  X-Robots-Tag: noindex, nofollow
-  Cache-Control: no-store
+/yusr

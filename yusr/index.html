@@ -436,12 +436,12 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const CATS={organize:["نظّم","مخططات ومتتبّعات ودفاتر تنظّم يومك.","var(--sky)"],learn:["تعلّم","بطاقات تعليمية وكتيّبات صغيرة.","var(--sunL)"],islamic:["إسلاميات","مخططات حفظ القرآن وباقات رمضان.","var(--turqL)"],create:["أبدِع","ملصقات، فواصل كتب، هوديز، وأكواب.","var(--lav)"],play:["العب","ألعاب كروت للمعلومات والألغاز والذاكرة.","var(--sunL)"]};
 // نسخة احتياطية تظهر إن تعذّر الاتصال بقاعدة البيانات
 let P=[
- {slug:"saalik",name:"صعاليك",summary:"لعبة خداع جماعية، من 6 إلى 15 لاعباً",categories:["play"],price:400,status:"published",kind:"print",images:["/yusr/img/saalik.webp"],card_bg:"saalik",page_url:"/#saalik"},
- {slug:"khammin",name:"خمّن السورة",summary:"لعبة تخمين لسور جزء عمّ",categories:["play","islamic"],price:500,status:"published",kind:"print",images:["/yusr/img/khammin.webp"],card_bg:"khammin",page_url:"/#khammin",offline:true}];
+ {slug:"saalik",name:"صعاليك",summary:"لعبة خداع جماعية، من 6 إلى 15 لاعباً",categories:["play"],price:400,status:"published",kind:"print",images:["/yusr/img/saalik.webp"],card_bg:"saalik",page_url:"/saalik.html#saalik"},
+ {slug:"khammin",name:"خمّن السورة",summary:"لعبة تخمين لسور جزء عمّ",categories:["play","islamic"],price:500,status:"published",kind:"print",images:["/yusr/img/khammin.webp"],card_bg:"khammin",offline:true}];
 let WA="22230454777";
 const get=path=>fetch(BASE+"/rest/v1/"+path,{headers:{apikey:PUB}}).then(r=>r.ok?r.json():Promise.reject(r.status));
 const priceHtml=p=>p.price===0?'<div class="price">مجاناً</div>':`<div class="price">${esc(p.price)} <small>أوقية</small></div>`;
-const card=p=>{const live=p.status==="published",c=p.categories[p.categories.length-1]||"play",href=live?(p.page_url||`#/p/${p.slug}`):"";
+const card=p=>{const live=p.status==="published",c=p.categories[p.categories.length-1]||"play",href=live?(fixOld(p.page_url)||`#/p/${p.slug}`):"";
  return `<a class="pr" ${href?`href="${esc(href)}"`:""}><div class="ph ${p.card_bg?"g-"+esc(p.card_bg):"flat"}" ${p.card_bg?"":`style="background-color:${CATS[p.categories[0]]?.[2]||"var(--sky)"}"`}>${p.images[0]?`<img src="${esc(p.images[0])}" alt="" loading="lazy">`:""}${live?"":'<span class="soon">قريباً</span>'}</div>
  <span class="tag" style="background:${CATS[c][2]}">${CATS[c][0]}</span><h3>${esc(p.name)}</h3><div class="d">${esc(p.summary)}</div>
  <div class="row">${live?priceHtml(p)+'<span class="add">التفاصيل</span>':'<div class="price" style="color:#8f88a3;font-size:15px">قريباً</div>'}</div></a>`};
@@ -454,7 +454,7 @@ function shop(cat){const c=CATS[cat];$("shopT").textContent=c?c[0]:"كل الم�
 let loaded=false;
 function prod(slug){if(!loaded){$("prod").className="";$("prod").style.cssText="";$("prod").innerHTML='<section class="wrap page"><p style="color:var(--mut)">جارٍ التحميل…</p></section>';return}
   const p=P.find(x=>x.slug===slug&&x.status==="published");if(!p){$("prod").innerHTML='<section class="wrap page"><h1>المنتج غير موجود</h1><p style="margin:10px 0 20px;color:var(--mut)">ربما حُذف أو لم يُنشر بعد.</p><a class="cta" href="#/shop">كل المنتجات</a></section>';return}
-  if(p.page_url){location.replace(p.page_url);return}
+  if(p.page_url){location.replace(fixOld(p.page_url));return}
   if(p.game){gamePage(p);return}
   $("prod").style.cssText="";
   const cat=p.categories[0],imgs=p.images.length?p.images:[""];
@@ -522,6 +522,10 @@ function initRing(belt,shuffleBtn,hideBtn,zoom){
     setTimeout(()=>{for(let i=N-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}rot-=40},800);
     setTimeout(()=>{gTarget=0;vel=-120},1400)};
   if(hideBtn)hideBtn.onclick=()=>{allTurn+=180;hideBtn.textContent=(allTurn/180)%2===1?"اكشفها كلها":"اقلبها كلها"}}
+// روابط قديمة لصفحة صعاليك (/#saalik) صارت في /saalik.html حتى يُفصل موقع صعاليك نهائياً
+const OLD_PAGES=["saalik","khammin","reserve","merch"];
+function fixOld(u){const m=String(u||"").match(/^\/?#(\w+)$/);return m&&OLD_PAGES.includes(m[1])?"/saalik.html#"+m[1]:u}
+if(OLD_PAGES.includes(location.hash.slice(1)))location.replace("/saalik.html"+location.hash);
 function route(){const h=location.hash.replace(/^#\/?/,"").split("/"),v=["shop","about","orders","p"].includes(h[0])?h[0]:"home";
   document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));ringRun++;if(v==="shop")shop(h[1]);if(v==="p")prod(h[1]);if(v==="home")home();
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")===location.hash));$("nav").classList.remove("open")}
