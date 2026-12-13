@@ -36,7 +36,7 @@ async function same(a: string, b: string) {
 const CATS = ["play", "organize", "learn", "islamic", "create"];
 const KIND = ["print", "digital"];
 const STATUS = ["draft", "soon", "published"];
-const CONTENT_KEYS = ["hero_title", "hero_text", "band_title", "band_text", "about_title", "about_text", "whatsapp", "notice", "notice_link", "reviews"];
+const CONTENT_KEYS = ["hero_title", "hero_text", "band_title", "band_text", "about_title", "about_text", "whatsapp", "notice", "notice_link", "reviews", "gift"];
 const IMG = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as Record<string, string>;
 const DOC = { "application/pdf": "pdf", "application/zip": "zip" } as Record<string, string>;
 const str = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
@@ -86,6 +86,18 @@ function cleanReviews(v: unknown) {
   return JSON.stringify(out);
 }
 
+// الهدية المجانية: إعداداتها فقط (الملف نفسه في مخزن خاص، ولا يُعطى إلا عبر دالة gift بعد كتابة رقم)
+function cleanGift(v: unknown) {
+  let g: any = v;
+  if (typeof v === "string") { try { g = JSON.parse(v || "{}"); } catch { g = {}; } }
+  if (!g || typeof g !== "object") g = {};
+  const path = str(g.path, 200);
+  return JSON.stringify({
+    on: g.on === true, title: str(g.title, 80), text: str(g.text, 300), img: url(g.img),
+    path: /^files\/[0-9a-f-]{36}\.pdf$/.test(path) ? path : "", file_name: str(g.file_name, 120),
+  });
+}
+
 // لقطة ثابتة للموقع في المخزن العام: الصفحة تقرؤها بدل قاعدة البيانات، فلا يضغط الزوار على القاعدة،
 // ويبقى الموقع يعمل إن تعطلت القاعدة. تُحدَّث بعد كل حفظ أو حذف أو تعديل نصوص.
 async function writeSnapshot() {
@@ -94,7 +106,12 @@ async function writeSnapshot() {
     db.from("site_content").select("key, value"),
   ]);
   if (error || !products) { console.error("snapshot", error); return false; }
-  const body = JSON.stringify({ at: new Date().toISOString(), products, content: Object.fromEntries((content ?? []).map((r) => [r.key, r.value])) });
+  // للهدية: لا نكشف مسار الملف في اللقطة العامة، فقط هل هي مفعّلة وعنوانها ونصها
+  const pub = (r: { key: string; value: string }) => {
+    if (r.key !== "gift") return r.value;
+    try { const g = JSON.parse(r.value || "{}"); return JSON.stringify({ on: !!(g.on && g.path), title: g.title || "", text: g.text || "", img: g.img || "" }); } catch { return "{}"; }
+  };
+  const body = JSON.stringify({ at: new Date().toISOString(), products, content: Object.fromEntries((content ?? []).map((r) => [r.key, pub(r)])) });
   const { error: e2 } = await db.storage.from("catalog").upload("snapshot/site.json", new Blob([body], { type: "application/json" }), { upsert: true, contentType: "application/json", cacheControl: "60" });
   if (e2) { console.error("snapshot upload", e2); return false; }
   return true;
@@ -214,12 +231,32 @@ Deno.serve(async (req) => {
 
   if (b.action === "c_set") {
     const rows = Object.entries(b.content ?? {}).filter(([k]) => CONTENT_KEYS.includes(k))
-      .map(([k, v]) => ({ key: k, value: k === "reviews" ? cleanReviews(v) : str(v, 2000), updated_at: new Date().toISOString() }));
+      .map(([k, v]) => ({ key: k, value: k === "reviews" ? cleanReviews(v) : k === "gift" ? cleanGift(v) : str(v, 2000), updated_at: new Date().toISOString() }));
     if (!rows.length) return json({ error: "empty" }, 400);
     const { error } = await db.from("site_content").upsert(rows);
     if (error) { console.error("c_set", error); return json({ error: "db" }, 500); }
     await writeSnapshot();
     return json({ ok: true });
+  }
+
+  // ===== المهتمون (من حمّلوا الهدية) =====
+  if (b.action === "leads") {
+    const { data, error } = await db.from("leads").select("id, created_at, last_at, phone, name, source, downloads").order("created_at", { ascending: false }).limit(2000);
+    if (error) return json({ error: "db" }, 500);
+    return json({ leads: data });
+  }
+  if (b.action === "lead_del") {
+    const { error } = await db.from("leads").delete().eq("id", b.id);
+    if (error) return json({ error: "db" }, 500);
+    return json({ ok: true });
+  }
+  if (b.action === "gift_link") {
+    const { data: row } = await db.from("site_content").select("value").eq("key", "gift").maybeSingle();
+    let g: any = {}; try { g = JSON.parse(row?.value || "{}"); } catch { /* */ }
+    if (!g.path) return json({ error: "none" }, 404);
+    const { data, error } = await db.storage.from("downloads").createSignedUrl(g.path, 300);
+    if (error) return json({ error: "sign" }, 500);
+    return json({ url: data.signedUrl });
   }
 
   if (b.action === "snap") return (await writeSnapshot()) ? json({ ok: true }) : json({ error: "snapshot" }, 500);

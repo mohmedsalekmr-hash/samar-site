@@ -182,6 +182,24 @@ section,section.wrap{padding-top:56px}
 .rvc .who b{display:block;font:700 14px var(--hd)}.rvc .who span{display:block;font-size:12px;color:var(--mut)}
 .rvc .pc{align-self:flex-start;font:700 11.5px var(--hd);background:var(--ivory,#f8f6fd);color:var(--blue);border-radius:999px;padding:2px 10px;text-decoration:none}
 @media(max-width:900px){.rvs{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}.rvs::-webkit-scrollbar{display:none}.rvc{scroll-snap-align:start}}
+/* الهدية المجانية */
+.gift{display:grid;grid-template-columns:1fr 1.1fr;gap:10px 30px;align-items:center;background:radial-gradient(circle at 20% 30%,#fff 0%,var(--sky) 55%,var(--lav) 100%);border-radius:28px;padding:26px 30px;overflow:hidden;position:relative}
+.gift img{width:100%;max-width:400px;justify-self:center;filter:drop-shadow(0 18px 22px #1f163733)}
+.gift .ey{display:inline-block;font:700 12.5px var(--hd);background:var(--sun);color:var(--ink);border-radius:999px;padding:2px 12px}
+.gift h2{font-size:clamp(22px,3vw,32px);font-weight:800;color:var(--blue);line-height:1.35;margin:8px 0 6px}
+.gift p{color:#4b4560;font-size:15px;line-height:1.8}
+.gift form{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.gift input{flex:1 1 190px;height:52px;border-radius:999px;border:2px solid #fff;background:#fff;padding:0 20px;font:600 16px var(--tx);color:var(--ink);outline:0;box-shadow:0 6px 18px -12px #5b21b6aa}
+.gift input:focus{border-color:var(--blue)}
+.gift input[name=phone]{direction:ltr;text-align:right;letter-spacing:1px}
+.gift button{height:52px;padding:0 26px;border-radius:999px;border:0;background:var(--blue);color:#fff;font:700 16px var(--hd);cursor:pointer;box-shadow:0 12px 26px -12px var(--blue);flex:none}
+.gift button:disabled{opacity:.6;cursor:default}
+.gift .msg{font-size:13.5px;margin-top:8px;min-height:20px;color:var(--mut)}.gift .msg.err{color:#b42828}.gift .msg.ok{color:#0b7a6a;font-weight:700}
+.gift .ok-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;background:#fff;border-radius:20px;padding:14px 16px}
+.gift .ok-box b{font:800 16px var(--hd);color:#0b7a6a}
+.gift .ok-box a{height:46px;padding:0 22px;border-radius:999px;background:var(--sun);color:var(--ink);font:700 15px var(--hd);display:inline-flex;align-items:center;text-decoration:none}
+.gift small{display:block;font-size:12px;color:var(--mut);margin-top:6px}
+@media(max-width:820px){.gift{grid-template-columns:1fr;padding:20px 18px 22px;text-align:center}.gift img{max-width:290px}.gift form{justify-content:center}.gift button{width:100%}}
 /* شريط الثقة تحت الواجهة */
 .trust{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:#fff;border-radius:22px;box-shadow:0 14px 34px -22px #5b21b666;margin-top:6px;overflow:hidden}
 .trust>div{display:flex;align-items:center;gap:10px;padding:14px 16px;min-width:0}
@@ -473,6 +491,14 @@ footer a:hover{color:#fff}
     <div class="fchips" id="homeChips" role="group" aria-label="ابحث عن لعبتك"></div>
     <div class="prods" id="homeProds"></div>
   </section>
+  <section class="wrap" id="giftSec" hidden>
+    <div class="gift"><img src="img/gift-cards.webp" alt="كروت من لعبة خمّن السورة" loading="lazy">
+      <div><span class="ey">🎁 هدية مجانية</span><h2 id="gfT">كرت مجاني من «خمّن السورة»</h2><p id="gfX">اطبع كرتي سورة وكرتاً من «الورقة الرابحة»، وجرّب جولة الليلة مع عائلتك.</p>
+        <form id="gfForm" novalidate><input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="رقم واتساب" aria-label="رقم واتساب" required><button type="submit">أرسل لي الهدية</button></form>
+        <div class="msg" id="gfMsg" role="status"></div>
+        <small>نستعمل رقمك لنخبرك بالجديد من يُسر فقط، ولن نشاركه مع أحد.</small></div>
+    </div>
+  </section>
   <section class="wrap" id="reviews" hidden>
     <div class="sh"><h2>ماذا يقول من جرّبها</h2></div>
     <div class="rvs" id="rvs"></div>
@@ -620,6 +646,19 @@ const card=p=>{const live=p.status==="published",c=p.categories[p.categories.len
  return `<a class="pr" ${href?`href="${esc(href)}"`:""}${p.page_url?' target="_blank" rel="noopener"':""}><div class="ph ${p.card_bg?"g-"+esc(p.card_bg):"flat"}" ${p.card_bg?"":`style="background-color:${CATS[p.categories[0]]?.[2]||"var(--sky)"}"`}>${p.images[0]?`<img src="${esc(p.images[0])}" alt="" loading="lazy">`:""}${live?"":'<span class="soon">قريباً</span>'}${p.meta&&BD[p.meta.badge]?`<span class="bdg ${esc(p.meta.badge)}">${BD[p.meta.badge]}</span>`:""}</div>
  <span class="tag" style="background:${CATS[c][2]}">${CATS[c][0]}</span><h3>${esc(p.name)}</h3><div class="d">${esc(p.summary)}</div>${metaHtml(p)}
  <div class="row">${live?priceHtml(p)+'<span class="add">التفاصيل</span>':'<div class="price" style="color:#8f88a3;font-size:15px">قريباً</div>'}</div></a>`};
+// الهدية المجانية: تظهر إن فعّلها صاحب المتجر؛ الرابط يأتي من دالة gift بعد كتابة الرقم
+function drawGift(raw){let g={};try{g=JSON.parse(raw||"{}")}catch{}const on=!!(g.on&&(g.path||g.on===true));
+  $("giftSec").hidden=!on;if(!on)return;if(g.title)$("gfT").textContent=g.title;if(g.text)$("gfX").textContent=g.text}
+$("gfForm").onsubmit=async e=>{e.preventDefault();const f=e.target,inp=f.phone,b=f.querySelector("button"),m=$("gfMsg");
+  let ph=inp.value.replace(/\D/g,"");if(ph.length===11&&ph.startsWith("222"))ph=ph.slice(3);
+  if(!/^[234]\d{7}$/.test(ph)){m.className="msg err";m.textContent="اكتب رقماً موريتانياً من 8 أرقام، يبدأ بـ 2 أو 3 أو 4.";inp.focus();return}
+  b.disabled=true;m.className="msg";m.textContent="لحظة…";
+  try{const r=await fetch(BASE+"/functions/v1/gift",{method:"POST",headers:{apikey:PUB,"content-type":"application/json"},body:JSON.stringify({phone:ph})});const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error==="limit"?"محاولات كثيرة، جرّب بعد قليل.":j.error==="off"?"الهدية غير متاحة الآن.":j.error==="phone"?"الرقم غير صحيح.":"تعذّر الإرسال، حاول مرة أخرى.");
+    f.outerHTML=`<div class="ok-box"><b>✓ هديتك جاهزة!</b><a href="${esc(j.url)}" target="_blank" rel="noopener">حمّل الملف (PDF)</a></div>`;
+    m.className="msg ok";m.textContent="اطبعها وجرّب جولة الليلة. الرابط صالح 10 دقائق.";
+    try{window.open(j.url,"_blank","noopener")}catch{}}
+  catch(x){m.className="msg err";m.textContent=x.message;b.disabled=false}};
 // آراء الزبائن: يضيفها صاحب المتجر من لوحة الإدارة؛ القسم مخفي ما دام لا يوجد رأي ظاهر
 function drawReviews(raw){let r=[];try{r=JSON.parse(raw||"[]")}catch{}r=(Array.isArray(r)?r:[]).filter(x=>x&&x.on!==false&&x.name&&x.text);
   $("reviews").hidden=!r.length;if(!r.length)return;
@@ -755,7 +794,7 @@ addEventListener("hashchange",()=>{route();scrollTo(0,0)});route();
 function applyContent(c){const set=(k,v)=>document.querySelectorAll(`[data-c="${k}"]`).forEach(e=>e.textContent=v);
   for(const k of ["hero_text","band_title","band_text","about_title","about_text"])if(c[k])set(k,c[k]);
   if(c.hero_title){const w=String(c.hero_title).trim().split(/\s+/),last=w.pop();document.querySelectorAll('[data-c="hero_title"]').forEach(e=>e.innerHTML=esc(w.join(" "))+" <u>"+esc(last)+"</u>")}
-  drawReviews(c.reviews);
+  drawReviews(c.reviews);drawGift(c.gift);
   const nt=String(c.notice||"").trim(),nl=String(c.notice_link||"").trim(),ne=$("notice");
   if(ne){ne.hidden=!nt;ne.innerHTML=nt?(/^(#|\/|https:\/\/)/.test(nl)?`<a href="${esc(nl)}"${nl.startsWith("https://")?' target="_blank" rel="noopener"':""}>${esc(nt)}</a>`:esc(nt)):""}
   if(/^\d{8,15}$/.test(c.whatsapp||"")){WA=c.whatsapp;document.querySelectorAll("a[data-wa]").forEach(a=>a.href="https://wa.me/"+WA)}}

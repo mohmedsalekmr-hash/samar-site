@@ -171,6 +171,16 @@ input[type=color]{height:44px;padding:4px;cursor:pointer}
 .rv .a button{height:30px;padding:0 10px;border-radius:9px;background:var(--ivory);font:700 12px var(--hd);color:var(--ink)}
 .rv .a button.r{color:var(--red)}
 @media(max-width:600px){.rv{grid-template-columns:auto 1fr}.rv .a{grid-column:1/-1;justify-content:flex-start}}
+/* الهدية والمهتمون */
+.sw{display:inline-flex;align-items:center;gap:8px;margin:0;cursor:pointer;font:700 13px var(--hd)}
+.sw input{position:absolute;opacity:0;width:0}
+.sw span{width:42px;height:24px;border-radius:99px;background:#d8d2e6;position:relative;transition:background .2s}
+.sw span::after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:right .2s;box-shadow:0 1px 3px #0003}
+.sw input:checked+span{background:var(--turq)}.sw input:checked+span::after{right:21px}
+.ld{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--ivory);font-size:14px}
+.ld:first-child{border-top:0}.ld .m{font-size:12px;color:var(--mut)}.ld b{font:700 14px Poppins;direction:ltr;unicode-bidi:isolate}
+.ld .a{display:flex;gap:4px}.ld .a a,.ld .a button{height:30px;padding:0 10px;border-radius:9px;background:var(--ivory);font:700 12px var(--hd);color:var(--ink);display:inline-flex;align-items:center;text-decoration:none}
+.ld .a a{background:#d9f5ef;color:#0b7a6a}.ld .a button{color:var(--red)}
 /* صفحة المنتجات */
 .ptools .vt{display:flex;background:var(--ivory);border-radius:12px;padding:3px}
 .ptools .vt button{height:34px;width:38px;border-radius:9px;background:none;display:grid;place-items:center;color:var(--mut)}
@@ -439,6 +449,17 @@ table.ot{width:100%;border-collapse:collapse;font-size:14px}
         <div class="card csec"><h3><span class="ci">💜</span>صفحة «من نحن»</h3>
           <label>العنوان <span class="cc" data-for="about_title"></span></label><input data-c="about_title" maxlength="100" data-max="50">
           <label>النص <span class="cc" data-for="about_text"></span></label><textarea data-c="about_text" maxlength="2000" data-max="600" style="min-height:150px"></textarea></div>
+        <div class="card csec" id="gfCard"><h3><span class="ci">🎁</span>الهدية المجانية<span class="sp"></span><label class="sw"><input type="checkbox" id="gfOn"><span></span><b id="gfOnT">متوقفة</b></label></h3>
+          <div class="hint" style="margin:-4px 0 6px">يكتب الزائر رقم واتساب فيحمّل الهدية فوراً، ويُحفظ رقمه في «المهتمون» تحت. القسم لا يظهر في الموقع إلا إذا شغّلتها ورفعت ملفها.</div>
+          <label>عنوان الهدية في الموقع</label><input id="gfTitle" maxlength="80" placeholder="كرت مجاني من «خمّن السورة»">
+          <label>النص تحت العنوان</label><textarea id="gfText" maxlength="300" style="min-height:70px" placeholder="اطبع كرتي سورة وكرتاً من «الورقة الرابحة»، وجرّب جولة الليلة مع عائلتك."></textarea>
+          <label>ملف الهدية (PDF)</label>
+          <div class="filebox"><span id="gfFile" style="flex:1">لا يوجد ملف بعد</span><button class="btn g sm" id="gfView" type="button" hidden>معاينة</button><button class="btn y sm" id="gfUp" type="button">رفع PDF</button></div>
+          <input type="file" id="gfIn" accept="application/pdf,.pdf" hidden>
+          <div class="foot" style="margin-top:12px"><button class="btn" id="gfSave" type="button">حفظ الهدية</button><span class="hint" id="gfHint"></span></div>
+          <h3 style="margin-top:22px"><span class="ci">📇</span>المهتمون<span class="sp"></span><small id="ldN"></small><button class="btn g sm" id="ldExp" type="button">تصدير Excel</button></h3>
+          <div class="hint" style="margin:-4px 0 8px">أرقام من حمّلوا الهدية. راسلهم على واتساب عند إطلاق لعبة أو عرض، ولا ترسل لهم كثيراً.</div>
+          <div id="ldList"></div></div>
         <div class="card csec" id="rvCard"><h3><span class="ci">⭐</span>آراء الزبائن<span class="sp"></span><button class="btn sm" id="rvAdd" type="button">+ إضافة رأي</button></h3>
           <div class="hint" style="margin:-4px 0 10px">أضف فقط آراء حقيقية من زبائن جرّبوا منتجاتك. القسم لا يظهر في الموقع حتى تضيف أول رأي ظاهر.</div>
           <div id="rvForm" class="rvf" hidden>
@@ -1142,7 +1163,37 @@ $("rvList").onclick = async e => { const b = e.target.closest("button[data-a]");
   if (a === "up" || a === "down"){ const j = a === "up" ? i - 1 : i + 1; if (j < 0 || j >= reviews.length) return; [reviews[i], reviews[j]] = [reviews[j], reviews[i]]; }
   if (!(await rvSaveAll(a === "del" ? "حُذف الرأي" : "تم الحفظ"))) { reviews = old; drawReviews(); } };
 
+// ===== الهدية المجانية والمهتمون =====
+let gift = {}, leads = [];
+const GF_DEF = {title: "كرت مجاني من «خمّن السورة»", text: "اطبع كرتي سورة وكرتاً من «الورقة الرابحة»، وجرّب جولة الليلة مع عائلتك."};
+function drawGift(){ $("gfOn").checked = !!gift.on; $("gfOnT").textContent = gift.on ? "مفعّلة" : "متوقفة";
+  $("gfTitle").value = gift.title || ""; $("gfText").value = gift.text || "";
+  $("gfFile").textContent = gift.path ? "📄 " + (gift.file_name || "ملف الهدية") : "لا يوجد ملف بعد"; $("gfView").hidden = !gift.path; $("gfUp").textContent = gift.path ? "استبدال الملف" : "رفع PDF";
+  $("gfHint").textContent = gift.on && gift.path ? "✓ الهدية ظاهرة في الصفحة الرئيسية" : !gift.path ? "ارفع الملف أولاً" : "شغّلها لتظهر في الموقع"; }
+async function saveGift(msg){ try { await api("catalog", {action:"c_set", content: {gift: JSON.stringify(gift)}}); drawGift(); toast(msg || "حُفظت الهدية"); return true; } catch (x) { if (!["auth","cfg"].includes(x.message)) toast("تعذّر الحفظ"); return false; } }
+$("gfOn").onchange = async () => { if ($("gfOn").checked && !gift.path){ $("gfOn").checked = false; toast("ارفع ملف الهدية أولاً"); return; } gift.on = $("gfOn").checked; await saveGift(gift.on ? "شُغّلت الهدية، وستظهر في الموقع خلال دقيقة" : "أُوقفت الهدية"); };
+$("gfSave").onclick = async () => { gift.title = $("gfTitle").value.trim() || GF_DEF.title; gift.text = $("gfText").value.trim() || GF_DEF.text; $("gfSave").disabled = true; await saveGift(); $("gfSave").disabled = false; };
+$("gfUp").onclick = () => $("gfIn").click();
+$("gfIn").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  if (f.size > 52428800){ toast("الملف أكبر من 50 ميغا"); return; } $("gfFile").textContent = "جارٍ الرفع… لا تغلق الصفحة"; $("gfUp").disabled = true;
+  try { const s = await put("file", f, "application/pdf"); gift.path = s.path; gift.file_name = f.name; gift.title = gift.title || $("gfTitle").value.trim() || GF_DEF.title; gift.text = gift.text || $("gfText").value.trim() || GF_DEF.text; await saveGift("رُفع الملف. شغّل الهدية لتظهر في الموقع"); }
+  catch (x) { toast(x.message || "تعذّر الرفع"); drawGift(); } $("gfUp").disabled = false; };
+$("gfView").onclick = async () => { try { const j = await api("catalog", {action:"gift_link"}); window.open(j.url, "_blank", "noopener"); } catch { toast("تعذّر فتح الملف"); } };
+async function loadLeads(){ try { const j = await api("catalog", {action:"leads"}); leads = j.leads || []; drawLeads(); } catch {} }
+function drawLeads(){ $("ldN").textContent = leads.length ? leads.length + " رقم" : "";
+  const msg = encodeURIComponent("السلام عليكم، معك يُسر. شكراً لتحميلك هدية «خمّن السورة». هل جرّبت الجولة؟ اللعبة الكاملة متاحة للحجز الآن قبل رمضان.");
+  $("ldList").innerHTML = leads.length ? leads.slice(0, 100).map(l => `<div class="ld" data-id="${esc(l.id)}"><div><b>${esc(l.phone)}</b>${l.name ? " · " + esc(l.name) : ""}<div class="m">${when(l.created_at)}${l.downloads > 1 ? ` · حمّلها ${l.downloads} مرات` : ""}</div></div>
+    <div class="a"><a href="https://wa.me/222${esc(String(l.phone).slice(-8))}?text=${msg}" target="_blank" rel="noopener">واتساب</a><button type="button" data-a="del">حذف</button></div></div>`).join("") + (leads.length > 100 ? `<div class="hint">وغيرهم ${leads.length - 100}، صدّرهم إلى Excel لرؤية الكل.</div>` : "")
+    : `<div class="oempty" style="padding:20px"><b>لا أحد بعد</b>ستظهر هنا أرقام من حمّلوا الهدية.</div>`; }
+$("ldList").onclick = async e => { const b = e.target.closest("button[data-a=del]"); if (!b) return; if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = "متأكد؟"; return; }
+  const id = +b.closest(".ld").dataset.id; try { await api("catalog", {action:"lead_del", id}); leads = leads.filter(l => l.id !== id); drawLeads(); toast("حُذف الرقم"); } catch { toast("تعذّر الحذف"); } };
+$("ldExp").onclick = () => { if (!leads.length){ toast("لا أرقام للتصدير"); return; }
+  const rows = [["الهاتف","الاسم","تاريخ أول تحميل","آخر تحميل","عدد التحميلات"], ...leads.map(l => [l.phone, l.name || "", new Date(l.created_at).toLocaleString("en-GB"), new Date(l.last_at).toLocaleString("en-GB"), l.downloads])];
+  const csv = "\ufeff" + rows.map(r => r.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(",")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"})); a.download = `yusr-leads-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); toast(`صُدِّر ${leads.length} رقم`); };
+
 async function loadContent(){ const j = await api("catalog", {action:"c_get"}); cSaved = {};
+  try { gift = JSON.parse(j.content.gift || "{}"); } catch { gift = {}; } drawGift(); loadLeads();
   try { reviews = JSON.parse(j.content.reviews || "[]"); } catch { reviews = []; } drawReviews(); cFields().forEach(i => { i.value = j.content[i.dataset.c] ?? ""; cSaved[i.dataset.c] = i.value; });
   $("cAt").textContent = j.updated_at ? "آخر حفظ: " + when(j.updated_at) : ""; cPreview(); }
 function cPreview(){ const c = cNow();
