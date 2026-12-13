@@ -115,6 +115,33 @@ section,section.wrap{padding-top:56px}
 .meta b{font:700 12px Poppins,var(--tx);direction:ltr;unicode-bidi:isolate}
 .bdg{position:absolute;top:10px;left:10px;font:700 11.5px var(--hd);padding:2px 11px;border-radius:999px;box-shadow:0 4px 10px -4px #1f163755;z-index:1}
 .bdg.new{background:var(--sun);color:var(--ink)}.bdg.best{background:var(--turq);color:#fff}.bdg.limited{background:var(--blue);color:#fff}
+/* ابحث عن لعبتك */
+.fchips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px;margin-top:-4px;scrollbar-width:none}
+.fchips::-webkit-scrollbar{display:none}
+.fchips button{flex:none;height:40px;padding:0 16px;border-radius:999px;border:0;background:#fff;color:var(--ink);font:700 14px var(--hd);box-shadow:inset 0 0 0 1.5px var(--sky);cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .15s,color .15s}
+.fchips button:hover{box-shadow:inset 0 0 0 1.5px var(--blue)}
+.fchips button.on{background:var(--blue);color:#fff;box-shadow:none}
+.fchips button i{font-style:normal;font-size:16px}
+.fchips button small{font:700 11px Poppins;opacity:.7}
+.prods .pr.hide{display:none}
+/* كيف تُلعب في 30 ثانية */
+.howp{background:#fff;border-radius:28px;padding:22px;box-shadow:0 14px 34px -24px #5b21b666}
+.howp .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.howp .tabs button{height:46px;padding:0 16px 0 8px;border-radius:999px;border:0;background:var(--ivory,#f8f6fd);font:700 15px var(--hd);color:var(--ink);display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.howp .tabs button img{width:32px;height:32px;object-fit:contain}
+.howp .tabs button.on{background:var(--blue);color:#fff}
+.hsteps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:hs}
+.hsteps>div{background:var(--ivory,#f8f6fd);border-radius:20px;padding:16px;position:relative;animation:hsIn .35s ease both}
+.hsteps>div:nth-child(2){animation-delay:.06s}.hsteps>div:nth-child(3){animation-delay:.12s}.hsteps>div:nth-child(4){animation-delay:.18s}
+@keyframes hsIn{from{opacity:0;transform:translateY(8px)}}
+.hsteps b{width:34px;height:34px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font:800 16px var(--hd);color:var(--ink)}
+.hsteps h3{font-size:16px;font-weight:800;margin:10px 0 4px;color:var(--ink)}
+.hsteps p{font-size:13.5px;color:var(--mut);line-height:1.7}
+.hsteps.n3{grid-template-columns:repeat(3,1fr)}
+.howp .go{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+@media(max-width:900px){.hsteps,.hsteps.n3{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.hsteps,.hsteps.n3{grid-template-columns:1fr}.hsteps>div{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:start;padding:14px}.hsteps b{grid-row:1/3}.hsteps h3{margin:4px 0 2px}.howp{padding:16px}}
+@media (prefers-reduced-motion:reduce){.hsteps>div{animation:none}}
 /* شريط الثقة تحت الواجهة */
 .trust{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:#fff;border-radius:22px;box-shadow:0 14px 34px -22px #5b21b666;margin-top:6px;overflow:hidden}
 .trust>div{display:flex;align-items:center;gap:10px;padding:14px 16px;min-width:0}
@@ -392,7 +419,12 @@ footer a:hover{color:#fff}
   </section>
   <section class="wrap">
     <div class="sh"><h2>ألعاب الكروت</h2><a href="#/shop/play">عرض الكل</a></div>
+    <div class="fchips" id="homeChips" role="group" aria-label="ابحث عن لعبتك"></div>
     <div class="prods" id="homeProds"></div>
+  </section>
+  <section class="wrap" id="howPlay" hidden>
+    <div class="sh"><h2>كيف تُلعب؟ في 30 ثانية</h2></div>
+    <div class="howp"><div class="tabs" id="hpTabs" role="tablist"></div><div id="hpBody"></div></div>
   </section>
   <section class="wrap">
     <div class="sh"><h2>كيف تطلب؟</h2></div>
@@ -533,7 +565,33 @@ const card=p=>{const live=p.status==="published",c=p.categories[p.categories.len
  return `<a class="pr" ${href?`href="${esc(href)}"`:""}${p.page_url?' target="_blank" rel="noopener"':""}><div class="ph ${p.card_bg?"g-"+esc(p.card_bg):"flat"}" ${p.card_bg?"":`style="background-color:${CATS[p.categories[0]]?.[2]||"var(--sky)"}"`}>${p.images[0]?`<img src="${esc(p.images[0])}" alt="" loading="lazy">`:""}${live?"":'<span class="soon">قريباً</span>'}${p.meta&&BD[p.meta.badge]?`<span class="bdg ${esc(p.meta.badge)}">${BD[p.meta.badge]}</span>`:""}</div>
  <span class="tag" style="background:${CATS[c][2]}">${CATS[c][0]}</span><h3>${esc(p.name)}</h3><div class="d">${esc(p.summary)}</div>${metaHtml(p)}
  <div class="row">${live?priceHtml(p)+'<span class="add">التفاصيل</span>':'<div class="price" style="color:#8f88a3;font-size:15px">قريباً</div>'}</div></a>`};
-function home(){$("homeProds").innerHTML=P.filter(p=>p.categories.includes("play")).slice(0,4).map(card).join("")}
+// «ابحث عن لعبتك»: المناسبات تُستنتج من عدد اللاعبين والعمر والقسم، فلا تحتاج إدخالاً إضافياً
+const rng=v=>{const n=String(v||"").match(/\d+/g)||[];return {min:+n[0]||0,max:/\+/.test(v)?99:(+n[1]||+n[0]||0)}};
+const OCC=[["all","🎲","كل الألعاب",()=>true],
+ ["friends","🎉","سهرة الأصدقاء",p=>{const r=rng(p.meta?.players);return r.min>=3&&r.max>=6}],
+ ["family","🏡","جلسة عائلية",p=>{const a=rng(p.meta?.age).min;return a>0&&a<=12}],
+ ["kids","🧒","للأطفال",p=>{const a=rng(p.meta?.age).min;return a>0&&a<=10}],
+ ["two","👫","لشخصين",p=>{const r=rng(p.meta?.players);return r.min>0&&r.min<=2}],
+ ["ramadan","🌙","لرمضان",p=>p.categories.includes("islamic")]];
+let occ="all";
+function home(){const games=P.filter(p=>p.categories.includes("play")),ord=[...games].sort((a,b)=>(b.status==="published")-(a.status==="published"));
+  $("homeProds").innerHTML=ord.map((p,i)=>card(p).replace('class="pr"',`class="pr${i>=4?" more":""}" data-s="${esc(p.slug)}"`)).join("");
+  const live=games.filter(p=>p.status==="published"),chips=OCC.filter(o=>o[0]==="all"||live.some(o[3]));
+  $("homeChips").hidden=chips.length<3;
+  $("homeChips").innerHTML=chips.map(o=>`<button type="button" data-o="${o[0]}" class="${o[0]===occ?"on":""}" aria-pressed="${o[0]===occ}"><i aria-hidden="true">${o[1]}</i>${o[2]}${o[0]==="all"?"":`<small>${live.filter(o[3]).length}</small>`}</button>`).join("");
+  applyOcc();howPlay()}
+function applyOcc(){const f=(OCC.find(o=>o[0]===occ)||OCC[0])[3];
+  document.querySelectorAll("#homeProds .pr").forEach(el=>{const p=P.find(x=>x.slug===el.dataset.s);el.classList.toggle("hide",occ==="all"?el.classList.contains("more"):!(p&&p.status==="published"&&f(p)))})}
+$("homeChips").onclick=e=>{const b=e.target.closest("button");if(!b)return;occ=b.dataset.o;[...$("homeChips").children].forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});applyOcc()};
+// «كيف تُلعب في 30 ثانية»: من خطوات «طريقة اللعب» المحفوظة لكل لعبة
+let hpCur=null;
+function howPlay(){const gs=P.filter(p=>p.status==="published"&&p.categories.includes("play")&&(p.game?.how||[]).length);
+  $("howPlay").hidden=!gs.length;if(!gs.length)return;if(!gs.some(g=>g.slug===hpCur))hpCur=gs[0].slug;
+  $("hpTabs").innerHTML=gs.map(g=>`<button type="button" role="tab" data-s="${esc(g.slug)}" class="${g.slug===hpCur?"on":""}" aria-selected="${g.slug===hpCur}">${g.images[0]?`<img src="${esc(g.images[0])}" alt="">`:""}${esc(g.name)}</button>`).join("");
+  const g=gs.find(x=>x.slug===hpCur),st=g.game.how.slice(0,4),href=fixOld(g.page_url)||`#/p/${g.slug}`;
+  $("hpBody").innerHTML=`<div class="hsteps ${st.length===3?"n3":""}">${st.map((h,i)=>`<div><b>${i+1}</b><h3>${esc(h.title)}</h3><p>${esc(h.text)}</p></div>`).join("")}</div>
+   <div class="go"><a class="cta" href="${esc(href)}"${g.page_url?' target="_blank" rel="noopener"':""}>اطلب ${esc(g.name)} · ${esc(g.price)} أوقية</a></div>`}
+$("hpTabs").onclick=e=>{const b=e.target.closest("button");if(b){hpCur=b.dataset.s;howPlay()}};
 function shop(cat){const c=CATS[cat];$("shopT").textContent=c?c[0]:"كل المنتجات";$("shopD").textContent=c?c[1]:"كل ما في «يُسر» في مكان واحد.";
   $("chips").innerHTML=`<a href="#/shop" class="${c?"":"on"}">الكل</a>`+Object.entries(CATS).map(([k,v])=>`<a href="#/shop/${k}" class="${k===cat?"on":""}">${v[0]}</a>`).join("");
   const list=P.filter(p=>!c||p.categories.includes(cat));
