@@ -108,6 +108,24 @@ section,section.wrap{padding-top:56px}
 .price{font:800 19px var(--hd);color:var(--blue)}.price small{font:600 12px var(--tx);color:var(--mut)}
 .add{height:36px;padding:0 16px;border-radius:999px;background:var(--sun);font:700 13px var(--hd);display:inline-flex;align-items:center}
 .add.off{background:#eeebf5;color:#8f88a3}
+/* معلومات سريعة في بطاقة المنتج: لاعبين، عمر، مدة */
+.meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.meta span{display:inline-flex;align-items:center;gap:4px;background:var(--ivory,#f8f6fd);border-radius:999px;padding:2px 9px 2px 8px;font:600 12px var(--tx);color:var(--ink)}
+.meta svg{width:13px;height:13px;flex:none;color:var(--blue)}
+.meta b{font:700 12px Poppins,var(--tx);direction:ltr;unicode-bidi:isolate}
+.bdg{position:absolute;top:10px;left:10px;font:700 11.5px var(--hd);padding:2px 11px;border-radius:999px;box-shadow:0 4px 10px -4px #1f163755;z-index:1}
+.bdg.new{background:var(--sun);color:var(--ink)}.bdg.best{background:var(--turq);color:#fff}.bdg.limited{background:var(--blue);color:#fff}
+/* شريط الثقة تحت الواجهة */
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:#fff;border-radius:22px;box-shadow:0 14px 34px -22px #5b21b666;margin-top:6px;overflow:hidden}
+.trust>div{display:flex;align-items:center;gap:10px;padding:14px 16px;min-width:0}
+.trust>div+div{border-inline-start:1px solid var(--sky)}
+.trust i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.trust i svg{width:20px;height:20px}
+.trust b{display:block;font:700 14px/1.35 var(--hd);color:var(--ink)}
+.trust span{display:block;font-size:12px;color:var(--mut);line-height:1.45}
+.trust a{color:inherit;text-decoration:none}
+@media(max-width:900px){.trust{grid-template-columns:1fr 1fr}.trust>div:nth-child(3){border-inline-start:0}.trust>div:nth-child(n+3){border-top:1px solid var(--sky)}}
+@media(max-width:460px){.trust>div{padding:12px;gap:8px}.trust i{width:32px;height:32px}.trust b{font-size:13px}.trust span{font-size:11px}}
 /* الفلاتر */
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
 .chips a{padding:6px 18px;border-radius:999px;background:#fff;font:700 14px var(--hd);box-shadow:inset 0 0 0 1.5px var(--sky)}
@@ -354,6 +372,14 @@ footer a:hover{color:#fff}
       </div>
     </div>
   </div>
+  <section class="wrap" aria-label="لماذا تطلب من يُسر">
+    <div class="trust">
+      <div><i style="background:var(--sky);color:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4"/></svg></i><div><b>ادفع بمحفظتك</b><span>بنكيلي، مصرفي، السداد</span></div></div>
+      <div><i style="background:#fdf1c2;color:#8a6200"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></i><div><b>أو نقداً عند الاستلام</b><span>للمنتجات المطبوعة</span></div></div>
+      <div><i style="background:#d2f4ef;color:#0b7a6a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></i><div><b>توصيل داخل نواكشوط</b><span>نتصل بك لنتفق على الموعد</span></div></div>
+      <div><a data-wa href="https://wa.me/22230454777" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px"><i style="background:#e4dbfa;color:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></i><span style="color:inherit"><b>نردّ على واتساب</b><span>اسألنا قبل أن تطلب</span></span></a></div>
+    </div>
+  </section>
   <section class="wrap">
     <div class="sh"><h2>الأقسام</h2></div>
     <div class="cats">
@@ -489,14 +515,23 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const CATS={organize:["نظّم","مخططات ومتتبّعات ودفاتر تنظّم يومك.","var(--sky)"],learn:["تعلّم","بطاقات تعليمية وكتيّبات صغيرة.","var(--sunL)"],islamic:["إسلاميات","مخططات حفظ القرآن وباقات رمضان.","var(--turqL)"],create:["أبدِع","ملصقات، فواصل كتب، هوديز، وأكواب.","var(--lav)"],play:["العب","ألعاب كروت للمعلومات والألغاز والذاكرة.","var(--sunL)"]};
 // نسخة احتياطية تظهر إن تعذّر الاتصال بقاعدة البيانات
 let P=[
- {slug:"saalik",name:"صعاليك",summary:"لعبة خداع جماعية، من 6 إلى 15 لاعباً",categories:["play"],price:400,status:"published",kind:"print",images:["/yusr/img/saalik.webp"],card_bg:"saalik",page_url:"/saalik.html#saalik"},
- {slug:"khammin",name:"خمّن السورة",summary:"لعبة تخمين لسور جزء عمّ",categories:["play","islamic"],price:500,status:"published",kind:"print",images:["/yusr/img/khammin.webp"],card_bg:"khammin",offline:true}];
+ {slug:"saalik",name:"صعاليك",summary:"لعبة خداع جماعية، من 6 إلى 15 لاعباً",categories:["play"],price:400,status:"published",kind:"print",images:["/yusr/img/saalik.webp"],card_bg:"saalik",page_url:"/saalik.html#saalik",meta:{players:"6–15",age:"14+"}},
+ {slug:"khammin",name:"خمّن السورة",summary:"لعبة تخمين لسور جزء عمّ",categories:["play","islamic"],price:500,status:"published",kind:"print",images:["/yusr/img/khammin.webp"],card_bg:"khammin",meta:{players:"2+",age:"9+"},offline:true}];
 let WA="22230454777";
 const get=path=>fetch(BASE+"/rest/v1/"+path,{headers:{apikey:PUB}}).then(r=>r.ok?r.json():Promise.reject(r.status));
 const priceHtml=p=>p.price===0?'<div class="price">مجاناً</div>':`<div class="price">${esc(p.price)} <small>أوقية</small></div>`;
+const MI={players:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.8.8 3 2.6 3 4.6"/></svg>',age:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 21c.8-3.5 3.6-6 7-6s6.2 2.5 7 6"/></svg>',time:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'};
+const BD={new:"جديد",best:"الأكثر طلباً",limited:"كمية محدودة"};
+// صياغة عربية واضحة: «2+» → «2 لاعبين فأكثر»، «14+» → «من 14 سنة»، «6–15» → «6–15 لاعباً»
+const num=v=>`<b dir="ltr">${esc(v)}</b>`;
+function metaTxt(k,v){v=String(v).trim();const n=v.replace(/[+\s]/g,"");
+  if(k==="players")return /\+/.test(v)?`${num(n)} لاعبين فأكثر`:/[-–]/.test(v)?`${num(n.replace("-","–"))} لاعباً`:`${num(n)} لاعبين`;
+  if(k==="age")return /^\d+\+?$|^\+\d+$/.test(v.replace(/\s/g,""))?`من ${num(n)} سنة`:esc(v);
+  return esc(v)}
+const metaHtml=p=>{const m=p.meta||{},k=["players","age","time"].filter(x=>m[x]);return k.length?`<div class="meta">${k.map(x=>`<span title="${x==="players"?"عدد اللاعبين":x==="age"?"العمر":"مدة اللعب"}">${MI[x]}${metaTxt(x,m[x])}</span>`).join("")}</div>`:""};
 const card=p=>{const live=p.status==="published",c=p.categories[p.categories.length-1]||"play",href=live?(fixOld(p.page_url)||`#/p/${p.slug}`):"";
- return `<a class="pr" ${href?`href="${esc(href)}"`:""}${p.page_url?' target="_blank" rel="noopener"':""}><div class="ph ${p.card_bg?"g-"+esc(p.card_bg):"flat"}" ${p.card_bg?"":`style="background-color:${CATS[p.categories[0]]?.[2]||"var(--sky)"}"`}>${p.images[0]?`<img src="${esc(p.images[0])}" alt="" loading="lazy">`:""}${live?"":'<span class="soon">قريباً</span>'}</div>
- <span class="tag" style="background:${CATS[c][2]}">${CATS[c][0]}</span><h3>${esc(p.name)}</h3><div class="d">${esc(p.summary)}</div>
+ return `<a class="pr" ${href?`href="${esc(href)}"`:""}${p.page_url?' target="_blank" rel="noopener"':""}><div class="ph ${p.card_bg?"g-"+esc(p.card_bg):"flat"}" ${p.card_bg?"":`style="background-color:${CATS[p.categories[0]]?.[2]||"var(--sky)"}"`}>${p.images[0]?`<img src="${esc(p.images[0])}" alt="" loading="lazy">`:""}${live?"":'<span class="soon">قريباً</span>'}${p.meta&&BD[p.meta.badge]?`<span class="bdg ${esc(p.meta.badge)}">${BD[p.meta.badge]}</span>`:""}</div>
+ <span class="tag" style="background:${CATS[c][2]}">${CATS[c][0]}</span><h3>${esc(p.name)}</h3><div class="d">${esc(p.summary)}</div>${metaHtml(p)}
  <div class="row">${live?priceHtml(p)+'<span class="add">التفاصيل</span>':'<div class="price" style="color:#8f88a3;font-size:15px">قريباً</div>'}</div></a>`};
 function home(){$("homeProds").innerHTML=P.filter(p=>p.categories.includes("play")).slice(0,4).map(card).join("")}
 function shop(cat){const c=CATS[cat];$("shopT").textContent=c?c[0]:"كل المنتجات";$("shopD").textContent=c?c[1]:"كل ما في «يُسر» في مكان واحد.";

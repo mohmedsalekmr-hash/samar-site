@@ -46,6 +46,7 @@ main.wrap{padding:22px 16px 80px}
 .gbox h3{font-size:15px;color:var(--blue);margin-top:12px}
 .gbox input,.gbox textarea{background:#fff}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px}
+.g3m{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px}@media(max-width:520px){.g3m{grid-template-columns:1fr 1fr}}
 input[type=color]{height:44px;padding:4px;cursor:pointer}
 .rw{display:grid;grid-template-columns:1fr 2fr auto;gap:8px;margin-bottom:8px;align-items:center}
 .rw.f{grid-template-columns:1fr 1fr}
@@ -465,6 +466,14 @@ table.ot{width:100%;border-collapse:collapse;font-size:14px}
     <div><label>السعر بالأوقية</label><input id="ePrice" dir="ltr" inputmode="numeric" placeholder="اتركه فارغاً إن لم يُحدَّد"><div class="hint">اكتب 0 للمنتج المجاني.</div></div>
   </div>
   <label>وصف قصير (سطر واحد يظهر في الكرت)</label><input id="eSum" maxlength="200">
+  <div class="g3m">
+    <div><label>عدد اللاعبين</label><input id="mPl" maxlength="16" dir="ltr" placeholder="6–15"></div>
+    <div><label>العمر</label><input id="mAge" maxlength="16" dir="ltr" placeholder="14+"></div>
+    <div><label>مدة اللعب</label><input id="mTime" maxlength="16" placeholder="20 دقيقة"></div>
+  </div>
+  <div class="hint">تظهر في بطاقة المنتج في الموقع. اتركها فارغة إن لم تناسب المنتج (مثل البلانر).</div>
+  <label>شارة على صورة المنتج</label>
+  <div class="opts" id="mBadge"><label><input type="radio" name="badge" value="" checked>بلا شارة</label><label><input type="radio" name="badge" value="new">جديد</label><label><input type="radio" name="badge" value="best">الأكثر طلباً</label><label><input type="radio" name="badge" value="limited">كمية محدودة</label></div>
   <label>الوصف الكامل</label><textarea id="eDesc" maxlength="6000"></textarea>
   <label>الأقسام</label>
   <div class="opts" id="eCats">
@@ -957,7 +966,7 @@ function drawProducts(){
 $("pTabs").onclick = e => { const b = e.target.closest("button"); if (b){ pFilter = b.dataset.f; drawProducts(); } };
 ["pQ","pCat","pSort"].forEach(i => $(i)[i === "pQ" ? "oninput" : "onchange"] = drawProducts);
 $("pView").onclick = e => { const b = e.target.closest("button"); if (!b) return; pView = b.dataset.v; try { localStorage.setItem("yusr_pview", pView); } catch {} drawProducts(); };
-const pPayload = (p, extra) => ({id: p.id, name: p.name, slug: p.slug, price: p.price ?? "", summary: p.summary, description: p.description, categories: p.categories, kind: p.kind, status: p.status, images: p.images, sort: p.sort, page_url: p.page_url || "", card_bg: p.card_bg || null, game: p.game || null, ...extra});
+const pPayload = (p, extra) => ({id: p.id, name: p.name, slug: p.slug, price: p.price ?? "", summary: p.summary, description: p.description, categories: p.categories, kind: p.kind, status: p.status, images: p.images, sort: p.sort, page_url: p.page_url || "", card_bg: p.card_bg || null, game: p.game || null, meta: p.meta || {}, ...extra});
 async function pQuick(p, extra, msg){ try { const j = await api("catalog", {action:"p_save", product: pPayload(p, extra)}); products = products.map(x => x.id === j.product.id ? {...j.product, file: x.file} : x); drawProducts(); if (msg) toast(msg); return true; }
   catch (x) { if (!["auth","cfg"].includes(x.message)) toast(x.message === "price" ? "المنتج المنشور يحتاج سعراً" : x.message === "db" ? "تعذّر الحفظ" : x.message); drawProducts(); return false; } }
 $("pList").onchange = e => { const sel = e.target.closest("select[data-a=status]"); if (!sel) return; const p = products.find(x => x.id === sel.closest(".pc").dataset.id);
@@ -988,6 +997,7 @@ const radio = (box, v) => { if (v !== undefined) box.querySelectorAll("input").f
 function openEd(p){ cur = p; imgs = p ? [...p.images] : [];
   $("eT").textContent = p ? "تعديل: " + p.name : "منتج جديد";
   $("eName").value = p?.name || ""; $("eSlug").value = p?.slug || ""; $("ePrice").value = p?.price ?? ""; $("eSum").value = p?.summary || ""; $("eDesc").value = p?.description || "";
+  const m = p?.meta || {}; $("mPl").value = m.players || ""; $("mAge").value = m.age || ""; $("mTime").value = m.time || ""; radio($("mBadge"), m.badge || "");
   $("eSort").value = p?.sort ?? 100; $("ePage").value = p?.page_url || "";
   $("eCats").querySelectorAll("input").forEach(i => i.checked = !!p?.categories.includes(i.value));
   radio($("eKind"), p?.kind || "print"); radio($("eStatus"), p?.status || "draft");
@@ -1028,7 +1038,8 @@ $("eFileIn").onchange = async e => { const f = e.target.files[0]; e.target.value
 $("eFileView").onclick = async () => { try { const j = await api("catalog", {action:"file_link", id: cur.id}); window.open(j.url, "_blank", "noopener"); } catch { toast("تعذّر فتح الملف"); } };
 $("eSave").onclick = async () => { $("eErr").textContent = ""; $("eSave").disabled = true;
   const product = {id: cur?.id, name: $("eName").value, slug: $("eSlug").value.trim().toLowerCase(), price: $("ePrice").value.trim(), summary: $("eSum").value, description: $("eDesc").value,
-    categories: [...$("eCats").querySelectorAll("input:checked")].map(i => i.value), kind: radio($("eKind")), status: radio($("eStatus")), images: imgs, sort: $("eSort").value || 100, page_url: $("ePage").value.trim(), card_bg: cur?.card_bg || null, game: readGame()};
+    categories: [...$("eCats").querySelectorAll("input:checked")].map(i => i.value), kind: radio($("eKind")), status: radio($("eStatus")), images: imgs, sort: $("eSort").value || 100, page_url: $("ePage").value.trim(), card_bg: cur?.card_bg || null, game: readGame(),
+    meta: {players: $("mPl").value.trim(), age: $("mAge").value.trim(), time: $("mTime").value.trim(), badge: radio($("mBadge")) || ""}};
   try { const j = await api("catalog", {action:"p_save", product}); await loadProducts(); const wasNew = !cur; cur = products.find(p => p.id === j.product.id);
     toast("تم الحفظ"); if (wasNew && cur.kind === "digital") openEd(cur); else $("ed").hidden = true;
   } catch (x) { if (!["auth","cfg"].includes(x.message)) $("eErr").textContent = x.message === "db" ? "تعذّر الحفظ. حاول مرة أخرى." : x.message; }

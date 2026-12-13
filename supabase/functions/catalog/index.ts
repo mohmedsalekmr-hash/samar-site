@@ -63,6 +63,16 @@ function cleanGame(g: any) {
   };
 }
 
+// معلومات سريعة تظهر في بطاقة المنتج: عدد اللاعبين، العمر، المدة، وشارة اختيارية
+const BADGES = ["", "new", "best", "limited"];
+function cleanMeta(m: any) {
+  if (!m || typeof m !== "object") return {};
+  const o: Record<string, string> = {};
+  for (const k of ["players", "age", "time"]) { const v = str(m[k], 16); if (v) o[k] = v; }
+  if (BADGES.includes(m.badge) && m.badge) o.badge = m.badge;
+  return o;
+}
+
 // لقطة ثابتة للموقع في المخزن العام: الصفحة تقرؤها بدل قاعدة البيانات، فلا يضغط الزوار على القاعدة،
 // ويبقى الموقع يعمل إن تعطلت القاعدة. تُحدَّث بعد كل حفظ أو حذف أو تعديل نصوص.
 async function writeSnapshot() {
@@ -130,6 +140,7 @@ Deno.serve(async (req) => {
       sort: Number.isFinite(Number(p.sort)) ? Math.round(Number(p.sort)) : 100,
       card_bg: ["saalik", "khammin"].includes(p.card_bg) ? p.card_bg : null,
       game: cleanGame(p.game),
+      meta: cleanMeta(p.meta),
       updated_at: new Date().toISOString(),
     };
     const q = p.id ? db.from("products").update(row).eq("id", p.id) : db.from("products").insert(row);
