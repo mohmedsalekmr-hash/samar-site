@@ -323,7 +323,10 @@ footer a:hover{color:#fff}
 .bot-note{text-align:center;font-size:11.5px;color:var(--mut);padding:0 12px 10px;background:#fff}
 @media (max-width:560px){.bot-fab{left:14px;bottom:14px;font-size:14px}.bot{left:0;bottom:0;width:100vw;height:100dvh;border-radius:0}}
 @media (prefers-reduced-motion:reduce){.bot,.bot-fab,.bm,.bacts{transition:none;animation:none}.bot-fab .av::after{animation:none}}
+#notice{background:var(--sun,#facc15);color:#1f1637;text-align:center;font:700 14px/1.5 var(--hd,Poppins),"Baloo Bhaijaan 2",sans-serif;padding:8px 16px}
+#notice a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 </style></head><body>
+<div id="notice" hidden></div>
 <header><div class="wrap hd">
   <button class="menu" id="menu" aria-label="القائمة"><i></i><i></i><i></i></button>
   <a class="logo" href="#/"><img src="img/logo.svg" alt="يُسر YUSR"></a>
@@ -584,6 +587,8 @@ addEventListener("hashchange",()=>{route();scrollTo(0,0)});route();
 function applyContent(c){const set=(k,v)=>document.querySelectorAll(`[data-c="${k}"]`).forEach(e=>e.textContent=v);
   for(const k of ["hero_text","band_title","band_text","about_title","about_text"])if(c[k])set(k,c[k]);
   if(c.hero_title){const w=String(c.hero_title).trim().split(/\s+/),last=w.pop();document.querySelectorAll('[data-c="hero_title"]').forEach(e=>e.innerHTML=esc(w.join(" "))+" <u>"+esc(last)+"</u>")}
+  const nt=String(c.notice||"").trim(),nl=String(c.notice_link||"").trim(),ne=$("notice");
+  if(ne){ne.hidden=!nt;ne.innerHTML=nt?(/^(#|\/|https:\/\/)/.test(nl)?`<a href="${esc(nl)}"${nl.startsWith("https://")?' target="_blank" rel="noopener"':""}>${esc(nt)}</a>`:esc(nt)):""}
   if(/^\d{8,15}$/.test(c.whatsapp||"")){WA=c.whatsapp;document.querySelectorAll("a[data-wa]").forEach(a=>a.href="https://wa.me/"+WA)}}
 /* تحميل المنتجات والنصوص، من الأسرع والأخف على القاعدة إلى الاحتياط:
    1) لقطة ثابتة في المخزن (تُحدَّث عند كل حفظ من لوحة الإدارة، ولا تلمس قاعدة البيانات)

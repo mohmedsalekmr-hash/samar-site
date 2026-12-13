@@ -36,7 +36,7 @@ async function same(a: string, b: string) {
 const CATS = ["play", "organize", "learn", "islamic", "create"];
 const KIND = ["print", "digital"];
 const STATUS = ["draft", "soon", "published"];
-const CONTENT_KEYS = ["hero_title", "hero_text", "band_title", "band_text", "about_title", "about_text", "whatsapp"];
+const CONTENT_KEYS = ["hero_title", "hero_text", "band_title", "band_text", "about_title", "about_text", "whatsapp", "notice", "notice_link"];
 const IMG = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as Record<string, string>;
 const DOC = { "application/pdf": "pdf", "application/zip": "zip" } as Record<string, string>;
 const str = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
@@ -182,9 +182,10 @@ Deno.serve(async (req) => {
 
   // ===== محتوى الموقع =====
   if (b.action === "c_get") {
-    const { data, error } = await db.from("site_content").select("key, value");
+    const { data, error } = await db.from("site_content").select("key, value, updated_at");
     if (error) return json({ error: "db" }, 500);
-    return json({ content: Object.fromEntries((data ?? []).map((r) => [r.key, r.value])) });
+    const at = (data ?? []).reduce((m, r) => (r.updated_at && r.updated_at > m ? r.updated_at : m), "");
+    return json({ content: Object.fromEntries((data ?? []).map((r) => [r.key, r.value])), updated_at: at || null });
   }
 
   if (b.action === "c_set") {
