@@ -213,7 +213,7 @@ section,section.wrap{padding-top:56px}
 #lb .lbbar button{height:44px;padding:0 20px;border-radius:999px;border:0;font:700 14px var(--hd);cursor:pointer;background:#fff;color:var(--blue)}
 #lb .lbbar button.on{background:var(--sun);color:var(--ink)}
 
-/* ورقة الطلب والدفع: نفس خطوات الدفع في سَمَر، بهوية يُسر */
+/* ورقة الطلب والدفع: نفس خطوات الدفع في يُسر، بهوية يُسر */
 #pay{position:fixed;inset:0;z-index:70;background:#1f1637b3;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;place-items:center;padding:14px}
 #pay.on{display:grid}
 .pbox{background:#fff;border-radius:30px;width:100%;max-width:470px;max-height:94dvh;overflow:auto;padding:22px;position:relative;animation:in .3s}
@@ -258,7 +258,7 @@ section,section.wrap{padding-top:56px}
 .chip.paid,.chip.delivered{background:var(--turqL)}.chip.awaiting,.chip.cod{background:var(--sunL)}.chip.rejected,.chip.cancelled{background:#f6d3d3}
 .oc .cta{height:46px;margin-top:12px}
 
-/* حلقة الكروت ثلاثية الأبعاد (من سَمَر) */
+/* حلقة الكروت ثلاثية الأبعاد (من يُسر) */
 .belt{--cw:clamp(130px,17vw,220px);position:relative;height:calc(var(--cw) * 2.1 + 30px);perspective:1700px;perspective-origin:50% 42%;margin:10px auto 0;width:min(1120px,calc(100% - 32px));border-radius:36px;background:radial-gradient(120% 90% at 80% 10%,#7c3aed,var(--blue) 55%,var(--blueD));touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}
 .belt.drag{cursor:grabbing}
 .ring{position:absolute;inset:0;transform-style:preserve-3d}
@@ -315,7 +315,7 @@ footer a:hover{color:#fff}
       <a class="cat c-learn" href="#/shop/learn"><div class="tx"><div class="en"><b>02</b> Yusr Learn</div><h3>تعلّم</h3><p>بطاقات تعليمية وكتيّبات صغيرة تبسّط المعلومة</p></div><div class="im photo"><img src="img/cat-learn.webp" alt=""></div></a>
       <a class="cat c-islamic" href="#/shop/islamic"><div class="tx"><div class="en"><b>03</b> Yusr Deen</div><h3>إسلاميات</h3><p>مخططات حفظ القرآن، وباقات رمضان</p></div><div class="im photo"><img src="img/cat-islamic.webp" alt=""></div></a>
       <a class="cat c-create" href="#/shop/create"><div class="tx"><div class="en"><b>04</b> Yusr Create</div><h3>أبدِع</h3><p>ملصقات، فواصل كتب، هوديز، وأكواب</p></div><div class="im art"><img src="img/mark.svg" alt=""><span>Stickers · Mugs · Hoodies</span></div></a>
-      <a class="cat c-play" href="#/shop/play"><div class="tx"><div class="en"><b>05</b> Samar Play</div><h3>العب</h3><p>ألعاب كروت للمعلومات والألغاز والذاكرة والتحدّي</p></div><div class="im"><img class="cut" src="img/khammin.webp" alt=""><img class="cut" src="img/saalik.webp" alt="" style="left:62%;transform:translateX(-50%) rotate(7deg)"></div></a>
+      <a class="cat c-play" href="#/shop/play"><div class="tx"><div class="en"><b>05</b> Yusr Play</div><h3>العب</h3><p>ألعاب كروت للمعلومات والألغاز والذاكرة والتحدّي</p></div><div class="im"><img class="cut" src="img/khammin.webp" alt=""><img class="cut" src="img/saalik.webp" alt="" style="left:62%;transform:translateX(-50%) rotate(7deg)"></div></a>
     </div>
   </section>
   <section class="wrap">
@@ -496,7 +496,7 @@ function gamePage(p){const g=p.game,th=g.theme||{},cat=p.categories[0],shots=(g.
   const zoom=(src,back)=>openCard(src,back);
   el.querySelectorAll(".cgrid figure").forEach(f=>f.onclick=()=>zoom(f.dataset.src,f.dataset.back));
   if(ring)initRing($("belt"),$("gShuffle"),$("gHide"),zoom)}
-/* حلقة الكروت: تدور وحدها، تُسحب، تُخلط، وتُقلب (منقولة من سَمَر) */
+/* حلقة الكروت: تدور وحدها، تُسحب، تُخلط، وتُقلب (منقولة من يُسر) */
 function initRing(belt,shuffleBtn,hideBtn,zoom){
   const my=++ringRun,calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const bc=[...belt.querySelectorAll(".card")],N=bc.length,STEP=360/N,BASE=calm?0:-(N>12?6.5:13);
@@ -547,7 +547,7 @@ async function loadData(){let d=null;
   if(d)useData(d);loaded=true;route()}
 loadData();
 /* ===== الطلب والدفع =====
-   نفس خطوات الدفع في سَمَر: الاسم والهاتف، ثم المحفظة، ثم رقم العملية أو صورة الإيصال.
+   نفس خطوات الدفع في يُسر: الاسم والهاتف، ثم المحفظة، ثم رقم العملية أو صورة الإيصال.
    الطلب يذهب إلى دالة order: هي التي تقرأ السعر من جدول المنتجات وتولّد رمز الطلب. */
 const WALLET_AR={bankily:"بنكيلي",masrvi:"مصرفي",sedad:"السداد",cod:"الدفع عند الاستلام"};
 const NAME_OK=v=>(v.match(/\p{L}/gu)||[]).length>=3,PHONE_OK=d=>/^[234]\d{7}$/.test(d);
