@@ -14,6 +14,35 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const nm = id => id === S.me.id ? "أنت" : (S.players.find(p => p.id === id)?.name || "");
   const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
+  /* ---------- صفحة التعليمات: قبل اختيار الكرت، وفي زر «القواعد» ---------- */
+  const RL = {cit: "صوته وعقله فقط. في الليل يختار من يتّهمه.", shsal: "إذا كشف نفسه للجميع صار صوته بصوتين.", asi: "كل ليلة يحمي لاعباً من الاغتيال.", assas: "كل ليلة يسأل عن لاعب: هل هو صعلوك؟", saal: "يعرف رفاقه، ويغتال لاعباً كل ليلة.", shsaal: "رئيس الصعاليك: يُسكت لاعباً كل ليلة، ويراه العسّاس صالحاً."};
+  const rolesFor = n => { if (n <= 3) return ["saal", "cit", "cit"]; if (n === 4) return ["saal", "asi", "cit", "cit"]; if (n === 5) return ["saal", "asi", "assas", "cit", "cit"];
+    const bad = n <= 8 ? 2 : n <= 12 ? 3 : 4, r = ["shsaal", ...Array(bad - 1).fill("saal"), "asi", "assas", "shsal"]; while (r.length < n) r.push("cit"); return r; };
+  function rulesHTML(full, n){
+    const roles = full ? ["cit", "shsal", "asi", "assas", "saal", "shsaal"] : [...new Set(rolesFor(n || 6))], cnt = full ? {} : rolesFor(n || 6).reduce((a, r) => (a[r] = (a[r] || 0) + 1, a), {});
+    const steps = [["الليل", "كل واحد يختار لاعباً على هاتفه بحسب كرته."], ["الصباح", "تنكشف كروت ما حدث في الليل على كل الهواتف."], ["النهار", "تكلّموا، ثم صوّتوا بأيديكم على من تتّهمونه."], ["الخروج", "من أخرجتموه يضغط «خرجتُ بالتصويت»، فينكشف كرته للجميع."]];
+    return `<div class="rs"><p class="r1">بينكم <em>صعاليك</em> مختبئون. في الليل يغدرون، وفي النهار تكشفونهم بالتصويت.</p>
+      ${steps.map((s, i) => `<div class="rstep"><i>${"١٢٣٤"[i]}</i><div><b>${s[0]}</b><span>${s[1]}</span></div></div>`).join("")}
+      <div class="rlbl">${full ? "الكروت" : "الكروت في هذه اللعبة"} · المس كرتاً لتعرفه</div>
+      <div class="rgrid">${roles.map(r => `<button class="rk" data-rr="${r}"><img src="${img(r)}" alt=""><b>${ROLE_NAME[r]}${cnt[r] > 1 ? ` ×${cnt[r]}` : ""}</b></button>`).join("")}</div>
+      <div class="rwin"><div><b class="g">الصالحون</b> يفوزون حين يخرج آخر صعلوك.</div><div><b class="r">الصعاليك</b> يفوزون حين يصير عددهم مثل عدد الصالحين.</div></div>
+      ${full ? `<div class="rx"><b>المُسكَت</b><span>لا يتكلم ولا يبرّر يومها، ويحقّ له أن يصوّت.</span></div>
+      <div class="rx"><b>الوصية</b><span>من يخرج من الصالحين يمكنه أن يختار من يظنه صعلوكاً. تبقى مختومة حتى يُكشف كرت المذكور أو تنتهي اللعبة. وهي اختيارية.</span></div>
+      <div class="rx"><b>النهار الأول</b><span>للتعارف فقط، بلا تصويت.</span></div>
+      <div class="rx"><b>عدد الكروت</b><span>3 لاعبين: صعلوك ومواطنان. 4: ويُضاف الآسي. 5: ويُضاف العسّاس. من 6 إلى 8: صعلوكان مع الأدوار الخاصة. من 9 إلى 12: 3 صعاليك. من 13: 4 صعاليك.</span></div>` : ""}</div>`;
+  }
+  function wireRules(root){ (root || document).querySelectorAll("[data-rr]").forEach(k => k.onclick = e => { e.stopPropagation(); const r = k.dataset.rr;
+    const z = document.createElement("div"); z.className = "rzoom"; z.innerHTML = `<img src="${img(r)}" alt=""><b>${ROLE_NAME[r]}</b><span>${RL[r]}</span><small>المس للإغلاق</small>`;
+    document.body.appendChild(z); requestAnimationFrame(() => z.classList.add("in")); z.onclick = () => { z.classList.remove("in"); setTimeout(() => z.remove(), 250); }; }); }
+  const rulesKey = () => "srl:" + S.code + ":" + S.pub.game;
+  function showRules(){
+    if (el.querySelector(".srules")) return;
+    const d = document.createElement("div"); d.className = "srules";
+    d.innerHTML = `<div class="srin"><h3>صعاليك</h3>${rulesHTML(false, S.pub.deckN || S.players.length)}</div><button class="sbtn iv srgo" id="sRulesGo">فهمت · اختر كرتك</button>`;
+    el.appendChild(d); wireRules(d); requestAnimationFrame(() => d.classList.add("in"));
+    q("sRulesGo").onclick = () => { try { localStorage.setItem(rulesKey(), "1"); } catch {} d.classList.remove("in"); setTimeout(() => d.remove(), 300); startDeal(); };
+  }
+  const rulesOk = () => { try { return !!localStorage.getItem(rulesKey()); } catch { return true; } };
 
   /* ---------- الصوت: يُحمَّل مسبقاً فلا يتأخر ---------- */
   const BUF = {};
@@ -73,13 +102,14 @@
     if (!handles()) { hide(); if (S && S.phase !== lastPh) { lastPh = S.phase; lastGame = S.pub?.game; } return; }
     build(); load(); el.classList.add("on"); document.body.classList.add("stg");
     const ph = S.phase, g = S.pub.game, d = S.pub.day, pub = S.pub;
-    if (pub.news && (ph === "dawn" || (ph === "end" && !pub.out))) jSave(pub.news);
+    const nN = (pub.hist || []).filter(h => h.kind === "night").length;
+    if (pub.news && (ph === "dawn" || ph === "day" || (ph === "end" && !pub.out))) jSave(pub.news);
     if (lastGame !== null && lastGame !== g) { lastPh = null; resetNight(); }
     const was = lastPh;
-    if (was === "cards" && ph === "day") enqueue("video", null, "sunrise");
+    if (was === "cards" && ph === "day" && !pub.news) enqueue("video", null, "sunrise");
     if ((was === "day" || was === "out") && ph === "night") enqueue("video", null, "nightfall");
     if (pub.out && (ph === "out" || (ph === "end" && was === "day"))) enqueue("out", `out${S.code}:${g}:${pub.out.id}`, pub.out);
-    if (pub.news && (ph === "dawn" || (ph === "end" && was === "night"))) enqueue("dawn", `dn${S.code}:${g}:${d}`, {...pub.news, asked: S.me.role === "assas" && S.me.alive ? S.me.asked : null});
+    if (pub.news && (ph === "dawn" || ph === "day" || (ph === "end" && was === "night"))) enqueue("dawn", `dn${S.code}:${g}:n${nN}`, {...pub.news, asked: S.me.role === "assas" && S.me.alive ? S.me.asked : null});
     if (ph !== "end") (S.wills || []).filter(w => w.id === S.me.id && w.open && w.ok && w.t).forEach(w => enqueue("will", `wl${S.code}:${g}:${w.id}`, w));
     if (pub.shsalShown && ph !== "end" && ph !== "cards") enqueue("sheikh", `sh${S.code}:${g}`, pub.shsalShown);
     if (ph === "end") enqueue("end", `en${S.code}:${g}`, null);
@@ -114,7 +144,7 @@
       const ready = S.players.find(p => p.id === m.id)?.ready, waitN = S.players.filter(p => !p.ready).length;
       setHud(""); hint = ready ? (waitN ? `ننتظر ${waitN === 1 ? "لاعباً واحداً" : waitN === 2 ? "لاعبَين" : waitN + " لاعبين"} يرون كروتهم` : "") : "غطِّ الشاشة عن جيرانك";
       showNight(false);
-      if (!m.role || dealEl) { V.my.classList.add("hide"); hint = ""; if (!m.role) startDeal(); dealSync(); }
+      if (!m.role || dealEl) { V.my.classList.add("hide"); hint = ""; if (!m.role) { if (rulesOk()) startDeal(); else showRules(); } dealSync(); }
       else if (!dealEl) V.my.classList.remove("hide");
     } else if (ph === "night") { stopDeal();
       const T = m.task, st = m.alive ? stepOf() : "", done = st === "done" || (T === "doubt" && !!m.night?.t), hostIn = S.players.some(p => p.host && p.alive);
@@ -131,7 +161,7 @@
         const first = intro();
         setHud("");
         if (!first && m.alive) A = `<button class="sbtn ln" id="sOut">خرجتُ بالتصويت</button>`;
-        if (m.leader) A = (first ? "" : `<button class="sbtn rd" id="sVO">أخرِج من نال أكثر الأصوات</button>`) + `<div class="srow2"><button class="sbtn iv" id="sSleep">حلّ الليل</button>${A}</div>` + (host ? "" : `<div class="snote">خرج المضيف، فصار لك زر «حلّ الليل»</div>`);
+        if (m.leader) A = (first ? `<button class="sbtn iv" id="sSleep">حلّ الليل</button>` : `<button class="sbtn rd" id="sVO">من أخرجته المدينة؟</button><button class="sbtn ln" id="sSleep">لم يخرج أحد · حلّ الليل</button>${m.alive ? `<button class="slink" id="sOut">أنا من أخرجته المدينة</button>` : ""}`) + (host ? "" : `<div class="snote">خرج المضيف، فصارت هذه الأزرار لك</div>`);
       } else if (ph === "out") { const hostIn = S.players.some(p => p.host && p.alive); setHud(""); hint = m.leader ? "" : hostIn ? "ينتظر المضيف ليحلّ الليل" : "يحلّ الليل بعد لحظات"; if (m.leader) A = `<button class="sbtn iv" id="sSleep">حلّ الليل</button>`; }
       else setHud("");
     }
@@ -200,11 +230,14 @@
     const m = S.me, L = [], team = m.team || [];
     if (BAD(m.role) && team.length) {
       L.push(`<span class="ln">${team.length > 1 ? "رفاقك" : "رفيقك"}: <b>${team.map(t => esc(t.name) + (t.alive ? "" : " (خرج)")).join("، ")}</b></span>`);
-      if (team.some(t => t.alive)) L.push(`<span class="ln">اضغط مرتين لترى ${team.length > 1 ? "كروتهم" : "كرته"}</span>`);
+      if (team.some(t => t.alive)) L.push(`<button class="ln lb" data-sa="fan">اعرض ${team.length > 1 ? "كروت رفاقك" : "كرت رفيقك"}</button>`);
     }
+    if (canUp()) L.push(`<button class="ln lb au" data-sa="sh">اكشف نفسك للجميع · صوتك بصوتين</button>`);
     if (m.role === "assas" && (m.log || []).length) { L.push(`<span class="ln hd">من سألت عنهم</span>`); (m.log || []).slice(-6).reverse().forEach(l => L.push(`<span class="ln">${esc(l.name)}: ${l.ans ? `<b class="${l.ans === "صعلوك" ? "r" : "g"}">${l.ans === "صعلوك" ? "صعلوك" : "ليس صعلوكاً"}</b>` : `<b>يصلك الجواب في الصباح</b>`}</span>`)); }
     if (m.role === "asi" && m.lastSave && S.phase !== "cards") L.push(`<span class="ln">آخر من حميت: <b>${esc(nm(m.lastSave))}</b></span>`);
-    const h = L.join(""); if (V.info.dataset.h !== h) { V.info.dataset.h = h; V.info.innerHTML = h; }
+    const h = L.join(""); if (V.info.dataset.h !== h) { V.info.dataset.h = h; V.info.innerHTML = h;
+      V.info.querySelectorAll("[data-sa]").forEach(b => { b.addEventListener("pointerdown", e => e.stopPropagation()); b.addEventListener("pointerup", e => e.stopPropagation());
+        b.onclick = e => { e.stopPropagation(); const k = b.dataset.sa; peekOff(); if (k === "fan") showFan(); else ask("تكشف أنك شيخ الصالحين؟", "سيعرف الجميع كرتك، ويصير صوتك بصوتين. لكن الصعاليك قد يغتالونك الليلة.", "نعم، اكشفني", () => act("reveal_shsal")); }; }); }
     V.my.classList.toggle("canup", canUp());
   }
   /* ---------- توزيع الكروت: تُخلط وتتحرك، وتختار واحدة بيدك ---------- */
@@ -309,7 +342,7 @@
       return [{k: "النهار " + d, t: mu ? "أنت مُسكَت اليوم" : "نقاش ثم تصويت", s: dead || (mu ? "لا تتكلم ولا تبرّر · يحقّ لك التصويت فقط" : "المس لترى دورك"), ic: mu ? "mute" : "talk"}]; // كرت واحد ثابت: الأخبار في «المدينة»
     }
     if (ph === "out") { const o = S.pub.out; return [{k: "النهار " + d, t: "قالت المدينة كلمتها", s: o ? (o.id === m.id ? "أخرجتك المدينة · تابع بصمت" : `خرج ${o.name} · ${ROLE_NAME[o.role] || ""}`) : "", ic: "out"}]; }
-    if (ph === "dawn") return [{k: "الصباح", t: "تكلّموا الآن", s: "ناقشوا ما جرى الليلة", ic: "talk"}];
+    if (ph === "dawn") return [{k: "النهار " + ((S.pub.day || 0) + 1), t: "نقاش ثم تصويت", s: dead || "المس لترى دورك", ic: "talk"}];
     return [{k: "", t: "انتهت اللعبة", s: "", ic: "sun"}];
   }
   // ما جرى حتى الآن: كروت بشكل اللعبة، تتبدل وحدها أو بالسحب
@@ -729,7 +762,7 @@
     async dawn(n){
       V.my.classList.add("hide"); showNight(false); V.A.innerHTML = ""; V.A.dataset.h = ""; setHud("");
       await playVideo("sunrise"); openC(); el.classList.add("dim");
-      const day = (S.pub.day || 0) + 1, over = S.phase === "end", me = S.me.id, who = x => x.id === me ? "أنت" : x.name;
+      const day = (S.pub.day || 0) + (S.phase === "day" ? 0 : 1), over = S.phase === "end", me = S.me.id, who = x => x.id === me ? "أنت" : x.name;
       const meV = n.victim && n.victim.id === me;
       if (meV) await personal(img(n.victim.role), "غُدر بك هذه الليلة");
       const I2 = [];
@@ -844,13 +877,15 @@
       const n = ps.length, cols = n <= 4 ? n : n <= 8 ? 4 : 5, rows = Math.ceil(n / cols), W = innerWidth, H = innerHeight, gx = 10, gy = 34;
       const cw = Math.min((W - 28 - (cols - 1) * gx) / cols, ((H * .62 - (rows - 1) * gy) / rows) * 5 / 7, 120), ch = cw * 1.4, tw = cols * cw + (cols - 1) * gx, th = rows * ch + (rows - 1) * gy, x0 = (W - tw) / 2, y0 = H * .16 + (H * .66 - th) / 2;
       cards.forEach((c, i) => { const r = Math.floor(i / cols), k = i % cols; c.style.width = cw + "px"; c.style.height = ch + "px"; c.style.left = (W - x0 - (k + 1) * cw - k * gx) + "px"; c.style.top = (y0 + r * (ch + gy)) + "px"; });
-      await cap("نهاية اللعبة", "انكشفت المدينة…", 600);
+      el.classList.toggle("redm", !good);
+      await cap("نهاية اللعبة", good ? "خرج آخر صعلوك من المدينة" : "صار الصعاليك مثل الصالحين عدداً", 2200, good ? "" : "r");
+      await cap("", "انكشفت المدينة…", 600);
       for (const c of cards) { c.style.opacity = 1; c.style.transform = "none"; flip(.2, 1.4); await wait(70); }
       await wait(600);
       for (const c of cards) { c.querySelector(".c").classList.add("up"); flip(.3, 1 + Math.random() * .15); buzz(6); await wait(200); }
       await wait(700);
       ps.forEach((p, i) => cards[i].classList.add(BAD(p.role) !== good ? "win" : "lose")); thump(.4);
-      await cap("", good ? "لم يبقَ في المدينة صعلوك" : "صار الصعاليك مثل الصالحين عدداً", 2600);
+      await wait(900);
       if (!good) el.classList.remove("day");
       // الخاسرون يسقطون، والفائزون يطيرون إلى وسط الشاشة في مروحة
       const winC = cards.filter(c => c.classList.contains("win")), loseC = cards.filter(c => c.classList.contains("lose"));
@@ -871,12 +906,22 @@
       const res = document.createElement("div"); res.className = "eres";
       res.innerHTML = `<div class="tm">${good ? "طلع النهار على المدينة" : "حلّ الليل إلى الأبد"}</div><h1>انتصر <span>${good ? "الصالحون" : "الصعاليك"}</span></h1><div class="lnr"></div>
         <div class="emine"><img src="${img(S.me.role)}" alt=""><div><b>${won ? "فزت" : "خسرت"}</b><span>${esc(S.me.name)}</span><small>${ROLE_NAME[S.me.role] || ""}${me.alive ? "" : " · خرجت قبل النهاية"}</small></div></div>
-        <div class="eacts"><button class="sbtn iv" id="eStats">النتائج والإحصائيات</button></div>`;
+        <div class="eacts"><button class="sbtn iv" id="eAll">اكشف كروت الجميع</button></div>`;
       await cap("", "", 0); V.C.appendChild(res); V.C.classList.add("final", "wfan"); tune(good); buzz(won ? [30, 60, 30] : [60]);
       good ? fx.rain(["#ff5247", "#f1ebe0", "#c8261c"]) : fx.rain(["#8a8580", "#3a3633", "#1c1a19"], 40);
       await wait(1100); const em = res.querySelector(".emine"); em.classList.toggle("won", won); em.classList.add("in");
-      await new Promise(r => { q("eStats").onclick = r; });
-      mark(endKey()); closeC();
+      await new Promise(r => { q("eAll").onclick = r; });
+      // كل الكروت بالأسماء، والوصايا، ثم «لعبة جديدة» و«النتائج»
+      const W2 = S.wills || [], wby = p => W2.filter(w => w.t && w.t.id === p.id).map(w => w.id === S.me.id ? "أنت" : w.name);
+      const fin = document.createElement("div"); fin.className = "efin";
+      const team = (ok, list) => list.length ? `<div class="eft"><b class="${ok ? "g" : "r"}">${ok ? "الصالحون" : "الصعاليك"}</b></div><div class="efg">${list.map(p => { const b = wby(p);
+        return `<div class="efk${p.alive ? "" : " out"}"><img src="${img(p.role)}" alt=""><b>${esc(p.id === S.me.id ? "أنت" : p.name)}</b><span>${ROLE_NAME[p.role] || ""}${p.alive ? "" : " · خرج"}</span>${b.length ? `<small>في وصية: ${esc(b.join("، "))}</small>` : ""}</div>`; }).join("")}</div>` : "";
+      fin.innerHTML = `<h3>${good ? "انتصر الصالحون" : "انتصر الصعاليك"}</h3>${team(true, ps.filter(p => !BAD(p.role)))}${team(false, ps.filter(p => BAD(p.role)))}
+        ${W2.length ? `<div class="eft"><b>الوصايا</b></div>${W2.map(w => `<div class="efw"><img src="${img(w.t?.role)}" alt=""><span><b>${esc(w.id === S.me.id ? "أنت" : w.name)}</b> وصّى بـ${esc(w.t?.name || "")}</span><em class="${w.ok ? "y" : "n"}">${w.ok ? "صدقت" : "لم تصدق"}</em></div>`).join("")}` : ""}
+        <div class="efb">${S.me.host ? `<button class="sbtn rd" id="eNew">لعبة جديدة</button>` : ""}<button class="sbtn ln" id="eStats">النتائج</button></div>${S.me.host ? "" : `<p class="snote">المضيف يبدأ لعبة جديدة</p>`}`;
+      V.C.appendChild(fin); requestAnimationFrame(() => fin.classList.add("in")); flip(.4);
+      const nw2 = await new Promise(r => { q("eStats").onclick = () => r(0); const b = q("eNew"); if (b) b.onclick = () => r(1); });
+      mark(endKey()); el.classList.remove("redm"); closeC(); if (nw2) act("start");
     },
   };
 
@@ -920,7 +965,7 @@
   /* ---------- سجلّ المدينة: ما حدث في كل ليلة (المعلومات العلنية فقط) ---------- */
   const jKey = () => "sj:" + S.code + ":" + S.pub.game;
   function jLoad(){ try { return JSON.parse(localStorage.getItem(jKey()) || "{}"); } catch { return {}; } }
-  function jSave(n){ if (!n || !S.pub.day) return; const j = jLoad(), d = S.pub.day; if (j[d]) return;
+  function jSave(n){ const hs = (S.pub.hist || []).filter(h => h.kind === "night"); if (!n || !hs.length) return; const j = jLoad(), d = hs[hs.length - 1].day; if (j[d]) return;
     j[d] = {victim: n.victim || null, saved: !!n.saved, muted: n.muted || null, check: n.check || null, nokill: !!n.nokill, doubted: n.doubted || []}; try { localStorage.setItem(jKey(), JSON.stringify(j)); } catch {} }
   function nights(){ const j = jLoad(), out = {};
     (S.pub.hist || []).filter(h => h.kind === "night").forEach(h => out[h.day] = {victim: h.victim ? {name: h.victim, role: h.role} : null, saved: !h.victim, muted: undefined});
@@ -936,7 +981,9 @@
   function badge(){ if (!S || !S.me || !S.me.role || S.phase === "end" || S.phase === "lobby") return 0; const sn = jSeen(), es = evSeen(); return nights().filter(n => !sn.has(n.d)).length + evList().filter(e => !es.has(e)).length; }
   let toastK = "";
   function toastEvents(){ if (!S || !S.pub) return; const hs = (S.pub.hist || []).filter(h => h.kind === "left" || h.kind === "kicked"), last = hs[hs.length - 1], k = last ? S.code + S.pub.game + hs.length : "";
-    if (!last || k === toastK) { if (!toastK) toastK = k; return; } toastK = k; toast(`${last.kind === "kicked" ? "أُخرج" : "غادر"} ${last.name} · ${ROLE_NAME[last.role] || ""}`); }
+    if (!last || k === toastK) { if (!toastK) toastK = k; return; } toastK = k; leaveBar(last); }
+  function leaveBar(h){ const d = document.createElement("div"); d.className = "sleave"; d.innerHTML = `<img src="${img(h.role)}" alt=""><div><b>${esc(h.kind === "kicked" ? `أُخرج ${h.name} من اللعبة` : `غادر ${h.name} اللعبة`)}</b><span>انكشف كرته: ${ROLE_NAME[h.role] || ""}</span></div>`;
+    document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("in")); flip(.3); buzz(10); setTimeout(() => d.classList.remove("in"), 4000); setTimeout(() => d.remove(), 4500); }
   function toast(t){ const d = document.createElement("div"); d.className = "stoast"; d.textContent = t; document.body.appendChild(d); flip(.3); buzz(10); setTimeout(() => d.classList.add("bye"), 3600); setTimeout(() => d.remove(), 4100); }
   const JF = {}; // وجه كل كرت في السجل: 0 مغلق، 1 الاغتيال، 2 التسكيت
   const ORD = ["", "الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة", "السابعة", "الثامنة", "التاسعة", "العاشرة"];
@@ -968,14 +1015,15 @@
     evMarkSeen();
     const now = {cards: "ليلة التعارف", day: intro() ? "النهار الأول · لا تصويت" : "النهار " + S.pub.day, out: "النهار " + S.pub.day, night: "الليل · المدينة نائمة", dawn: "الصباح", end: "انتهت اللعبة"}[ph] || "";
     let h = privCard();
-    h += `<div class="jttl">سجلّ الليالي</div>`;
-    if (!ns.length) h += `<div class="jempty">لم تمرّ ليلة بعد · بعد كل ليلة يظهر هنا كرتها</div>`;
-    else h += `<div class="jrow">${ns.map(n => { const f = JF[n.d] ?? (sn.has(n.d) ? 1 : 0); JF[n.d] = f;
+    try { localStorage.setItem(jSeenKey(), JSON.stringify(ns.map(n => n.d))); } catch {}
+    if (false) h += `<div class="jttl">سجلّ الليالي</div>`;
+    if (!ns.length) h += `<div class="jttl">ما جرى</div><div class="jempty">لم تمرّ ليلة بعد. بعد كل ليلة يظهر هنا ما حدث فيها.</div>`;
+    else if (false) h += `<div class="jrow">${ns.map(n => { const f = JF[n.d] ?? (sn.has(n.d) ? 1 : 0); JF[n.d] = f;
       return `<div class="jc${f ? " open" : ""}" data-jn="${n.d}"><div class="jg"></div><div class="jg"></div><div class="jin">${f ? jFace(n, f) : `<div class="jf back"><img class="jimg" src="${BACK}" alt=""><i class="jnew">جديد</i></div>`}</div><div class="jlb"><b>الليلة ${ORD[n.d] || n.d}</b><span>${f ? `<i class="${f === 1 ? "on" : ""}"></i><i class="${f === 2 ? "on" : ""}"></i><i class="${f === 3 ? "on" : ""}"></i>` : "المس الكرت لتكشفه"}</span></div></div>`; }).join("")}</div>`;
     // ما جرى: كروت لكل ليلة ولكل نهار، الأحدث أولاً
     const me = x => esc(x.id === S.me.id ? "أنت" : x.name), mini = (o) => `<div class="jm${o.dk ? " dk" : ""}${o.dead ? " dead" : ""}">${o.art ? `<img class="art" src="${o.art}" alt="">` : o.q ? `<b class="q">؟</b>` : `<img class="ic" src="${o.ic}" alt="">`}${o.ok ? `<i class="ok">✓</i>` : ""}${o.rib ? `<i class="rb">${o.rib}</i>` : ""}<div class="cap"><small>${o.k}</small><b>${o.t}</b>${o.s ? `<span>${o.s}</span>` : ""}</div></div>`;
     const ev = [];
-    ns.forEach(n => { const open = sn.has(n.d) || ph === "end", C = [];
+    ns.forEach(n => { const open = true, C = [];
       if (open) {
         if (n.nokill) C.push(mini({art: BACK, k: "الليلة الأولى", t: "بلا اغتيال", s: "الصعلوك يُسكت فقط"}));
         else if (n.victim) C.push(mini({art: img(n.victim.role), dead: 1, k: "اغتيل", t: me(n.victim), s: ROLE_NAME[n.victim.role] || ""}));
@@ -1021,5 +1069,5 @@
   }
 
   const canVO = () => !!S && S.phase === "day" && !intro() && !!(S.me.host || S.me.leader);
-  window.Stage = {handles, sync, hide, busy: () => running, journalHTML, wireJournal, badge, canVO, voAsk: id => voAsk(id)};
+  window.Stage = {handles, sync, hide, busy: () => running, journalHTML, wireJournal, badge, canVO, voAsk: id => voAsk(id), rulesHTML: () => rulesHTML(true), wireRules};
 })();

@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" href="/play/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/play/stage.css?v=35">
+<link rel="stylesheet" href="/play/stage.css?v=36">
 <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" onload="window.qrReady && qrReady()"></script>
 <style>
 :root{color-scheme:dark;--ink:#060606;--card:#0d0c0c;--chip:#151313;--line:#262321;--ivory:#f1ece2;--dust:#a39c91;--red:#d7261e;--display:"Noto Kufi Arabic",system-ui,sans-serif;--body:"IBM Plex Sans Arabic",system-ui,sans-serif}
@@ -1053,7 +1053,7 @@ function vNewGame(){
 // نافذة من الأسفل: رمز الغرفة و/أو الاسم، ثم الدخول
 function goSheet(mode){
   const needName = !acct, join_ = mode === "join";
-  if (!join_ && !needName && mode !== "solo") { const name = acct.profile?.name || ""; const go = () => join(mode === "solo" ? {act: "solo", name} : {act: "create", name}); return ls("samar_tut_seen") ? go() : openTut(go); }
+  if (!join_ && !needName && mode !== "solo") { const name = acct.profile?.name || ""; const go = () => join(mode === "solo" ? {act: "solo", name} : {act: "create", name}); return go(); }
   const T = {join: ["ادخل غرفة", "اكتب الرمز الظاهر في هاتف المضيف."], host: ["أنشئ غرفة", "اكتب اسمك كما يناديك أصحابك."], solo: ["جرّب وحدك", "كم لاعباً في المدينة؟ أنت والباقون آليون."]}[mode];
   const d = sheet(`<form id="fSh" class="shf"><b class="sh-t">${T[0]}</b><p class="sub">${T[1]}</p>
     ${join_ ? `<label class="c4">${[0, 1, 2, 3].map(i => `<span data-c4="${i}"></span>`).join("")}<input id="shCd" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" value="${window._typedCode || ""}"></label>` : ""}
@@ -1073,7 +1073,7 @@ function goSheet(mode){
     if (name.length < 2) return E(MSG.name);
     ls("samar_play_name", name); homeMode = mode === "join" ? "phones" : mode; closeSheet();
     const go = () => join(join_ ? {act: "join", code, name} : mode === "solo" ? {act: "solo", name, bots: (+ls("samar_solo_n") || 6) - 1} : {act: "create", name});
-    if (!ls("samar_tut_seen")) openTut(go); else go();
+    go();
   };
 }
 function vHome(){
@@ -1142,6 +1142,8 @@ function talkCfgSheet(){
   };
   draw();
 }
+function lobbyRoles(n){ const r = n <= 3 ? ["saal", "cit", "cit"] : n === 4 ? ["saal", "asi", "cit", "cit"] : n === 5 ? ["saal", "asi", "assas", "cit", "cit"] : (() => { const b = n <= 8 ? 2 : n <= 12 ? 3 : 4, a = ["shsaal", ...Array(b - 1).fill("saal"), "asi", "assas", "shsal"]; while (a.length < n) a.push("cit"); return a; })();
+  return r.reduce((o, x) => (o[x] = (o[x] || 0) + 1, o), {}); }
 function vLobby(){
   const host = me().host, n = S.players.length, closed = !!S.pub.closed;
   const bad = n === 3 ? "صعلوك ومواطنان" : n === 4 ? "صعلوك وآسٍ ومواطنان" : n === 5 ? "صعلوك وآسٍ وعسّاس ومواطنان" : n <= 8 ? "صعلوكان مع الأدوار الخاصة" : n <= 12 ? "3 صعاليك مع الأدوار الخاصة" : "4 صعاليك مع الأدوار الخاصة";
@@ -1155,6 +1157,7 @@ function vLobby(){
       <div class="lcode" dir="ltr">${S.code.split("").map(d => `<i>${d}</i>`).join("")}</div>
       <div class="lact"><button id="bShare">${ic('<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>', 16)} مشاركة الرابط</button><button id="bCopy">${ic('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>', 16)} نسخ الرمز</button><button id="bLock" class="${closed ? "on" : ""}">${ic(closed ? '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>' : '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>', 16)} ${closed ? "الدخول مغلق" : "إغلاق الدخول"}</button></div>
     </div>` : `<div class="lwait"><h1>دخلت المدينة</h1><p class="sub">ننتظر المضيف ليبدأ اللعبة</p><div class="dots3" style="align-self:center"><i></i><i></i><i></i></div></div>${installHint()}`}
+    ${n >= 3 ? `<div class="lcards"><b>الكروت في هذه اللعبة</b><div>${Object.entries(lobbyRoles(n)).map(([r, k]) => `<span><img src="${IMG[r]}" alt=""><i>${RA[r]}${k > 1 ? ` ×${k}` : ""}</i></span>`).join("")}</div></div>` : ""}
     <div class="panel lplist"><div class="lph"><b>في الغرفة</b><span><b>${n}</b> / 15</span></div>${rows}</div>
     ${talkPanel()}
     ${err_()}
@@ -1486,7 +1489,7 @@ function rulesHTML(){
     + `<div class="sec">${I.users(20)}<div><b>الأدوار حسب العدد</b><p>3: صعلوك ومواطنان، والليلة الأولى بلا اغتيال: الصعلوك يُسكت فقط (ويستطيع أن يُسكت نفسه) · 4: صعلوك وآسٍ ومواطنان · 5: صعلوك وآسٍ وعسّاس ومواطنان · من 6: شيخ الصعاليك وصعاليك، وآسٍ وعسّاس وشيخ الصالحين ومواطنون.</p></div></div>`
     + `<div class="rolesrow">${["shsaal", "saal", "asi", "assas", "shsal", "cit"].map(r => `<div><img src="${IMG[r]}" alt=""><span>${RA[r]}</span></div>`).join("")}</div>`;
 }
-const vRulesTab = () => scr("", `<div class="head"><b>قواعد اللعبة</b></div>${rulesHTML()}`);
+const vRulesTab = () => scr("", `<div class="head"><b>القواعد</b></div>${window.Stage ? Stage.rulesHTML() : rulesHTML()}`);
 
 /* ---------- كرت بملء الشاشة: قدرته وفريقه ---------- */
 const RINFO = {
@@ -1563,9 +1566,9 @@ function renderTut(){
   else if (s.k === "intro") stage = `<div class="ttab"><img src="/img/table.webp" alt=""><span class="tglow"></span></div><h2>لا تثق بأحد في المجلس</h2><p>${s.d}</p>`;
   else if (s.k === "teams") stage = `<div style="display:flex;gap:14px;align-items:flex-end;-webkit-perspective:900px;perspective:900px"><img src="${IMG.cit}" alt="" style="width:min(120px,30vw);border-radius:12px;transform:rotateY(18deg) rotateZ(-5deg);box-shadow:0 30px 50px -20px #000;animation:fade .6s ease"><img src="${IMG.saal}" alt="" style="width:min(120px,30vw);border-radius:12px;transform:rotateY(-18deg) rotateZ(5deg);box-shadow:0 0 50px -8px #d7261e99;animation:fade .6s ease .15s both"></div><h2>${s.t}</h2><p>${s.d}</p>`;
   else if (s.k === "flow") stage = `<h2>${s.t}</h2><div class="flow">
-      <div style="animation-delay:.05s"><span class="ic">${icon.moon}</span><span><b>الليل</b>الكل يمسك هاتفه ويختار اسماً في نفس الوقت. لكل دور مهمة، والمواطن يختار من يشكّ فيه.</span></div>
-      <div style="animation-delay:.3s"><span class="ic" style="background:#1d1a12">${icon.sun}</span><span><b>النهار</b>كلام مفتوح بأصواتكم، ومن ينتهي يقول «باس». ثم «جاهز للتصويت».</span></div>
-      <div style="animation-delay:.55s"><span class="ic" style="background:#1d1a12">${icon.hand}</span><span><b>التصويت</b>إجباري ومكشوف. أكثر الأصوات يبرّر، ثم يصوّت الجميع من جديد.</span></div></div>`;
+      <div style="animation-delay:.05s"><span class="ic">${icon.moon}</span><span><b>الليل</b>كل واحد يختار لاعباً على هاتفه بحسب كرته، والمواطن يختار من يتّهمه.</span></div>
+      <div style="animation-delay:.3s"><span class="ic" style="background:#1d1a12">${icon.sun}</span><span><b>الصباح والنهار</b>تنكشف كروت ما حدث في الليل، ثم تتكلمون وجهاً لوجه.</span></div>
+      <div style="animation-delay:.55s"><span class="ic" style="background:#1d1a12">${icon.hand}</span><span><b>التصويت</b>بأيديكم. من أخرجتموه يضغط «خرجتُ بالتصويت»، فينكشف كرته للجميع.</span></div></div>`;
   else stage = `<div style="display:flex;gap:10px"><img src="${IMG.shsal}" alt="" style="width:min(110px,27vw);border-radius:10px;transform:rotate(-6deg);animation:fade .6s ease"><img src="${IMG.shsaal}" alt="" style="width:min(110px,27vw);border-radius:10px;transform:rotate(6deg);box-shadow:0 0 50px -8px #d7261e99;animation:fade .6s ease .15s both"></div><h2>${s.t}</h2><p>${s.d}</p>`;
   el.className = "tut" + (role ? (BAD(s.k) ? " bad" : " good") : "");
   el.innerHTML = `<div class="top"><div class="bars">${TUT.map((_, i) => `<i class="${i <= tutI ? "on" : ""}"></i>`).join("")}</div><button class="skip" id="tSkip">تخطَّ الشرح</button></div>
@@ -1905,7 +1908,7 @@ function wire(){
   on("mBack", () => { homeMode = ""; err = ""; render(); });
   on("mPhones", () => { homeMode = "phones"; err = ""; render(); });
   on("mHome", () => { homeMode = ""; err = ""; render(); });
-  document.querySelectorAll("[data-hp]").forEach(b => b.onclick = () => { homePick = b.dataset.hp; ls("samar_pick", homePick); err = ""; if (homePick === "cards") { location.href = "/play/cards.html"; return; } homeMode = "phones"; render(); });
+  document.querySelectorAll("[data-hp]").forEach(b => b.onclick = () => { homePick = b.dataset.hp; ls("samar_pick", homePick); err = ""; if (homePick === "cards") { location.href = "/play/cards.html"; return; } homeMode = ""; goSheet("host"); });
   on("bHomeGo", () => { if (pickNow() === "cards") { location.href = "/play/cards.html"; return; } homeMode = "host"; err = ""; render(); });
   on("bCodeGo", () => { const c = ($("hcCode")?.value || "").replace(/\D/g, ""); if (!/^\d{4}$/.test(c)) { err = "اكتب رمز الغرفة (4 أرقام)"; return render(); } err = ""; window._typedCode = c; homeMode = "join"; render(); });
   if ($("hcCode")) $("hcCode").onkeydown = e => { if (e.key === "Enter") $("bCodeGo").click(); };
@@ -1923,7 +1926,7 @@ function wire(){
     if (name.length < 2) { err = MSG.name; return render(); }
     const solo = homeMode === "solo" && !(location.hash.match(/\d{4}/));
     const go = () => join(solo ? {act: "solo", name, bots: (+ls("samar_solo_n") || 6) - 1} : hosting ? {act: "create", name} : {act: "join", code, name});
-    if (!ls("samar_tut_seen")) openTut(go); else go();
+    go();
   };
   if ($("qr") && window.qrcode) { const q = qrcode(0, "H"); q.addData(location.origin + "/play/#" + S.code); q.make(); $("qr").innerHTML = q.createSvgTag({cellSize: 6, margin: 0, scalable: true}).replace(/fill="#000000"/g, 'fill="#0d0c0c"').replace(/fill="#ffffff"/g, 'fill="#ffffff"'); }
   else if ($("qr")) $("qr").innerHTML = `<div class="bigcode" style="color:#111;display:grid;place-items:center;height:100%">${S.code}</div>`;
@@ -1962,6 +1965,7 @@ function wire(){
   on("bInstall", async () => { if (!window._bip) return; window._bip.prompt(); try { await window._bip.userChoice; } catch {} window._bip = null; render(); });
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = +b.dataset.tab; render(); scrollTo(0, 0); });
   if (tab === 1 && window.Stage) Stage.wireJournal();
+  if (tab === 2 && window.Stage) Stage.wireRules($("app"));
   document.querySelectorAll("[data-vc]").forEach(b => b.onclick = () => { const id = b.dataset.vc, t = me().vote === id ? null : id; act("ballot", {v: t}, s => { s.me.vote = t; const q = s.players.find(x => x.id === s.me.id); if (q) q.v = t; }); });
   document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
     const id = b.dataset.t, m = me();
@@ -2084,10 +2088,10 @@ if (sess && hashCode && sess.code !== hashCode) store(null);
 render();
 if (acct) loadMe();
 if (sess?.token) refresh();
-const afterIntro = () => { if (!sess?.token && !ls("samar_tut_seen") && !hashCode) openTut(); };
+const afterIntro = () => {};
 let introSeen = false; try { introSeen = !!sessionStorage.getItem("samar_intro"); } catch {}
 if (introSeen) { $("intro").remove(); afterIntro(); } else runIntro(afterIntro);
 </script>
-<script src="/play/stage.js?v=35"></script>
+<script src="/play/stage.js?v=36"></script>
 </body>
 </html>

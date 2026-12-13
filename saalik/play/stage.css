@@ -559,3 +559,70 @@ body.daylock .shint{display:none}
 .jwl .wlc i{position:absolute;top:38%;left:-14%;right:-14%;z-index:2;transform:rotate(-16deg);font:800 12px var(--display);font-style:normal;padding:4px 0;text-align:center}
 .jwl .wlc i.y{background:#e0b84d;color:#0b0a0a}.jwl .wlc i.n{background:#3a3633;color:#cfc6b9}
 .ep .nm .wby{display:block;font:700 9.5px var(--font,inherit);color:#e0b84d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== صفحة التعليمات ===== */
+.srules{position:absolute;inset:0;z-index:12;background:#060606f4;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 26px) 18px calc(env(safe-area-inset-bottom) + 90px);opacity:0;transition:opacity .3s}
+.srules.in{opacity:1}
+.srin{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
+.srin h3{font:800 34px var(--display);text-align:center;margin:0 0 6px;color:#f1ebe0}
+.srgo{margin-top:12px}
+.rs .r1{font-size:16px;line-height:1.9;color:#e3dbcf;text-align:center;margin:0 0 14px;text-wrap:balance}
+.rs .r1 em{font-style:normal;color:#ff5247;font-weight:800}
+.rstep{display:flex;gap:12px;align-items:center;background:#141211;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.rstep i{flex:none;width:32px;height:32px;border-radius:50%;background:#d7261e;color:#fff;display:grid;place-items:center;font:800 16px var(--display);font-style:normal}
+.rstep b{display:block;font:800 17px var(--display);color:#f1ebe0}.rstep span{font-size:14.5px;color:#cfc6b9;line-height:1.7}
+.rlbl{font:700 14px var(--display);color:#cfc6b9;margin:16px 0 10px}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+.rk{background:none;border:0;padding:0;color:#f1ebe0;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.rk img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:10px;box-shadow:0 0 0 1px #ffffff22}
+.rk b{font:800 13.5px var(--display)}
+.rwin{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.rwin div{background:#141211;border-radius:14px;padding:10px 12px;font-size:15px;color:#e3dbcf;line-height:1.7}
+.rwin b{font-family:var(--display)}.rwin .g{color:#9fe0b8}.rwin .r{color:#ff6a5e}
+.rx{background:#141211;border-radius:14px;padding:10px 12px;margin-top:8px}
+.rx b{display:block;font:800 15px var(--display);color:#e8c766}.rx span{font-size:14.5px;color:#cfc6b9;line-height:1.7}
+.rzoom{position:fixed;inset:0;z-index:60;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:30px;text-align:center;opacity:0;transition:opacity .25s}
+.rzoom.in{opacity:1}
+.rzoom img{width:min(62vw,240px);aspect-ratio:5/7;object-fit:cover;border-radius:16px;box-shadow:0 0 0 1px #ffffff26,0 20px 60px #000}
+.rzoom b{font:800 26px var(--display);color:#f1ebe0}.rzoom span{font-size:16px;color:#e3dbcf;max-width:300px;line-height:1.8}
+.rzoom small{color:#8d857b;font-size:13px;margin-top:8px}
+/* أزرار داخل الكرت المكشوف (رفيقك، كشف شيخ الصالحين) */
+.sinfo .lb{border:0;cursor:pointer;background:#f1ebe0;color:#111;font:800 14px var(--display);padding:8px 16px;box-shadow:none}
+.sinfo .lb.au{background:#e8c766}
+.smy.peek .sinfo .lb{pointer-events:auto}
+.slink{background:none;border:0;color:#cfc6b9;font:700 14px var(--body);text-decoration:underline;padding:6px;cursor:pointer;align-self:center}
+/* ترتيب أزرار النهار: زر رئيسي ثم ثانوي */
+#stgA .sbtn+.sbtn{margin-top:8px}
+/* نهاية اللعبة: كل الكروت */
+#stg.redm .sbg.n{filter:brightness(.6) sepia(.7) hue-rotate(-35deg) saturate(3.2)}
+#stgC .efin{position:absolute;inset:0;bottom:calc(env(safe-area-inset-bottom) + 70px);z-index:12;background:#060606f6;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 40px) 16px 24px;opacity:0;transition:opacity .5s;scrollbar-width:none}
+#stgC .efin.in{opacity:1}
+.efin h3{font:800 28px var(--display);text-align:center;margin:0 0 4px;color:#f1ebe0}
+.eft{display:flex;align-items:center;gap:8px;margin:16px 0 10px;font:800 15px var(--display);color:#cfc6b9}
+.eft::after{content:"";flex:1;height:1px;background:#ffffff1f}
+.eft .g{color:#9fe0b8}.eft .r{color:#ff6a5e}
+.efg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px}
+.efk{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px}
+.efk img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:8px;box-shadow:0 0 0 1px #ffffff22}
+.efk.out img{filter:grayscale(1) brightness(.5)}
+.efk b{font:800 14px var(--display);color:#f1ebe0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.efk span{font-size:11.5px;color:#cfc6b9}.efk small{font-size:11px;color:#e8c766}
+.efw{display:flex;align-items:center;gap:10px;background:#141211;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:14px;color:#e3dbcf}
+.efw img{width:32px;aspect-ratio:5/7;border-radius:4px;object-fit:cover}
+.efw b{font-family:var(--display)}.efw em{margin-inline-start:auto;font-style:normal;font-weight:800}
+.efw em.y{color:#e8c766}.efw em.n{color:#8d857b}
+.efb{display:flex;gap:10px;margin-top:20px}.efb .sbtn{flex:1}
+/* تنبيه المغادرة */
+.sleave{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:12px;right:12px;z-index:70;display:flex;align-items:center;gap:12px;background:#151312;border-radius:16px;padding:10px 12px;box-shadow:inset 0 0 0 1px #e0322a77,0 12px 30px #000;transform:translateY(-140%);transition:transform .4s cubic-bezier(.3,1.3,.5,1)}
+.sleave.in{transform:none}
+.sleave img{width:42px;aspect-ratio:5/7;object-fit:cover;border-radius:5px}
+.sleave b{display:block;font:800 15px var(--display);color:#f1ebe0}.sleave span{font-size:13px;color:#cfc6b9}
+/* الغرفة: كروت هذه اللعبة */
+.lcards{margin:4px 0 2px}
+.lcards>b{display:block;font:800 15px var(--display);margin-bottom:8px;color:#f1ebe0}
+.lcards>div{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.lcards span{flex:none;width:66px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.lcards img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:7px;box-shadow:0 0 0 1px #ffffff22}
+.lcards i{font:700 11.5px var(--display);font-style:normal;color:#cfc6b9;text-align:center}
+/* القواعد في التبويب */
+.scr .rs{padding:0 2px 20px}
