@@ -199,6 +199,20 @@ section,section.wrap{padding-top:56px}
 .gift .ok-box b{font:800 16px var(--hd);color:#0b7a6a}
 .gift .ok-box a{height:46px;padding:0 22px;border-radius:999px;background:var(--sun);color:var(--ink);font:700 15px var(--hd);display:inline-flex;align-items:center;text-decoration:none}
 .gift small{display:block;font-size:12px;color:var(--mut);margin-top:6px}
+.offers{display:grid;gap:16px}
+.gift.alt{background:radial-gradient(circle at 80% 30%,#fff 0%,#fdf6d8 55%,#fbeeb0 100%)}
+@media(min-width:821px){.gift.alt{grid-template-columns:1.1fr 1fr}.gift.alt>.gim{order:2}}
+.gift .gim{position:relative;justify-self:center;width:100%;max-width:400px;aspect-ratio:4/3}
+.gift .gim img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-width:none;opacity:0;transition:opacity .8s}
+.gift .gim img.on{opacity:1}
+.gift .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.gift .left{display:inline-block;font:700 12.5px var(--hd);background:#fff;color:var(--blue);border-radius:999px;padding:2px 12px}
+.gift .left.hot{background:#ffe4e4;color:#b42828}
+.gift .code{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;background:#fff;border-radius:20px;padding:14px 16px}
+.gift .code b{font:800 22px/1 Poppins;letter-spacing:2px;color:var(--blue);direction:ltr;border:2px dashed var(--blue);border-radius:12px;padding:10px 16px}
+.gift .code button{height:44px;padding:0 18px;font-size:14px;box-shadow:none}
+.gift .go{display:inline-flex;align-items:center;height:46px;padding:0 22px;border-radius:999px;background:var(--blue);color:#fff;font:700 15px var(--hd);text-decoration:none;margin-top:10px}
+@media(max-width:820px){.gift .gim{max-width:290px}.gift .chips{justify-content:center}.gift .code{justify-content:center}}
 @media(max-width:820px){.gift{grid-template-columns:1fr;padding:20px 18px 22px;text-align:center}.gift img{max-width:290px}.gift form{justify-content:center}.gift button{width:100%}}
 /* شريط الثقة تحت الواجهة */
 .trust{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:#fff;border-radius:22px;box-shadow:0 14px 34px -22px #5b21b666;margin-top:6px;overflow:hidden}
@@ -491,14 +505,7 @@ footer a:hover{color:#fff}
     <div class="fchips" id="homeChips" role="group" aria-label="ابحث عن لعبتك"></div>
     <div class="prods" id="homeProds"></div>
   </section>
-  <section class="wrap" id="giftSec" hidden>
-    <div class="gift"><img src="img/gift-cards.webp" alt="كروت من لعبة خمّن السورة" loading="lazy">
-      <div><span class="ey">🎁 هدية مجانية</span><h2 id="gfT">كرت مجاني من «خمّن السورة»</h2><p id="gfX">اطبع كرتي سورة وكرتاً من «الورقة الرابحة»، وجرّب جولة الليلة مع عائلتك.</p>
-        <form id="gfForm" novalidate><input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="رقم واتساب" aria-label="رقم واتساب" required><button type="submit">أرسل لي الهدية</button></form>
-        <div class="msg" id="gfMsg" role="status"></div>
-        <small>نستعمل رقمك لنخبرك بالجديد من يُسر فقط، ولن نشاركه مع أحد.</small></div>
-    </div>
-  </section>
+  <section class="wrap" id="giftSec" hidden><div class="offers" id="offers"></div></section>
   <section class="wrap" id="reviews" hidden>
     <div class="sh"><h2>ماذا يقول من جرّبها</h2></div>
     <div class="rvs" id="rvs"></div>
@@ -646,19 +653,34 @@ const card=p=>{const live=p.status==="published",c=p.categories[p.categories.len
  return `<a class="pr" ${href?`href="${esc(href)}"`:""}${p.page_url?' target="_blank" rel="noopener"':""}><div class="ph ${p.card_bg?"g-"+esc(p.card_bg):"flat"}" ${p.card_bg?"":`style="background-color:${CATS[p.categories[0]]?.[2]||"var(--sky)"}"`}>${p.images[0]?`<img src="${esc(p.images[0])}" alt="" loading="lazy">`:""}${live?"":'<span class="soon">قريباً</span>'}${p.meta&&BD[p.meta.badge]?`<span class="bdg ${esc(p.meta.badge)}">${BD[p.meta.badge]}</span>`:""}</div>
  <span class="tag" style="background:${CATS[c][2]}">${CATS[c][0]}</span><h3>${esc(p.name)}</h3><div class="d">${esc(p.summary)}</div>${metaHtml(p)}
  <div class="row">${live?priceHtml(p)+'<span class="add">التفاصيل</span>':'<div class="price" style="color:#8f88a3;font-size:15px">قريباً</div>'}</div></a>`};
-// الهدية المجانية: تظهر إن فعّلها صاحب المتجر؛ الرابط يأتي من دالة gift بعد كتابة الرقم
-function drawGift(raw){let g={};try{g=JSON.parse(raw||"{}")}catch{}const on=!!(g.on&&(g.path||g.on===true));
-  $("giftSec").hidden=!on;if(!on)return;if(g.title)$("gfT").textContent=g.title;if(g.text)$("gfX").textContent=g.text}
-$("gfForm").onsubmit=async e=>{e.preventDefault();const f=e.target,inp=f.phone,b=f.querySelector("button"),m=$("gfMsg");
+// الهدايا والعروض: يديرها صاحب المتجر من صفحة «الهدايا» في لوحة الإدارة.
+// الملف أو الكود لا يكونان في الصفحة أبداً؛ يأتيان من دالة gift بعد كتابة رقم واتساب.
+let OFFERS=[],ofTimer=null;
+function drawOffers(list){const now=Date.now();OFFERS=(Array.isArray(list)?list:[]).filter(o=>o&&o.id&&o.title&&!o.soldout&&!(o.starts_at&&+new Date(o.starts_at)>now)&&!(o.ends_at&&+new Date(o.ends_at)<now));
+  $("giftSec").hidden=!OFFERS.length;clearInterval(ofTimer);if(!OFFERS.length)return;
+  $("offers").innerHTML=OFFERS.slice(0,4).map((o,i)=>{const im=(o.imgs||[]).filter(u=>/^(\/|https:\/\/)/.test(u));if(!im.length)im.push("img/gift-cards.webp");
+    const days=o.ends_at?Math.ceil((+new Date(o.ends_at)-now)/864e5):null;
+    return `<div class="gift${i%2?" alt":""}" data-o="${esc(o.id)}"><div class="gim">${im.map((u,k)=>`<img src="${esc(u)}" alt="" loading="lazy"${k?"":' class="on"'}>`).join("")}</div>
+    <div><div class="chips"><span class="ey">${esc(o.badge||(o.type==="code"?"🏷️ عرض خاص":"🎁 هدية مجانية"))}</span>${o.left!=null?`<span class="left${o.left<=10?" hot":""}">${o.left<=10?"🔥 ":""}بقي <bdi>${o.left}</bdi> فقط</span>`:""}${days!=null&&days<=14?`<span class="left">${days<=1?"آخر يوم":"ينتهي بعد <bdi>"+days+"</bdi> أيام"}</span>`:""}</div>
+      <h2>${esc(o.title)}</h2>${o.text?`<p>${esc(o.text)}</p>`:""}
+      <form class="gfForm" novalidate><input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="رقم واتساب" aria-label="رقم واتساب" required><button type="submit">${o.type==="code"?"أظهر لي الكود":"أرسل لي الهدية"}</button></form>
+      <div class="msg" role="status"></div><small>نستعمل رقمك لنخبرك بالجديد من يُسر فقط، ولن نشاركه مع أحد.</small></div></div>`}).join("");
+  if(OFFERS.some(o=>(o.imgs||[]).length>1))ofTimer=setInterval(()=>document.querySelectorAll(".gift .gim").forEach(g=>{const a=[...g.children];if(a.length<2)return;const k=a.findIndex(x=>x.classList.contains("on"));a[k].classList.remove("on");a[(k+1)%a.length].classList.add("on")}),3500)}
+$("offers").addEventListener("submit",async e=>{const f=e.target.closest(".gfForm");if(!f)return;e.preventDefault();
+  const box=f.closest(".gift"),o=OFFERS.find(x=>x.id===box.dataset.o),inp=f.phone,b=f.querySelector("button"),m=box.querySelector(".msg");if(!o)return;
   let ph=inp.value.replace(/\D/g,"");if(ph.length===11&&ph.startsWith("222"))ph=ph.slice(3);
   if(!/^[234]\d{7}$/.test(ph)){m.className="msg err";m.textContent="اكتب رقماً موريتانياً من 8 أرقام، يبدأ بـ 2 أو 3 أو 4.";inp.focus();return}
   b.disabled=true;m.className="msg";m.textContent="لحظة…";
-  try{const r=await fetch(BASE+"/functions/v1/gift",{method:"POST",headers:{apikey:PUB,"content-type":"application/json"},body:JSON.stringify({phone:ph})});const j=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(j.error==="limit"?"محاولات كثيرة، جرّب بعد قليل.":j.error==="off"?"الهدية غير متاحة الآن.":j.error==="phone"?"الرقم غير صحيح.":"تعذّر الإرسال، حاول مرة أخرى.");
-    f.outerHTML=`<div class="ok-box"><b>✓ هديتك جاهزة!</b><a href="${esc(j.url)}" target="_blank" rel="noopener">حمّل الملف (PDF)</a></div>`;
-    m.className="msg ok";m.textContent="اطبعها وجرّب جولة الليلة. الرابط صالح 10 دقائق.";
-    try{window.open(j.url,"_blank","noopener")}catch{}}
-  catch(x){m.className="msg err";m.textContent=x.message;b.disabled=false}};
+  try{const r=await fetch(BASE+"/functions/v1/gift",{method:"POST",headers:{apikey:PUB,"content-type":"application/json"},body:JSON.stringify({phone:ph,offer:o.id})});const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error==="limit"?"محاولات كثيرة، جرّب بعد قليل.":j.error==="soldout"?"نفدت الكمية المجانية من هذا العرض. تابعنا للعرض القادم!":j.error==="ended"?"انتهى هذا العرض.":j.error==="soon"?"العرض لم يبدأ بعد.":j.error==="off"?"العرض غير متاح الآن.":j.error==="phone"?"الرقم غير صحيح.":"تعذّر الإرسال، حاول مرة أخرى.");
+    const prod=o.product_slug&&P.find(p=>p.slug===o.product_slug&&p.status==="published"),go=prod?`<a class="go" href="#/p/${esc(prod.slug)}">${esc(o.btn||"اطلب "+prod.name)}</a>`:"";
+    if(j.code!==undefined){f.outerHTML=`<div class="code"><b>${esc(j.code)}</b><button type="button" class="cp">نسخ الكود</button></div>${go}`;
+      m.className="msg ok";m.textContent=j.note||"اذكر هذا الكود عند الطلب.";
+      box.querySelector(".cp").onclick=e2=>{try{navigator.clipboard.writeText(j.code);e2.target.textContent="✓ نُسخ"}catch{}}}
+    else{f.outerHTML=`<div class="ok-box"><b>✓ هديتك جاهزة!</b><a href="${esc(j.url)}" target="_blank" rel="noopener">حمّل الملف</a></div>${go}`;
+      m.className="msg ok";m.textContent="اطبعها وجرّب جولة الليلة. الرابط صالح 10 دقائق.";
+      try{window.open(j.url,"_blank","noopener")}catch{}}}
+  catch(x){m.className="msg err";m.textContent=x.message;b.disabled=false}});
 // آراء الزبائن: يضيفها صاحب المتجر من لوحة الإدارة؛ القسم مخفي ما دام لا يوجد رأي ظاهر
 function drawReviews(raw){let r=[];try{r=JSON.parse(raw||"[]")}catch{}r=(Array.isArray(r)?r:[]).filter(x=>x&&x.on!==false&&x.name&&x.text);
   $("reviews").hidden=!r.length;if(!r.length)return;
@@ -794,7 +816,7 @@ addEventListener("hashchange",()=>{route();scrollTo(0,0)});route();
 function applyContent(c){const set=(k,v)=>document.querySelectorAll(`[data-c="${k}"]`).forEach(e=>e.textContent=v);
   for(const k of ["hero_text","band_title","band_text","about_title","about_text"])if(c[k])set(k,c[k]);
   if(c.hero_title){const w=String(c.hero_title).trim().split(/\s+/),last=w.pop();document.querySelectorAll('[data-c="hero_title"]').forEach(e=>e.innerHTML=esc(w.join(" "))+" <u>"+esc(last)+"</u>")}
-  drawReviews(c.reviews);drawGift(c.gift);
+  drawReviews(c.reviews);
   const nt=String(c.notice||"").trim(),nl=String(c.notice_link||"").trim(),ne=$("notice");
   if(ne){ne.hidden=!nt;ne.innerHTML=nt?(/^(#|\/|https:\/\/)/.test(nl)?`<a href="${esc(nl)}"${nl.startsWith("https://")?' target="_blank" rel="noopener"':""}>${esc(nt)}</a>`:esc(nt)):""}
   if(/^\d{8,15}$/.test(c.whatsapp||"")){WA=c.whatsapp;document.querySelectorAll("a[data-wa]").forEach(a=>a.href="https://wa.me/"+WA)}}
@@ -804,7 +826,7 @@ function applyContent(c){const set=(k,v)=>document.querySelectorAll(`[data-c="${
    3) آخر نسخة ناجحة محفوظة في متصفح الزائر
    4) النسخة المضمّنة في الصفحة */
 const SNAP=BASE+"/storage/v1/object/public/catalog/snapshot/site.json";
-function useData(d){if(Array.isArray(d.products)&&d.products.length)P=d.products;if(d.content)applyContent(d.content)}
+function useData(d){if(Array.isArray(d.products)&&d.products.length)P=d.products;if(d.content)applyContent(d.content);drawOffers(d.offers)}
 async function loadData(){let d=null;
   try{const r=await fetch(SNAP);if(r.ok){const j=await r.json();if(Array.isArray(j.products)&&j.products.length)d=j}}catch{}
   if(!d)try{const [ps,cs]=await Promise.all([get("products?select=*&order=sort.asc,created_at.asc"),get("site_content?select=key,value")]);

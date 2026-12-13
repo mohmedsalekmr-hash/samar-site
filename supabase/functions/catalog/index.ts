@@ -36,7 +36,7 @@ async function same(a: string, b: string) {
 const CATS = ["play", "organize", "learn", "islamic", "create"];
 const KIND = ["print", "digital"];
 const STATUS = ["draft", "soon", "published"];
-const CONTENT_KEYS = ["hero_title", "hero_text", "band_title", "band_text", "about_title", "about_text", "whatsapp", "notice", "notice_link", "reviews", "gift"];
+const CONTENT_KEYS = ["hero_title", "hero_text", "band_title", "band_text", "about_title", "about_text", "whatsapp", "notice", "notice_link", "reviews"];
 const IMG = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as Record<string, string>;
 const DOC = { "application/pdf": "pdf", "application/zip": "zip" } as Record<string, string>;
 const str = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
@@ -86,32 +86,44 @@ function cleanReviews(v: unknown) {
   return JSON.stringify(out);
 }
 
-// الهدية المجانية: إعداداتها فقط (الملف نفسه في مخزن خاص، ولا يُعطى إلا عبر دالة gift بعد كتابة رقم)
-function cleanGift(v: unknown) {
-  let g: any = v;
-  if (typeof v === "string") { try { g = JSON.parse(v || "{}"); } catch { g = {}; } }
-  if (!g || typeof g !== "object") g = {};
-  const path = str(g.path, 200);
-  return JSON.stringify({
-    on: g.on === true, title: str(g.title, 80), text: str(g.text, 300), img: url(g.img),
-    path: /^files\/[0-9a-f-]{36}\.pdf$/.test(path) ? path : "", file_name: str(g.file_name, 120),
-  });
+// ===== الهدايا والعروض =====
+const OFFER_TYPES = ["file", "code"];
+const dt = (v: unknown) => { const t = str(v, 40); if (!t) return null; const d = new Date(t); return isNaN(+d) ? null : d.toISOString(); };
+function cleanOffer(o: any) {
+  const path = str(o.path, 200);
+  const qty = o.qty === null || o.qty === "" || o.qty === undefined ? null : Math.max(0, Math.min(100000, Math.floor(Number(o.qty)) || 0));
+  return {
+    title: str(o.title, 80), text: str(o.text, 400), badge: str(o.badge, 30), btn: str(o.btn, 30),
+    type: OFFER_TYPES.includes(o.type) ? o.type : "file",
+    imgs: (Array.isArray(o.imgs) ? o.imgs : []).map(url).filter(Boolean).slice(0, 4),
+    path: /^files\/[0-9a-f-]{36}\.(pdf|zip)$/.test(path) ? path : null, file_name: str(o.file_name, 120) || null,
+    code: str(o.code, 40) || null, code_note: str(o.code_note, 200) || null,
+    product_slug: /^[a-z0-9-]{2,60}$/.test(str(o.product_slug, 60)) ? str(o.product_slug, 60) : null,
+    qty, show_left: o.show_left === true, starts_at: dt(o.starts_at), ends_at: dt(o.ends_at),
+    is_on: o.is_on === true, updated_at: new Date().toISOString(),
+  };
+}
+// ما يراه الزائر فقط: لا مسار الملف ولا الكود
+function pubOffers(list: any[]) {
+  const now = Date.now();
+  return list.filter((o) => (o.type === "code" ? !!o.code : !!o.path) && !(o.ends_at && +new Date(o.ends_at) < now))
+    .map((o) => {
+      const left = o.qty === null ? null : Math.max(0, o.qty - o.claimed);
+      return { id: o.id, title: o.title, text: o.text, badge: o.badge, btn: o.btn, type: o.type, imgs: o.imgs, product_slug: o.product_slug,
+        starts_at: o.starts_at, ends_at: o.ends_at, soldout: left === 0, left: o.show_left ? left : null };
+    });
 }
 
 // لقطة ثابتة للموقع في المخزن العام: الصفحة تقرؤها بدل قاعدة البيانات، فلا يضغط الزوار على القاعدة،
 // ويبقى الموقع يعمل إن تعطلت القاعدة. تُحدَّث بعد كل حفظ أو حذف أو تعديل نصوص.
 async function writeSnapshot() {
-  const [{ data: products, error }, { data: content }] = await Promise.all([
+  const [{ data: products, error }, { data: content }, { data: offs }] = await Promise.all([
     db.from("products").select("*").in("status", ["published", "soon"]).order("sort").order("created_at"),
     db.from("site_content").select("key, value"),
+    db.from("gift_offers").select("*").eq("is_on", true).order("sort").order("created_at"),
   ]);
   if (error || !products) { console.error("snapshot", error); return false; }
-  // للهدية: لا نكشف مسار الملف في اللقطة العامة، فقط هل هي مفعّلة وعنوانها ونصها
-  const pub = (r: { key: string; value: string }) => {
-    if (r.key !== "gift") return r.value;
-    try { const g = JSON.parse(r.value || "{}"); return JSON.stringify({ on: !!(g.on && g.path), title: g.title || "", text: g.text || "", img: g.img || "" }); } catch { return "{}"; }
-  };
-  const body = JSON.stringify({ at: new Date().toISOString(), products, content: Object.fromEntries((content ?? []).map((r) => [r.key, pub(r)])) });
+  const body = JSON.stringify({ at: new Date().toISOString(), products, offers: pubOffers(offs ?? []), content: Object.fromEntries((content ?? []).filter((r) => r.key !== "gift").map((r) => [r.key, r.value])) });
   const { error: e2 } = await db.storage.from("catalog").upload("snapshot/site.json", new Blob([body], { type: "application/json" }), { upsert: true, contentType: "application/json", cacheControl: "60" });
   if (e2) { console.error("snapshot upload", e2); return false; }
   return true;
@@ -231,7 +243,7 @@ Deno.serve(async (req) => {
 
   if (b.action === "c_set") {
     const rows = Object.entries(b.content ?? {}).filter(([k]) => CONTENT_KEYS.includes(k))
-      .map(([k, v]) => ({ key: k, value: k === "reviews" ? cleanReviews(v) : k === "gift" ? cleanGift(v) : str(v, 2000), updated_at: new Date().toISOString() }));
+      .map(([k, v]) => ({ key: k, value: k === "reviews" ? cleanReviews(v) : str(v, 2000), updated_at: new Date().toISOString() }));
     if (!rows.length) return json({ error: "empty" }, 400);
     const { error } = await db.from("site_content").upsert(rows);
     if (error) { console.error("c_set", error); return json({ error: "db" }, 500); }
@@ -239,26 +251,74 @@ Deno.serve(async (req) => {
     return json({ ok: true });
   }
 
-  // ===== المهتمون (من حمّلوا الهدية) =====
-  if (b.action === "leads") {
-    const { data, error } = await db.from("leads").select("id, created_at, last_at, phone, name, source, downloads").order("created_at", { ascending: false }).limit(2000);
+  // ===== الهدايا والعروض =====
+  if (b.action === "o_list") {
+    const [{ data: offers, error }, { data: claims }] = await Promise.all([
+      db.from("gift_offers").select("*").order("sort").order("created_at"),
+      db.from("lead_claims").select("offer_id, created_at").gte("created_at", new Date(Date.now() - 7 * 864e5).toISOString()),
+    ]);
     if (error) return json({ error: "db" }, 500);
-    return json({ leads: data });
+    const week: Record<string, number> = {};
+    (claims ?? []).forEach((c) => { week[c.offer_id] = (week[c.offer_id] ?? 0) + 1; });
+    return json({ offers: (offers ?? []).map((o) => ({ ...o, week: week[o.id] ?? 0 })) });
+  }
+  if (b.action === "o_save") {
+    const o = cleanOffer(b.offer ?? {});
+    if (!o.title) return json({ error: "title", message: "اكتب عنوان العرض." }, 400);
+    if (o.is_on && o.type === "file" && !o.path) return json({ error: "file", message: "ارفع ملف الهدية قبل تشغيل العرض." }, 400);
+    if (o.is_on && o.type === "code" && !o.code) return json({ error: "code", message: "اكتب كود الخصم قبل تشغيل العرض." }, 400);
+    if (o.starts_at && o.ends_at && o.ends_at <= o.starts_at) return json({ error: "dates", message: "تاريخ النهاية يجب أن يكون بعد البداية." }, 400);
+    const id = str(b.offer?.id, 40);
+    if (id && !/^[0-9a-f-]{36}$/.test(id)) return json({ error: "id" }, 400);
+    let row; let old: any = null;
+    if (id) {
+      ({ data: old } = await db.from("gift_offers").select("path").eq("id", id).maybeSingle());
+      ({ data: row } = await db.from("gift_offers").update(o).eq("id", id).select().maybeSingle());
+    } else {
+      const { data: last } = await db.from("gift_offers").select("sort").order("sort", { ascending: false }).limit(1).maybeSingle();
+      ({ data: row } = await db.from("gift_offers").insert({ ...o, sort: (last?.sort ?? 0) + 1 }).select().maybeSingle());
+    }
+    if (!row) return json({ error: "db" }, 500);
+    if (old?.path && old.path !== row.path) await db.storage.from("downloads").remove([old.path]);
+    await writeSnapshot();
+    return json({ offer: row });
+  }
+  if (b.action === "o_del") {
+    const { data: old } = await db.from("gift_offers").select("path").eq("id", b.id).maybeSingle();
+    const { error } = await db.from("gift_offers").delete().eq("id", b.id);
+    if (error) return json({ error: "db" }, 500);
+    if (old?.path) await db.storage.from("downloads").remove([old.path]);
+    await writeSnapshot();
+    return json({ ok: true });
+  }
+  if (b.action === "o_sort") {
+    const ids: string[] = Array.isArray(b.ids) ? b.ids.slice(0, 200) : [];
+    await Promise.all(ids.map((id, i) => db.from("gift_offers").update({ sort: i + 1 }).eq("id", id)));
+    await writeSnapshot();
+    return json({ ok: true });
+  }
+  if (b.action === "o_link") {
+    const { data: o } = await db.from("gift_offers").select("path").eq("id", b.id).maybeSingle();
+    if (!o?.path) return json({ error: "none" }, 404);
+    const { data, error } = await db.storage.from("downloads").createSignedUrl(o.path, 300);
+    if (error) return json({ error: "sign" }, 500);
+    return json({ url: data.signedUrl });
+  }
+
+  // ===== المهتمون (من أخذوا هدية أو عرضاً) =====
+  if (b.action === "leads") {
+    const [{ data, error }, { data: claims }] = await Promise.all([
+      db.from("leads").select("id, created_at, last_at, phone, name, source, downloads").order("created_at", { ascending: false }).limit(2000),
+      db.from("lead_claims").select("offer_id, phone, created_at, downloads").order("created_at", { ascending: false }).limit(5000),
+    ]);
+    if (error) return json({ error: "db" }, 500);
+    return json({ leads: data, claims: claims ?? [] });
   }
   if (b.action === "lead_del") {
     const { error } = await db.from("leads").delete().eq("id", b.id);
     if (error) return json({ error: "db" }, 500);
     return json({ ok: true });
   }
-  if (b.action === "gift_link") {
-    const { data: row } = await db.from("site_content").select("value").eq("key", "gift").maybeSingle();
-    let g: any = {}; try { g = JSON.parse(row?.value || "{}"); } catch { /* */ }
-    if (!g.path) return json({ error: "none" }, 404);
-    const { data, error } = await db.storage.from("downloads").createSignedUrl(g.path, 300);
-    if (error) return json({ error: "sign" }, 500);
-    return json({ url: data.signedUrl });
-  }
-
   if (b.action === "snap") return (await writeSnapshot()) ? json({ ok: true }) : json({ error: "snapshot" }, 500);
 
   return json({ error: "action" }, 400);

@@ -1,4 +1,4 @@
-// يُسر — الهدية المجانية: يكتب الزائر رقم واتساب فيحصل على رابط تحميل مؤقت (10 دقائق) لملف الهدية،
+// يُسر — الهدايا والعروض: يكتب الزائر رقم واتساب فيحصل على ملف (رابط مؤقت 10 دقائق) أو كود خصم،
 // ويُحفظ رقمه في جدول leads ليراه صاحب المتجر في لوحة الإدارة. الملف نفسه في مخزن خاص (downloads).
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
@@ -39,19 +39,19 @@ Deno.serve(async (req) => {
   if (await hits("gift_ip", ip, 3600) > 10) return json({ error: "limit" }, 429);
   if (await hits("gift_all", "all", 86400) > 800) return json({ error: "limit" }, 429);
 
-  const { data: row } = await db.from("site_content").select("value").eq("key", "gift").maybeSingle();
-  let g: any = {}; try { g = JSON.parse(row?.value || "{}"); } catch { /* */ }
-  if (!g.on || !/^files\/[0-9a-f-]{36}\.pdf$/.test(String(g.path || ""))) return json({ error: "off" }, 404);
+  // العرض المطلوب: نحجز نسخة ذرّياً (الكمية لا تُتجاوز، ونفس الرقم لا يستهلك نسخة ثانية)
+  const offer = String(b.offer ?? "");
+  if (!/^[0-9a-f-]{36}$/.test(offer)) return json({ error: "offer" }, 400);
+  const { data: r, error: e1 } = await db.rpc("claim_offer", { p_offer: offer, p_phone: phone, p_name: name });
+  if (e1 || !r) { console.error("claim", e1); return json({ error: "db" }, 500); }
+  if (r.error) return json({ error: r.error }, r.error === "soldout" ? 410 : 404);
 
-  const { data: old } = await db.from("leads").select("id, downloads").eq("phone", phone).maybeSingle();
-  const now = new Date().toISOString();
-  const { error: e1 } = old
-    ? await db.from("leads").update({ last_at: now, downloads: (old.downloads ?? 0) + 1, ...(name ? { name } : {}) }).eq("id", old.id)
-    : await db.from("leads").insert({ phone, name, source: "gift" });
-  if (e1) { console.error("lead", e1); return json({ error: "db" }, 500); }
-
-  const fname = (String(g.file_name || "yusr-gift.pdf").replace(/[^\w.\- ؀-ۿ]/g, "") || "yusr-gift.pdf");
-  const { data: s, error: e2 } = await db.storage.from("downloads").createSignedUrl(g.path, 600, { download: fname });
+  const { data: o } = await db.from("gift_offers").select("type, path, file_name, code, code_note").eq("id", offer).maybeSingle();
+  if (!o) return json({ error: "off" }, 404);
+  if (o.type === "code") return json({ code: o.code || "", note: o.code_note || "", again: !!r.again });
+  if (!/^files\/[0-9a-f-]{36}\.(pdf|zip)$/.test(String(o.path || ""))) return json({ error: "off" }, 404);
+  const fname = (String(o.file_name || "yusr-gift.pdf").replace(/[^\w.\- \u0600-\u06FF]/g, "") || "yusr-gift.pdf");
+  const { data: s, error: e2 } = await db.storage.from("downloads").createSignedUrl(o.path, 600, { download: fname });
   if (e2 || !s) { console.error("sign", e2); return json({ error: "sign" }, 500); }
-  return json({ url: s.signedUrl, again: !!old });
+  return json({ url: s.signedUrl, again: !!r.again });
 });
