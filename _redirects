@@ -1,0 +1,3 @@
+# تطبيق صعاليك على استضافته الخاصة
+/play        https://saalik-delta.vercel.app/play/        302
+/play/*      https://saalik-delta.vercel.app/play/:splat  302
