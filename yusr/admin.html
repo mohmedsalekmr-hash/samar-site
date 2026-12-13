@@ -34,33 +34,13 @@ header{background:#fff;position:sticky;top:0;z-index:20;box-shadow:0 1px 0 var(-
 .tabs button{height:40px;padding:0 18px;border-radius:999px;background:none;font-weight:700;color:var(--ink);white-space:nowrap}
 .tabs button.on{background:var(--blue);color:#fff}
 .tabs b{background:var(--sun);color:var(--ink);border-radius:999px;padding:0 8px;font-size:12px;margin-inline-start:6px}
-main{padding:22px 0 80px}
+main.wrap{padding:22px 16px 80px}
 .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .bar h2{font-size:22px;font-weight:800;color:var(--blue);flex:1}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chips button{height:34px;padding:0 14px;border-radius:999px;background:#fff;font-weight:700;font-size:13px;box-shadow:inset 0 0 0 1.5px var(--sky)}
-.chips button.on{background:var(--ink);color:#fff;box-shadow:none}
-.empty{background:#fff;border-radius:22px;padding:40px;text-align:center;color:var(--mut)}
-/* الطلبات */
-.ord{background:#fff;border-radius:22px;padding:16px 18px;margin-bottom:12px;display:grid;grid-template-columns:1fr auto;gap:8px 16px}
-.ord h3{font-size:16px;font-weight:700}.ord .m{font-size:13.5px;color:var(--mut)}
-.ord .amt{font:800 20px var(--hd);color:var(--blue);text-align:left}
-.ord .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .st{display:inline-block;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;background:var(--sky)}
 .st.paid{background:var(--turqL)}.st.awaiting{background:var(--sunL)}.st.rejected,.st.cancelled{background:#f6d3d3}.st.delivered{background:var(--lav)}
 .ai{grid-column:1/-1;border-radius:14px;padding:8px 12px;font-size:13px;background:var(--ivory)}
 .ai.match{background:#e3f6f2}.ai.mismatch,.ai.not_receipt{background:#fbe6e6}
-.chat{background:#fff;border-radius:22px;padding:14px 16px;margin-bottom:12px;display:grid;gap:6px}
-.chat .m{font-size:12.5px;color:var(--mut)}
-.msg{max-width:82%;border-radius:16px;padding:6px 14px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.u{background:var(--sky);justify-self:start}.msg.a{background:var(--ivory);justify-self:end}
-/* المنتجات */
-.plist{display:grid;gap:10px}
-.prow{background:#fff;border-radius:20px;padding:10px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:transform .15s}
-.prow:hover{transform:translateX(-3px)}
-.prow .th{width:64px;height:64px;border-radius:14px;background:var(--sky) center/cover;flex:none}
-.prow h3{font-size:16px;font-weight:700}.prow .m{font-size:13px;color:var(--mut)}
-.prow .sp{flex:1}.prow .pr{font:800 16px var(--hd);color:var(--blue);white-space:nowrap}
 .st.published{background:var(--turqL)}.st.soon{background:var(--sunL)}.st.draft{background:#eeebf5}
 .gbox{background:var(--ivory);border-radius:20px;padding:6px 16px 16px;margin-top:12px}
 .gbox h3{font-size:15px;color:var(--blue);margin-top:12px}
@@ -291,9 +271,6 @@ table.ot{width:100%;border-collapse:collapse;font-size:14px}
 .search{position:relative;flex:1;min-width:200px;max-width:360px}
 .search input{height:42px;padding-inline-start:40px;background:#fff}
 .search::before{content:"";position:absolute;inset-inline-start:14px;top:13px;width:16px;height:16px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23635b78' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")}
-.ord{cursor:pointer;transition:box-shadow .15s}.ord:hover{box-shadow:inset 0 0 0 2px var(--sky)}
-.ord.new-flash{animation:fl 2.4s ease}@keyframes fl{0%,40%{box-shadow:inset 0 0 0 3px var(--sun)}100%{box-shadow:none}}
-.ord .note{grid-column:1/-1;font-size:13px;background:var(--ivory);border-radius:12px;padding:6px 12px;color:var(--ink)}
 #od{position:fixed;inset:0;z-index:45;background:#1f1637aa;display:flex;justify-content:flex-start}
 #od .pane{background:var(--ivory);width:100%;max-width:520px;height:100%;overflow:auto;padding:18px 18px 40px;animation:sl .22s ease}
 @keyframes sl{from{transform:translateX(-40px);opacity:0}}
@@ -321,8 +298,7 @@ table.ot{width:100%;border-collapse:collapse;font-size:14px}
   .bnav button svg{width:22px;height:22px}
   .bnav button.on{color:var(--blue)}
   .bnav b{position:absolute;top:0;left:calc(50% + 4px);background:var(--sun);color:var(--ink);border-radius:999px;padding:0 6px;font-size:11px}
-  main{padding-bottom:110px}
-  .ord{grid-template-columns:1fr}.ord .amt{text-align:right}
+  main.wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
   .btn.sm{height:38px}
   #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
   .kpi .v{font-size:24px}
@@ -575,6 +551,10 @@ const PAY = {awaiting:"بانتظار التحقق", paid:"مدفوع", rejected
 const ST = {new:"جديد", called:"تم الاتصال", delivered:"سُلِّم", cancelled:"ملغى"};
 const GAME = {saalik:"لعبة صعاليك", quran:"لعبة خمّن السورة"};
 const ITEM = {tee:"تيشيرت", hoodie:"هودي"};
+const DES = {shsaal:"شيخ الصعاليك", shsal:"شيخ الصالحين"};
+// أسماء المنتجات القديمة في ردود المساعد (قبل يُسر) → الرابط المختصر الحالي
+const OLD_SLUG = {"صعاليك":"saalik", "السورة":"khammin", "خمن_السورة":"khammin"};
+const slugOf = sl => OLD_SLUG[sl.trim()] || sl.trim();
 let KEY = ""; try { KEY = sessionStorage.getItem("yusr_admin") || ""; } catch {}
 
 function toast(t){ const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 2600); }
@@ -603,14 +583,14 @@ $("bnav").onclick = e => { const b = e.target.closest("button"); if (b) go(b.dat
 
 // ===== الطلبات =====
 let orders = [], oFilter = "all";
-const what = o => o.kind === "merch" ? `${ITEM[o.item] || o.item || ""} ${o.size || ""}` : (o.product_name || GAME[o.game] || o.game || "");
+const what = o => o.kind === "merch" ? `${ITEM[o.item] || o.item || ""} ${DES[o.design] || ""} ${o.size || ""}`.replace(/\s+/g, " ") : (o.product_name || GAME[o.game] || o.game || "");
 const when = t => new Date(t).toLocaleString("ar", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
 let lastAt = null;
 async function loadOrders(){ const j = await api("admin", {action:"list"}); orders = j.orders || []; lastAt = orders[0]?.created_at || j.at; drawAll(); }
 function drawAll(){ drawOrders(); drawHome(); if (products.length) drawProducts(); if (!$("od").hidden && odId) openOrder(odId); }
-const norm = v => String(v ?? "").toLowerCase().replace(/[\s\-]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه");
+const norm = v => String(v ?? "").toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[\s\-]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه");
 function matchQ(o, q){ if (!q) return true; const d = q.replace(/\D/g, "");
-  return norm(o.order_code).includes(q) || norm(o.name).includes(q) || norm(o.product_name).includes(q) || (d.length >= 3 && String(o.phone || "").includes(d)); }
+  return norm(o.order_code).includes(q) || norm(o.name).includes(q) || norm(what(o)).includes(q) || (d.length >= 3 && String(o.phone || "").includes(d)); }
 // حالات الطلب (تبويبات) — كل طلب في تبويب واحد بحسب الخطوة التالية المطلوبة
 const isClosed = o => o.status === "cancelled" || o.pay_status === "rejected";
 const OT = [
@@ -649,7 +629,7 @@ function drawOrders(){
   const filtered = $("oQ").value || $("oDate").value !== "all" || $("oPay").value || $("oProd").value;
   $("oClr").hidden = !filtered;
   $("oCnt").textContent = orders.length + " طلب";
-  const tot = list.filter(o => !isClosed(o)).reduce((s, o) => s + (o.amount || 0), 0), paid = list.filter(o => o.pay_status === "paid").reduce((s, o) => s + (o.amount || 0), 0);
+  const tot = list.filter(o => !isClosed(o)).reduce((s, o) => s + (o.amount || 0), 0), paid = list.filter(o => o.pay_status === "paid" && !isClosed(o)).reduce((s, o) => s + (o.amount || 0), 0);
   $("oSum").innerHTML = `<span><b>${list.length}</b> طلب</span><span>القيمة <b>${fmt(tot)}</b> أوقية</span><span>المدفوع <b>${fmt(paid)}</b> أوقية</span>`;
   const pages = Math.max(1, Math.ceil(list.length / PER)); if (oPage > pages) oPage = pages;
   const view = list.slice((oPage - 1) * PER, oPage * PER);
@@ -797,7 +777,7 @@ const day = d => { const x = new Date(d); x.setHours(0,0,0,0); return +x; };
 const fmt = n => Number(n || 0).toLocaleString("en-US");
 function drawHome(){
   const now = new Date(), t0 = day(now), DAY = 864e5;
-  const sold = o => o.pay_status === "paid" || (o.pay_status === "cod" && o.status === "delivered");
+  const sold = o => o.status !== "cancelled" && (o.pay_status === "paid" || (o.pay_status === "cod" && o.status === "delivered"));
   const live = o => o.status !== "cancelled" && o.pay_status !== "rejected";
   const sum = (f) => orders.filter(f).reduce((s, o) => s + (o.amount || 0), 0);
   const saleAt = o => o.paid_at || o.created_at;
@@ -880,7 +860,7 @@ function drawChats(){ const L = chats.list, t0 = day(new Date()), DAY = 864e5;
   const allU = L.flatMap(c => c.ms.filter(m => m.role === "user").map(m => m.content));
   const tp = TOPICS.map(([n, re]) => [n, allU.filter(x => re.test(x)).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]), tmx = Math.max(1, ...tp.map(x => x[1]));
   $("chTopics").innerHTML = tp.length ? tp.map(([n, c]) => `<div class="r"><span class="n">${n}</span><span class="x">${c} سؤال</span><span class="t"><i style="width:${c / tmx * 100}%"></i></span></div>`).join("") : `<div class="hint">لا أسئلة بعد.</div>`;
-  const pc = new Map(); L.forEach(c => c.ms.forEach(m => { if (m.role === "assistant") for (const x of m.content.matchAll(/\[\[منتج:([^\]]+)\]\]/g)) pc.set(x[1].trim(), (pc.get(x[1].trim()) || 0) + 1); }));
+  const pc = new Map(); L.forEach(c => c.ms.forEach(m => { if (m.role === "assistant") for (const x of m.content.matchAll(/\[\[منتج:([^\]]+)\]\]/g)) pc.set(slugOf(x[1]), (pc.get(slugOf(x[1])) || 0) + 1); }));
   const pl = [...pc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6), pmx = Math.max(1, ...pl.map(x => x[1]));
   $("chProds").innerHTML = pl.length ? pl.map(([sl, c]) => `<div class="r"><span class="n">${esc(products.find(p => p.slug === sl)?.name || sl)}</span><span class="x">${c} مرة</span><span class="t"><i style="width:${c / pmx * 100}%;background:var(--blue)"></i></span></div>`).join("") : `<div class="hint">لم يقترح المساعد منتجات بعد.</div>`;
   const F = [["all","الكل", () => true], ["unk","لم يعرف", c => c.tags.unk], ["ord","عن طلب", c => c.tags.ord], ["buy","نيّة شراء", c => c.tags.buy]];
@@ -899,7 +879,7 @@ const BTN = {"المنتجات":"المنتجات","طلباتي":"طلباتي"
 function richMsg(t){ let h = esc(t).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
   h = h.replace(/\[\[زر:([^\]]+)\]\]/g, (_, k) => `<span class="chip">${esc(BTN[k] || k.replace(/_/g, " "))}</span>`);
   h = h.replace(/\[\[مقاس:([^:\]]+):([^\]]+)\]\]/g, (_, i, z) => `<span class="chip">${esc(i)} مقاس ${esc(z)}</span>`);
-  h = h.replace(/\[\[منتج:([^\]]+)\]\]/g, (_, sl) => { const p = products.find(x => x.slug === sl.trim()); return p ? `<span class="pcard"><i style="background-image:url('${esc(p.images[0] || "")}')"></i><span><b>${esc(p.name)}</b><small>${p.price != null ? fmt(p.price) + " أوقية" : ""}</small></span></span>` : `<span class="chip">${esc(sl)}</span>`; });
+  h = h.replace(/\[\[منتج:([^\]]+)\]\]/g, (_, sl) => { const p = products.find(x => x.slug === slugOf(sl)); return p ? `<span class="pcard"><i style="background-image:url('${esc(p.images[0] || "")}')"></i><span><b>${esc(p.name)}</b><small>${p.price != null ? fmt(p.price) + " أوقية" : ""}</small></span></span>` : `<span class="chip">${esc(sl)}</span>`; });
   return h.replace(/\n{3,}/g, "\n\n").trim(); }
 function drawThread(){ const c = chats.list.find(x => x.id === chats.cur);
   if (!c){ $("chView").innerHTML = `<div class="oempty" style="margin:auto"><b>اختر محادثة</b>لتظهر هنا كما رآها الزائر.</div>`; $("inbox").classList.remove("open"); return; }
@@ -923,7 +903,7 @@ async function loadProducts(){ const j = await api("catalog", {action:"p_list"})
 let snapped = false;
 function refreshSnapshot(){ if (snapped) return; snapped = true; api("catalog", {action:"snap"}).catch(() => { snapped = false; }); }
 // إحصاءات كل منتج من الطلبات (عدد الطلبات والمبيعات المؤكدة)
-function pStats(p){ const mine = orders.filter(o => !isClosed(o) && (o.product_id === p.id || (o.product_name && o.product_name === p.name) || (p.slug === "saalik" && o.game === "saalik") || (p.slug === "khammin" && o.game === "quran")));
+function pStats(p){ const mine = orders.filter(o => !isClosed(o) && (o.product_id === p.id || (o.product_name && o.product_name === p.name) || (p.slug === "saalik" && o.game === "saalik" && o.kind !== "merch") || (p.slug === "khammin" && o.game === "quran" && o.kind !== "merch")));
   const t30 = Date.now() - 30 * 864e5;
   return {n: mine.length, sold: mine.filter(o => o.pay_status === "paid" || (o.pay_status === "cod" && o.status === "delivered")).reduce((s, o) => s + (o.amount || 0), 0), n30: mine.filter(o => +new Date(o.created_at) >= t30).length}; }
 function pWarns(p){ const w = [];
