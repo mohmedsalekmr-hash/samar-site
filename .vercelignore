@@ -3,3 +3,4 @@ build.sh
 _headers
 _redirects
 README.md
+wrangler.jsonc

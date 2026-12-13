@@ -1,0 +1,10 @@
+// إعداد Cloudflare (Workers + ملفات ثابتة) لموقع يُسر.
+// ملف البناء build.sh ينسخ الملفات العامة فقط إلى dist، وهذا ما يُنشر.
+{
+  "name": "yusr-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
