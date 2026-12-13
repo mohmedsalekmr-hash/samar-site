@@ -36,7 +36,7 @@ async function same(a: string, b: string) {
 const CATS = ["play", "organize", "learn", "islamic", "create"];
 const KIND = ["print", "digital"];
 const STATUS = ["draft", "soon", "published"];
-const CONTENT_KEYS = ["hero_title", "hero_text", "band_title", "band_text", "about_title", "about_text", "whatsapp", "notice", "notice_link"];
+const CONTENT_KEYS = ["hero_title", "hero_text", "band_title", "band_text", "about_title", "about_text", "whatsapp", "notice", "notice_link", "reviews"];
 const IMG = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as Record<string, string>;
 const DOC = { "application/pdf": "pdf", "application/zip": "zip" } as Record<string, string>;
 const str = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
@@ -71,6 +71,19 @@ function cleanMeta(m: any) {
   for (const k of ["players", "age", "time"]) { const v = str(m[k], 16); if (v) o[k] = v; }
   if (BADGES.includes(m.badge) && m.badge) o.badge = m.badge;
   return o;
+}
+
+// آراء الزبائن: يضيفها صاحب المتجر من لوحة الإدارة، وتُحفظ نصاً JSON منظّفاً (حتى 30 رأياً)
+function cleanReviews(v: unknown) {
+  let a: any = v;
+  if (typeof v === "string") { try { a = JSON.parse(v || "[]"); } catch { a = []; } }
+  if (!Array.isArray(a)) a = [];
+  const out = a.slice(0, 30).map((r: any) => ({
+    name: str(r?.name, 40), city: str(r?.city, 40), text: str(r?.text, 400),
+    stars: Math.min(5, Math.max(1, Math.round(Number(r?.stars) || 5))), img: url(r?.img), product: str(r?.product, 60).toLowerCase().replace(/[^a-z0-9-]/g, ""),
+    on: r?.on !== false,
+  })).filter((r: { name: string; text: string }) => r.name && r.text);
+  return JSON.stringify(out);
 }
 
 // لقطة ثابتة للموقع في المخزن العام: الصفحة تقرؤها بدل قاعدة البيانات، فلا يضغط الزوار على القاعدة،
@@ -201,7 +214,7 @@ Deno.serve(async (req) => {
 
   if (b.action === "c_set") {
     const rows = Object.entries(b.content ?? {}).filter(([k]) => CONTENT_KEYS.includes(k))
-      .map(([k, v]) => ({ key: k, value: str(v, 2000), updated_at: new Date().toISOString() }));
+      .map(([k, v]) => ({ key: k, value: k === "reviews" ? cleanReviews(v) : str(v, 2000), updated_at: new Date().toISOString() }));
     if (!rows.length) return json({ error: "empty" }, 400);
     const { error } = await db.from("site_content").upsert(rows);
     if (error) { console.error("c_set", error); return json({ error: "db" }, 500); }

@@ -156,6 +156,21 @@ input[type=color]{height:44px;padding:4px;cursor:pointer}
 .savebar .sp{flex:1}.savebar .btn.g{background:#ffffff1a;color:#fff;box-shadow:none}
 @media(max-width:1000px){.ccols{grid-template-columns:1fr}.cprev{position:static;order:-1}}
 @media(max-width:820px){.savebar{bottom:calc(80px + env(safe-area-inset-bottom))}}
+/* آراء الزبائن */
+.rvf{background:var(--ivory);border-radius:18px;padding:4px 14px 14px;margin-bottom:12px}
+.rvf input,.rvf textarea,.rvf select{background:#fff}
+.stars{display:flex;gap:4px}
+.stars button{width:38px;height:38px;border-radius:10px;background:#fff;font-size:20px;line-height:1;color:#d8d2e6;box-shadow:inset 0 0 0 1.5px var(--sky)}
+.stars button.on{color:#f5b301}
+.rv{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start;padding:12px 0;border-top:1px solid var(--ivory)}
+.rv:first-child{border-top:0}
+.rv .ph{width:52px;height:52px;border-radius:12px;background:var(--sky) center/cover;display:grid;place-items:center;font:800 18px var(--hd);color:var(--blue)}
+.rv .t{font-size:14px;line-height:1.7}.rv .m{font-size:12.5px;color:var(--mut)}.rv .s{color:#f5b301;letter-spacing:1px;font-size:13px}
+.rv.off{opacity:.5}
+.rv .a{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.rv .a button{height:30px;padding:0 10px;border-radius:9px;background:var(--ivory);font:700 12px var(--hd);color:var(--ink)}
+.rv .a button.r{color:var(--red)}
+@media(max-width:600px){.rv{grid-template-columns:auto 1fr}.rv .a{grid-column:1/-1;justify-content:flex-start}}
 /* صفحة المنتجات */
 .ptools .vt{display:flex;background:var(--ivory);border-radius:12px;padding:3px}
 .ptools .vt button{height:34px;width:38px;border-radius:9px;background:none;display:grid;place-items:center;color:var(--mut)}
@@ -424,6 +439,20 @@ table.ot{width:100%;border-collapse:collapse;font-size:14px}
         <div class="card csec"><h3><span class="ci">💜</span>صفحة «من نحن»</h3>
           <label>العنوان <span class="cc" data-for="about_title"></span></label><input data-c="about_title" maxlength="100" data-max="50">
           <label>النص <span class="cc" data-for="about_text"></span></label><textarea data-c="about_text" maxlength="2000" data-max="600" style="min-height:150px"></textarea></div>
+        <div class="card csec" id="rvCard"><h3><span class="ci">⭐</span>آراء الزبائن<span class="sp"></span><button class="btn sm" id="rvAdd" type="button">+ إضافة رأي</button></h3>
+          <div class="hint" style="margin:-4px 0 10px">أضف فقط آراء حقيقية من زبائن جرّبوا منتجاتك. القسم لا يظهر في الموقع حتى تضيف أول رأي ظاهر.</div>
+          <div id="rvForm" class="rvf" hidden>
+            <div class="g2"><div><label>اسم الزبون</label><input id="rvName" maxlength="40" placeholder="مثال: محمد"></div><div><label>المدينة أو الحي (اختياري)</label><input id="rvCity" maxlength="40" placeholder="نواكشوط"></div></div>
+            <label>كلام الزبون <span class="cc" id="rvCc"></span></label><textarea id="rvText" maxlength="400" style="min-height:90px" placeholder="انسخ كلامه كما قاله، بلهجته."></textarea>
+            <div class="g2"><div><label>التقييم</label><div class="stars" id="rvStars"></div></div>
+              <div><label>عن أي منتج؟ (اختياري)</label><select id="rvProd"><option value="">بلا منتج محدد</option></select></div></div>
+            <label>صورة (اختياري): صورة من جلسة لعب أو لقطة من رسالة واتساب</label>
+            <div class="imgs"><div class="i" id="rvImgPrev" hidden><button type="button" id="rvImgX" aria-label="حذف">×</button></div><button type="button" class="add" id="rvImgAdd">+ صورة</button></div>
+            <input type="file" id="rvImgIn" accept="image/jpeg,image/png,image/webp" hidden>
+            <div class="err" id="rvErr"></div>
+            <div class="foot" style="margin-top:8px"><button class="btn" id="rvSave" type="button">حفظ الرأي</button><button class="btn g" id="rvCancel" type="button">إلغاء</button></div>
+          </div>
+          <div id="rvList"></div></div>
         <div class="card csec"><h3><span class="ci">💬</span>التواصل</h3>
           <label>رقم واتساب (مع مفتاح الدولة، بلا +)</label>
           <div style="display:flex;gap:8px"><input data-c="whatsapp" dir="ltr" inputmode="numeric" maxlength="15" placeholder="22230454777" style="flex:1"><a class="btn g sm" id="waTest" target="_blank" rel="noopener" style="height:46px">جرّب الرابط</a></div>
@@ -1082,7 +1111,39 @@ let cSaved = {};
 const cFields = () => [...document.querySelectorAll("[data-c]")];
 const cNow = () => Object.fromEntries(cFields().map(i => [i.dataset.c, i.value]));
 const cDirty = () => cFields().some(i => (cSaved[i.dataset.c] ?? "") !== i.value);
-async function loadContent(){ const j = await api("catalog", {action:"c_get"}); cSaved = {}; cFields().forEach(i => { i.value = j.content[i.dataset.c] ?? ""; cSaved[i.dataset.c] = i.value; });
+// ===== آراء الزبائن (تُحفظ فوراً في site_content.reviews) =====
+let reviews = [], rvEdit = -1, rvImg = "", rvStar = 5;
+function drawRvStars(){ $("rvStars").innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-n="${n}" class="${n <= rvStar ? "on" : ""}" aria-label="${n} نجوم">★</button>`).join(""); }
+$("rvStars").onclick = e => { const b = e.target.closest("button"); if (b){ rvStar = +b.dataset.n; drawRvStars(); } };
+function drawRvImg(){ $("rvImgPrev").hidden = !rvImg; $("rvImgPrev").style.backgroundImage = rvImg ? `url('${rvImg}')` : ""; $("rvImgAdd").hidden = !!rvImg; }
+function drawReviews(){
+  $("rvList").innerHTML = reviews.length ? reviews.map((r, i) => `<div class="rv ${r.on === false ? "off" : ""}" data-i="${i}">
+    <div class="ph" style="${r.img ? `background-image:url('${esc(r.img)}')` : ""}">${r.img ? "" : esc((r.name || "؟")[0])}</div>
+    <div><div class="s">${"★".repeat(r.stars || 5)}</div><div class="t">«${esc(r.text)}»</div><div class="m">${esc(r.name)}${r.city ? " · " + esc(r.city) : ""}${r.product ? " · " + esc(products.find(p => p.slug === r.product)?.name || r.product) : ""}${r.on === false ? " · مخفي" : ""}</div></div>
+    <div class="a"><button type="button" data-a="up" aria-label="أعلى">▲</button><button type="button" data-a="down" aria-label="أسفل">▼</button><button type="button" data-a="on">${r.on === false ? "إظهار" : "إخفاء"}</button><button type="button" data-a="edit">تعديل</button><button type="button" data-a="del" class="r">حذف</button></div></div>`).join("")
+    : `<div class="oempty" style="padding:24px"><b>لا آراء بعد</b>حين يرسل لك زبون رأيه، أضفه هنا ليظهر في الصفحة الرئيسية.</div>`; }
+function rvOpen(i){ rvEdit = i; $("rvProd").innerHTML = `<option value="">بلا منتج محدد</option>` + products.map(p => `<option value="${esc(p.slug)}">${esc(p.name)}</option>`).join(""); const r = i >= 0 ? reviews[i] : {}; $("rvName").value = r.name || ""; $("rvCity").value = r.city || ""; $("rvText").value = r.text || ""; rvStar = r.stars || 5; rvImg = r.img || ""; $("rvProd").value = r.product || "";
+  $("rvErr").textContent = ""; drawRvStars(); drawRvImg(); $("rvCc").textContent = `${$("rvText").value.length} / 400`; $("rvForm").hidden = false; $("rvName").focus(); }
+async function rvSaveAll(msg){ try { await api("catalog", {action:"c_set", content: {reviews: JSON.stringify(reviews)}}); toast(msg || "تم الحفظ"); drawReviews(); return true; } catch (x) { if (!["auth","cfg"].includes(x.message)) toast("تعذّر الحفظ"); return false; } }
+$("rvAdd").onclick = () => rvOpen(-1);
+$("rvCancel").onclick = () => { $("rvForm").hidden = true; };
+$("rvText").oninput = () => $("rvCc").textContent = `${$("rvText").value.length} / 400`;
+$("rvImgAdd").onclick = () => $("rvImgIn").click(); $("rvImgX").onclick = () => { rvImg = ""; drawRvImg(); };
+$("rvImgIn").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; toast("جارٍ رفع الصورة…");
+  try { const blob = await shrink(f); rvImg = (await put("image", blob, blob.type || f.type)).publicUrl; drawRvImg(); } catch (x) { $("rvErr").textContent = x.message; } };
+$("rvSave").onclick = async () => { const r = {name: $("rvName").value.trim(), city: $("rvCity").value.trim(), text: $("rvText").value.trim(), stars: rvStar, img: rvImg, product: $("rvProd").value, on: rvEdit >= 0 ? reviews[rvEdit].on !== false : true};
+  if (!r.name || !r.text){ $("rvErr").textContent = "اكتب اسم الزبون وكلامه."; return; }
+  const old = reviews.slice(); if (rvEdit >= 0) reviews[rvEdit] = r; else reviews.unshift(r);
+  $("rvSave").disabled = true; if (await rvSaveAll(rvEdit >= 0 ? "حُفظ التعديل" : "أُضيف الرأي، وسيظهر في الموقع خلال دقيقة")) $("rvForm").hidden = true; else reviews = old; $("rvSave").disabled = false; };
+$("rvList").onclick = async e => { const b = e.target.closest("button[data-a]"); if (!b) return; const i = +b.closest(".rv").dataset.i, a = b.dataset.a, old = reviews.slice();
+  if (a === "edit") return rvOpen(i);
+  if (a === "del"){ if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = "متأكد؟"; return; } reviews.splice(i, 1); }
+  if (a === "on") reviews[i] = {...reviews[i], on: reviews[i].on === false};
+  if (a === "up" || a === "down"){ const j = a === "up" ? i - 1 : i + 1; if (j < 0 || j >= reviews.length) return; [reviews[i], reviews[j]] = [reviews[j], reviews[i]]; }
+  if (!(await rvSaveAll(a === "del" ? "حُذف الرأي" : "تم الحفظ"))) { reviews = old; drawReviews(); } };
+
+async function loadContent(){ const j = await api("catalog", {action:"c_get"}); cSaved = {};
+  try { reviews = JSON.parse(j.content.reviews || "[]"); } catch { reviews = []; } drawReviews(); cFields().forEach(i => { i.value = j.content[i.dataset.c] ?? ""; cSaved[i.dataset.c] = i.value; });
   $("cAt").textContent = j.updated_at ? "آخر حفظ: " + when(j.updated_at) : ""; cPreview(); }
 function cPreview(){ const c = cNow();
   cFields().forEach(i => { const cc = document.querySelector(`.cc[data-for="${i.dataset.c}"]`); if (cc){ const n = i.value.length, mx = +i.dataset.max; cc.textContent = `${n} / ${mx}`; cc.classList.toggle("over", n > mx); } });
