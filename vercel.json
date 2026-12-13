@@ -13,6 +13,11 @@
       "permanent": false
     },
     {
+      "source": "/admin",
+      "destination": "/yusr/admin.html",
+      "permanent": false
+    },
+    {
       "source": "/admin.html",
       "destination": "/yusr/admin.html",
       "permanent": false

@@ -2,6 +2,7 @@
 /            /yusr/       302
 /index.html  /yusr/       302
 /admin.html  /yusr/admin.html  302
+/admin       /yusr/admin.html  302
 # تطبيق صعاليك على استضافته الخاصة
 /play        https://saalik-delta.vercel.app/play/        302
 /play/*      https://saalik-delta.vercel.app/play/:splat  302
