@@ -124,6 +124,69 @@ input[type=color]{height:44px;padding:4px;cursor:pointer}
 .mini b{font:800 14px var(--hd);color:var(--blue);white-space:nowrap}
 .alert{display:flex;align-items:center;gap:10px;background:var(--sky);border-radius:16px;padding:10px 14px;margin-bottom:14px;font-size:14px}
 .alert .sp{flex:1}
+/* صفحة الطلبات */
+.ohead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.ohead h2{font-size:22px;font-weight:800;color:var(--blue)}.ohead .cnt{font:700 13px var(--hd);color:var(--mut);background:#fff;border-radius:999px;padding:2px 10px}
+.ohead .sp{flex:1}
+.panel{background:#fff;border-radius:22px;overflow:hidden}
+.stabs{display:flex;gap:2px;overflow-x:auto;padding:0 10px;border-bottom:1px solid var(--sky);scrollbar-width:none}
+.stabs button{height:50px;padding:0 14px;background:none;font:700 14px var(--hd);color:var(--mut);white-space:nowrap;border-bottom:3px solid transparent;display:flex;align-items:center;gap:6px}
+.stabs button span{font:700 11.5px Poppins;background:var(--ivory);color:var(--mut);border-radius:999px;padding:1px 8px;min-width:22px;text-align:center}
+.stabs button.on{color:var(--blue);border-bottom-color:var(--blue)}.stabs button.on span{background:var(--blue);color:#fff}
+.stabs button.warn span{background:var(--sun);color:var(--ink)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;align-items:center;border-bottom:1px solid var(--ivory)}
+.tools .search{max-width:none;flex:2 1 240px}.tools .search input{background:var(--ivory);height:40px}
+.tools select{width:auto;flex:1 1 130px;height:40px;padding:0 12px;font-size:13.5px;border-radius:12px;cursor:pointer}
+.tools .clr{background:none;color:var(--blue);font:700 13px var(--hd);padding:0 6px}
+.osum{display:flex;gap:18px;flex-wrap:wrap;padding:10px 16px;font-size:13px;color:var(--mut);background:var(--ivory)}
+.osum b{color:var(--ink);font:700 13.5px var(--hd)}
+table.ot{width:100%;border-collapse:collapse;font-size:14px}
+.ot th{font:700 12px var(--hd);color:var(--mut);text-align:right;padding:10px 12px;border-bottom:1px solid var(--sky);white-space:nowrap;background:#fff;position:sticky;top:64px;z-index:2}
+.ot td{padding:12px;border-bottom:1px solid var(--ivory);vertical-align:middle}
+.ot tbody tr{cursor:pointer;transition:background .12s}.ot tbody tr:hover{background:#faf8ff}
+.ot tbody tr.sel{background:#f3eeff}
+.ot tr.new-flash{animation:fl2 2.6s ease}@keyframes fl2{0%,45%{background:var(--sunL)}100%{background:none}}
+.ot .ck{width:40px;text-align:center}.ot input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue);cursor:pointer}
+.ot .code{font:700 13.5px Poppins;color:var(--ink);direction:ltr;display:inline-block}
+.ot .sub{display:block;font-size:12px;color:var(--mut);margin-top:1px}
+.ot .cust{font-weight:700}
+.ot .money{font:800 15px var(--hd);color:var(--ink);white-space:nowrap}.ot .money small{font:600 11px Poppins;color:var(--mut)}
+.ot .nx{white-space:nowrap;text-align:left}
+.bdg{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px 2px 9px;font:700 12px var(--hd);white-space:nowrap;background:#f1eef7;color:#4b4560}
+.bdg::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.85}
+.bdg.awaiting{background:#fff4cc;color:#8a6200}.bdg.paid{background:#d9f5ef;color:#0b7a6a}.bdg.cod{background:#e7f0ff;color:#2856b8}
+.bdg.rejected,.bdg.cancelled{background:#fde4e4;color:#b42828}.bdg.new{background:#efe8ff;color:var(--blue)}
+.bdg.called{background:#e7f0ff;color:#2856b8}.bdg.delivered{background:#d9f5ef;color:#0b7a6a}.bdg.none{background:#f1eef7;color:#6b6480}
+.aiq{display:inline-block;margin-inline-start:4px;font-size:12px}
+.nbtn{height:32px;padding:0 12px;border-radius:10px;background:var(--blue);color:#fff;font:700 12.5px var(--hd);white-space:nowrap}
+.nbtn.g{background:var(--ivory);color:var(--ink)}.nbtn.y{background:var(--sun);color:var(--ink)}
+.nbtn:disabled{opacity:.5}
+.notei{font-size:12px;color:var(--mut);display:block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pager{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:12px 16px;font-size:13px;color:var(--mut)}
+.pager div{display:flex;gap:6px}.pager button{height:34px;min-width:34px;padding:0 10px;border-radius:10px;background:var(--ivory);font:700 13px var(--hd);color:var(--ink)}
+.pager button.on{background:var(--blue);color:#fff}.pager button:disabled{opacity:.4;cursor:default}
+.bulk{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:35;background:var(--ink);color:#fff;border-radius:18px;padding:8px 10px 8px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px #1f163744;max-width:calc(100% - 20px);overflow-x:auto}
+.bulk b{font:700 14px var(--hd);white-space:nowrap;padding-inline-end:6px}
+.bulk button{height:36px;padding:0 12px;border-radius:12px;background:#ffffff1a;color:#fff;font:700 13px var(--hd);white-space:nowrap}
+.bulk button:hover{background:#ffffff33}.bulk button.p{background:var(--sun);color:var(--ink)}
+.oempty{padding:50px 20px;text-align:center;color:var(--mut)}
+.oempty b{display:block;font:800 17px var(--hd);color:var(--ink);margin-bottom:4px}
+@media(max-width:820px){
+  .ot thead{display:none}
+  .ot,.ot tbody{display:block}
+  .ot tbody tr{display:grid;grid-template-columns:28px auto 1fr auto;grid-template-areas:"ck code code money" "ck cust cust cust" "ck prod prod prod" "ck pay st nx";gap:3px 8px;padding:14px 12px;border-bottom:1px solid var(--sky);align-items:center}
+  .ot td{padding:0;border:0}
+  .ot td.ck{grid-area:ck;align-self:start;padding-top:2px}
+  .ot td.c-code{grid-area:code}.ot td.c-code .sub{display:inline;margin-inline-start:8px}
+  .ot td.c-money{grid-area:money;text-align:left}
+  .ot td.c-cust{grid-area:cust}.ot td.c-cust .sub{display:inline;margin-right:8px}
+  .ot td.c-prod{grid-area:prod;font-size:13px;color:var(--mut)}
+  .ot td.c-pay{grid-area:pay;margin-top:6px;white-space:nowrap}.ot td.c-pay .sub{display:none}
+  .ot td.c-st{grid-area:st;margin-top:6px}
+  .ot td.nx{grid-area:nx;margin-top:6px}
+  .bulk{bottom:calc(76px + env(safe-area-inset-bottom))}
+  .tools select{flex:1 1 40%}
+}
 /* البحث والطلب */
 .search{position:relative;flex:1;min-width:200px;max-width:360px}
 .search input{height:42px;padding-inline-start:40px;background:#fff}
@@ -211,9 +274,23 @@ input[type=color]{height:44px;padding:4px;cursor:pointer}
 
   <!-- الطلبات -->
   <section id="t-orders" hidden>
-    <div class="bar"><h2>الطلبات</h2><label class="search" style="margin:0"><input id="oQ" type="search" placeholder="ابحث برقم الطلب أو الهاتف أو الاسم" aria-label="بحث في الطلبات"></label><button class="btn g sm" id="oRefresh">تحديث</button></div>
-    <div class="chips" id="oChips" style="margin-bottom:14px"></div>
-    <div id="oList"></div>
+    <div class="ohead"><h2>الطلبات</h2><span class="cnt" id="oCnt"></span><span class="sp"></span>
+      <button class="btn g sm" id="oExport">تصدير Excel</button><button class="btn g sm" id="oRefresh">تحديث</button></div>
+    <div class="panel">
+      <div class="stabs" id="oTabs"></div>
+      <div class="tools">
+        <label class="search" style="margin:0"><input id="oQ" type="search" placeholder="رقم الطلب، الهاتف، الاسم، المنتج…" aria-label="بحث في الطلبات"></label>
+        <select id="oDate" aria-label="الفترة"><option value="all">كل الفترات</option><option value="today">اليوم</option><option value="7">آخر 7 أيام</option><option value="30">آخر 30 يوماً</option><option value="month">هذا الشهر</option></select>
+        <select id="oPay" aria-label="طريقة الدفع"><option value="">كل طرق الدفع</option><option value="bankily">بنكيلي</option><option value="masrvi">مصرفي</option><option value="sedad">السداد</option><option value="cod">عند الاستلام</option></select>
+        <select id="oProd" aria-label="المنتج"><option value="">كل المنتجات</option></select>
+        <select id="oSort" aria-label="الترتيب"><option value="new">الأحدث أولاً</option><option value="old">الأقدم أولاً</option><option value="hi">المبلغ: الأعلى</option><option value="lo">المبلغ: الأقل</option></select>
+        <button class="clr" id="oClr" hidden>مسح الفلاتر</button>
+      </div>
+      <div class="osum" id="oSum"></div>
+      <table class="ot"><thead><tr><th class="ck"><input type="checkbox" id="oAll" aria-label="تحديد الكل"></th><th>الطلب</th><th>الزبون</th><th>المنتج</th><th>المبلغ</th><th>الدفع</th><th>الحالة</th><th class="nx"></th></tr></thead><tbody id="oList"></tbody></table>
+      <div class="pager" id="oPager"></div>
+    </div>
+    <div class="bulk" id="oBulk" hidden></div>
   </section>
 
   <!-- المنتجات -->
@@ -382,7 +459,7 @@ $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) go(b.dat
 $("bnav").onclick = e => { const b = e.target.closest("button"); if (b) go(b.dataset.t); };
 
 // ===== الطلبات =====
-let orders = [], oFilter = "awaiting";
+let orders = [], oFilter = "all";
 const what = o => o.kind === "merch" ? `${ITEM[o.item] || o.item || ""} ${o.size || ""}` : (o.product_name || GAME[o.game] || o.game || "");
 const when = t => new Date(t).toLocaleString("ar", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
 let lastAt = null;
@@ -391,42 +468,119 @@ function drawAll(){ drawOrders(); drawHome(); if (!$("od").hidden && odId) openO
 const norm = v => String(v ?? "").toLowerCase().replace(/[\s\-]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه");
 function matchQ(o, q){ if (!q) return true; const d = q.replace(/\D/g, "");
   return norm(o.order_code).includes(q) || norm(o.name).includes(q) || norm(o.product_name).includes(q) || (d.length >= 3 && String(o.phone || "").includes(d)); }
-function drawOrders(){
-  const F = [["awaiting","بانتظار التحقق", o => o.pay_status === "awaiting"], ["todo","للتوصيل", o => ["paid","cod"].includes(o.pay_status) && !["delivered","cancelled"].includes(o.status)],
-             ["done","مكتملة", o => o.status === "delivered"], ["all","الكل", () => true]];
-  const nAw = orders.filter(F[0][2]).length; ["nAw","nAw2"].forEach(i => { $(i).hidden = !nAw; $(i).textContent = nAw; });
-  document.title = (nAw ? `(${nAw}) ` : "") + "يُسر · لوحة الإدارة";
-  const q = norm($("oQ").value);
-  $("oChips").innerHTML = F.map(f => `<button data-f="${f[0]}" class="${f[0] === oFilter && !q ? "on" : ""}">${f[1]} (${orders.filter(f[2]).length})</button>`).join("");
-  // البحث يشمل كل الطلبات بغض النظر عن الفلتر
-  const list = q ? orders.filter(o => matchQ(o, q)) : orders.filter(F.find(f => f[0] === oFilter)[2]);
-  $("oList").innerHTML = list.length ? list.map(o => { const a = o.ai_check;
-    return `<div class="ord" data-id="${esc(o.id)}">
-      <div><h3>${esc(o.name)} <span class="m" dir="ltr">${esc(o.phone)}</span></h3>
-        <div class="m">${esc(what(o))} · ${esc(o.order_code || "")} · ${when(o.created_at)}</div>
-        <div style="margin-top:6px"><span class="st ${esc(o.pay_status)}">${PAY[o.pay_status] || esc(o.pay_status)}</span> <span class="st ${esc(o.status)}">${ST[o.status] || esc(o.status)}</span>
-          ${o.pay_method ? `<span class="st">${WALLET[o.pay_method] || esc(o.pay_method)}</span>` : ""}${o.txn_ref ? ` <span class="m" dir="ltr">${esc(o.txn_ref)}</span>` : ""}</div></div>
-      <div class="amt">${o.amount != null ? esc(o.amount) + ' <small style="font:600 12px Poppins,"IBM Plex Sans Arabic";color:var(--mut)">أوقية</small>' : ""}</div>
-      ${o.admin_note ? `<div class="note">📝 ${esc(o.admin_note)}</div>` : ""}
-      ${a ? `<div class="ai ${esc(a.verdict)}"><b>قراءة الإيصال:</b> ${a.verdict === "match" ? "مطابق" : a.verdict === "mismatch" ? "غير مطابق" : a.verdict === "not_receipt" ? "ليست إيصالاً" : "غير واضح"}${(a.flags || []).length ? " · " + a.flags.map(esc).join(" · ") : ""}</div>` : ""}
-      <div class="acts">
-        ${o.receipt_path ? `<button class="btn g sm" data-a="receipt">الإيصال</button><button class="btn g sm" data-a="recheck">أعد قراءة الإيصال</button>` : ""}
-        ${o.pay_status === "awaiting" ? `<button class="btn sm" data-a="paid">تأكيد الدفع</button><button class="btn r sm" data-a="rejected">رفض</button>` : ""}
-        ${o.status === "new" ? `<button class="btn g sm" data-a="called">تم الاتصال</button>` : ""}
-        ${!["delivered","cancelled"].includes(o.status) ? `<button class="btn g sm" data-a="delivered">سُلِّم</button><button class="btn r sm" data-a="cancelled">إلغاء</button>` : ""}
-        <a class="btn g sm" href="${waLink(o, "")}" target="_blank" rel="noopener">واتساب</a>
-        <button class="btn g sm" data-a="open">التفاصيل</button>
-      </div></div>`; }).join("") : `<div class="empty">${q ? "لا نتيجة لهذا البحث." : "لا توجد طلبات هنا."}</div>`;
+// حالات الطلب (تبويبات) — كل طلب في تبويب واحد بحسب الخطوة التالية المطلوبة
+const isClosed = o => o.status === "cancelled" || o.pay_status === "rejected";
+const OT = [
+  ["all", "الكل", () => true],
+  ["awaiting", "بانتظار التحقق", o => o.pay_status === "awaiting" && !isClosed(o)],
+  ["todo", "للتوصيل", o => ["paid","cod"].includes(o.pay_status) && !["delivered","cancelled"].includes(o.status)],
+  ["done", "مكتملة", o => o.status === "delivered"],
+  ["closed", "ملغاة ومرفوضة", isClosed]];
+let oPage = 1; const PER = 25; const oSel = new Set();
+function oFiltered(){
+  const q = norm($("oQ").value), dsel = $("oDate").value, pay = $("oPay").value, prod = $("oProd").value;
+  const t0 = day(new Date()), DAY = 864e5, now = new Date();
+  const from = dsel === "today" ? t0 : dsel === "7" ? t0 - 6 * DAY : dsel === "30" ? t0 - 29 * DAY : dsel === "month" ? +new Date(now.getFullYear(), now.getMonth(), 1) : 0;
+  const base = orders.filter(o => matchQ(o, q) && +new Date(o.created_at) >= from && (!pay || o.pay_method === pay) && (!prod || what(o).trim() === prod));
+  return base;
 }
-$("oChips").onclick = e => { const b = e.target.closest("button"); if (b){ oFilter = b.dataset.f; $("oQ").value = ""; drawOrders(); } };
-$("oQ").oninput = () => drawOrders();
+function nextAct(o){
+  if (o.pay_status === "awaiting" && !isClosed(o)) return `<button class="nbtn y" data-a="open">تحقق من الدفع</button>`;
+  if (isClosed(o) || o.status === "delivered") return `<button class="nbtn g" data-a="open">عرض</button>`;
+  if (o.status === "new") return `<button class="nbtn" data-a="called">تم الاتصال</button>`;
+  return `<button class="nbtn" data-a="delivered">سُلِّم</button>`;
+}
+const AIQ = {match: ["✅", "الإيصال مطابق"], mismatch: ["⚠️", "الإيصال غير مطابق"], not_receipt: ["⚠️", "ليست إيصالاً"], unclear: ["❔", "الإيصال غير واضح"]};
+function drawOrders(){
+  const nAw = orders.filter(OT[1][2]).length; ["nAw","nAw2"].forEach(i => { $(i).hidden = !nAw; $(i).textContent = nAw; });
+  document.title = (nAw ? `(${nAw}) ` : "") + "يُسر · لوحة الإدارة";
+  // قائمة المنتجات في الفلتر
+  const prods = [...new Set(orders.map(o => what(o).trim()).filter(Boolean))].sort();
+  const pv = $("oProd").value; $("oProd").innerHTML = `<option value="">كل المنتجات</option>` + prods.map(p => `<option ${p === pv ? "selected" : ""}>${esc(p)}</option>`).join("");
+  const base = oFiltered();
+  if (!OT.some(t => t[0] === oFilter)) oFilter = "all";
+  $("oTabs").innerHTML = OT.map(t => `<button data-f="${t[0]}" class="${t[0] === oFilter ? "on" : ""} ${t[0] === "awaiting" ? "warn" : ""}">${t[1]}<span>${base.filter(t[2]).length}</span></button>`).join("");
+  let list = base.filter(OT.find(t => t[0] === oFilter)[2]);
+  const so = $("oSort").value;
+  list.sort((a, b) => so === "old" ? new Date(a.created_at) - new Date(b.created_at) : so === "hi" ? (b.amount || 0) - (a.amount || 0) : so === "lo" ? (a.amount || 0) - (b.amount || 0) : new Date(b.created_at) - new Date(a.created_at));
+  const filtered = $("oQ").value || $("oDate").value !== "all" || $("oPay").value || $("oProd").value;
+  $("oClr").hidden = !filtered;
+  $("oCnt").textContent = orders.length + " طلب";
+  const tot = list.filter(o => !isClosed(o)).reduce((s, o) => s + (o.amount || 0), 0), paid = list.filter(o => o.pay_status === "paid").reduce((s, o) => s + (o.amount || 0), 0);
+  $("oSum").innerHTML = `<span><b>${list.length}</b> طلب</span><span>القيمة <b>${fmt(tot)}</b> أوقية</span><span>المدفوع <b>${fmt(paid)}</b> أوقية</span>`;
+  const pages = Math.max(1, Math.ceil(list.length / PER)); if (oPage > pages) oPage = pages;
+  const view = list.slice((oPage - 1) * PER, oPage * PER);
+  for (const id of [...oSel]) if (!orders.some(o => String(o.id) === id)) oSel.delete(id);
+  $("oList").innerHTML = view.length ? view.map(o => { const a = o.ai_check, q = a ? AIQ[a.verdict] || AIQ.unclear : null, id = String(o.id);
+    return `<tr data-id="${esc(id)}" class="${oSel.has(id) ? "sel" : ""}">
+      <td class="ck"><input type="checkbox" ${oSel.has(id) ? "checked" : ""} aria-label="تحديد"></td>
+      <td class="c-code"><span class="code">${esc(o.order_code || "—")}</span><span class="sub">${when(o.created_at)}</span></td>
+      <td class="c-cust"><span class="cust">${esc(o.name)}</span><span class="sub" dir="ltr" style="text-align:right">${esc(o.phone)}</span>${o.admin_note ? `<span class="notei">📝 ${esc(o.admin_note)}</span>` : ""}</td>
+      <td class="c-prod">${esc(what(o))}</td>
+      <td class="c-money"><span class="money">${o.amount != null ? fmt(o.amount) : "—"} <small>أوقية</small></span></td>
+      <td class="c-pay"><span class="bdg ${esc(o.pay_status)}">${PAY[o.pay_status] || esc(o.pay_status)}</span>${q && o.pay_status === "awaiting" ? `<span class="aiq" title="${q[1]}">${q[0]}</span>` : ""}<span class="sub">${o.pay_method ? (WALLET[o.pay_method] || esc(o.pay_method)) : ""}</span></td>
+      <td class="c-st"><span class="bdg ${esc(o.status)}">${ST[o.status] || esc(o.status)}</span></td>
+      <td class="nx">${nextAct(o)}</td></tr>`; }).join("")
+    : `<tr><td colspan="8"><div class="oempty"><b>${filtered ? "لا نتائج" : "لا طلبات هنا"}</b>${filtered ? "جرّب تغيير البحث أو الفلاتر." : OT.find(t => t[0] === oFilter)[0] === "awaiting" ? "لا إيصالات تنتظر التحقق 👌" : "ستظهر الطلبات هنا فور وصولها."}</div></td></tr>`;
+  $("oAll").checked = view.length > 0 && view.every(o => oSel.has(String(o.id)));
+  $("oPager").innerHTML = list.length > PER ? `<span>${(oPage - 1) * PER + 1}–${Math.min(oPage * PER, list.length)} من ${list.length}</span><div>
+    <button data-pg="${oPage - 1}" ${oPage === 1 ? "disabled" : ""}>السابق</button>
+    ${[...Array(pages)].map((_, i) => i + 1).filter(n => n === 1 || n === pages || Math.abs(n - oPage) <= 1).map(n => `<button data-pg="${n}" class="${n === oPage ? "on" : ""}">${n}</button>`).join("")}
+    <button data-pg="${oPage + 1}" ${oPage === pages ? "disabled" : ""}>التالي</button></div>` : "";
+  drawBulk();
+}
+function drawBulk(){ const n = oSel.size; $("oBulk").hidden = !n; if (!n) return;
+  $("oBulk").innerHTML = `<b>${n} محدد</b><button class="p" data-b="paid">تأكيد الدفع</button><button data-b="called">تم الاتصال</button><button data-b="delivered">سُلِّم</button><button data-b="print">طباعة</button><button data-b="export">تصدير</button><button data-b="clear">✕</button>`; }
+$("oTabs").onclick = e => { const b = e.target.closest("button"); if (b){ oFilter = b.dataset.f; oPage = 1; drawOrders(); } };
+["oDate","oPay","oProd","oSort"].forEach(i => $(i).onchange = () => { oPage = 1; drawOrders(); });
+$("oQ").oninput = () => { oPage = 1; drawOrders(); };
+$("oClr").onclick = () => { $("oQ").value = ""; $("oDate").value = "all"; $("oPay").value = ""; $("oProd").value = ""; oPage = 1; drawOrders(); };
+$("oPager").onclick = e => { const b = e.target.closest("button[data-pg]"); if (b && !b.disabled){ oPage = +b.dataset.pg; drawOrders(); $("t-orders").scrollIntoView({behavior: "smooth"}); } };
+$("oAll").onchange = () => { const ids = [...$("oList").querySelectorAll("tr[data-id]")].map(r => r.dataset.id); ids.forEach(id => $("oAll").checked ? oSel.add(id) : oSel.delete(id)); drawOrders(); };
 $("oRefresh").onclick = () => loadOrders().then(() => toast("تم التحديث")).catch(() => {});
-$("oList").onclick = e => { const card = e.target.closest(".ord"); if (!card) return; const b = e.target.closest("button[data-a]");
-  if (!b){ if (!e.target.closest("a")) openOrder(card.dataset.id); return; }
-  if (b.dataset.a === "open") return openOrder(card.dataset.id);
-  act(card.dataset.id, b.dataset.a, b); };
+$("oList").onclick = e => { const tr = e.target.closest("tr[data-id]"); if (!tr) return; const id = tr.dataset.id;
+  if (e.target.closest(".ck")){ const c = tr.querySelector("input"); if (e.target !== c) c.checked = !c.checked; c.checked ? oSel.add(id) : oSel.delete(id); tr.classList.toggle("sel", c.checked); $("oAll").checked = [...$("oList").querySelectorAll("tr[data-id] input")].every(i => i.checked); drawBulk(); return; }
+  const b = e.target.closest("button[data-a]");
+  if (!b || b.dataset.a === "open") return openOrder(id);
+  e.stopPropagation(); act(id, b.dataset.a, b); };
+$("oBulk").onclick = async e => { const b = e.target.closest("button[data-b]"); if (!b) return; const k = b.dataset.b;
+  const sel = orders.filter(o => oSel.has(String(o.id)));
+  if (k === "clear"){ oSel.clear(); return drawOrders(); }
+  if (k === "export") return exportCSV(sel);
+  if (k === "print") return printSlips(sel);
+  const todo = sel.filter(o => k === "paid" ? o.pay_status === "awaiting" : k === "called" ? o.status === "new" && !isClosed(o) : !["delivered","cancelled"].includes(o.status) && o.pay_status !== "rejected");
+  if (!todo.length){ toast("لا ينطبق على الطلبات المحددة"); return; }
+  if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = `تأكيد (${todo.length})؟`; setTimeout(() => drawBulk(), 3500); return; }
+  [...$("oBulk").querySelectorAll("button")].forEach(x => x.disabled = true); let ok = 0;
+  for (const o of todo){ try { const j = await api("admin", {action:"update", id: o.id, ...(k === "paid" ? {pay_status: "paid"} : {status: k})}); orders = orders.map(x => x.id === j.order.id ? j.order : x); ok++; } catch (x) { if (["auth","cfg","locked"].includes(x.message)) return; } }
+  oSel.clear(); drawAll(); toast(`تم تحديث ${ok} من ${todo.length}`); };
+
+// تصدير CSV يفتح في Excel بالعربية (BOM)
+function exportCSV(list){ list = list || (() => { const b = oFiltered(); return b.filter(OT.find(t => t[0] === oFilter)[2]); })();
+  if (!list.length){ toast("لا طلبات للتصدير"); return; }
+  const H = ["رقم الطلب","التاريخ","الزبون","الهاتف","المنتج","المبلغ","طريقة الدفع","حالة الدفع","حالة الطلب","رقم العملية","ملاحظة"];
+  const cell = v => { v = String(v ?? ""); return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+  const rows = list.map(o => [o.order_code, new Date(o.created_at).toLocaleString("en-GB"), o.name, o.phone, what(o).trim(), o.amount, WALLET[o.pay_method] || o.pay_method, PAY[o.pay_status] || o.pay_status, ST[o.status] || o.status, o.txn_ref, o.admin_note]);
+  const csv = "﻿" + [H, ...rows].map(r => r.map(cell).join(",")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+  a.download = `yusr-orders-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast(`صُدِّر ${list.length} طلب`); }
+$("oExport").onclick = () => exportCSV();
+
+// ورقة توصيل للطباعة (طلب أو أكثر)
+function printSlips(list){ if (!list.length) return;
+  const w = open("", "_blank"); if (!w){ toast("اسمح بالنوافذ المنبثقة للطباعة"); return; }
+  w.document.write(`<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>أوراق التوصيل</title><style>
+    body{font:15px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;margin:0;color:#1f1637}.s{border:2px dashed #b9a8e8;border-radius:14px;padding:16px 20px;margin:14px;page-break-inside:avoid}
+    .h{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e4dbfa;padding-bottom:8px;margin-bottom:8px}.h b{font-size:20px;color:#5b21b6}.code{font:700 18px monospace;direction:ltr}
+    table{width:100%;border-collapse:collapse}td{padding:3px 0;vertical-align:top}td:first-child{color:#635b78;width:110px}.amt{font-size:20px;font-weight:800}
+    @media print{.s{margin:8px 0}}</style></head><body>${list.map(o => `<div class="s"><div class="h"><b>يُسر YUSR</b><span class="code">${esc(o.order_code || "")}</span></div><table>
+    <tr><td>الزبون</td><td><b>${esc(o.name)}</b></td></tr><tr><td>الهاتف</td><td dir="ltr" style="text-align:right">${esc(o.phone)}</td></tr>
+    <tr><td>المنتج</td><td>${esc(what(o))}</td></tr><tr><td>المبلغ</td><td class="amt">${o.amount ?? ""} أوقية · ${o.pay_status === "paid" ? "مدفوع ✓" : o.pay_status === "cod" ? "يُدفع عند الاستلام" : esc(PAY[o.pay_status] || "")}</td></tr>
+    <tr><td>التاريخ</td><td>${when(o.created_at)}</td></tr>${o.admin_note ? `<tr><td>ملاحظة</td><td>${esc(o.admin_note)}</td></tr>` : ""}</table></div>`).join("")}
+    <script>onload=()=>{print()}<\/script></body></html>`); w.document.close(); }
 async function act(id, a, b){ id = isNaN(+id) ? id : +id; if (b) b.disabled = true;
   try {
+    if (a === "print"){ printSlips(orders.filter(o => o.id === id)); if (b) b.disabled = false; return; }
     if (a === "receipt"){ const j = await api("admin", {action:"receipt", id}); $("rc").querySelector("img").src = j.url; $("rc").hidden = false; if (b) b.disabled = false; return; }
     if (a === "recheck"){ toast("جارٍ قراءة الإيصال…"); const j = await api("admin", {action:"recheck", id}); setOrder(j.order); toast("تمت القراءة"); return; }
     const body = ["paid","rejected"].includes(a) ? {pay_status: a} : {status: a};
@@ -478,6 +632,7 @@ function openOrder(id){ const o = orders.find(x => String(x.id) === String(id));
         ${o.pay_status === "awaiting" ? `<button class="btn sm" data-a="paid">تأكيد الدفع</button><button class="btn r sm" data-a="rejected">رفض</button>` : ""}
         ${o.status === "new" ? `<button class="btn g sm" data-a="called">تم الاتصال</button>` : ""}
         ${!["delivered","cancelled"].includes(o.status) ? `<button class="btn g sm" data-a="delivered">سُلِّم</button><button class="btn r sm" data-a="cancelled">إلغاء</button>` : ""}
+        <button class="btn g sm" data-a="print">طباعة ورقة التوصيل</button>
       </div>
     </div>
     <div class="card"><h3>راسل الزبون على واتساب</h3><div class="wa">${waTemplates(o).map(t => `<a href="${waLink(o, t[1])}" target="_blank" rel="noopener">${esc(t[0])}</a>`).join("")}</div>
@@ -536,7 +691,7 @@ function drawHome(){
 }
 const mini = (o, w) => `<div class="mini" data-id="${esc(o.id)}"><span class="sp"><b style="color:var(--ink);font-weight:700">${esc(first(o.name))}</b> · ${esc(what(o))}<br><span class="m">${esc(w)} · ${when(o.created_at)}</span></span><b>${o.amount != null ? fmt(o.amount) : ""}</b></div>`;
 $("t-home").onclick = e => { const m = e.target.closest(".mini"); if (m) return openOrder(m.dataset.id);
-  const k = e.target.closest(".kpi[data-go]"); if (k){ oFilter = k.dataset.go; $("oQ").value = ""; drawOrders(); go("orders"); } };
+  const k = e.target.closest(".kpi[data-go]"); if (k){ oFilter = k.dataset.go; oPage = 1; $("oQ").value = ""; drawOrders(); go("orders"); } };
 $("hRefresh").onclick = () => loadOrders().then(() => toast("تم التحديث")).catch(() => {});
 
 // ===== التنبيه الحي: كل 45 ثانية نسأل عن الطلبات الجديدة فقط =====
@@ -547,7 +702,7 @@ function startLive(){ if (liveT) return; liveT = setInterval(poll, 45000);
 async function poll(){ if (!KEY || !lastAt) return;
   try { const j = await api("admin", {action:"since", since: lastAt}); const fresh = (j.orders || []).filter(o => !orders.some(x => x.id === o.id));
     if (!fresh.length) return; orders = [...fresh, ...orders]; lastAt = orders[0].created_at; drawAll();
-    fresh.forEach(o => document.querySelector(`.ord[data-id="${o.id}"]`)?.classList.add("new-flash"));
+    fresh.forEach(o => document.querySelector(`#oList tr[data-id="${o.id}"]`)?.classList.add("new-flash"));
     ding(); toast(fresh.length > 1 ? `${fresh.length} طلبات جديدة!` : `طلب جديد من ${first(fresh[0].name)}`);
     notify(fresh); } catch {} }
 function ding(){ try { const c = new (window.AudioContext || window.webkitAudioContext)(); [0, .18].forEach((d, i) => { const o = c.createOscillator(), g = c.createGain();
