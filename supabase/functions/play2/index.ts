@@ -203,7 +203,7 @@ async function resolveNight(room: Room, players: P[]) {
 // يتقدّم وحده إذا اكتمل شيء (مثلاً خرج لاعب فصار الباقون كلهم جاهزين)
 async function advance(room: Room, players: P[]): Promise<boolean | null> {
   const ph = room.phase, pub = room.pub, late = pub.deadline && now() > pub.deadline;
-  if (ph === "cards" && players.every((p) => p.ready)) return toDay(room, players);
+  // بعد اختيار الكروت: كل لاعب يضغط «جاهز»، ثم يبدأ المضيف اللعبة (act "begin")
   if (ph === "night") {
     // المضيف يوقظ المدينة. لكن إذا كان المضيف قد خرج، تستيقظ وحدها حين ينتهي أصحاب الأدوار
     const done = allDone(players, room.priv), prog = progOf(players, room.priv), pch = JSON.stringify(pub.prog ?? null) !== JSON.stringify(prog);
@@ -547,6 +547,12 @@ Deno.serve(async (req) => {
         if (!me.role) return json({ error: "pick" }, 409);
         await db.from("play_players").update({ ready: true }).eq("id", me.id); me.ready = true;
         ok = (await advance(room, players)) ?? await saveRoom(room, {}); break;
+      }
+      case "begin": {
+        // المضيف يبدأ اللعبة بعد أن يضغط الجميع «جاهز»
+        if (me.id !== leaderId(players) || ph !== "cards") return json({ error: "phase" }, 409);
+        if (!players.every((p) => p.ready && p.role)) return json({ error: "not_ready" }, 409);
+        ok = await toDay(room, players); break;
       }
       case "votedout": {
         // خرجت بالتصويت وجهاً لوجه: اللاعب نفسه يضغط، فتنكشف كرته عند الجميع

@@ -141,10 +141,14 @@
     V.mute.classList.toggle("in", !!muP); requestAnimationFrame(placeChips); if (muP) V.mute.querySelector("span").innerHTML = mu === m.id ? "أنت المُسكَت اليوم" : `المُسكَت اليوم: <b>${esc(muP.name)}</b>`;
     let A = "", hint = "";
     if (ph === "cards") {
-      const ready = S.players.find(p => p.id === m.id)?.ready, waitN = S.players.filter(p => !p.ready).length;
-      setHud(""); hint = ready ? (waitN ? `ننتظر ${waitN === 1 ? "لاعباً واحداً" : waitN === 2 ? "لاعبَين" : waitN + " لاعبين"} يرون كروتهم` : "") : "غطِّ الشاشة عن جيرانك";
+      const ready = S.players.find(p => p.id === m.id)?.ready, total = S.players.length, readyN = S.players.filter(p => p.ready).length, all = readyN === total;
+      setHud("");
+      // كل لاعب يرى كرته ثم يضغط «جاهز»، والمضيف يبدأ اللعبة حين يجهز الجميع
+      if (!ready) { hint = "المس كرتك لترى دورك، ثم اضغط «جاهز»"; A = `<button class="sbtn iv" id="sReady">جاهز</button>`; }
+      else if (m.leader) { hint = all ? "الكل جاهز" : `جاهز ${readyN} من ${total}`; A = `<button class="sbtn rd${all ? "" : " off"}" id="sBegin">${all ? "ابدأ اللعبة" : `ننتظر ${total - readyN === 1 ? "لاعباً واحداً" : total - readyN === 2 ? "لاعبَين" : (total - readyN) + " لاعبين"}`}</button>`; }
+      else hint = `<div class="srdy"><b>أنت جاهز</b><span>جاهز ${readyN} من ${total} · ينتظر الجميع المضيف ليبدأ اللعبة</span></div>`;
       showNight(false);
-      if (!m.role || dealEl) { V.my.classList.add("hide"); hint = ""; if (!m.role) { if (rulesOk()) startDeal(); else showRules(); } dealSync(); }
+      if (!m.role || dealEl) { V.my.classList.add("hide"); hint = ""; A = ""; if (!m.role) { if (rulesOk()) startDeal(); else showRules(); } dealSync(); }
       else if (!dealEl) V.my.classList.remove("hide");
     } else if (ph === "night") { stopDeal();
       const T = m.task, st = m.alive ? stepOf() : "", done = st === "done" || (T === "doubt" && !!m.night?.t), hostIn = S.players.some(p => p.host && p.alive);
@@ -221,6 +225,8 @@
     if (w) w.onclick = () => { if (S.pub.allDone) act("wake"); };
     const g = q("sGuess"); if (g) g.onclick = willUI;
     const v = q("sVO"); if (v) v.onclick = voPick;
+    const rd = q("sReady"); if (rd) rd.onclick = () => act("ready", {}, s => { const p = s.players.find(x => x.id === s.me.id); if (p) p.ready = true; });
+    const bg = q("sBegin"); if (bg) bg.onclick = () => { if (S.players.every(p => p.ready)) act("begin"); else toast("ننتظر أن يضغط الجميع «جاهز»"); };
   }
 
   /* ---------- كرتي: ضغط مطوّل لأراها، ضغطتان لأرى رفاقي، وسحب للأعلى لكشف شيخ الصالحين ---------- */
@@ -312,7 +318,6 @@
       return;
     }
     reset();
-    if (S.phase === "cards" && !S.players.find(p => p.id === S.me.id)?.ready) act("ready", {}, s => { const p = s.players.find(x => x.id === s.me.id); if (p) p.ready = true; });
     function reset(){ V.myC.classList.remove("up"); flip(.3); V.my.style.transition = "transform .4s cubic-bezier(.3,1.3,.5,1),opacity .4s"; dy = 0; place(); setTimeout(() => V.my.style.transition = "", 420); }
   }
   const hasMates = () => BAD(S.me.role) && (S.me.team || []).some(t => t.alive);
@@ -334,7 +339,7 @@
   }
   function facePages(){
     const ph = S.phase, m = S.me, d = S.pub.day || 1, dead = m.alive ? "" : "خرجت من اللعبة · تابع بصمت";
-    if (ph === "cards") return [{k: "ليلة التعارف", t: "هذه كرتك", s: "المس الكرت لترى دورك · اضغط مطوّلاً لتبقى ظاهرة", ic: "tap"}];
+    if (ph === "cards") return [{k: "قبل أن نبدأ", t: "هذه كرتك", s: "المس الكرت لترى دورك · اضغط مطوّلاً لتبقى ظاهرة", ic: "tap"}];
     if (ph === "night") return [thPage()];
     if (ph === "day") {
       if (intro()) return [{k: "النهار الأول", t: "يوم التعارف", s: dead || "تعارفوا وتكلّموا · لا تصويت اليوم", ic: "talk"}];

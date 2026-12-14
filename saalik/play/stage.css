@@ -630,3 +630,15 @@ body.daylock .shint{display:none}
 .rk,.rk:hover,.rk:active{background:transparent!important;box-shadow:none!important;border-radius:0!important;min-height:0!important;height:auto!important;padding:0!important}
 #stgC .efin{background:#060606}
 .scr .rs{padding-top:4px}
+
+/* زر «القواعد» المضيء في الأعلى، والشريط السفلي بزرين */
+.rulb{position:fixed;z-index:41;top:calc(env(safe-area-inset-top) + 10px);left:10px;height:38px;display:flex;align-items:center;gap:6px;padding:0 14px;border-radius:999px;border:0;background:#1a1616cc;color:#f1ebe0;font:700 13px var(--body);cursor:pointer;box-shadow:inset 0 0 0 1px #e8c76655,0 0 16px -2px #e8c76655;animation:rglow 3s ease-in-out infinite}
+.rulb svg{color:#e8c766}
+.rulb.on{background:#e8c766;color:#111;animation:none}.rulb.on svg{color:#111}
+@keyframes rglow{50%{box-shadow:inset 0 0 0 1px #e8c76699,0 0 22px 0 #e8c76677}}
+.gnav.g2{justify-content:space-evenly}
+.gnav.g2 button{min-width:120px}
+/* أنت جاهز */
+.srdy{display:flex;flex-direction:column;align-items:center;gap:4px;background:#0d1a12e6;border-radius:16px;padding:10px 16px;box-shadow:inset 0 0 0 1px #3aa76d66}
+.srdy b{font:800 18px var(--display);color:#9fe0b8}.srdy span{font-size:13.5px;color:#cfc6b9}
+#stgA .sbtn.off{opacity:.55}

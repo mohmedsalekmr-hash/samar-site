@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" href="/play/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/play/stage.css?v=36">
+<link rel="stylesheet" href="/play/stage.css?v=37">
 <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" onload="window.qrReady && qrReady()"></script>
 <style>
 :root{color-scheme:dark;--ink:#060606;--card:#0d0c0c;--chip:#151313;--line:#262321;--ivory:#f1ece2;--dust:#a39c91;--red:#d7261e;--display:"Noto Kufi Arabic",system-ui,sans-serif;--body:"IBM Plex Sans Arabic",system-ui,sans-serif}
@@ -1278,7 +1278,7 @@ function guessSheet(){
 const mutedNote = () => { const mu = (S.pub.muted || []).map(P).filter(p => p && p.alive); return mu.length ? `<div class="gnote">${I.mute(16)}<span>مُسكَت اليوم: <b>${mu.map(p => you(p.id)).join("، ")}</b> · لا يتكلم ولا يبرر، لكنه يصوّت</span></div>` : ""; };
 const shsalNote = () => { const s = S.pub.shsalShown && P(S.pub.shsalShown); return s && s.alive ? `<div class="gnote">${I.crown(16)}<span><b>${you(s.id)}</b> شيخ الصالحين: صوته بصوتين</span></div>` : ""; };
 const waiting = ids => ids.length ? `<div class="wait">ننتظر: <b>${ids.map(you).join("، ")}</b></div>` : "";
-const nav = () => `<nav class="gnav">${[["كرتي", I.card(22)], ["المدينة", I.users(22)], ["القواعد", I.book(22)]].map(([t, s], i) => `<button class="${tab === i ? "on" : ""}" data-tab="${i}">${s}<span>${t}</span>${i === 1 && tab !== 1 && window.Stage && Stage.badge() ? `<i class="nb">${Stage.badge()}</i>` : ""}</button>`).join("")}</nav>`;
+const nav = () => `<button class="rulb${tab === 2 ? " on" : ""}" data-tab="${tab === 2 ? 0 : 2}" aria-label="القواعد">${I.book(17)}<span>القواعد</span></button><nav class="gnav g2">${[["كرتي", I.card(22)], ["المدينة", I.users(22)]].map(([t, s], i) => `<button class="${tab === i ? "on" : ""}" data-tab="${i}">${s}<span>${t}</span>${i === 1 && tab !== 1 && window.Stage && Stage.badge() ? `<i class="nb">${Stage.badge()}</i>` : ""}</button>`).join("")}</nav>`;
 const sndBtn = () => `<button class="sndb" id="bSnd" aria-label="${sndOn ? "كتم الصوت" : "تشغيل الصوت"}">${sndOn ? ic('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>', 18) : I.mute(18)}</button>`;
 const scr = (bg, inner) => `<div class="scr g ${bg}">${sndBtn()}${inner}</div>${nav()}`;
 
@@ -2092,6 +2092,6 @@ const afterIntro = () => {};
 let introSeen = false; try { introSeen = !!sessionStorage.getItem("samar_intro"); } catch {}
 if (introSeen) { $("intro").remove(); afterIntro(); } else runIntro(afterIntro);
 </script>
-<script src="/play/stage.js?v=36"></script>
+<script src="/play/stage.js?v=37"></script>
 </body>
 </html>
