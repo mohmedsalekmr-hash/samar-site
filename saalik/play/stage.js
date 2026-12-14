@@ -628,7 +628,7 @@
       d.innerHTML = `<img src="${mt ? img(mt.role) : BACK}" alt="">${mt ? "" : `<span class="gn">${esc(p.id === m.id ? "أنت" : nm(p.id))}</span>`}<span class="mk"></span><span class="fx"></span><span class="note"></span>`;
       grid.appendChild(d); return d; });
     let slots = [], sel = -1, lock = true;
-    function compute(){ const n = cs.length, W = innerWidth, H = innerHeight, cols = n <= 4 ? 2 : n <= 9 ? 3 : 4, rows = Math.ceil(n / cols), gx = 12, lab = 30, gy = 14 + lab, top = H * .17 + lab, avail = H * .58 - lab;
+    function compute(){ const n = cs.length, W = innerWidth, H = innerHeight, cols = n <= 4 ? 2 : n <= 9 ? 3 : 4, rows = Math.ceil(n / cols), gx = 12, lab = 32, gy = 14 + lab, top = H * .17 + lab + 12, avail = H * .58 - lab - 12;
       const w = Math.min(n <= 4 ? 150 : 128, (W - 28 - (cols - 1) * gx) / cols, ((avail - (rows - 1) * gy) / rows) * 5 / 7), h = w * 1.4, x0 = (W - (cols * w + (cols - 1) * gx)) / 2, y0 = top + (avail - (rows * h + (rows - 1) * gy)) / 2;
       slots = cs.map((_, i) => { const r = Math.floor(i / cols), c = i % cols, inRow = Math.min(cols, n - r * cols), off = (cols - inRow) * (w + gx) / 2; return {x: W - x0 - off - (c + 1) * w - c * gx + (Math.random() * 8 - 4), y: y0 + r * (h + gy) + (Math.random() * 8 - 4), w, h, rot: Math.random() * 7 - 3.5}; });
       cards.forEach((c, i) => { c.style.width = slots[i].w + "px"; c.style.height = slots[i].h + "px"; c.querySelector(".gn") && (c.querySelector(".gn").style.fontSize = Math.max(14, Math.min(18, Math.round(slots[i].w * .15))) + "px"); }); }
