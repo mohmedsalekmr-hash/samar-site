@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" href="/play/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/play/stage.css?v=40">
+<link rel="stylesheet" href="/play/stage.css?v=41">
 <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" onload="window.qrReady && qrReady()"></script>
 <style>
 :root{color-scheme:dark;--ink:#060606;--card:#0d0c0c;--chip:#151313;--line:#262321;--ivory:#f1ece2;--dust:#a39c91;--red:#d7261e;--display:"Noto Kufi Arabic",system-ui,sans-serif;--body:"IBM Plex Sans Arabic",system-ui,sans-serif}
@@ -838,7 +838,7 @@ const RD = {
   asi: "طبيب المدينة. كل ليلة تختار لاعباً تنقذه من غدر الصعاليك، ولا تنقذ نفس الشخص ليلتين متتاليتين.",
   assas: "حارس الليل. كل ليلة تسأل عن لاعب واحد، فيظهر لك هل هو صالح أم صعلوك. لكن شيخ الصعاليك يظهر لك صالحاً.",
   saal: "تعرف رفاقك. كل ليلة تغدرون معاً بلاعب. وفي النهار تظاهر بأنك بريء.",
-  shsaal: "رئيس الصعاليك. يغدر مع رفاقه كل ليلة، والعسّاس يراه صالحاً.",
+  shsaal: "رئيس الصعاليك. يغدر مع رفاقه كل ليلة، ويُسكت لاعباً. العسّاس يراه صعلوكاً.",
 };
 const BAD = r => r === "saal" || r === "shsaal";
 const GOAL = r => BAD(r) ? "هدفك: أن يصير عدد الصعاليك مثل عدد الصالحين" : "هدفك: إخراج كل الصعاليك من المدينة";
@@ -1191,7 +1191,7 @@ const RT = {
   asi: "في الليل اختر من تنقذه من الغدر. لا ينجح إنقاذ نفس الشخص ليلتين متتاليتين.",
   assas: "في الليل اختر عمّن تسأل، ويصلك الجواب في الصباح. شيخ الصعاليك يظهر لك صالحاً.",
   saal: "في الليل اختر من تغتالون. اتفقوا على نفس الاسم.",
-  shsaal: "في الليل ترى من سيغتاله رفيقك، ثم تختار من تُسكته. والعسّاس يراك صالحاً.",
+  shsaal: "في الليل ترى من سيغتاله رفيقك، ثم تختار من تُسكته. والعسّاس إن سأل عنك يراك صعلوكاً.",
 };
 const TASK = {kill: "مهمتك الليلة: الغدر", mute: "مهمتك الليلة: الإسكات", save: "مهمتك الليلة: الإنقاذ", check: "مهمتك الليلة: السؤال", doubt: "مهمتك الليلة: من تشكّ فيه؟", killmute: "مهمتك الليلة: ضغطة للغدر، ثم ضغطة لمن تُسكت"};
 const nameOf = id => P(id)?.name || "";
@@ -1207,7 +1207,7 @@ const RI = {
   asi: {n: "اختر من تحميه من الغدر، ولك أن تحمي نفسك.", d: "ناقش وصوّت مع الصالحين، ولا تكشف دورك.", x: "لا تحمِ الشخص نفسه ليلتين متتاليتين."},
   assas: {n: "اسأل عن لاعب واحد، فيظهر لك في كرتك: صالح أم صعلوك.", d: "استعمل ما عرفته بحكمة، ولا تكشف نفسك مبكراً.", x: "شيخ الصعاليك يظهر لك صالحاً."},
   saal: {n: "اتفق مع رفاقك على من تغدرون به.", d: "تظاهر بالصلاح، وأبعِد الشكّ عنك وعن رفاقك."},
-  shsaal: {n: "اتفق مع رفاقك على من تغدرون به.", d: "تظاهر بالصلاح، وأبعِد الشكّ عنك وعن رفاقك.", x: "العسّاس يراك صالحاً."},
+  shsaal: {n: "اتفق مع رفاقك على من تغدرون به.", d: "تظاهر بالصلاح، وأبعِد الشكّ عنك وعن رفاقك.", x: "احذر العسّاس: إن سأل عنك يراك صعلوكاً."},
 };
 const rolesN = n => { if (n <= 3) return ["saal", "cit", "cit"]; if (n === 4) return ["saal", "asi", "cit", "cit"]; if (n === 5) return ["saal", "asi", "assas", "cit", "cit"]; const b = n <= 8 ? 2 : n <= 12 ? 3 : 4, r = ["shsaal", ...Array(b - 1).fill("saal"), "asi", "assas", "shsal"]; while (r.length < n) r.push("cit"); return r; };
 function inGame(){
@@ -1498,7 +1498,7 @@ const RINFO = {
   asi: ["الصالحون", "كل ليلة ينقذ واحداً من الغدر، ويمكن أن ينقذ من يشاء، لكن لا ينجح إنقاذ نفس الشخص ليلتين متتاليتين."],
   assas: ["الصالحون", "كل ليلة يسأل عن لاعب واحد، فيصله في الصباح وحده: صعلوك أم لا. لكن شيخ الصعاليك يظهر له صالحاً."],
   saal: ["الصعاليك", "يعرف رفاقه. كل ليلة يغتال لاعباً. وفي النهار يتظاهر بأنه بريء."],
-  shsaal: ["الصعاليك", "رئيس الصعاليك: كل ليلة يرى من سيغتاله رفيقه، ثم يُسكت لاعباً يوماً كاملاً. والعسّاس يراه صالحاً."],
+  shsaal: ["الصعاليك", "رئيس الصعاليك: كل ليلة يرى من سيغتاله رفيقه، ثم يُسكت لاعباً يوماً كاملاً. والعسّاس يراه صعلوكاً."],
 };
 function showRole(r, who){
   const d = document.createElement("div"); d.className = "cardfull";
@@ -1801,7 +1801,7 @@ function vTimeline(){
         : ev("ls", "نجاة", nm(e.kill), roleTag(e.kill.role), `حاول الصعاليك${e.kill.by?.length ? ` (${e.kill.by.map(nm).join("، ")})` : ""}، وأنقذه الآسي`, e.kill.role);
       else body += ev("ld", "هدوء", "لا غدر هذه الليلة", "", "", null);
       if (e.save && !(e.kill && !e.kill.died)) body += ev("ls", "إنقاذ", nm(e.save.t), "", `الآسي: ${nm(e.save.by)}`, e.save.t?.role);
-      for (const c of e.checks || []) body += ev("lq", "سؤال", nm(c.t), c.bad ? '<span class="rt b">من الصعاليك</span>' : '<span class="rt g">من الصالحين</span>', `العسّاس: ${nm(c.by)}${!c.bad && c.t?.role === "shsaal" ? " · شيخ الصعاليك يظهر صالحاً" : ""}`, c.t?.role);
+      for (const c of e.checks || []) body += ev("lq", "سؤال", nm(c.t), c.bad ? '<span class="rt b">من الصعاليك</span>' : '<span class="rt g">من الصالحين</span>', `العسّاس: ${nm(c.by)}`, c.t?.role);
       if (e.mute) body += ev("lm", "إسكات", nm(e.mute.t), "", e.mute.by ? `${RNAME[e.mute.by.role] || ""}: ${nm(e.mute.by)}` : "", e.mute.t?.role);
       for (const x of e.expelled || []) body += ev("lo", "خروج", nm(x), roleTag(x.role), "بلا اختيار ليلتين", x.role);
       if ((e.doubts || []).length) {
@@ -2092,6 +2092,6 @@ const afterIntro = () => {};
 let introSeen = false; try { introSeen = !!sessionStorage.getItem("samar_intro"); } catch {}
 if (introSeen) { $("intro").remove(); afterIntro(); } else runIntro(afterIntro);
 </script>
-<script src="/play/stage.js?v=40"></script>
+<script src="/play/stage.js?v=41"></script>
 </body>
 </html>

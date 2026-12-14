@@ -15,7 +15,7 @@
   const nm = id => id === S.me.id ? "أنت" : (S.players.find(p => p.id === id)?.name || "");
   const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
   /* ---------- صفحة التعليمات: قبل اختيار الكرت، وفي زر «القواعد» ---------- */
-  const RL = {cit: "صوته وعقله فقط. في الليل يختار من يتّهمه.", shsal: "إذا كشف نفسه للجميع صار صوته بصوتين.", asi: "كل ليلة يحمي لاعباً من الاغتيال.", assas: "كل ليلة يسأل عن لاعب: هل هو صعلوك؟", saal: "يعرف رفاقه، ويغتال لاعباً كل ليلة.", shsaal: "رئيس الصعاليك: يُسكت لاعباً كل ليلة، ويراه العسّاس صالحاً."};
+  const RL = {cit: "صوته وعقله فقط. في الليل يختار من يتّهمه.", shsal: "إذا كشف نفسه للجميع صار صوته بصوتين.", asi: "كل ليلة يحمي لاعباً من الاغتيال.", assas: "كل ليلة يسأل عن لاعب: هل هو صعلوك؟", saal: "يعرف رفاقه، ويغتال لاعباً كل ليلة.", shsaal: "رئيس الصعاليك: يُسكت لاعباً كل ليلة. العسّاس يراه صعلوكاً."};
   const rolesFor = n => { if (n <= 3) return ["saal", "cit", "cit"]; if (n === 4) return ["saal", "asi", "cit", "cit"]; if (n === 5) return ["saal", "asi", "assas", "cit", "cit"];
     const bad = n <= 8 ? 2 : n <= 12 ? 3 : 4, r = ["shsaal", ...Array(bad - 1).fill("saal"), "asi", "assas", "shsal"]; while (r.length < n) r.push("cit"); return r; };
   function rulesHTML(full, n){

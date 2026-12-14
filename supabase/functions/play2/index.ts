@@ -172,7 +172,7 @@ async function resolveNight(room: Room, players: P[]) {
   const news = {
     victim: victimId ? { id: victimId, name: nm(players, victimId), role: players.find((p) => p.id === victimId)!.role } : null,
     saved: !!kill && !victimId,
-    check: asked ? { ok: asked.role === "saal" } : null, // للجميع: أصاب أم أخطأ، بلا اسم
+    check: asked ? { ok: BAD(asked.role) } : null, // للجميع: أصاب أم أخطأ، بلا اسم
     doubted: doubted.slice(0, 2).map((id) => ({ id, name: nm(players, id) })),
     muted: muted ? { id: muted, name: nm(players, muted) } : null,
     nokill: !!(players as any).nk,
@@ -185,13 +185,13 @@ async function resolveNight(room: Room, players: P[]) {
   tlPush(room, { k: "night", n: N,
     kill: kill ? { ...who(kill), by: killers.map((p) => ({ id: p.id, name: p.name, role: p.role })), died: !!victimId } : null,
     save: asi && saveRaw ? { by: who(asi.id), t: who(saveRaw), ok: !!kill && saveRaw === kill && !!save } : null,
-    checks: checks.map((c) => { const t = players.find((p) => p.id === c.night.t); return { by: who(c.id), t: who(c.night.t), bad: !!t && t.role === "saal" }; }),
+    checks: checks.map((c) => { const t = players.find((p) => p.id === c.night.t); return { by: who(c.id), t: who(c.night.t), bad: !!t && BAD(t.role) }; }),
     mute: silT ? { by: who(silencer!.id), t: who(silT) } : null,
     doubts: alive.filter((p) => T[p.id] === "doubt" && p.night?.t).map((p) => ({ by: who(p.id), t: who(p.night.t) })),
     expelled: [] });
   if (victimId) { killers.forEach((p) => stAdd(room, p.id, "kills")); if (N <= 1) stAdd(room, victimId, "fnk"); }
   if (asi && kill && saveRaw === kill && save) stAdd(room, asi.id, "saves");
-  for (const c of checks) { const t = players.find((p) => p.id === c.night.t); if (t && t.role === "saal") stAdd(room, c.id, "checksBad"); }
+  for (const c of checks) { const t = players.find((p) => p.id === c.night.t); if (t && BAD(t.role)) stAdd(room, c.id, "checksBad"); }
   Object.assign(priv, room.priv);
   const h = hist(room.pub, { day: room.pub.day, kind: "night", victim: news.victim?.name ?? null, role: news.victim?.role ?? null });
   const w = winner(players);
@@ -247,7 +247,7 @@ async function botTick(room: Room, players: P[]): Promise<boolean> {
       const mate = alive.find((p) => KILLS.includes(T[p.id]) && p.night?.t)?.night?.t;
       const t = KILLS.includes(T[b.id]) ? (mate ?? pick(goods).id) : pick(T[b.id] === "save" ? alive.filter((p) => p.id !== room.priv?.lastSave) : alive.filter((p) => p.id !== b.id)).id;
       b.night = { ...(b.night ?? {}), t, at: now() };
-      if (T[b.id] === "check") { const x = players.find((p) => p.id === t)!; b.log = [...(b.log ?? []), { day: pub.day, id: x.id, name: x.name, ans: x.role === "saal" ? "صعلوك" : "صالح" }]; await db.from("play_players").update({ log: b.log }).eq("id", b.id); }
+      if (T[b.id] === "check") { const x = players.find((p) => p.id === t)!; b.log = [...(b.log ?? []), { day: pub.day, id: x.id, name: x.name, ans: BAD(x.role) ? "صعلوك" : "صالح" }]; await db.from("play_players").update({ log: b.log }).eq("id", b.id); }
       await db.from("play_players").update({ night: b.night }).eq("id", b.id); moved = true;
     }
     const k = killInfo(players);
@@ -598,7 +598,7 @@ Deno.serve(async (req) => {
         if (T === "save" && b.t === room.priv?.lastSave) return json({ error: "save" }, 409);
         if (KILLS.includes(T) && BAD(players.find((p) => p.id === b.t)?.role)) return json({ error: "pick" }, 400); // لا يغدر الصعلوك برفيقه
         if (T === "check" && me.night?.t) return json(view(room, players, me)); // العسّاس لا يغيّر بعد أن يرى الجواب
-        if (T === "check") { const x = players.find((p) => p.id === b.t)!; me.log = [...(me.log ?? []), { day: pub.day, name: x.name, id: x.id, ans: x.role === "saal" ? "صعلوك" : "صالح" }]; await db.from("play_players").update({ log: me.log }).eq("id", me.id); }
+        if (T === "check") { const x = players.find((p) => p.id === b.t)!; me.log = [...(me.log ?? []), { day: pub.day, name: x.name, id: x.id, ans: BAD(x.role) ? "صعلوك" : "صالح" }]; await db.from("play_players").update({ log: me.log }).eq("id", me.id); }
         const n2 = { ...(me.night ?? {}), t: b.t, at: now() };
         await db.from("play_players").update({ night: n2 }).eq("id", me.id); me.night = n2;
         ok = (await advance(room, players)) ?? await saveRoom(room, {}); break;
