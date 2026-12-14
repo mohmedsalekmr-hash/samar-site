@@ -782,7 +782,7 @@
       if (!I2.length) { el.classList.remove("dim"); closeC(); return; }
       const faceH = o => o.mute ? `<div class="dbl"><img src="/img/fx/mute.svg" alt=""></div>` : o.q ? `<div class="dbl q"><b>؟</b></div>` : `<img src="${o.face}" alt="">`;
       const cardH = o => `<div class="dwk${o.grey ? " gr" : ""}${o.gold ? " au" : ""}"><b class="dn">${esc(o.name)}</b><div class="dcv"><div class="d3"><div class="df"><img src="${BACK}" alt=""></div><div class="df r">${faceH(o)}<i class="db ${o.bc}">${o.band}</i></div></div></div></div>`;
-      V.C.insertAdjacentHTML("beforeend", `<div class="dwn"><div class="dh2"><b>صباح النهار ${day}</b><span>هذا ما حدث في الليل</span></div><div class="dgr${I2.length > 2 ? "" : " one"}">${I2.map(() => `<div class="dsl"></div>`).join("")}</div></div><div class="dbig"></div><div class="dtap">المس الشاشة لتكمل</div>`);
+      V.C.insertAdjacentHTML("beforeend", `<div class="dwn"><div class="dh2"><b>صباح النهار ${day}</b><span>هذا ما حدث في الليل</span></div><div class="dgr${I2.length > 2 ? "" : " one"}">${I2.map(() => `<div class="dsl"></div>`).join("")}</div><div class="dtap">المس الشاشة لتكمل</div></div><div class="dbig"></div>`);
       const W = V.C.querySelector(".dwn"), slots = [...W.querySelectorAll(".dsl")], big = V.C.querySelector(".dbig"), tap = V.C.querySelector(".dtap");
       await wait(60); W.classList.add("in"); await wait(500);
       for (let i = 0; i < I2.length; i++) { const o = I2[i];
@@ -805,8 +805,13 @@
       const nb = document.querySelector('.gnav button[data-tab="1"]'), to = nb ? nb.getBoundingClientRect() : {left: innerWidth / 2, top: innerHeight, width: 0, height: 0};
       W.querySelector(".dh2").style.opacity = 0;
       const ks = slots.map(s => s.firstChild).filter(Boolean);
-      ks.forEach((x, i) => { const r = x.getBoundingClientRect(); x.animate([{transform: "none", opacity: 1}, {transform: `translate(${to.left + to.width / 2 - (r.left + r.width / 2)}px,${to.top + to.height / 2 - (r.top + r.height / 2)}px) scale(.08) rotate(-20deg)`, opacity: .2}], {duration: 520, delay: i * 90, easing: "cubic-bezier(.5,0,.8,.3)", fill: "forwards"}); });
-      flip(.4); await wait(520 + ks.length * 90);
+      // كرت بعد كرت: يرتفع قليلاً ثم ينزل في قوس إلى زر «المدينة» ويصغر، والزر يهتزّ مع كل كرت يصله
+      for (let i = 0; i < ks.length; i++) { const x = ks[i], r = x.getBoundingClientRect(), dx = to.left + to.width / 2 - (r.left + r.width / 2), dy = to.top + to.height / 2 - (r.top + r.height / 2), sp = (i % 2 ? 1 : -1) * 14;
+        x.style.zIndex = 5; x.style.filter = "drop-shadow(0 0 14px #ff524766)";
+        x.animate([{transform: "none", opacity: 1}, {transform: `translate(${dx * .25}px,${Math.min(-40, dy * .1 - 50)}px) scale(.9) rotate(${sp}deg)`, opacity: 1, offset: .35}, {transform: `translate(${dx}px,${dy}px) scale(.07) rotate(${sp * 3}deg)`, opacity: .15}], {duration: 700, easing: "cubic-bezier(.45,.05,.55,.95)", fill: "forwards"})
+          .finished.then(() => { if (nb) nb.animate([{transform: "scale(1)"}, {transform: "scale(1.28)"}, {transform: "scale(1)"}], {duration: 320, easing: "cubic-bezier(.3,1.6,.5,1)"}); flip(.35, 1.2 + i * .08); buzz(8); });
+        await wait(170); }
+      await wait(760);
       el.classList.remove("dim"); closeC();
     },
 

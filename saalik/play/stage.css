@@ -650,3 +650,8 @@ body.daylock .shint{display:none}
 .gc.tb .gn::after{content:"";display:block;width:18px;height:2.5px;background:#d7261e;border-radius:2px;margin:4px auto 0}
 .gc.tb.sel .gn{color:#fff}
 .slate{top:calc(env(safe-area-inset-top) + 14px)}
+/* الصباح: أيقونة الإسكات كاملة لا مقصوصة، و«المس الشاشة» تحت الكروت لا فوقها */
+.dbl img{width:56%!important;height:auto!important;object-fit:contain!important;margin-bottom:22%}
+#stgC .dwn .dtap{position:static;margin-top:20px}
+.dsl,.dwk{--w:min(29vw,15vh,124px)}
+.dsl{width:var(--w)}
