@@ -183,7 +183,7 @@ async function resolveNight(room: Room, players: P[]) {
     victim: victimId ? { id: victimId, name: nm(players, victimId), role: players.find((p) => p.id === victimId)!.role } : null,
     saved: !!kill && !victimId,
     check: asked ? { ok: BAD(asked.role) } : null, // للجميع: أصاب أم أخطأ، بلا اسم
-    doubted: doubted.slice(0, 2).map((id) => ({ id, name: nm(players, id) })),
+    doubted: doubted.slice(0, 2).map((id) => ({ id, name: nm(players, id), n: dmax })), // صوت المدينة: للجميع مع عدد الأصوات
     muted: muted ? { id: muted, name: nm(players, muted) } : null,
     nokill: !!(players as any).nk,
   };

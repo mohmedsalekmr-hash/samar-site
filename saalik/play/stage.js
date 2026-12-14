@@ -7,6 +7,8 @@
   const BACK = "/img/c-back.webp?v=2";
   const img = r => (IMG[r]) || BACK;
   const ROLE_LINE = {saal: ["صعلوك", 1], shsaal: ["شيخ الصعاليك", 1], cit: ["بريء · مواطن صالح", 0], asi: ["بريء · الآسي", 0], assas: ["بريء · العسّاس", 0], shsal: ["بريء · شيخ الصالحين", 0]};
+  // عدد الأصوات بعربية صحيحة
+  const votesAr = n => !n ? "" : n === 1 ? "صوت واحد" : n === 2 ? "صوتان" : n <= 10 ? n + " أصوات" : n + " صوتاً";
   const ROLE_NAME = {saal: "صعلوك", shsaal: "شيخ الصعاليك", cit: "مواطن صالح", asi: "الآسي", assas: "العسّاس", shsal: "شيخ الصالحين"};
   const PHASES = ["cards", "day", "night", "out", "dawn"];
   // يوم التعارف (بلا تصويت) فقط من 4 لاعبين فأكثر. مع 3 يبدأ التصويت من النهار الأول
@@ -359,7 +361,7 @@
     const mu = (S.pub.muted || [])[0], muP = mu && S.players.find(p => p.id === mu);
     if (muP) P.push({k: "أسكت الصعاليك", t: me(muP), s: "لا يتكلم ولا يبرّر اليوم · يصوّت فقط", mute: 1});
     if (n.check) P.push({k: "العسّاس", t: n.check.ok ? "سأل وأصاب" : "سأل وأخطأ", s: n.check.ok ? "عرف صعلوكاً" : "لم يجد صعلوكاً", art: img("assas"), dead: !n.check.ok});
-    (n.doubted || []).forEach(x => P.push({k: "أكثر من اتّهمه المواطنون", t: me(x), s: "الليلة الماضية", q: 1}));
+    (n.doubted || []).forEach(x => P.push({k: "صوت المدينة", t: me(x), s: x.n ? "اتّهمه أهل المدينة · " + votesAr(x.n) : "اتّهمه أهل المدينة الليلة الماضية", q: 1}));
     const sh = S.pub.shsalShown && S.players.find(p => p.id === S.pub.shsalShown);
     if (sh) P.push({k: "كشف نفسه", t: me(sh), s: "شيخ الصالحين · صوته بصوتين", art: img("shsal")});
     return P;
@@ -778,7 +780,7 @@
       if (mu) I2.push({mute: 1, band: "إسكات", bc: "r", name: who(n.muted), t: n.muted.id === me ? "أسكتك الصعاليك" : `أسكت الصعاليك ${n.muted.name}`, s: "لا يتكلم اليوم، ويصوّت فقط"});
       if (!over && n.check) I2.push(n.check.ok ? {face: img("assas"), band: "أصاب", bc: "a", gold: 1, name: "العسّاس", t: "كشف العسّاس صعلوكاً", s: "هو وحده يعرف من هو"} : {face: img("assas"), band: "أخطأ", bc: "g", grey: 1, name: "العسّاس", t: "لم يكشف العسّاس صعلوكاً", s: "سأل عن لاعب صالح"});
       const ds = over ? [] : (Array.isArray(n.doubted) ? n.doubted : []).filter(d => S.players.find(p => p.id === d.id && p.alive)).slice(0, 2);
-      if (ds.length) { const nn = ds.map(who).join(" و"); I2.push({q: 1, band: "متّهم", bc: "g", name: nn, t: ds.length === 1 && ds[0].id === me ? "اتّهمك المواطنون أكثر من غيرك" : `اتّهم المواطنون ${ds.map(d => d.name).join(" و")} أكثر من غيره`, s: "اتّهام فقط، وليس دليلاً"}); }
+      if (ds.length) { const nn = ds.map(who).join(" و"), vn = votesAr(ds[0].n); I2.push({q: 1, band: "متّهم", bc: "g", name: nn, t: ds.length === 1 && ds[0].id === me ? "اتّهمك أهل المدينة في الليل" : `اتّهم أهل المدينة ${ds.map(d => d.name).join(" و")}`, s: (vn ? (ds.length > 1 ? `${vn} لكلٍّ منهما · ` : `${vn} · `) : "") + "اتّهام فقط، وليس دليلاً"}); }
       if (!I2.length) { el.classList.remove("dim"); closeC(); return; }
       const faceH = o => o.mute ? `<div class="dbl"><img src="/img/fx/mute.svg" alt=""></div>` : o.q ? `<div class="dbl q"><b>؟</b></div>` : `<img src="${o.face}" alt="">`;
       const cardH = o => `<div class="dwk${o.grey ? " gr" : ""}${o.gold ? " au" : ""}"><b class="dn">${esc(o.name)}</b><div class="dcv"><div class="d3"><div class="df"><img src="${BACK}" alt=""></div><div class="df r">${faceH(o)}<i class="db ${o.bc}">${o.band}</i></div></div></div></div>`;
@@ -926,7 +928,11 @@
       const fin = document.createElement("div"); fin.className = "efin";
       const team = (ok, list) => list.length ? `<div class="eft"><b class="${ok ? "g" : "r"}">${ok ? "الصالحون" : "الصعاليك"}</b></div><div class="efg">${list.map(p => { const b = wby(p);
         return `<div class="efk${p.alive ? "" : " out"}"><img src="${img(p.role)}" alt=""><b>${esc(p.id === S.me.id ? "أنت" : p.name)}</b><span>${ROLE_NAME[p.role] || ""}${p.alive ? "" : " · خرج"}</span>${b.length ? `<small>في وصية: ${esc(b.join("، "))}</small>` : ""}</div>`; }).join("")}</div>` : "";
-      fin.innerHTML = `<h3>${good ? "انتصر الصالحون" : "انتصر الصعاليك"}</h3>${team(true, ps.filter(p => !BAD(p.role)))}${team(false, ps.filter(p => BAD(p.role)))}
+      // صوت المدينة: من أصاب في اتّهاماته الليلية؟ يُكشف في النهاية فقط
+      const acc = {}; (S.tl || []).filter(e => e.k === "night").forEach(e => (e.doubts || []).forEach(d => { if (!d.by || !d.t) return; const a = acc[d.by.id] || (acc[d.by.id] = {id: d.by.id, name: d.by.name, role: d.by.role, n: 0, ok: 0}); a.n++; if (BAD(d.t.role)) a.ok++; }));
+      const AC = Object.values(acc).sort((a, b) => b.ok - a.ok || b.ok / b.n - a.ok / a.n).slice(0, 5), best = AC[0] && AC[0].ok ? AC[0].id : null;
+      const accH = AC.length ? `<div class="eft"><b>صوت المدينة · من أصاب في اتّهامه؟</b></div>${AC.map(a => `<div class="efw"><img src="${img(a.role)}" alt=""><span><b>${esc(a.id === S.me.id ? "أنت" : a.name)}</b> أصاب ${a.ok} من ${a.n}</span><em class="${a.ok ? "y" : "n"}">${a.id === best ? "عين المدينة" : a.ok ? "أصاب" : "لم يُصب"}</em></div>`).join("")}` : "";
+      fin.innerHTML = `<h3>${good ? "انتصر الصالحون" : "انتصر الصعاليك"}</h3>${team(true, ps.filter(p => !BAD(p.role)))}${team(false, ps.filter(p => BAD(p.role)))}${accH}
         ${W2.length ? `<div class="eft"><b>الوصايا</b></div>${W2.map(w => `<div class="efw"><img src="${img(w.t?.role)}" alt=""><span><b>${esc(w.id === S.me.id ? "أنت" : w.name)}</b> وصّى بـ${esc(w.t?.name || "")}</span><em class="${w.ok ? "y" : "n"}">${w.ok ? "صدقت" : "لم تصدق"}</em></div>`).join("")}` : ""}
         <div class="efb">${S.me.host ? `<button class="sbtn rd" id="eNew">لعبة جديدة</button>` : ""}<button class="sbtn ln" id="eStats">النتائج</button></div>${S.me.host ? "" : `<p class="snote">المضيف يبدأ لعبة جديدة</p>`}`;
       V.C.appendChild(fin); requestAnimationFrame(() => fin.classList.add("in")); flip(.4);
@@ -1040,7 +1046,7 @@
         else if (n.saved) C.push(mini({art: img("asi"), ok: 1, k: "الآسي", t: "حمى بنجاح", s: "لم يمت أحد"}));
         if (n.muted) C.push(mini({dk: 1, ic: "/img/fx/mute.svg", k: "أُسكت", t: me(n.muted), s: "يصوّت فقط يومها"}));
         if (n.check) C.push(mini({art: img("assas"), ok: n.check.ok, k: "العسّاس", t: n.check.ok ? "سأل وأصاب" : "سأل وأخطأ", s: n.check.ok ? "عرف صعلوكاً" : "لم يجد صعلوكاً"}));
-        (n.doubted || []).forEach(x => C.push(mini({dk: 1, q: 1, k: "اتّهم المواطنون", t: me(x), s: "أكثر من غيره"})));
+        (n.doubted || []).forEach(x => C.push(mini({dk: 1, q: 1, k: "صوت المدينة", t: me(x), s: x.n ? votesAr(x.n) : "اتّهمه أهل المدينة"})));
       }
       ev.push({o: n.d * 2 + 1, t: "الليلة " + (ORD[n.d] || n.d), C, open}); });
     const WL = S.wills || [], wby = o => BAD(o.role) ? WL.filter(w => w.open && w.t && w.t.name === o.name).map(w => w.id === S.me.id ? "أنت" : w.name) : [];
