@@ -642,8 +642,11 @@ body.daylock .shint{display:none}
 .srdy{display:flex;flex-direction:column;align-items:center;gap:4px;background:#0d1a12e6;border-radius:16px;padding:10px 16px;box-shadow:inset 0 0 0 1px #3aa76d66}
 .srdy b{font:800 18px var(--display);color:#9fe0b8}.srdy span{font-size:13.5px;color:#cfc6b9}
 #stgA .sbtn.off{opacity:.55}
-/* اسم اللاعب على كرت الليل: لوحة ذهبية واضحة أعلى الكرت بدل الكتابة في أسفله */
-.gc.tb .gn{top:7%;bottom:auto;left:7%;right:7%;padding:.32em .5em;border-radius:999px;background:#f3d27a;color:#1a1208;font-weight:800;line-height:1.25;box-shadow:0 2px 10px #0009,inset 0 -2px 0 #0000001f;text-shadow:none}
-.gc.tb.sel .gn{background:#fff3c9;box-shadow:0 0 0 2px #fff,0 4px 14px #000a}
-.gc.tb.dimc .gn{filter:brightness(1.6)}
+/* اسم اللاعب على كرت الليل: فوق الكرت، أبيض كبير وتحته خط أحمر قصير (مثل كروت الصباح) */
+.gc.tb{overflow:visible}
+.gc.tb>img{border-radius:12px}
+.gc.tb .mk,.gc.tb .note,.gc.tb .fx{border-radius:12px;overflow:hidden}
+.gc.tb .gn{top:auto;bottom:calc(100% + 5px);left:-14%;right:-14%;padding:0;background:none;border-radius:0;color:#f1ebe0;font-weight:800;line-height:1.2;text-shadow:0 2px 10px #000;box-shadow:none;overflow:visible}
+.gc.tb .gn::after{content:"";display:block;width:18px;height:2.5px;background:#d7261e;border-radius:2px;margin:4px auto 0}
+.gc.tb.sel .gn{color:#fff}
 .slate{top:calc(env(safe-area-inset-top) + 14px)}
