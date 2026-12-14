@@ -154,7 +154,7 @@
       const T = m.task, st = m.alive ? stepOf() : "", done = st === "done" || (T === "doubt" && !!m.night?.t), hostIn = S.players.some(p => p.host && p.alive);
       const th = !m.alive || done; // بعد اختيارك: الكرت تعرض ما يجري في الليل
       setHud(""); showNight(!th); V.my.classList.add("hide"); el.classList.toggle("nsl", th);
-      hint = th ? `<div class="nslp"><b>${m.alive ? "المدينة نائمة" : "خرجت من اللعبة"}</b><span>${m.alive ? (S.pub.allDone ? (hostIn ? (host ? "انتهى الجميع" : "انتهى الجميع · ينتظر المضيف ليوقظ المدينة") : "تستيقظ المدينة بعد لحظات") : "ننتظر الآخرين · ضع هاتفك") : "تابع بصمت"}</span></div>` : "";
+      hint = th ? `<div class="nslp"><b>${m.alive ? "المدينة نائمة" : "خرجت من اللعبة"}</b><span>${m.alive ? (S.pub.allDone ? (S.pub.deadline ? "تستيقظ المدينة بعد لحظات" : hostIn ? (host ? "انتهى الجميع" : "انتهى الجميع · ينتظر المضيف ليوقظ المدينة") : "تستيقظ المدينة بعد لحظات") : S.pub.prog?.off ? "انقطع الإنترنت عن أحد اللاعبين · يكمل الليل من دونه" : "ننتظر الآخرين · ضع هاتفك") : "تابع بصمت"}</span></div>` : "";
       const after = hostIn ? (host ? "أيقِظ المدينة حين ينتهي الجميع" : "ضع هاتفك وانتظر حتى يوقظ المضيف المدينة") : S.pub.allDone ? "تستيقظ المدينة بعد لحظات" : "ضع هاتفك · تستيقظ المدينة وحدها حين ينتهي الجميع";
       const opt = "";
       if (m.alive && st !== "wait") A = done ? "" : opt;
@@ -329,7 +329,7 @@
   const thGroups = () => { const p = S.pub.prog || {}, has = k => p[k] !== null && p[k] !== undefined, g = [];
     const a = [["kill", "الصعاليك اختاروا ضحيتهم", "blade"], ["sil", "وأسكتوا واحداً", "mute"]].filter(x => has(x[0])); if (a.length) g.push(a);
     if (has("check")) g.push([["check", "العسّاس سأل", "lantern"]]); if (has("save")) g.push([["save", "الآسي حمى", "shield"]]); return g; };
-  function thPage(){ return {k: "الليل", t: "المدينة نائمة", s: "في انتظار الآخرين…", sleep: 1}; }
+  function thPage(){ return {k: "الليل", t: "المدينة نائمة", s: S.pub.prog?.off ? "انقطع الإنترنت عن أحد اللاعبين · يكمل الليل من دونه" : "في انتظار الآخرين…", sleep: 1}; }
   function thTick(){
     if (!S || S.phase !== "night") return; const key = S.code + ":" + S.pub.game + ":" + S.pub.day;
     if (TH.key !== key) { TH.key = key; TH.shown = 0; TH.due = {}; }

@@ -93,10 +93,14 @@ function tasks(players: P[]) {
   return t;
 }
 const KILLS = ["kill", "both"], SILS = ["silence", "both"];
+// انقطع: لاعب حقيقي لم يتصل بالخادم منذ 30 ثانية (الهاتف يتصل كل بضع ثوانٍ ما دام التطبيق مفتوحاً)
+const OFF_MS = 30000;
+const off = (p: P) => !p.is_bot && now() - new Date(p.seen_at ?? 0).getTime() > OFF_MS;
 // هدف الاغتيال: يُحسم حين يختار كل من عليه الاغتيال (والاختيار لا يُغيَّر). التعادل يُحسم بثبات
 function killInfo(players: P[]) {
-  const T = tasks(players), ks = players.filter((p) => p.alive && KILLS.includes(T[p.id]));
-  if (!ks.length && (players as any).nk) return { ready: true, t: null as string | null }; // ليلة بلا اغتيال
+  const T = tasks(players), all = players.filter((p) => p.alive && KILLS.includes(T[p.id]));
+  const ks = all.filter((p) => !!p.night?.t || !off(p)); // من انقطع ولم يختر لا يُنتظر
+  if (!ks.length && ((players as any).nk || all.length)) return { ready: true, t: null as string | null }; // ليلة بلا اغتيال
   const ready = ks.length > 0 && ks.every((p) => !!p.night?.t);
   if (!ready) return { ready, t: null as string | null };
   const c = new Map<string, number>(); ks.forEach((p) => c.set(p.night.t, (c.get(p.night.t) ?? 0) + 1));
@@ -110,16 +114,21 @@ function killInfo(players: P[]) {
 const canSilence = (players: P[], priv: any, killT: string | null) => players.some((p) => p.alive && p.id !== killT && !(priv?.silenced ?? []).includes(p.id));
 const allDone = (players: P[], priv?: any) => { const T = tasks(players), kt = killInfo(players).t, sil = canSilence(players, priv, kt);
   return players.filter((p) => p.alive).every((p) => { const k = T[p.id], n = p.night ?? {};
+  if (off(p)) return true; // انقطع: يكمل الليل من دونه
   return k === "doubt" ? true : k === "silence" ? !!n.s || (!!kt && !sil) : k === "both" ? !!n.t && (!!n.s || !sil) : !!n.t; }); };
 // ما أُنجز في الليل حتى الآن (للعرض على كل الهواتف بلا أسماء). null = الدور غير موجود
 function progOf(players: P[], priv: any) {
   const T = tasks(players), alive = players.filter((p) => p.alive), k = killInfo(players);
   const sl = alive.find((p) => SILS.includes(T[p.id])), as = alive.find((p) => T[p.id] === "check"), asi = alive.find((p) => T[p.id] === "save");
-  return { kill: k.ready, sil: !sl ? null : k.ready && (!!sl.night?.s || !canSilence(players, priv, k.t)), check: as ? !!as.night?.t : null, save: asi ? !!asi.night?.t : null };
+  // off: صاحب دور انقطع قبل أن ينهي مهمته (يظهر للجميع بلا اسم)
+  const offSkip = alive.some((p) => off(p) && T[p.id] !== "doubt" && (KILLS.includes(T[p.id]) ? !p.night?.t : SILS.includes(T[p.id]) ? !p.night?.s : !p.night?.t));
+  return { off: offSkip, kill: k.ready, sil: !sl ? null : k.ready && (!!sl.night?.s || !canSilence(players, priv, k.t)), check: as ? !!as.night?.t : null, save: asi ? !!asi.night?.t : null };
 }
-const hostOut = (players: P[]) => { const h = players.find((p) => p.is_host); return !h || !h.alive || h.is_bot; };
+const hostOut = (players: P[]) => { const h = players.find((p) => p.is_host); return !h || !h.alive || h.is_bot || off(h); };
 // من يُحلّ الليل في النهار: المضيف، وإن خرج فأول لاعب باقٍ في الترتيب
-const leaderId = (players: P[]) => { const h = players.find((p) => p.is_host); return h && h.alive ? h.id : players.filter((p) => p.alive && !p.is_bot).sort((a, b) => a.seat - b.seat)[0]?.id ?? null; };
+// وإن انقطع المضيف انتقلت الأزرار إلى أول لاعب متصل
+const leaderId = (players: P[]) => { const h = players.find((p) => p.is_host); if (h && h.alive && !off(h)) return h.id;
+  const hs = players.filter((p) => p.alive && !p.is_bot).sort((a, b) => a.seat - b.seat); return hs.find((p) => !off(p))?.id ?? (h && h.alive ? h.id : hs[0]?.id ?? null); };
 const AUTO_OUT_S = 22, AUTO_WAKE_S = 5;
 const DAWN_S = 3; // الصباح يُعرض على الهواتف، ثم يبدأ النهار مباشرة (شاشة واحدة بدل اثنتين)
 
@@ -505,6 +514,7 @@ Deno.serve(async (req) => {
   for (let attempt = 0; attempt < 4; attempt++) {
     const { room, players } = await loadRoom(meRow.room_id);
     const me = players.find((p) => p.id === meRow.id)!;
+    me.seen_at = new Date().toISOString(); // من يطلب الآن متصل
     if (attempt === 0) firstPhase = room.phase;
     else if (act !== "state" && room.phase !== firstPhase) return json(view(room, players, me));
     const alive = players.filter((p) => p.alive);
