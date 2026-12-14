@@ -20,7 +20,7 @@
     const bad = n <= 8 ? 2 : n <= 12 ? 3 : 4, r = ["shsaal", ...Array(bad - 1).fill("saal"), "asi", "assas", "shsal"]; while (r.length < n) r.push("cit"); return r; };
   function rulesHTML(full, n){
     const roles = full ? ["cit", "shsal", "asi", "assas", "saal", "shsaal"] : [...new Set(rolesFor(n || 6))], cnt = full ? {} : rolesFor(n || 6).reduce((a, r) => (a[r] = (a[r] || 0) + 1, a), {});
-    const steps = [["الليل", "كل واحد يختار لاعباً على هاتفه بحسب كرته."], ["الصباح", "تنكشف كروت ما حدث في الليل على كل الهواتف."], ["النهار", "تكلّموا، ثم صوّتوا بأيديكم على من تتّهمونه."], ["الخروج", "من أخرجتموه يضغط «خرجتُ بالتصويت»، فينكشف كرته للجميع."]];
+    const steps = [["الليل", "كل واحد يختار لاعباً على هاتفه بحسب كرته."], ["الصباح", "تنكشف كروت ما حدث في الليل على كل الهواتف."], ["النهار", "تكلّموا، ثم صوّتوا بأيديكم على من تتّهمونه."], ["الخروج", "المشرف يختار على هاتفه من خرج بالتصويت، فتنكشف كرته للجميع."]];
     return `<div class="rs"><p class="r1">بينكم <em>صعاليك</em> مختبئون. في الليل يغدرون، وفي النهار تكشفونهم بالتصويت.</p>
       ${steps.map((s, i) => `<div class="rstep"><i>${"١٢٣٤"[i]}</i><div><b>${s[0]}</b><span>${s[1]}</span></div></div>`).join("")}
       <div class="rlbl">${full ? "الكروت" : "الكروت في هذه اللعبة"} · المس كرتاً لتعرفه</div>
@@ -164,9 +164,10 @@
       if (ph === "day") {
         const first = intro();
         setHud("");
-        if (!first && m.alive) A = `<button class="sbtn ln" id="sOut">خرجتُ بالتصويت</button>`;
-        if (m.leader) A = (first ? `<button class="sbtn iv" id="sSleep">حلّ الليل</button>` : `<button class="sbtn rd" id="sVO">من أخرجته المدينة؟</button><button class="sbtn ln" id="sSleep">لم يخرج أحد · حلّ الليل</button>${m.alive ? `<button class="slink" id="sOut">أنا من أخرجته المدينة</button>` : ""}`) + (host ? "" : `<div class="snote">خرج المضيف، فصارت هذه الأزرار لك</div>`);
-      } else if (ph === "out") { const hostIn = S.players.some(p => p.host && p.alive); setHud(""); hint = m.leader ? "" : hostIn ? "ينتظر المضيف ليحلّ الليل" : "يحلّ الليل بعد لحظات"; if (m.leader) A = `<button class="sbtn iv" id="sSleep">حلّ الليل</button>`; }
+        // كل يوم يخرج لاعب بالتصويت. المشرف وحده يختاره، وباقي اللاعبين بلا أزرار
+        if (m.leader) A = (first ? `<button class="sbtn rd" id="sSleep">ابدأ الليل</button>` : `<button class="sbtn rd" id="sVO">اختر من خرج بالتصويت</button>`) + (host ? "" : `<div class="snote">المشرف غير متّصل، فصار هذا الزر عندك</div>`);
+        else hint = first ? "" : `<div class="nslp"><b>صوّتوا وجهاً لوجه</b><span>المشرف يختار من خرج</span></div>`;
+      } else if (ph === "out") { setHud(""); hint = m.leader ? "" : `<div class="nslp"><b>${S.pub.out?.id === m.id ? "خرجت من اللعبة" : "قالت المدينة كلمتها"}</b><span>ينتظر المشرف ليبدأ الليل</span></div>`; if (m.leader) A = `<button class="sbtn rd" id="sSleep">ابدأ الليل</button>`; }
       else setHud("");
     }
     // من خرج من الصالحين: وصية اختيارية، يختار من يظنه صعلوكاً فتُختم
@@ -212,7 +213,7 @@
   // المضيف يختار من نال أكثر الأصوات
   function voPick(){
     const d = document.createElement("div"); d.className = "sask sgs";
-    d.innerHTML = `<b>من نال أكثر الأصوات؟</b><p>اختر اللاعب الذي أخرجته المدينة بعد التبرير وإعادة التصويت</p><div class="chips">${S.players.filter(p => p.alive).map(p => `<button data-id="${p.id}">${esc(p.name)}</button>`).join("")}</div><div class="row"><button class="sbtn ln" data-n>تراجع</button></div>`;
+    d.innerHTML = `<b>من خرج بالتصويت؟</b><p>اختر اسم من نال أكثر الأصوات</p><div class="chips">${S.players.filter(p => p.alive).map(p => `<button data-id="${p.id}">${esc(p.name)}</button>`).join("")}</div><div class="row"><button class="sbtn ln" data-n>تراجع</button></div>`;
     el.appendChild(d); d.querySelector("[data-n]").onclick = () => d.remove();
     d.querySelectorAll(".chips button").forEach(b => b.onclick = () => { d.remove(); voAsk(b.dataset.id); });
   }
@@ -220,8 +221,7 @@
   function dayLock(){ const on = false; /* النهار بنفس الخيارات: لا يُقفل شيء */ document.body.classList.toggle("daylock", on); if (on && tab !== 0) { tab = 0; setTimeout(render, 0); } }
   function wireActs(){ dayLock();
     const o = q("sOut"), s = q("sSleep"), w = q("sWake");
-    if (o) o.onclick = () => ask("هل أخرجتك المدينة؟", "اضغط «نعم» فقط إذا نلت أكثر الأصوات بعد التبرير وإعادة التصويت. ستنكشف كرتك للجميع وتخرج من اللعبة.", "نعم، أخرجتني", () => act("votedout"));
-    if (s) s.onclick = () => S.phase === "out" || intro() ? act("sleep") : ask("يحلّ الليل دون أن يخرج أحد؟", "إذا أخرجت المدينة أحداً فليضغط «خرجتُ بالتصويت» على هاتفه أولاً، لتنكشف كرته.", "نعم، حلّ الليل", () => act("sleep"));
+    if (s) s.onclick = () => act("sleep");
     if (w) w.onclick = () => { if (S.pub.allDone) act("wake"); };
     const g = q("sGuess"); if (g) g.onclick = willUI;
     const v = q("sVO"); if (v) v.onclick = voPick;
@@ -1054,7 +1054,7 @@
   let jScroll = null;
   function voAsk(id){ const p = S.players.find(x => x.id === id); if (!p) return;
     const d = document.createElement("div"); d.className = "sask jask";
-    d.innerHTML = `<b>أخرجت المدينة ${esc(p.name)}؟</b><p>اضغط «نعم» فقط إذا نال أكثر الأصوات بعد التبرير وإعادة التصويت. ستنكشف كرته للجميع ويخرج من اللعبة.</p><div class="row"><button class="sbtn iv" data-y>نعم، أخرجته</button><button class="sbtn ln" data-n>تراجع</button></div>`;
+    d.innerHTML = `<b>${esc(p.name)} خرج بالتصويت؟</b><p>ستنكشف كرته للجميع، ويخرج من اللعبة.</p><div class="row"><button class="sbtn rd" data-y>نعم، ${esc(p.name)} خرج</button><button class="sbtn ln" data-n>رجوع</button></div>`;
     document.body.appendChild(d); d.querySelector("[data-n]").onclick = () => d.remove();
     d.querySelector("[data-y]").onclick = () => { d.remove(); tab = 0; act("voteout", {id}); }; }
   function wireJournal(){
@@ -1078,6 +1078,6 @@
     });
   }
 
-  const canVO = () => !!S && S.phase === "day" && !intro() && !!(S.me.host || S.me.leader);
+  const canVO = () => !!S && S.phase === "day" && !intro() && !!S.me.leader;
   window.Stage = {handles, sync, hide, busy: () => running, journalHTML, wireJournal, badge, canVO, voAsk: id => voAsk(id), rulesHTML: () => rulesHTML(true), wireRules};
 })();

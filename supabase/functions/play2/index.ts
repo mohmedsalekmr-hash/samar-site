@@ -125,10 +125,8 @@ function progOf(players: P[], priv: any) {
   return { off: offSkip, kill: k.ready, sil: !sl ? null : k.ready && (!!sl.night?.s || !canSilence(players, priv, k.t)), check: as ? !!as.night?.t : null, save: asi ? !!asi.night?.t : null };
 }
 const hostOut = (players: P[]) => { const h = players.find((p) => p.is_host); return !h || !h.alive || h.is_bot || off(h); };
-// من يُحلّ الليل في النهار: المضيف، وإن خرج فأول لاعب باقٍ في الترتيب
-// وإن انقطع المضيف انتقلت الأزرار إلى أول لاعب متصل
-const leaderId = (players: P[]) => { const h = players.find((p) => p.is_host); if (h && h.alive && !off(h)) return h.id;
-  const hs = players.filter((p) => p.alive && !p.is_bot).sort((a, b) => a.seat - b.seat); return hs.find((p) => !off(p))?.id ?? (h && h.alive ? h.id : hs[0]?.id ?? null); };
+// المشرف هو المضيف دائماً، حتى بعد خروجه من اللعبة (يتابع ويدير). وإن انقطع، فأول لاعب باقٍ متصل
+const leaderId = (players: P[]) => wakerId(players);
 // من يوقظ المدينة: المضيف دائماً (حتى لو خرج من اللعبة فهو يتابع). وإن انقطع، فأول لاعب باقٍ متصل
 const wakerId = (players: P[]) => { const h = players.find((p) => p.is_host); if (h && !h.is_bot && !off(h)) return h.id;
   const hs = players.filter((p) => p.alive && !p.is_bot).sort((a, b) => a.seat - b.seat); return hs.find((p) => !off(p))?.id ?? h?.id ?? null; };
@@ -155,7 +153,7 @@ async function exitPlayer(room: Room, players: P[], who: P, how: string, prev: R
   tlPush(room, { k: "out", n: room.pub.day ?? 0, id: who.id, name: who.name, role: who.role, how, votes: voters.length });
   const w = winner(players);
   const ok = w ? await saveRoom(room, { phase: "end", priv: room.priv, pub: { ...room.pub, out, hist: h, vote: null, winner: w, deadline: null } })
-    : await saveRoom(room, { phase: "out", priv: room.priv, pub: { ...room.pub, out, hist: h, vote: null, since: now(), deadline: hostOut(players) ? now() + AUTO_OUT_S * 1000 : null } }); // المضيف يُحلّ الليل، وإن خرج يحلّ وحده
+    : await saveRoom(room, { phase: "out", priv: room.priv, pub: { ...room.pub, out, hist: h, vote: null, since: now(), deadline: null } }); // المشرف يبدأ الليل بنفسه
   if (ok) await db.from("play_players").update({ alive: false }).eq("id", who.id);
   return ok;
 }
