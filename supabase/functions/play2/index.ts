@@ -129,6 +129,9 @@ const hostOut = (players: P[]) => { const h = players.find((p) => p.is_host); re
 // وإن انقطع المضيف انتقلت الأزرار إلى أول لاعب متصل
 const leaderId = (players: P[]) => { const h = players.find((p) => p.is_host); if (h && h.alive && !off(h)) return h.id;
   const hs = players.filter((p) => p.alive && !p.is_bot).sort((a, b) => a.seat - b.seat); return hs.find((p) => !off(p))?.id ?? (h && h.alive ? h.id : hs[0]?.id ?? null); };
+// من يوقظ المدينة: المضيف دائماً (حتى لو خرج من اللعبة فهو يتابع). وإن انقطع، فأول لاعب باقٍ متصل
+const wakerId = (players: P[]) => { const h = players.find((p) => p.is_host); if (h && !h.is_bot && !off(h)) return h.id;
+  const hs = players.filter((p) => p.alive && !p.is_bot).sort((a, b) => a.seat - b.seat); return hs.find((p) => !off(p))?.id ?? h?.id ?? null; };
 const AUTO_OUT_S = 22, AUTO_WAKE_S = 5;
 const DAWN_S = 3; // الصباح يُعرض على الهواتف، ثم يبدأ النهار مباشرة (شاشة واحدة بدل اثنتين)
 
@@ -214,9 +217,8 @@ async function advance(room: Room, players: P[]): Promise<boolean | null> {
   const ph = room.phase, pub = room.pub, late = pub.deadline && now() > pub.deadline;
   // بعد اختيار الكروت: كل لاعب يضغط «جاهز»، ثم يبدأ المضيف اللعبة (act "begin")
   if (ph === "night") {
-    // المضيف يوقظ المدينة. لكن إذا كان المضيف قد خرج، تستيقظ وحدها حين ينتهي أصحاب الأدوار
+    // لا تستيقظ المدينة وحدها أبداً: المضيف يضغط «أيقِظ المدينة» حين ينتهي الجميع
     const done = allDone(players, room.priv), prog = progOf(players, room.priv), pch = JSON.stringify(pub.prog ?? null) !== JSON.stringify(prog);
-    if (done && hostOut(players)) { if (pub.deadline && late) return resolveNight(room, players); if (!pub.deadline) return saveRoom(room, { pub: { ...pub, allDone: true, prog, deadline: now() + AUTO_WAKE_S * 1000 } }); return null; }
     if (!!pub.allDone !== done || pch) return saveRoom(room, { pub: { ...pub, allDone: done, prog, deadline: null } });
     return null;
   }
@@ -435,6 +437,7 @@ function view(room: Room, players: P[], me: P) {
   if (me.role === "assas" && room.phase === "night") mine.log = (me.log ?? []).map((l: any) => (l.day === room.pub.day ? { ...l, ans: null, wait: true } : l));
   if (me.role === "assas" && room.phase === "dawn") mine.asked = (me.log ?? []).find((l: any) => l.day === room.pub.day) ?? null;
   mine.leader = leaderId(players) === me.id;
+  mine.waker = wakerId(players) === me.id;
   if (me.role === "asi") mine.lastSave = room.priv?.lastSave ?? null;
   mine.selfUsed = !!(room.priv?.selfUsed ?? {})[me.id];
   if (room.phase === "dawn" || (room.phase === "end" && room.pub.news)) mine.doubted = (room.priv?.doubted ?? []).includes(me.id);
@@ -585,7 +588,7 @@ Deno.serve(async (req) => {
       }
       case "wake": {
         // المضيف يوقظ المدينة حين ينتهي أصحاب الأدوار
-        if (!me.is_host || ph !== "night") return json({ error: "phase" }, 409);
+        if (me.id !== wakerId(players) || ph !== "night") return json({ error: "phase" }, 409);
         if (!allDone(players, room.priv)) return json({ error: "not_done" }, 409);
         ok = await resolveNight(room, players); break;
       }

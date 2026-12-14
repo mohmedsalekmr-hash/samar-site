@@ -154,11 +154,11 @@
       const T = m.task, st = m.alive ? stepOf() : "", done = st === "done" || (T === "doubt" && !!m.night?.t), hostIn = S.players.some(p => p.host && p.alive);
       const th = !m.alive || done; // بعد اختيارك: الكرت تعرض ما يجري في الليل
       setHud(""); showNight(!th); V.my.classList.add("hide"); el.classList.toggle("nsl", th);
-      hint = th ? `<div class="nslp"><b>${m.alive ? "المدينة نائمة" : "خرجت من اللعبة"}</b><span>${m.alive ? (S.pub.allDone ? (S.pub.deadline ? "تستيقظ المدينة بعد لحظات" : hostIn ? (host ? "انتهى الجميع" : "انتهى الجميع · ينتظر المضيف ليوقظ المدينة") : "تستيقظ المدينة بعد لحظات") : S.pub.prog?.off ? "انقطع الإنترنت عن أحد اللاعبين · يكمل الليل من دونه" : "ننتظر الآخرين · ضع هاتفك") : "تابع بصمت"}</span></div>` : "";
-      const after = hostIn ? (host ? "أيقِظ المدينة حين ينتهي الجميع" : "ضع هاتفك وانتظر حتى يوقظ المضيف المدينة") : S.pub.allDone ? "تستيقظ المدينة بعد لحظات" : "ضع هاتفك · تستيقظ المدينة وحدها حين ينتهي الجميع";
+      hint = th ? `<div class="nslp"><b>${m.alive ? "المدينة نائمة" : "خرجت من اللعبة"}</b><span>${m.alive || m.waker ? (S.pub.allDone ? (m.waker ? "انتهى الجميع · أيقِظ المدينة" : "انتهى الجميع · ينتظر المضيف ليوقظ المدينة") : S.pub.prog?.off ? "انقطع الإنترنت عن أحد اللاعبين · يكمل الليل من دونه" : "ننتظر الآخرين · ضع هاتفك") : "تابع بصمت"}</span></div>` : "";
+      const after = m.waker ? "أيقِظ المدينة حين ينتهي الجميع" : "ضع هاتفك وانتظر حتى يوقظ المضيف المدينة";
       const opt = "";
       if (m.alive && st !== "wait") A = done ? "" : opt;
-      if (host && m.alive && th && S.pub.allDone) A = `<button class="sbtn red" id="sWake"><img src="/img/fx/sun.svg" alt="" style="width:24px;filter:invert(1)">أيقِظ المدينة</button>`;
+      if (m.waker && th && S.pub.allDone) A = `<button class="sbtn red" id="sWake"><img src="/img/fx/sun.svg" alt="" style="width:24px;filter:invert(1)">أيقِظ المدينة</button>`;
     } else {
       showNight(false); V.my.classList.remove("hide");
       if (ph === "day") {
