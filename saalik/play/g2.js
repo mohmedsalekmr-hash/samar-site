@@ -61,6 +61,7 @@
     return `<div class="top"><span class="rd">${track === undefined ? "" : "الجولة " + round()}</span>${track === undefined ? "<span></span>" : `<div class="trk">${["الليل", "الصباح", "النهار"].map((t, i) => `<span class="${i === track ? "on" + (i ? " d" : "") : ""}">${t}</span>`).join("")}</div>`}<button class="mn" data-g="menu" aria-label="القائمة">${IMENU}</button></div>`;
   }
   const SP = `<div class="sp"></div>`;
+  const boss = () => { const h = S.players.find(p => p.host && !p.bot); return h ? `<b>${e(h.name)}</b> (المشرف)` : "المشرف"; };
   const hd = (h1, h2, cls = "") => `<div class="hd"><div class="h1">${h1}</div>${h2 ? `<div class="h2 ${cls}">${h2}</div>` : ""}</div>`;
   const errH = () => err ? `<div class="err">${e(err)}</div>` : "";
   const btn = (id, t, cls = "") => `<button class="btn ${cls}${pending ? " busy" : ""}" data-g="${id}">${t}</button>`;
@@ -69,14 +70,14 @@
   const flipCard = (role, anim, delay = 0, cls = "") => flipFace(`<img class="ff" src="${IMG(role)}" alt="">`, anim, delay, cls);
   // حجم البطاقات يُحسب حتى تتسع كلها في الشاشة بلا تمرير. في الليل تبقى تحت القمر
   function fit(n, moon, bare){
-    const W = Math.min(innerWidth, 480) - 32, H = innerHeight - (moon ? Math.max(330, innerHeight * .25 + 255) : 330), gap = bare ? 12 : 8, ex = bare ? 0 : 40; let best = [3, 40];
+    const W = Math.min(innerWidth, 480) - 32, H = innerHeight - (moon ? Math.max(352, innerHeight * .25 + 277) : 352), gap = bare ? 12 : 8, ex = bare ? 0 : 40; let best = [3, 40];
     for (let c = 2; c <= 5; c++) { const rows = Math.ceil(n / c), wW = (W - (c - 1) * gap) / c, hE = (H - (rows - 1) * gap) / rows, wH = (hE - ex) * 5 / 7 + (bare ? 0 : 12), w = Math.min(wW, wH, 104); if (w > best[1]) best = [c, w]; }
     return best;
   }
   // بطاقة لكل لاعب: إطار أبيض خفيف، الاسم وتحته شرطة حمراء، ثم الكرت. f(p) ترجع {cls, img, can, mt}
   function tiles(list, f, moon, ro){
     const [c, w] = fit(list.length, moon);
-    return `<div class="tg${w < 66 ? " sm" : ""}${ro ? " ro" : ""}" style="grid-template-columns:repeat(${c},${Math.floor(w)}px)">${list.map(p => { const o = f(p) || {};
+    const fw = Math.floor(w); return `<div class="tg${w < 66 ? " sm" : ""}${ro ? " ro" : ""}" style="--tw:${fw}px;max-width:${c * fw + (c - 1) * 8}px">${list.map(p => { const o = f(p) || {};
       return `<div class="t ${o.cls || ""}${p.id === S.me.id ? " me" : ""}${o.can ? " can" : ""}" ${o.can ? `data-p="${p.id}"` : ""}><b>${e(p.id === S.me.id ? "أنت" : p.name)}</b><div class="w"><img src="${o.img || BACK}" alt="">${o.mt ? `<span class="mt">${o.mt}</span>` : ""}</div></div>`; }).join("")}</div>`;
   }
   function mates(){
@@ -99,7 +100,7 @@
     const ps = S.players, n = ps.length, host = S.me.host;
     return {bg: "n", dk: "dk", html: top() + SP + `<div class="hd"><div class="h2">رقم الغرفة</div><div class="code">${e(S.code)}</div><div class="h2">اطلب من أصدقائك إدخال هذا الرقم</div></div>
       <div class="chips">${ps.map(p => `<span class="${seenChip(p.id) ? "" : "pop "}${p.id === S.me.id ? "me" : ""}${host && p.id !== S.me.id ? " can" : ""}" ${host && p.id !== S.me.id ? `data-k="${p.id}"` : ""}>${e(p.id === S.me.id ? "أنت" : p.name)}</span>`).join("")}</div>
-      ${note(`عدد اللاعبين: ${n}` + (host ? "" : " · المشرف سيبدأ اللعبة"))}${SP}${errH()}
+      ${note(`عدد اللاعبين: ${n}` + (host ? "" : ` · ${boss()} سيبدأ اللعبة`))}${SP}${errH()}
       <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(`تعال العب صعاليك معنا!\nرقم الغرفة: ${S.code}\n${location.origin}/play/#${S.code}`)}" target="_blank" rel="noopener">أرسل الرقم في واتساب</a>
       ${host ? `<div class="gap"></div>` + (n < 3 ? btn("x", "ننتظر 3 لاعبين على الأقل", "off") : btn("start", "ابدأ اللعبة")) : ""}`};
   }
@@ -125,7 +126,7 @@
     }
     const all = rn === total;
     return {bg: "n", dk: "dk", html: top() + SP + hd("ننتظر الباقين", `جاهز ${rn} من ${total}`) + `<div class="big"><div class="fl"><img class="fb" src="${BACK}" alt=""></div></div>` + SP + errH()
-      + (m.leader ? (all ? btn("begin", "ابدأ اللعبة") : btn("x", `ننتظر الجميع · ${rn} من ${total}`, "off")) : note("المشرف سيبدأ اللعبة"))};
+      + (m.leader ? (all ? btn("begin", "ابدأ اللعبة") : btn("x", `ننتظر الجميع · ${rn} من ${total}`, "off")) : note(`${boss()} سيبدأ اللعبة`))};
   }
   function vDay(){
     const m = S.me, first = (S.pub.day || 0) <= 1, muted = (S.pub.muted || [])[0];
@@ -137,16 +138,17 @@
     let h1 = first ? "يوم التعارف" : "تكلّموا ثم صوّتوا", h2 = first ? "تعارفوا وتكلّموا · لا تصويت اليوم" : "ارفعوا أيديكم · يخرج واحد", cls = "";
     if (!m.alive) h2 = "أنت خارج اللعبة · تابع بصمت";
     else if (!first && muted === m.id) { h2 = "أنت ممنوع من الكلام اليوم · التصويت فقط"; cls = "red"; }
-    const g = tiles(S.players, p => p.alive ? {mt: p.id === muted ? "بلا كلام" : ""} : {cls: "dead", img: IMG(p.role)}, false, true);
+    const dbt = first ? [] : ((S.pub.news || {}).doubted || []).slice(0, 2).map(d => d.id);
+    const g = tiles(S.players, p => p.alive ? (p.id === muted ? {mt: "بلا كلام", cls: "mu"} : dbt.includes(p.id) ? {mt: "شكّ", cls: "db"} : {}) : {cls: "dead", img: IMG(p.role)}, false, true);
     if (m.leader) return {bg: "d", nav: true, html: top(2) + SP + hd(h1, h2, cls) + g + SP + errH() + (first ? btn("sleep", "ابدأ الليل") : btn("vo", "اختر من خرج بالتصويت"))};
-    return {bg: "d", nav: true, html: top(2) + SP + hd(h1, h2, cls) + g + note(first ? "المشرف سيبدأ الليل" : "المشرف يختار من خرج بالتصويت") + SP};
+    return {bg: "d", nav: true, html: top(2) + SP + hd(h1, h2, cls) + g + note(first ? `${boss()} سيبدأ الليل` : `${boss()} يختار من خرج بالتصويت`) + SP};
   }
   function vOut(){
     const o = S.pub.out || {}, m = S.me, mine = o.id === m.id, k = "out" + S.code + ":" + S.pub.game + ":" + o.id, anim = !seen.has(k), bad = BAD(o.role);
     if (anim) { mark(k); setTimeout(() => buzz(bad ? [80, 60, 160] : 60), 2300); setTimeout(() => { last = ""; }, 4000); }
     return {bg: "d", dk: "dk", nav: true, html: top(2) + SP + `<div class="hd"><div class="h2">خرج بالتصويت</div><div class="h1 nm">${mine ? "أنت" : e(o.name || "")}</div></div>
       <div class="big">${flipCard(o.role, anim, 1.6, bad ? "red" : "")}</div><div class="vd${bad ? " bad" : ""}${anim ? " late" : ""}" style="--d:2.4s">الكرت: ${RN[o.role] || ""}${bad ? "!" : ""}</div>` + SP + errH()
-      + (m.leader ? btn("sleep", "ابدأ الليل") : note("المشرف سيبدأ الليل"))};
+      + (m.leader ? btn("sleep", "ابدأ الليل") : note(`${boss()} سيبدأ الليل`))};
   }
   function vNight(){
     const m = S.me, T = m.task, n = m.night || {}, al = alive(), others = al.filter(p => p.id !== m.id), off = S.pub.prog?.off;
@@ -172,10 +174,11 @@
       if (T === "check" && !n.t) return pick("من تريد أن تكشف؟", "في الصباح تعرف: صعلوك أم لا", others, null, "pick");
       if (T === "doubt" && !n.t) return pick("من تشكّ فيه؟", "اختر اسماً واحداً", others, null, "pick");
     }
+    const pr = S.pub.prog || {}, dots = pr.of ? `<div class="dots">${[...Array(pr.of).keys()].map(i => `<i class="${i < pr.n ? "ok" : ""}"></i>`).join("")}</div>${note(`اختار <b>${pr.n} من ${pr.of}</b>`)}` : "";
     const offL = off ? `<br><span class="redt">انقطع الإنترنت عن أحد اللاعبين · يكمل الليل من دونه</span>` : "";
     if (m.waker && S.pub.allDone) return {bg: "n", nav: true, html: top(0) + SP + hd("انتهى الجميع", "أنت المشرف · ابدأ الصباح") + SP + errH() + btn("wake", "ابدأ الصباح", "iv")};
-    if (!m.alive) return {bg: "n", nav: true, html: top(0) + SP + hd("أنت خارج اللعبة", (m.waker ? "انتظر حتى ينتهي الجميع، ثم ابدأ الصباح" : "تابع بصمت") + offL) + SP};
-    return {bg: "n", nav: true, html: top(0) + SP + hd("انتظر", (m.waker ? "ننتظر الباقين · ثم تبدأ الصباح" : "ضع هاتفك على الطاولة<br>المشرف سيبدأ الصباح") + offL) + SP};
+    if (!m.alive) return {bg: "n", nav: true, html: top(0) + SP + hd("أنت خارج اللعبة", (m.waker ? "انتظر حتى ينتهي الجميع، ثم ابدأ الصباح" : "تابع بصمت") + offL) + dots + SP};
+    return {bg: "n", nav: true, html: top(0) + SP + hd("انتظر", (m.waker ? "ننتظر الباقين · ثم تبدأ الصباح" : "ضع هاتفك على الطاولة") + offL) + dots + SP + (m.waker ? "" : note(`${boss()} سيبدأ الصباح`))};
   }
   // أخبار الليل. كل خبر: سؤال، ثم كرت ينقلب، ثم الجواب. وله لون وعنوان في الملخّص
   function newsItems(nw, live){
@@ -212,14 +215,14 @@
         <div class="ans">${sh.rev ? `<div class="late" style="--d:.55s"><div class="h1${st.red ? " redt" : ""}">${st.big || st.t}</div><div class="h2">${st.s}</div></div>` : `<div class="wdots"><i></i><i></i><i></i></div>`}</div>` + SP};
     }
     return {bg: "d", nav: true, html: top(1) + SP + hd("طلع الصباح", "هذا ما حدث في الليل") + `<div class="ns">${St.map(s => `<div class="n k-${s.k}">${s.art}<div><i>${s.cat}</i><b>${s.t}</b><small>${s.s}</small></div></div>`).join("")}</div>` + SP + errH()
-      + (m.leader ? btn("daystart", "ابدأ النهار", "iv") : note("المشرف سيبدأ النهار"))};
+      + (m.leader ? btn("daystart", "ابدأ النهار", "iv") : note(`${boss()} سيبدأ النهار`))};
   }
   function vEnd(){
     const good = S.pub.winner === "good", m = S.me, won = good ? !BAD(m.role) : BAD(m.role);
     return {bg: "d", dk: "dk", nav: true, html: top() + SP + hd(good ? "فاز الصالحون" : "فاز الصعاليك", (good ? "خرج كل الصعاليك من المدينة" : "عدد الصعاليك صار مثل عدد الصالحين") + `<br><b>${won ? "فزت" : "خسرت"}</b>`)
       + tiles(S.players, p => ({img: IMG(p.role), cls: (p.alive ? "" : "dead") + ((good ? !BAD(p.role) : BAD(p.role)) ? " win" : " lose")})) + SP + errH()
       + ((S.tl || []).length ? `<button class="btn ln" data-g="story">ماذا حدث فعلاً؟</button><div class="gap"></div>` : "")
-      + (m.host ? btn("start", "لعبة جديدة") : note("المشرف يبدأ لعبة جديدة"))};
+      + (m.host ? btn("start", "لعبة جديدة") : note(`${boss()} يبدأ لعبة جديدة`))};
   }
   /* ---------- كرتي والمدينة (من الشريط السفلي) ---------- */
   function vMine(){

@@ -122,7 +122,7 @@ function progOf(players: P[], priv: any) {
   const sl = alive.find((p) => SILS.includes(T[p.id])), as = alive.find((p) => T[p.id] === "check"), asi = alive.find((p) => T[p.id] === "save");
   // off: صاحب دور انقطع قبل أن ينهي مهمته (يظهر للجميع بلا اسم)
   const offSkip = alive.some((p) => off(p) && T[p.id] !== "doubt" && (KILLS.includes(T[p.id]) ? !p.night?.t : SILS.includes(T[p.id]) ? !p.night?.s : !p.night?.t));
-  return { off: offSkip, kill: k.ready, sil: !sl ? null : k.ready && (!!sl.night?.s || !canSilence(players, priv, k.t)), check: as ? !!as.night?.t : null, save: asi ? !!asi.night?.t : null };
+  return { n: alive.filter((p) => !!p.night?.t || !!p.night?.s).length, of: alive.length, off: offSkip, kill: k.ready, sil: !sl ? null : k.ready && (!!sl.night?.s || !canSilence(players, priv, k.t)), check: as ? !!as.night?.t : null, save: asi ? !!asi.night?.t : null };
 }
 const hostOut = (players: P[]) => { const h = players.find((p) => p.is_host); return !h || !h.alive || h.is_bot || off(h); };
 // المشرف هو المضيف دائماً، حتى بعد خروجه من اللعبة (يتابع ويدير). وإن انقطع، فأول لاعب باقٍ متصل
