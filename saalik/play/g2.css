@@ -87,7 +87,7 @@ body.g2on #g2host{display:block}
 body.g2on .gnav,body.g2on .rulb{display:none!important}
 /* ===== لحظات التشويق ===== */
 #g2 .fl{position:relative;width:100%;aspect-ratio:5/7;transform-style:preserve-3d;perspective:900px}
-#g2 .fl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#g2 .fl>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #g2 .fl .ff{transform:rotateY(180deg)}
 #g2 .fl{transition:transform .7s cubic-bezier(.3,.7,.3,1)}
 #g2 .fl.done{transform:rotateY(180deg)}
@@ -116,3 +116,33 @@ body.g2on .gnav,body.g2on .rulb{display:none!important}
 #g2 .sb .bad{color:#ff5247;font-weight:600}#g2 .sb .good{color:#7ef0a8;font-weight:600}
 /* أثناء فيديو الانتقال تنتظر الحركات حتى تنتهي، فيراها الجميع */
 #g2.hold .late,#g2.hold .fl.go,#g2.hold .chips span.pop{animation-play-state:paused}
+/* ===== الكروت على الطاولة ===== */
+#g2 .deck{flex:none;display:grid;gap:12px;justify-content:center;margin-bottom:14px}
+#g2 .deck.busy{pointer-events:none}
+#g2 .dk{position:relative;aspect-ratio:5/7;border-radius:9px;transition:transform .18s}
+#g2 .dk img{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block;box-shadow:0 0 0 1px #ffffff1f,0 6px 18px #000}
+#g2 .dk.can{cursor:pointer}
+#g2 .dk.can:active{transform:scale(.94)}
+#g2 .dk.gone{visibility:hidden}
+#g2 .dk.bye{animation:g2bye .6s ease forwards;pointer-events:none}
+@keyframes g2bye{0%{opacity:1;transform:none}35%{opacity:1;transform:translateY(-14px) scale(1.06)}100%{opacity:0;transform:translateY(-60px) scale(.7) rotate(8deg)}}
+#g2 .dk.mine{z-index:3;animation:g2mine .5s cubic-bezier(.3,1.4,.5,1) forwards}
+#g2 .dk.mine img{box-shadow:0 0 0 2px #d7261e,0 0 30px #d7261e88}
+@keyframes g2mine{to{transform:translateY(-10px) scale(1.12)}}
+/* ===== عرض الصباح: خبر بعد خبر ===== */
+#g2 .fl .tile{background:#0d0c0c;border:1.5px solid #3a3530;border-radius:12px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:800 64px "Noto Kufi Arabic",sans-serif;color:#f1ece2}
+#g2 .fl .tile img{position:static;width:46%;height:auto;filter:brightness(0) invert(1);border-radius:0;transform:none;backface-visibility:visible}
+#g2 .fl.gold.go .ff,#g2 .fl.gold.done .ff{box-shadow:0 0 0 2px #c98a2b,0 0 40px #c98a2b77}
+#g2 .big.sus{animation:g2sus 1s ease-in-out infinite}
+@keyframes g2sus{0%,100%{transform:scale(1) rotate(0)}25%{transform:scale(1.03) rotate(-1.5deg)}75%{transform:scale(1.03) rotate(1.5deg)}}
+#g2 .h1.q{font-size:23px;color:#e4ddd2}
+#g2 .h1.redt{color:#ff5247}
+#g2 .ans{flex:none;min-height:86px;text-align:center;display:flex;flex-direction:column;justify-content:flex-start}
+#g2 .ans .h1{font-size:30px}
+#g2 .wdots{display:flex;gap:8px;justify-content:center;padding-top:22px}
+#g2 .wdots i{width:9px;height:9px;border-radius:50%;background:#cfc6b9;animation:g2dot 1s ease-in-out infinite}
+#g2 .wdots i:nth-child(2){animation-delay:.18s}#g2 .wdots i:nth-child(3){animation-delay:.36s}
+@keyframes g2dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-5px)}}
+#g2 .pg{flex:none;display:flex;gap:6px;justify-content:center;margin-bottom:14px}
+#g2 .pg i{width:22px;height:3px;border-radius:2px;background:#3a3530}
+#g2 .pg i.ok{background:#8a847b}#g2 .pg i.on{background:#c98a2b}
