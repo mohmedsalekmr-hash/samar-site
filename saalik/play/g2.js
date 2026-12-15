@@ -14,6 +14,9 @@
     assas: "في الليل تسأل عن لاعب، وتعرف في الصباح هل هو صعلوك.",
   };
   const BAD = r => r === "saal" || r === "shsaal";
+  const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
+  // كرت بوجهين ينقلب: anim = يتحرك الآن (مرة واحدة فقط)، delay بالثواني
+  const flipCard = (role, anim, delay = 0, cls = "") => `<div class="fl ${cls}${anim ? " go" : " done"}" style="--d:${delay}s"><img class="fb" src="${BACK}" alt=""><img class="ff" src="${IMG(role)}" alt=""></div>`;
   const e = t => esc(t);
   const nPlayers = n => n === 1 ? "لاعب واحد" : n === 2 ? "لاعبان" : n <= 10 ? n + " لاعبين" : n + " لاعباً";
   const nVotes = n => n === 1 ? "صوت واحد" : n === 2 ? "صوتان" : n <= 10 ? n + " أصوات" : n + " صوتاً";
@@ -69,20 +72,25 @@
   }
 
   /* ---------- الشاشات ---------- */
+  const chipSeen = new Set(); const seenChip = id => { const s = chipSeen.has(id); chipSeen.add(id); return s; };
   function vLobby(){
     const ps = S.players, n = ps.length, host = S.me.host;
     return {bg: "n", dk: true, html: bar() + `<div class="sp"></div>
       <div class="hd"><div class="h2">رقم الغرفة</div><div class="code">${e(S.code)}</div><div class="h2">اطلب من أصدقائك إدخال هذا الرقم</div></div>
-      <div class="chips">${ps.map(p => `<span class="${p.id === S.me.id ? "me" : ""}${host && p.id !== S.me.id ? " can" : ""}" ${host && p.id !== S.me.id ? `data-k="${p.id}"` : ""}>${e(p.id === S.me.id ? "أنت" : p.name)}</span>`).join("")}</div>
+      <div class="chips">${ps.map(p => `<span class="${seenChip(p.id) ? "" : "pop "}${p.id === S.me.id ? "me" : ""}${host && p.id !== S.me.id ? " can" : ""}" ${host && p.id !== S.me.id ? `data-k="${p.id}"` : ""}>${e(p.id === S.me.id ? "أنت" : p.name)}</span>`).join("")}</div>
       ${note(`دخل ${nPlayers(n)}` + (host ? "" : " · المشرف سيبدأ اللعبة"))}${errH()}
+      <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(`تعال العب صعاليك معنا!\nرقم الغرفة: ${S.code}\n${location.origin}/play/#${S.code}`)}" target="_blank" rel="noopener">أرسل الرقم في واتساب</a><div style="height:10px;flex:none"></div>
       ${host ? (n < 3 ? btn("x", "ننتظر 3 لاعبين على الأقل", "off") : btn("start", "ابدأ اللعبة")) : ""}`};
   }
   function vCards(){
     const m = S.me;
     if (!m.role) return {bg: "n", dk: true, html: bar() + `<div class="sp"></div>${hd("نوزّع الكروت…", "لحظة واحدة")}<div class="sp"></div>`};
     const ready = !!me().ready, total = S.players.length, rn = S.players.filter(p => p.ready).length;
+    const fk = "flip" + S.code + ":" + S.pub.game, open = seen.has(fk);
+    if (!ready && !open) return {bg: "n", dk: true, html: bar() + `<div class="sp"></div>${hd("كرتك هنا", "اضغط على الكرت لتكشفه · لا تُرِه لأحد")}
+      <div class="big tap" data-g="flip"><div class="fl"><img class="fb" src="${BACK}" alt=""><img class="ff" src="${IMG(m.role)}" alt=""></div></div><div class="sp" style="flex:.4"></div>`};
     if (!ready) return {bg: "n", dk: true, html: bar() + `<div class="sp"></div>${hd("هذه كرتك", "لا تُرِها لأحد")}
-      <div class="big"><img src="${IMG(m.role)}" alt=""></div><div class="desc"><b>${RN[m.role]}</b>${RD[m.role]}${mates()}</div>${errH()}${btn("ready", "جاهز")}`};
+      <div class="big">${flipCard(m.role, false)}</div><div class="desc rise"><b>${RN[m.role]}</b>${RD[m.role]}${mates()}</div>${errH()}${btn("ready", "جاهز")}`};
     const all = rn === total;
     return {bg: "n", dk: true, html: bar() + `<div class="sp"></div>${hd("أنت جاهز", `جاهز ${rn} من ${total}`)}
       <div class="big"><img src="${BACK}" alt=""></div>${errH()}
@@ -110,9 +118,11 @@
     return {bg: "d", html: bar(2) + `<div class="sp"></div>${hd(h1, h2, cls)}${g}${errH()}${act_}`};
   }
   function vOut(){
-    const o = S.pub.out || {}, m = S.me, mine = o.id === m.id;
-    return {bg: "d", dk: true, html: bar(2) + `<div class="sp"></div>${hd(mine ? "خرجت من اللعبة" : `خرج ${e(o.name || "")}`, WAS[o.role] || "")}
-      <div class="big"><img src="${IMG(o.role)}" alt=""></div>${errH()}${m.leader ? btn("sleep", "ابدأ الليل") : note("المشرف سيبدأ الليل")}`};
+    const o = S.pub.out || {}, m = S.me, mine = o.id === m.id, k = "out" + S.code + ":" + S.pub.game + ":" + o.id, anim = !seen.has(k), bad = BAD(o.role);
+    if (anim) { mark(k); setTimeout(() => buzz(bad ? [80, 60, 160] : 60), 2300); setTimeout(() => { last = ""; }, 4000); }
+    const verdict = bad ? `<span class="vd bad">${o.role === "shsaal" ? "كان شيخ الصعاليك!" : "كان صعلوكاً!"}</span>` : `<span class="vd">كان بريئاً… ${o.role === "cit" || o.role === "shsal" ? "مواطناً صالحاً" : RN[o.role]}</span>`;
+    return {bg: "d", dk: true, html: bar(2) + `<div class="sp"></div><div class="hd"><div class="h1">${mine ? "خرجت من اللعبة" : `خرج ${e(o.name || "")}`}</div><div class="h2 ${anim ? "late" : ""}" style="--d:2.4s">${verdict}</div></div>
+      <div class="big">${flipCard(o.role, anim, 1.6, bad ? "red" : "")}</div>${errH()}${m.leader ? btn("sleep", "ابدأ الليل") : note("المشرف سيبدأ الليل")}`};
   }
   function vNight(){
     const m = S.me, T = m.task, n = m.night || {}, al = alive(), others = al.filter(p => p.id !== m.id), off = S.pub.prog?.off;
@@ -144,11 +154,12 @@
     return {bg: "n", html: bar(0) + `<div class="sp"></div>${hd("انتظر", (m.waker ? "ننتظر الآخرين · ثم توقظ المدينة" : "ضع هاتفك على الطاولة<br>المشرف سيوقظ المدينة") + offL)}<div class="sp"></div>`};
   }
   function vDawn(){
-    const nw = S.pub.news || {}, m = S.me, R = [];
-    const row = (art, t, s) => `<div class="r">${art}<div><b>${t}</b><small>${s}</small></div></div>`;
+    const nw = S.pub.news || {}, m = S.me, R = [], k = "dawn" + S.code + ":" + S.pub.game + ":" + S.pub.day, anim = !seen.has(k);
+    if (anim) { mark(k); setTimeout(() => { last = ""; }, 6000); if (nw.victim) setTimeout(() => buzz([60, 50, 120]), 1300); }
+    const row = (art, t, s) => `<div class="r${anim ? " late" : ""}" style="--d:${0.5 + R.length * 1.1}s">${art}<div><b>${t}</b><small>${s}</small></div></div>`;
     const card = r => `<img src="${IMG(r)}" alt="">`, ic = x => `<div class="ic">${x}</div>`;
     if (nw.nokill) R.push(row(ic("☾"), "ليلة بلا اغتيال", "في الليلة الأولى يُسكت الصعلوك فقط"));
-    if (nw.victim) R.push(row(card(nw.victim.role), nw.victim.id === m.id ? "اغتالك الصعاليك" : `اغتيل ${e(nw.victim.name)}`, nw.victim.id === m.id ? "خرجت من اللعبة · تابع بصمت" : WAS[nw.victim.role] || ""));
+    if (nw.victim) R.push(row(`<div class="rf">${flipCard(nw.victim.role, anim, 1.3)}</div>`, nw.victim.id === m.id ? "اغتالك الصعاليك" : `اغتيل ${e(nw.victim.name)}`, nw.victim.id === m.id ? "خرجت من اللعبة · تابع بصمت" : WAS[nw.victim.role] || ""));
     else if (nw.saved) R.push(row(card("asi"), "لم يمت أحد", "حمى الآسي الضحية"));
     else if (!nw.nokill) R.push(row(ic("☾"), "لم يمت أحد", "مرّت الليلة بسلام"));
     if (nw.muted) R.push(row(ic(`<img src="/img/fx/mute.svg" alt="">`), nw.muted.id === m.id ? "أسكتك الصعاليك" : `أُسكت ${e(nw.muted.name)}`, nw.muted.id === m.id ? "لا تتكلم اليوم، وتصوّت فقط" : "لا يتكلم اليوم، ويصوّت فقط"));
@@ -156,12 +167,13 @@
     const ds = (nw.doubted || []).filter(d => S.players.find(p => p.id === d.id && p.alive)).slice(0, 2);
     if (ds.length) R.push(row(ic("؟"), `يشكّ أهل المدينة في ${ds.map(d => e(d.id === m.id ? "أنت" : d.name)).join(" و")}`, (d => d ? nVotes(d) + (ds.length > 1 ? " لكلٍّ منهما" : "") + " · شكّ فقط، وليس دليلاً" : "شكّ فقط، وليس دليلاً")(ds[0].n)));
     return {bg: "d", html: bar(1) + `<div class="sp"></div>${hd("طلع الصباح", "هذا ما حدث في الليل")}<div class="rows">${R.join("")}</div>${errH()}
-      ${m.leader ? btn("daystart", "ابدأ النهار", "iv") : note("المشرف سيبدأ النهار")}`};
+      <div class="${anim ? "late" : ""}" style="--d:${0.6 + R.length * 1.1}s;flex:none">${m.leader ? btn("daystart", "ابدأ النهار", "iv") : note("المشرف سيبدأ النهار")}</div>`};
   }
   function vEnd(){
     const good = S.pub.winner === "good", m = S.me, won = good ? !BAD(m.role) : BAD(m.role);
     return {bg: "d", dk: true, html: bar() + `<div class="sp"></div>${hd(good ? "انتصر الصالحون" : "انتصر الصعاليك", (good ? "خرج كل الصعاليك من المدينة" : "صار عدد الصعاليك مثل عدد الصالحين") + `<br><b>${won ? "فزت" : "خسرت"}</b>`)}
-      ${grid(S.players, p => ({img: IMG(p.role), cls: p.alive ? "" : "dead"}))}${errH()}
+      ${grid(S.players, p => ({img: IMG(p.role), cls: (p.alive ? "" : "dead") + ((good ? !BAD(p.role) : BAD(p.role)) ? " win" : " lose")}))}${errH()}
+      ${(S.tl || []).length ? `<button class="btn ln" data-g="story">ماذا حدث فعلاً؟</button><div style="height:10px;flex:none"></div>` : ""}
       ${m.host ? btn("start", "لعبة جديدة") : note("المشرف يبدأ لعبة جديدة")}`};
   }
 
@@ -181,6 +193,23 @@
       <p class="rule"><b>الصباح:</b> ترون كلكم ما حدث في الليل.</p>
       <p class="rule"><b>النهار:</b> تتكلمون، ثم تصوّتون برفع الأيدي، ويخرج واحد. والمشرف يختار اسمه على هاتفه فتنكشف كرته.</p>
       <button class="it" data-g="close">فهمت</button>`);
+  }
+  // القصة الكاملة في النهاية: ليلة بليلة، من فعل ماذا
+  function sheetStory(){
+    const N = x => x ? `<b>${e(x.id === S.me.id ? "أنت" : x.name)}</b>` : "";
+    const names = a => a.map(N).join(" و");
+    const out = [];
+    (S.tl || []).forEach(ev => {
+      if (ev.k === "night") {
+        const L = [];
+        if (ev.kill) L.push(`${(ev.kill.by || []).length > 1 ? "الصعاليك" : "الصعلوك"} ${names(ev.kill.by || [])} ${(ev.kill.by || []).length > 1 ? "اختاروا" : "اختار"} ${N(ev.kill)} ← ${ev.kill.died ? `<span class="bad">اغتيال</span>` : `<span class="good">نجا</span>`}`);
+        if (ev.mute) L.push(`${RN[ev.mute.by.role] || "الصعلوك"} ${N(ev.mute.by)} أسكت ${N(ev.mute.t)}`);
+        if (ev.save) L.push(`الآسي ${N(ev.save.by)} حمى ${N(ev.save.t)}${ev.save.ok ? ` ← <span class="good">أنقذه</span>` : ""}`);
+        (ev.checks || []).forEach(c => L.push(`العسّاس ${N(c.by)} سأل عن ${N(c.t)} ← ${c.bad ? `<span class="bad">صعلوك</span>` : "صالح"}`));
+        if (L.length) out.push(`<div class="sg"><i>الليلة ${ev.n}</i>${L.map(l => `<p>${l}</p>`).join("")}</div>`);
+      } else if (ev.k === "out") out.push(`<div class="sg"><i>النهار ${ev.n}</i><p>أخرجت المدينة ${N(ev)} ← ${BAD(ev.role) ? `<span class="bad">${RN[ev.role]}</span>` : `<span class="good">${RN[ev.role]}</span>`}</p></div>`);
+    });
+    openSheet(`<div class="st">ماذا حدث فعلاً؟</div>${out.join("") || `<div class="ss">لا شيء</div>`}<button class="it" data-g="close">إغلاق</button>`);
   }
   function sheetMenu(){
     const inGame = !["lobby", "end"].includes(S.phase);
@@ -209,6 +238,8 @@
     const m = S.me;
     switch (k) {
       case "mine": return sheetMine();
+      case "story": return sheetStory();
+      case "flip": { const c = V.c.querySelector(".fl"); if (c) c.classList.add("go"); buzz(40); setTimeout(() => { mark("flip" + S.code + ":" + S.pub.game); paint(true); }, 750); return; }
       case "menu": return sheetMenu();
       case "rules": return sheetRules();
       case "kicklist": return sheetKick();
@@ -238,8 +269,8 @@
   function trans(vid, t1, t2){
     tq = tq.then(() => new Promise(done => {
       const o = V.o, ot = o.querySelector(".ot"); ot.querySelector(".h1").textContent = t1; ot.querySelector(".h2").textContent = t2 || ""; ot.classList.remove("in");
-      o.classList.add("on"); requestAnimationFrame(() => o.classList.add("vis"));
-      const show = () => { ot.classList.add("in"); setTimeout(() => { o.classList.remove("vis"); setTimeout(() => { o.classList.remove("on"); V.vid.removeAttribute("src"); done(); }, 520); }, 1900); };
+      o.classList.add("on"); el.classList.add("hold"); requestAnimationFrame(() => o.classList.add("vis"));
+      const show = () => { ot.classList.add("in"); setTimeout(() => { o.classList.remove("vis"); setTimeout(() => { o.classList.remove("on"); el.classList.remove("hold"); V.vid.removeAttribute("src"); done(); }, 520); }, 1900); };
       const src = V[vid];
       if (src) { V.vid.src = src; V.vid.currentTime = 0; let fired = false; const fin = () => { if (!fired) { fired = true; show(); } };
         V.vid.onended = fin; V.vid.play().catch(fin); setTimeout(fin, 7000); }

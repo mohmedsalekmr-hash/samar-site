@@ -85,3 +85,34 @@ body.g2on{overflow:hidden}
 #g2host{position:fixed;inset:0;z-index:30;display:none}
 body.g2on #g2host{display:block}
 body.g2on .gnav,body.g2on .rulb{display:none!important}
+/* ===== لحظات التشويق ===== */
+#g2 .fl{position:relative;width:100%;aspect-ratio:5/7;transform-style:preserve-3d;perspective:900px}
+#g2 .fl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#g2 .fl .ff{transform:rotateY(180deg)}
+#g2 .fl{transition:transform .7s cubic-bezier(.3,.7,.3,1)}
+#g2 .fl.done{transform:rotateY(180deg)}
+#g2 .fl.go{animation:g2flip .8s cubic-bezier(.3,.7,.3,1) var(--d,0s) both}
+@keyframes g2flip{0%{transform:rotateY(0) scale(1)}50%{transform:rotateY(90deg) scale(1.08)}100%{transform:rotateY(180deg) scale(1)}}
+#g2 .fl.red.go .ff,#g2 .fl.red.done .ff{box-shadow:0 0 0 2px #d7261e,0 0 40px #d7261e88}
+#g2 .big.tap{cursor:pointer;animation:g2bob 2.4s ease-in-out infinite}
+#g2 .big.tap .fl{box-shadow:0 0 0 1.5px #ffffff22,0 10px 40px #000;border-radius:12px}
+@keyframes g2bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#g2 .late{opacity:0;animation:g2rise .6s ease var(--d,0s) both}
+#g2 .rise{animation:g2rise .5s ease .1s both}
+@keyframes g2rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#g2 .vd{font:800 20px "Noto Kufi Arabic",sans-serif;color:#f1ece2}
+#g2 .vd.bad{color:#ff5247;font-size:24px}
+#g2 .r .rf{width:40px;flex:none}
+#g2 .r .rf .fl img{border-radius:5px}
+#g2 .grid .c.win img.f{border-color:#c98a2b}
+#g2 .grid .c.lose img.f{opacity:.45}
+#g2 .btn.ln{background:transparent;border:1.5px solid #4a4540;color:#f1ece2}
+#g2 .btn.wa{display:block;text-align:center;text-decoration:none;box-sizing:border-box;background:transparent;border:1.5px solid #25d366;color:#7ef0a8;font-size:16px}
+#g2 .chips span.pop{animation:g2pop .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes g2pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+#g2 .sb .sg{border-top:1px solid #2a2623;padding-top:10px}
+#g2 .sb .sg i{display:block;font:700 14px "Noto Kufi Arabic",sans-serif;font-style:normal;color:#c98a2b;margin-bottom:4px}
+#g2 .sb .sg p{margin:0 0 6px;font-size:14.5px;line-height:1.8;color:#e4ddd2}
+#g2 .sb .bad{color:#ff5247;font-weight:600}#g2 .sb .good{color:#7ef0a8;font-weight:600}
+/* أثناء فيديو الانتقال تنتظر الحركات حتى تنتهي، فيراها الجميع */
+#g2.hold .late,#g2.hold .fl.go,#g2.hold .chips span.pop{animation-play-state:paused}
