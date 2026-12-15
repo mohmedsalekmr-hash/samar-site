@@ -55,7 +55,7 @@ function rolesFor(n: number) {
   if (n === 4) return ["saal", "asi", "cit", "cit"];
   if (n === 5) return ["saal", "asi", "assas", "cit", "cit"];
   const bad = n <= 8 ? 2 : n <= 12 ? 3 : 4;
-  const r = ["shsaal", ...Array(bad - 1).fill("saal"), "asi", "assas", "shsal"];
+  const r = ["shsaal", ...Array(bad - 1).fill("saal"), "asi", "assas"]; // شيخ الصالحين أُلغي في النسخة البسيطة: مكانه مواطن
   while (r.length < n) r.push("cit");
   return r;
 }
@@ -206,7 +206,7 @@ async function resolveNight(room: Room, players: P[]) {
   const h = hist(room.pub, { day: room.pub.day, kind: "night", victim: news.victim?.name ?? null, role: news.victim?.role ?? null });
   const w = winner(players);
   const ok = w ? await saveRoom(room, { phase: "end", priv, pub: { ...room.pub, news, hist: h, winner: w, allDone: false, deadline: null } })
-    : await saveRoom(room, { phase: "dawn", priv, pub: { ...room.pub, news, hist: h, muted: muted ? [muted] : [], allDone: false, since: now(), deadline: now() + DAWN_S * 1000 } });
+    : await saveRoom(room, { phase: "dawn", priv, pub: { ...room.pub, news, hist: h, muted: muted ? [muted] : [], allDone: false, since: now(), deadline: null } }); // الصباح يبقى حتى يضغط المشرف «ابدأ النهار»
   if (ok && dead.length) await Promise.all(dead.map((p) => db.from("play_players").update({ alive: false }).eq("id", p.id)));
   return ok;
 }
@@ -583,6 +583,11 @@ Deno.serve(async (req) => {
         // المضيف ينهي النهار (لم يخرج أحد، أو بعد الخروج)
         if (me.id !== leaderId(players) || (ph !== "day" && ph !== "out")) return json({ error: "phase" }, 409);
         ok = await startNight(room, players); break;
+      }
+      case "daystart": {
+        // المشرف يبدأ النهار بعد أن يقرأ الجميع ما حدث في الليل
+        if (me.id !== leaderId(players) || ph !== "dawn") return json({ error: "phase" }, 409);
+        ok = await toDay(room, players); break;
       }
       case "wake": {
         // المضيف يوقظ المدينة حين ينتهي أصحاب الأدوار
