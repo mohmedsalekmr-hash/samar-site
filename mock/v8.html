@@ -1,0 +1,171 @@
+<h2 class="sr-only">أربع شاشات مقترحة للعبة صعاليك: كرتي على خلفية القمر، أرشيف المدينة ببطاقات تظهر بحركة، القائمة وتأكيد الخروج، وغرفة الانتظار مع رمز QR</h2>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+.wr{display:flex;flex-wrap:wrap;gap:22px 14px;justify-content:center;padding:.5rem 0;direction:rtl}
+.lbl{font-size:13px;color:var(--text-secondary);text-align:center;margin:0 0 8px;max-width:290px;line-height:1.6;min-height:42px}
+.lbl button{font:inherit;font-size:12px;margin-top:4px}
+.ph{position:relative;width:290px;height:620px;border-radius:34px;overflow:hidden;background:#000;direction:rtl;color:#f1ece2;font-family:"IBM Plex Sans Arabic",sans-serif;border:6px solid #1a1a1a;box-sizing:border-box;display:flex;flex-direction:column}
+.ph .bg{position:absolute;left:0;right:0;top:-40px;width:100%;height:calc(100% + 40px);object-fit:cover;object-position:top}
+.ph .sh{position:absolute;inset:0;background:rgba(0,0,0,.42)}
+.ph .sh.dk{background:rgba(0,0,0,.66)}
+.ph .col{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 14px 12px;box-sizing:border-box}
+.sp{flex:1;min-height:6px}
+.top{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:30px}
+.rd{font-size:11px;color:#cfc6b9;justify-self:start}
+.mn{justify-self:end;width:30px;height:30px;border-radius:50%;border:1px solid #5a544c;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.mn svg{width:14px;height:14px}
+.trk{display:flex;gap:2px;background:rgba(0,0,0,.6);border:1px solid #2a2623;border-radius:20px;padding:2px}
+.trk span{padding:1px 7px;border-radius:16px;color:#8a847b;font-size:11px}
+.trk .on{background:#d7261e;color:#fff}
+.nav{position:relative;z-index:2;flex:none;display:grid;grid-template-columns:1fr 1fr 1fr;height:54px;border-top:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.35)}
+.nav div{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#a39c91;font:700 11px "Noto Kufi Arabic",sans-serif}
+.nav svg{width:21px;height:21px;color:#e0362d}
+.nav .on{color:#fff}.nav .on svg{color:#ff5247}
+.nav .on::before{content:"";position:absolute;top:-1px;left:50%;width:30px;height:2px;margin-left:-15px;background:#d7261e}
+.stage{flex:none;position:relative;width:180px;height:252px;margin:18px auto 0;perspective:1000px;cursor:pointer}
+.glow{position:absolute;inset:-26px;border-radius:40px;background:radial-gradient(closest-side,rgba(215,38,30,.38),rgba(215,38,30,0));animation:pulse 3s ease-in-out infinite}
+.fl{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.3,1);animation:float 4s ease-in-out infinite}
+.fl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;outline:1.5px solid rgba(255,255,255,.35)}
+.fl .bk{transform:rotateY(180deg)}
+.stage.hid .fl{transform:rotateY(180deg)}
+@keyframes float{50%{translate:0 -6px}}
+@keyframes pulse{50%{opacity:.55;scale:1.05}}
+.rn{flex:none;text-align:center;margin-top:18px;transition:opacity .3s}
+.rn b{display:block;font:800 24px "Noto Kufi Arabic",sans-serif}
+.rn p{margin:4px 18px 0;font-size:13px;line-height:1.7;color:#e4ddd2}
+.stage.hid~.rn{opacity:0}
+.hint{flex:none;align-self:center;display:flex;align-items:center;gap:6px;margin-top:12px;font-size:12px;color:#cfc6b9;border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:4px 12px;background:rgba(0,0,0,.35)}
+.hint svg{width:14px;height:14px}
+.ch{flex:none;text-align:center;margin:10px 0 12px}
+.ch b{display:block;font:800 22px "Noto Kufi Arabic",sans-serif}
+.ch small{font-size:12px;color:#cfc6b9}
+.scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:14px}
+.scroll::-webkit-scrollbar{display:none}
+.sec{display:flex;flex-direction:column;gap:7px}
+.sh2{display:flex;align-items:center;gap:7px;font:800 14px "Noto Kufi Arabic",sans-serif;opacity:0;animation:rise .45s ease forwards}
+.sh2 svg{width:17px;height:17px}
+.sh2.n{color:#ff7d74}.sh2.d{color:#f0c987}
+.sh2::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
+.big{display:flex;align-items:center;gap:12px;border-radius:16px;padding:9px 10px;opacity:0;animation:rise .55s cubic-bezier(.2,.8,.3,1) forwards}
+.big img{width:48px;aspect-ratio:5/7;object-fit:cover;border-radius:7px;flex:none;outline:1px solid rgba(255,255,255,.2)}
+.big i{display:block;font-style:normal;font-size:11.5px;font-weight:600}
+.big b{display:block;font:800 20px/1.3 "Noto Kufi Arabic",sans-serif;color:#fff}
+.big small{display:block;font-size:12px;color:#e4ddd2}
+.big.r{background:linear-gradient(90deg,rgba(215,38,30,.08),rgba(215,38,30,.32));border:1px solid #d7261e}.big.r i{color:#ff8a80}
+.big.y{background:linear-gradient(90deg,rgba(201,138,43,.06),rgba(201,138,43,.26));border:1px solid #c98a2b}.big.y i{color:#f0c987}
+.big.g{background:linear-gradient(90deg,rgba(63,174,108,.06),rgba(63,174,108,.24));border:1px solid #3fae6c}.big.g i{color:#8fe0b0}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tl{border-radius:12px;padding:7px 6px 8px;text-align:center;opacity:0;animation:pop .45s cubic-bezier(.3,1.4,.5,1) forwards;min-width:0}
+.tl svg{width:18px;height:18px}
+.tl i{display:block;font-style:normal;font-size:10.5px;margin-top:2px}
+.tl b{display:block;font:700 13px/1.35 "Noto Kufi Arabic",sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl.p{background:rgba(124,95,214,.2);border:1px solid #7c5fd6;color:#b9a4f5}
+.tl.b{background:rgba(63,143,214,.2);border:1px solid #3f8fd6;color:#8cc3f2}
+.tl.o{background:rgba(201,138,43,.18);border:1px solid #c98a2b;color:#f0c987}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.dim{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.55)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:#0e0d0d;border-top:1px solid #2a2623;border-radius:24px 24px 0 0;padding:10px 14px 16px;display:flex;flex-direction:column;gap:8px}
+.grab{width:38px;height:4px;border-radius:2px;background:#3a3530;align-self:center;margin-bottom:4px}
+.rh{display:flex;align-items:center;gap:10px;padding:2px 2px 8px;border-bottom:1px solid #221f1d}
+.rh .ic{width:40px;height:40px;border-radius:12px;background:#1d1414;display:flex;align-items:center;justify-content:center;color:#ff5247}
+.rh .ic svg{width:21px;height:21px}
+.rh b{display:block;font:800 15px "Noto Kufi Arabic",sans-serif}.rh small{font-size:11.5px;color:#a39c91}
+.it{display:flex;align-items:center;gap:11px;border-radius:14px;background:#151313;border:1px solid #242120;padding:10px 11px}
+.it .ic{width:34px;height:34px;border-radius:10px;background:#1f1b1b;display:flex;align-items:center;justify-content:center;color:#ff5247;flex:none}
+.it .ic svg{width:18px;height:18px}
+.it b{display:block;font-size:14px;font-weight:600}.it small{display:block;font-size:11.5px;color:#a39c91}
+.it .ch2{margin-right:auto;color:#5a544c}.it .ch2 svg{width:16px;height:16px}
+.it.lv{border-color:#4a1a17;background:#1a0f0e}.it.lv b{color:#ff8a80}.it.lv .ic{background:#3a1512}
+.cf{align-items:center;text-align:center;gap:10px;padding-top:16px}
+.door{width:64px;height:64px;border-radius:20px;background:#2a1110;display:flex;align-items:center;justify-content:center;color:#ff5247;box-shadow:0 0 0 6px rgba(215,38,30,.12)}
+.door svg{width:30px;height:30px}
+.cf h3{margin:4px 0 0;font:800 20px "Noto Kufi Arabic",sans-serif}
+.cf p{margin:0;font-size:13px;line-height:1.75;color:#cfc6b9}
+.warn{display:flex;align-items:center;gap:8px;border-radius:12px;background:rgba(215,38,30,.12);border:1px solid rgba(215,38,30,.45);padding:8px 10px;font-size:12px;color:#ffb3ad;text-align:right;width:100%;box-sizing:border-box}
+.warn img{width:26px;border-radius:4px}
+.btn{flex:none;border-radius:14px;padding:12px;font:700 15px "Noto Kufi Arabic",sans-serif;background:#d7261e;color:#fff;text-align:center;width:100%;box-sizing:border-box}
+.btn.ln{background:transparent;border:1.5px solid #4a4540;color:#f1ece2}
+.x{width:34px;height:34px;border-radius:50%;border:1px solid #3a3530;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.x svg{width:15px;height:15px}
+.tp{flex:none;display:grid;grid-template-columns:34px 1fr 34px;align-items:center;height:34px;margin-bottom:12px}
+.tp .ct{text-align:center;line-height:1.25}.tp .ct b{display:block;font:800 16px "Noto Kufi Arabic",sans-serif}.tp .ct small{font-size:11.5px;color:#a39c91}
+.qbox{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 12px 14px;border-radius:22px;background:#0f0c0c;border:1px solid #2f2422}
+.qr{position:relative;width:150px;height:150px;padding:10px;border-radius:18px;background:#fff;box-sizing:border-box}
+.qr .q{width:100%;height:100%}.qr .q svg{width:100%;height:100%;display:block}
+.qm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:9px;background:#0a0909;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #fff;font:800 11px "Noto Kufi Arabic",sans-serif;color:#d7261e}
+.qh{font-size:13px;font-weight:600}.qs{font-size:11.5px;color:#a39c91;margin-top:-6px}
+.dg{display:flex;gap:7px;direction:ltr}
+.dg i{font-style:normal;width:40px;height:46px;border-radius:11px;background:#060505;border:1px solid #3a2f2d;display:flex;align-items:center;justify-content:center;font:600 24px "IBM Plex Sans Arabic",sans-serif;box-sizing:border-box}
+.acts{display:flex;gap:8px;width:100%}
+.acts span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:38px;border-radius:12px;font-size:12.5px;font-weight:600;box-sizing:border-box}
+.acts .wa{border:1.5px solid #25d366;color:#7ef0a8}.acts .cp{border:1px solid #3a3530}
+.acts svg{width:15px;height:15px}
+.pl{flex:none;margin-top:12px}
+.plh{display:flex;justify-content:space-between;font-size:12.5px;color:#a39c91;margin-bottom:7px}.plh b{color:#f1ece2}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{display:flex;align-items:center;gap:5px;border:1px solid #3a3530;background:rgba(255,255,255,.03);border-radius:20px;padding:4px 11px;font-size:13px}
+.chips span.me{border-color:#d7261e}
+.chips em{font-style:normal;font-size:10.5px;color:#ff8a80;background:#3a1512;border-radius:10px;padding:0 6px}
+.nt{flex:none;text-align:center;font-size:12px;color:#a39c91;margin-top:7px}
+</style>
+<div class="wr" id="W8"></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+(()=>{
+const B="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@3c015a4b56dfa9c8010e38430de8b7af3b6108db/saalik/img/";
+const sv=(p,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICARD=sv('<rect x="4" y="5.5" width="11" height="15" rx="2"/><path d="M8.5 5.5V4.5A1.5 1.5 0 0 1 10 3h8.5A1.5 1.5 0 0 1 20 4.5V16a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M9.5 10.2l2.1 2.8-2.1 2.8-2.1-2.8z" fill="currentColor" stroke="none"/>',1.7);
+const ICITY=sv('<path d="M2.5 20.5h19"/><path d="M4 20.5V13h5v7.5"/><path d="M9 20.5V8.5h6v12"/><path d="M15 20.5V14h5v6.5"/><path d="M19.6 3a3 3 0 1 0 1.9 5.3A2.5 2.5 0 0 1 19.6 3z" fill="currentColor" stroke="none"/>',1.7);
+const MOON=sv('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',1.7);
+const SUN=sv('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>',1.7);
+const MENU=sv('<path d="M5 7h14M5 12h14M5 17h14"/>',2.2);
+const X=sv('<path d="M6 6l12 12M18 6 6 18"/>',2.2);
+const MUTE=sv('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/>');
+const LAMP=sv('<path d="M9 3h6l1 3H8z"/><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M12 10v4M10 21h4"/>');
+const EYE=sv('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
+const Qm=sv('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7"/><path d="M12 17h.01"/>');
+const BOOK=sv('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h7"/>');
+const USERX=sv('<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="m17 9 4 4M21 9l-4 4"/>');
+const DOOR=sv('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/>');
+const CHEV=sv('<path d="m15 6-6 6 6 6"/>',2);
+const TAP=sv('<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5A6.5 6.5 0 0 1 11.5 21h-.6a6 6 0 0 1-4.6-2.2L3.6 15a1.6 1.6 0 0 1 2.3-2.2L9 15"/>');
+const WA=sv('<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/>');
+const CP=sv('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>');
+const Q=(()=>{try{const q=qrcode(0,"H");q.addData("https://saalik-delta.vercel.app/play/#9518");q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true}).replace(/fill="#000000"/g,'fill="#0d0c0c"');}catch(e){return "";}})();
+const bg=(dk)=>`<img class="bg" src="${B}bg/night.webp" alt=""><div class="sh${dk?" dk":""}"></div>`;
+const top=`<div class="top"><span class="rd">الجولة 2</span><div class="trk"><span class="on">الليل</span><span>الصباح</span><span>النهار</span></div><span class="mn">${MENU}</span></div>`;
+const nav=a=>`<div class="nav"><div class="${a===0?"on":""}">${ICARD}كرتي</div><div class="${a===1?"on":""}">${MOON}اللعبة</div><div class="${a===2?"on":""}">${ICITY}المدينة</div></div>`;
+const ph=(l,h)=>`<div><p class="lbl">${l}</p><div class="ph">${h}</div></div>`;
+const mine=`${bg(0)}<div class="col">${top}<div class="stage" id="stg"><div class="glow"></div><div class="fl"><img src="${B}c-assas.webp" alt=""><img class="bk" src="${B}c-back.webp" alt=""></div></div>
+<div class="rn"><b>العسّاس</b><p>كل ليلة تختار لاعباً، وفي الصباح تعرف: صعلوك أم لا.</p></div>
+<div class="hint">${TAP}<span id="hn">اضغط على الكرت لتخفيه</span></div><div class="sp"></div></div>${nav(0)}`;
+let d=0;const t=()=>{d+=.18;return d.toFixed(2)+"s";};
+const big=(k,img,cat,name,sub)=>`<div class="big ${k}" style="animation-delay:${t()}"><img src="${B}${img}.webp" alt=""><div><i>${cat}</i><b>${name}</b><small>${sub}</small></div></div>`;
+const tl=(k,ic,cat,v)=>`<div class="tl ${k}" style="animation-delay:${t()}">${ic}<i>${cat}</i><b>${v}</b></div>`;
+const sec=(k,ic,title,body)=>`<div class="sec"><div class="sh2 ${k}" style="animation-delay:${t()}">${ic}${title}</div>${body}</div>`;
+const city=`${bg(1)}<div class="col">${top}<div class="ch"><b>المدينة</b><small>كل ما حدث، بالترتيب</small></div><div class="scroll">
+${sec("n",MOON,"الليلة 2",big("r","c-cit","ضحية الليل","مريم","الكرت: مواطن صالح")+`<div class="tiles">${tl("p",MUTE,"بلا كلام","إبراهيم")+tl("b",LAMP,"العسّاس","لم يجد")+tl("o",Qm,"شكّ المدينة","سالم")}</div>`)}
+${sec("d",SUN,"النهار 2",big("y","c-asi","خرج بالتصويت","المختار","الكرت: الآسي"))}
+${sec("n",MOON,"الليلة 1",big("g","c-back","ضحية الليل","لم يمت أحد","الآسي حمى الضحية")+`<div class="tiles">${tl("p",MUTE,"بلا كلام","فاطمة")+tl("b",LAMP,"العسّاس","كشف صعلوكاً")+tl("o",Qm,"شكّ المدينة","أحمد")}</div>`)}
+</div></div>${nav(2)}`;
+const menu=`${bg(1)}<div class="col">${top}</div>${nav(1)}<div class="dim"></div><div class="sheet"><div class="grab"></div>
+<div class="rh"><span class="ic">${ICITY}</span><div><b>مدينة الأصدقاء</b><small>الغرفة 9518 · 7 لاعبين</small></div></div>
+<div class="it"><span class="ic">${BOOK}</span><div><b>القواعد</b><small>كيف نلعب، في دقيقة</small></div><span class="ch2">${CHEV}</span></div>
+<div class="it"><span class="ic">${USERX}</span><div><b>إخراج لاعب</b><small>إذا انقطع عنه الإنترنت</small></div><span class="ch2">${CHEV}</span></div>
+<div class="it lv"><span class="ic">${DOOR}</span><div><b>مغادرة اللعبة</b><small>تخرج ويُكشف كرتك</small></div><span class="ch2">${CHEV}</span></div></div>`;
+const confirm=`${bg(1)}<div class="col">${top}</div>${nav(1)}<div class="dim"></div><div class="sheet cf"><div class="grab"></div>
+<span class="door">${DOOR}</span><h3>تخرج من اللعبة؟</h3><p>اللعبة ما زالت قائمة، ولا تستطيع الرجوع إليها.</p>
+<div class="warn"><img src="${B}c-back.webp" alt="">ينكشف كرتك للجميع عند خروجك</div>
+<div class="btn">نعم، أخرج</div><div class="btn ln">لا، ابقَ</div></div>`;
+const lobby=`${bg(1)}<div class="col"><div class="tp"><span class="x">${X}</span><div class="ct"><b>مدينة الأصدقاء</b><small>أنت المشرف</small></div><span></span></div>
+<div class="qbox"><div class="qr"><div class="q">${Q}</div><span class="qm">صعاليك</span></div><div class="qh">امسحوا الرمز بكاميرا الهاتف</div><div class="qs">أو اكتبوا رقم الغرفة</div>
+<div class="dg"><i>9</i><i>5</i><i>1</i><i>8</i></div><div class="acts"><span class="wa">${WA}واتساب</span><span class="cp">${CP}نسخ الرابط</span></div></div>
+<div class="pl"><div class="plh"><span>في الغرفة</span><span><b>4</b> لاعبين</span></div><div class="chips"><span class="me">محمد<em>المشرف</em></span><span>أحمد</span><span>فاطمة</span><span>سالم</span></div></div>
+<div class="sp"></div><div class="btn">الكل هنا · ابدأ اللعبة</div><div class="nt">4 لاعبين: صعلوك وآسٍ ومواطنان</div></div>`;
+const W=document.getElementById("W8");
+W.innerHTML=ph("١ · كرتي: القمر خلف الكرت، خلفية واحدة. اضغط الكرت",mine)+ph(`٢ · المدينة: الضحية أولاً بكبير، ثم الباقي تحته<br><button id="rp">أعد الحركة</button>`,city)+ph("٣ · القائمة: اسم المدينة، وكل خيار بأيقونة وشرح",menu)+ph("٤ · تأكيد الخروج",confirm)+ph("٥ · غرفة الانتظار (وافقتَ عليها)",lobby);
+const stg=W.querySelector("#stg");stg.onclick=()=>{const h=stg.classList.toggle("hid");W.querySelector("#hn").textContent=h?"اضغط على الكرت لتراه":"اضغط على الكرت لتخفيه";};
+W.querySelector("#rp").onclick=()=>{const s=W.querySelectorAll(".ph")[1].querySelector(".scroll");s.querySelectorAll(".sh2,.big,.tl").forEach(e=>{e.style.animationName="none";void e.offsetWidth;e.style.animationName="";});};
+})();
+</script>
