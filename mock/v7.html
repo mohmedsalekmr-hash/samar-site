@@ -1,0 +1,134 @@
+<h2 class="sr-only">خمس شاشات مقترحة للعبة صعاليك: إنشاء غرفة باسم المدينة واسم اللاعب، غرفة الانتظار مع رمز QR، الدخول إلى غرفة مع زر مسح الرمز، شاشة الكاميرا لمسح الرمز، وصفحة تسجيل الدخول</h2>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+.wr{display:flex;flex-wrap:wrap;gap:22px 14px;justify-content:center;padding:.5rem 0;direction:rtl}
+.lbl{font-size:13px;color:var(--text-secondary);text-align:center;margin:0 0 8px;max-width:290px;line-height:1.6;min-height:42px}
+.ph{position:relative;width:290px;height:620px;border-radius:34px;overflow:hidden;background:#000;direction:rtl;color:#f1ece2;font-family:"IBM Plex Sans Arabic",sans-serif;border:6px solid #1a1a1a;box-sizing:border-box;display:flex;flex-direction:column}
+.ph .bg{position:absolute;left:0;right:0;top:-120px;width:100%;height:calc(100% + 120px);object-fit:cover;object-position:top}
+.ph .sh{position:absolute;inset:0;background:rgba(0,0,0,.8)}
+.ph .col{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 16px 16px;box-sizing:border-box}
+.sp{flex:1;min-height:6px}
+.tp{flex:none;display:grid;grid-template-columns:34px 1fr 34px;align-items:center;height:34px;margin-bottom:12px}
+.x{width:34px;height:34px;border-radius:50%;border:1px solid #3a3530;display:flex;align-items:center;justify-content:center;color:#f1ece2;box-sizing:border-box}
+.x svg{width:15px;height:15px}
+.tp .ct{text-align:center;line-height:1.25}
+.tp .ct b{display:block;font:800 16px "Noto Kufi Arabic",sans-serif}
+.tp .ct small{font-size:11.5px;color:#a39c91}
+.qbox{flex:none;align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;padding:16px 12px 14px;border-radius:22px;background:#0f0c0c;border:1px solid #2f2422;box-sizing:border-box}
+.qr{position:relative;width:150px;height:150px;padding:10px;border-radius:18px;background:#fff;box-sizing:border-box}
+.qr .q{width:100%;height:100%}.qr .q svg{width:100%;height:100%;display:block}
+.qm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:9px;background:#0a0909;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #fff;font:800 11px "Noto Kufi Arabic",sans-serif;color:#d7261e}
+.qh{font-size:13px;font-weight:600;text-align:center}
+.qs{font-size:11.5px;color:#a39c91;text-align:center;margin-top:-6px}
+.dg{display:flex;gap:7px;direction:ltr}
+.dg i{font-style:normal;width:40px;height:46px;border-radius:11px;background:#060505;border:1px solid #3a2f2d;display:flex;align-items:center;justify-content:center;font:700 24px "IBM Plex Sans Arabic",sans-serif;box-sizing:border-box}
+.acts{display:flex;gap:8px;width:100%}
+.acts span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:38px;border-radius:12px;font-size:12.5px;font-weight:600;box-sizing:border-box}
+.acts .wa{border:1.5px solid #25d366;color:#7ef0a8}
+.acts .cp{border:1px solid #3a3530;color:#f1ece2}
+.acts svg{width:15px;height:15px}
+.pl{flex:none;margin-top:12px}
+.plh{display:flex;justify-content:space-between;font-size:12.5px;color:#a39c91;margin-bottom:7px}
+.plh b{color:#f1ece2}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{display:flex;align-items:center;gap:5px;border:1px solid #3a3530;background:rgba(255,255,255,.03);border-radius:20px;padding:4px 11px;font-size:13px}
+.chips span.me{border-color:#d7261e}
+.chips em{font-style:normal;font-size:10.5px;color:#ff8a80;background:#3a1512;border-radius:10px;padding:0 6px}
+.btn{flex:none;border-radius:14px;padding:13px;font:700 15px "Noto Kufi Arabic",sans-serif;background:#d7261e;color:#fff;text-align:center}
+.btn.off{background:#2a2623;color:#8a847b}
+.btn.ln{background:transparent;border:1.5px solid #4a4540;color:#f1ece2;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.ln svg{width:20px;height:20px;color:#ff5247}
+.nt{flex:none;text-align:center;font-size:12px;color:#a39c91;margin-top:7px}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:3;background:#0e0d0d;border-top:1px solid #2a2623;border-radius:22px 22px 0 0;padding:18px 16px 18px;display:flex;flex-direction:column;gap:10px}
+.dim{position:absolute;inset:0;z-index:2;background:rgba(0,0,0,.6)}
+.st{font:800 19px "Noto Kufi Arabic",sans-serif;text-align:center}
+.ss{font-size:12.5px;color:#a39c91;text-align:center;margin-top:-6px}
+.lb{font-size:12.5px;color:#cfc6b9}
+.fd{height:48px;border-radius:14px;background:#141111;border:1.5px solid #3a3633;display:flex;align-items:center;padding:0 14px;font-size:16px;font-weight:500;box-sizing:border-box}
+.fd.on{border-color:#f1ece2}
+.fd.ph2{color:#6f6a63}
+.fd .cur{display:inline-block;width:2px;height:20px;background:#d7261e;margin-right:2px}
+.who{display:flex;align-items:center;gap:10px;border:1px solid #2a2623;border-radius:14px;padding:8px 10px;background:#141111}
+.who .av{width:34px;height:34px;border-radius:50%;background:#2a1a18;overflow:hidden}
+.who .av img{width:100%;height:100%;object-fit:cover;object-position:top}
+.who b{display:block;font-size:14px}.who small{display:block;font-size:11.5px;color:#a39c91}
+.c4{display:flex;gap:8px;justify-content:center;direction:ltr}
+.c4 i{font-style:normal;width:52px;height:58px;border-radius:14px;background:#141111;border:1.5px solid #2d2828;display:flex;align-items:center;justify-content:center;font:700 26px "IBM Plex Sans Arabic",sans-serif;box-sizing:border-box}
+.c4 i.on{border-color:#d7261e}
+.or{display:flex;align-items:center;gap:10px;font-size:11.5px;color:#6f6a63}
+.or::before,.or::after{content:"";flex:1;height:1px;background:#2a2623}
+.cam{position:absolute;inset:0;background:#1b1a19}
+.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;filter:blur(1.5px) grayscale(.4)}
+.camui{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;padding:14px 16px 20px;box-sizing:border-box}
+.fr{position:relative;width:200px;height:200px;margin-top:6px}
+.fr i{position:absolute;width:38px;height:38px;border-color:#fff;border-style:solid;border-width:0}
+.fr i:nth-child(1){top:0;right:0;border-top-width:4px;border-right-width:4px;border-top-right-radius:16px}
+.fr i:nth-child(2){top:0;left:0;border-top-width:4px;border-left-width:4px;border-top-left-radius:16px}
+.fr i:nth-child(3){bottom:0;right:0;border-bottom-width:4px;border-right-width:4px;border-bottom-right-radius:16px}
+.fr i:nth-child(4){bottom:0;left:0;border-bottom-width:4px;border-left-width:4px;border-bottom-left-radius:16px}
+.fr .ln2{position:absolute;left:14px;right:14px;top:50%;height:2px;background:#d7261e;animation:scn 1.8s ease-in-out infinite alternate}
+.fr .qq{position:absolute;inset:44px;opacity:.85}
+@keyframes scn{from{top:18%}to{top:82%}}
+.camt{font:800 18px "Noto Kufi Arabic",sans-serif;text-align:center;text-shadow:0 2px 10px #000}
+.cams{font-size:12.5px;color:#e4ddd2;text-align:center;text-shadow:0 1px 6px #000;margin-top:4px}
+.fan{position:relative;height:150px;flex:none;margin-top:4px}
+.fan img{position:absolute;top:0;left:50%;width:86px;border-radius:8px;box-shadow:0 16px 30px -12px #000;outline:1px solid rgba(255,255,255,.12)}
+.fan .a{transform:translate(-112%,12px) rotate(-12deg)}.fan .b{transform:translateX(-50%);z-index:2}.fan .c{transform:translate(12%,12px) rotate(12deg)}
+.lt{font:800 22px "Noto Kufi Arabic",sans-serif;text-align:center}
+.ls{font-size:12.5px;color:#a39c91;text-align:center;margin-top:3px;margin-bottom:14px}
+.phf{display:flex;align-items:center;gap:0;height:50px;border-radius:14px;background:#141111;border:1.5px solid #3a3633;overflow:hidden;direction:ltr;box-sizing:border-box}
+.phf span{padding:0 12px;height:100%;display:flex;align-items:center;border-right:1px solid #3a3633;color:#a39c91;font-size:15px}
+.phf b{flex:1;padding:0 12px;font-size:18px;font-weight:600;letter-spacing:1px}
+.pinf{display:flex;align-items:center;height:50px;border-radius:14px;background:#141111;border:1.5px solid #f1ece2;padding:0 14px;direction:ltr;box-sizing:border-box;gap:10px}
+.pinf b{flex:1;font-size:22px;letter-spacing:9px;line-height:1}
+.pinf small{font-size:11px;color:#a39c91}
+.pinf svg{width:20px;height:20px;color:#a39c91}
+.lk{flex:none;text-align:center;font-size:12.5px;color:#cfc6b9;text-decoration:underline;text-underline-offset:4px;margin-top:10px}
+</style>
+<div class="wr" id="W7"></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+(()=>{
+const B="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@3c015a4b56dfa9c8010e38430de8b7af3b6108db/saalik/img/";
+const sv=(p,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const X=sv('<path d="M6 6l12 12M18 6 6 18"/>',2.2);
+const CAM=sv('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>');
+const WA=sv('<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/>');
+const CP=sv('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>');
+const EYE=sv('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
+const qrSvg=()=>{try{const q=qrcode(0,"H");q.addData("https://saalik-delta.vercel.app/play/#9518");q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true}).replace(/fill="#000000"/g,'fill="#0d0c0c"');}catch(e){return "";}};
+const Q=qrSvg();
+const bg=`<img class="bg" src="${B}bg/night.webp" alt=""><div class="sh"></div>`;
+const ph=(l,h)=>`<div><p class="lbl">${l}</p><div class="ph">${h}</div></div>`;
+const lobby=`${bg}<div class="col">
+<div class="tp"><span class="x">${X}</span><div class="ct"><b>مدينة الأصدقاء</b><small>أنت المشرف</small></div><span></span></div>
+<div class="qbox"><div class="qr"><div class="q">${Q}</div><span class="qm">صعاليك</span></div>
+<div class="qh">امسحوا الرمز بكاميرا الهاتف</div><div class="qs">أو اكتبوا رقم الغرفة</div>
+<div class="dg"><i>9</i><i>5</i><i>1</i><i>8</i></div>
+<div class="acts"><span class="wa">${WA}واتساب</span><span class="cp">${CP}نسخ الرابط</span></div></div>
+<div class="pl"><div class="plh"><span>في الغرفة</span><span><b>4</b> لاعبين</span></div>
+<div class="chips"><span class="me">محمد<em>المشرف</em></span><span>أحمد</span><span>فاطمة</span><span>سالم</span></div></div>
+<div class="sp"></div><div class="btn">الكل هنا · ابدأ اللعبة</div><div class="nt">4 لاعبين: صعلوك وآسٍ ومواطنان</div></div>`;
+const create=`${bg}<div class="col"><div class="tp"><span class="x">${X}</span><div class="ct"><b>لعبة جديدة</b></div><span></span></div></div>
+<div class="dim"></div><div class="sheet"><div class="st">أنشئ غرفة</div><div class="ss">سمِّ مدينتكم، ثم ادخلوا بأسمائكم</div>
+<div class="lb">اسم المدينة</div><div class="fd on">مدينة الأصدقاء<span class="cur"></span></div>
+<div class="lb">تلعب باسمك</div><div class="who"><span class="av"><img src="${B}c-cit.webp" alt=""></span><div><b>محمد</b><small>اسم حسابك · يراه أصحابك</small></div></div>
+<div class="btn" style="margin-top:4px">أنشئ الغرفة</div></div>`;
+const join=`${bg}<div class="col"></div><div class="dim"></div><div class="sheet"><div class="st">ادخل غرفة صديقك</div>
+<div class="btn ln">${CAM}امسح رمز QR</div><div class="or">أو اكتب رقم الغرفة</div>
+<div class="c4"><i>9</i><i>5</i><i class="on"></i><i></i></div>
+<div class="lb">اسمك</div><div class="fd ph2">اسمك كما يناديك أصحابك</div>
+<div class="btn off">ادخل</div></div>`;
+const scan=`<div class="cam"><img src="${B}bg/night.webp" alt=""></div><div class="camui"><div style="align-self:flex-start"><span class="x" style="background:rgba(0,0,0,.5)">${X}</span></div>
+<div class="sp"></div><div class="camt">وجّه الكاميرا إلى الرمز</div><div class="cams">في هاتف المشرف</div>
+<div class="fr"><i></i><i></i><i></i><i></i><div class="qq">${Q}</div><div class="ln2"></div></div><div class="sp"></div>
+<div class="cams" style="margin-bottom:10px">تدخل الغرفة وحدك عند قراءة الرمز</div><div class="btn ln" style="width:100%;box-sizing:border-box;background:rgba(0,0,0,.5)">اكتب الرقم بدل ذلك</div></div>`;
+const login=`${bg}<div class="col"><div class="tp"><span class="x">${X}</span><span></span><span></span></div>
+<div class="fan"><img class="a" src="${B}c-saal.webp" alt=""><img class="b" src="${B}c-shsaal.webp" alt=""><img class="c" src="${B}c-cit.webp" alt=""></div>
+<div class="lt">ادخل حسابك</div><div class="ls">احفظ تقدّمك وادخل مسابقة الأسبوع</div>
+<div class="lb" style="margin-bottom:6px">رقم هاتفك</div><div class="phf"><span>+222</span><b>36 12 45 78</b></div>
+<div class="lb" style="margin:12px 0 6px">رمزك السري · 6 أرقام</div><div class="pinf"><b>••••</b><small>4 من 6</small>${EYE}</div>
+<div class="sp"></div><div class="btn off">دخول</div><div class="lk">نسيت رمزك؟</div></div>`;
+document.getElementById("W7").innerHTML=ph("١ · إنشاء غرفة: اسم للمدينة، وأنت تلعب باسمك",create)+ph("٢ · غرفة الانتظار: رمز QR كما كان، واسم المدينة",lobby)+ph("٣ · الدخول: زر «امسح رمز QR» يفتح الكاميرا",join)+ph("٤ · الكاميرا: تقرأ الرمز وتدخل الغرفة وحدها",scan)+ph("٥ · تسجيل الدخول: حقول عادية، الكتابة لا تنقطع",login);
+})();
+</script>
