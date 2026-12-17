@@ -241,7 +241,7 @@
       // ممنوع من الكلام ولديه مهمة: يرى نتيجة مهمته، ومعها تنبيه المنع
       const T = taskResult(m, nt, r, nw, vic, N);
       if (!T) return muteR;
-      return {...T, p: T.p + `<span class="mx">${ICO("mute")}<b>وأنت ممنوع من الكلام اليوم.</b> تصوّت فقط.</span>`};
+      return {...T, p: T.p + `<span class="mx">${ICO("mute")}<span><b>وأنت ممنوع من الكلام اليوم.</b> تصوّت فقط.</span></span>`};
     }
     const T = taskResult(m, nt, r, nw, vic, N);
     if (T) return T;
