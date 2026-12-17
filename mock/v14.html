@@ -1,0 +1,72 @@
+<style>
+.mk{--J:0;display:flex;flex-wrap:wrap;gap:18px;justify-content:center;direction:rtl;font-family:"Noto Kufi Arabic","IBM Plex Sans Arabic",sans-serif;padding:6px 0}
+.ph{width:300px;height:620px;border-radius:30px;border:1px solid #333;overflow:hidden;position:relative;background:#0b0a0a;color:#f1ece2;display:flex;flex-direction:column;box-sizing:border-box;padding:14px 12px 0}
+.ph.day{background:linear-gradient(180deg,#141210 0%,#1d1812 55%,#3a2a16 100%)}
+.cap{width:100%;text-align:center;font-size:13px;color:var(--color-text-secondary,#888);margin-top:-4px}
+.tb{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#a39c91}
+.st{display:flex;gap:2px;background:rgba(255,255,255,.06);border-radius:14px;padding:2px}.st span{padding:2px 9px;border-radius:12px;font-size:10.5px}.st .on{background:#e0a23a;color:#111;font-weight:700}
+.hd{text-align:center;margin-top:16px}.hd b{display:block;font:800 22px/1.3 "Noto Kufi Arabic",sans-serif}.hd small{display:block;font-size:11.5px;color:#cfc6b9;margin-top:2px}
+.tg{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:14px}
+.t{width:84px;box-sizing:border-box;border:1px solid rgba(255,255,255,.26);border-radius:12px;background:rgba(0,0,0,.5);padding:5px 4px 4px;text-align:center}
+.t b{display:block;font:700 12px/1.3 "Noto Kufi Arabic",sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t b::after{content:"";display:block;height:3px;width:42%;margin:3px auto 4px;border-radius:2px;background:#d7261e}
+.w{position:relative}.w>img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:7px;display:block}
+/* خرج من اللعبة */
+.t.o{border-color:rgba(255,255,255,.12)}
+.t.o b{color:#8a847b}.t.o b::after{background:#4a4540}
+.t.o .w>img{filter:grayscale(1) brightness(.45)}
+.t.o .w::before,.t.o .w::after{content:"";position:absolute;left:50%;top:50%;width:118%;height:4px;border-radius:3px;background:rgba(230,225,215,.82);box-shadow:0 0 6px rgba(0,0,0,.8)}
+.t.o .w::before{transform:translate(-50%,-50%) rotate(54deg)}.t.o .w::after{transform:translate(-50%,-50%) rotate(-54deg)}
+.rb{position:absolute;left:-1px;right:-1px;bottom:6px;z-index:2;font:800 10.5px/1.75 "Noto Kufi Arabic",sans-serif;color:#fff;border-radius:4px}
+.how{position:absolute;top:-5px;left:-5px;z-index:3;width:24px;height:24px;border-radius:50%;background:#111;border:1px solid #555;display:flex;align-items:center;justify-content:center}.how img{width:17px;height:17px}
+.r-cit{background:#5b5650}.r-assas{background:#2f6fd6}.r-asi{background:#2e9e5e}
+/* صعلوك كُشف: بلونه، إطار أحمر مضيء، وختم */
+.t.bad{border-color:#ff5247;background:rgba(215,38,30,.18);box-shadow:0 0 14px rgba(215,38,30,.55)}
+.t.bad b{color:#ff8077}.t.bad b::after{background:#ff5247;width:70%}
+.t.bad .w>img{filter:none}
+.t.bad .rb{background:#d7261e}
+.stamp{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);z-index:2;border:2px solid #ff5247;color:#ff5247;background:rgba(0,0,0,.55);font:800 11px/1.4 "Noto Kufi Arabic",sans-serif;padding:1px 6px;border-radius:5px;white-space:nowrap}
+.lg{display:flex;flex-wrap:wrap;gap:5px 10px;justify-content:center;margin-top:12px;font-size:10.5px;color:#cfc6b9}.lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-left:4px;vertical-align:-1px}
+.btn{margin-top:auto;margin-bottom:12px;border-radius:16px;padding:13px;text-align:center;font:800 15px "Noto Kufi Arabic",sans-serif}
+.btn.r{background:#d7261e;color:#fff}.btn.iv{background:#f1ece2;color:#111}
+.nav{display:flex;justify-content:space-around;border-top:1px solid rgba(255,255,255,.08);margin:0 -12px;padding:6px 0 10px;font-size:10px;color:#a39c91}.nav div{display:flex;flex-direction:column;align-items:center;gap:2px}.nav img{width:22px;height:22px;opacity:.65}.nav .on{color:#fff}.nav .on img{opacity:1}
+/* صباح المشرف: الخطوة الأولى */
+.hostp{align-self:center;margin-top:8px;font-size:11px;border:1px solid #e0a23a;color:#f0c987;border-radius:14px;padding:2px 12px}
+.pv{width:190px;align-self:center;margin-top:14px;aspect-ratio:200/290;border-radius:18px;border:2px solid #2e9e5e;background:#0b0a0a;display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 10px;box-sizing:border-box}
+.lk{font-size:10.5px;color:#a39c91}.vd{margin-top:8px;border-radius:20px;padding:2px 13px;font:800 13px "Noto Kufi Arabic",sans-serif;background:#2e9e5e;color:#fff}
+.pv .ic{width:40%;margin-top:8px}.pv h4{margin:6px 0 0;font:800 19px/1.35 "Noto Kufi Arabic",sans-serif;color:#fff}.pv p{margin:5px 0 0;font-size:12px;line-height:1.6;color:#d6cec2}.pv p b{color:#fff}
+.nt{text-align:center;font-size:12px;color:#cfc6b9;margin-top:14px;line-height:1.7}.nt b{color:#f0c987}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:8px}.dots i{width:7px;height:7px;border-radius:50%;background:#4a4540}.dots i.on{background:#e0a23a;width:18px;border-radius:4px}
+</style>
+<div class="mk">
+ <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+ <div class="ph day">
+  <div class="tb"><span>الجولة 3</span><div class="st"><span>الليل</span><span>الصباح</span><span class="on">النهار</span></div><span>&#9776;</span></div>
+  <div class="hd"><b>تكلّموا ثم صوّتوا</b><small>ارفعوا أيديكم · يخرج واحد</small></div>
+  <div class="tg">
+   <div class="t"><b>أنت</b><div class="w"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-back.webp"></div></div>
+   <div class="t bad"><b>سالم</b><div class="w"><span class="how"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/ic/vote.webp"></span><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-saal.webp"><span class="stamp">كُشف!</span><span class="rb">صعلوك</span></div></div>
+   <div class="t o"><b>زينب</b><div class="w"><span class="how"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/ic/kill.webp"></span><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-cit.webp"><span class="rb r-cit">مواطن</span></div></div>
+   <div class="t o"><b>يحيى</b><div class="w"><span class="how"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/ic/kill.webp"></span><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-assas.webp"><span class="rb r-assas">عسّاس</span></div></div>
+   <div class="t"><b>مريم</b><div class="w"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-back.webp"></div></div>
+   <div class="t"><b>أحمد</b><div class="w"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-back.webp"></div></div>
+  </div>
+  <div class="lg"><span><i style="background:#d7261e"></i>صعلوك كُشف</span><span><i style="background:#e6e1d7"></i>✕ صالح خرج</span><span><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/ic/kill.webp" style="width:13px;vertical-align:-3px"> قُتل ليلاً</span><span><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/ic/vote.webp" style="width:13px;vertical-align:-3px"> بالتصويت</span></div>
+  <div class="btn r">اختر من خرج بالتصويت</div>
+  <div class="nav"><div><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/ic/card.webp">كرتي</div><div class="on"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/ic/sun.webp">اللعبة</div><div><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/ic/city.webp">المدينة</div></div>
+ </div>
+ <div class="cap">1 · من خرج: الصعلوك بلونه وإطار أحمر،<br>والصالح رمادي وعليه ✕، ولون الشريط حسب الدور</div>
+ </div>
+ <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+ <div class="ph">
+  <div class="tb"><span>الجولة 3</span><div class="st"><span>الليل</span><span class="on">الصباح</span><span>النهار</span></div><span>&#9776;</span></div>
+  <div class="hd"><b>نتيجة مهمتك</b><small>لا تُظهر هاتفك لأحد</small></div>
+  <div class="pv"><span class="lk">تراها أنت فقط</span><span class="vd">أصبت</span><img class="ic" src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/ic/lamp.webp"><h4>فاطمة من الصعاليك!</h4><p>سألت عنها الليلة، والجواب: <b>من الصعاليك</b>.</p></div>
+  <div class="dots"><i class="on"></i><i></i></div>
+  <div class="nt">أنت المشرف: انظر نتيجتك أولاً،<br>ثم <b>اعرض أخبار الليل</b> واقرأها على الجميع</div>
+  <div class="btn iv">التالي: أخبار الليل</div>
+  <div class="nav"><div><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/ic/card.webp">كرتي</div><div class="on"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/ic/sun.webp">اللعبة</div><div><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/ic/city.webp">المدينة</div></div>
+ </div>
+ <div class="cap">2 · المشرف صاحب الدور: يرى كرته أولاً،<br>ثم يضغط «التالي» فتظهر أخبار الليل كما هي الآن</div>
+ </div>
+</div>
