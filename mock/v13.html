@@ -1,0 +1,71 @@
+<h2 class="sr-only">شاشات نهاية لعبة صعاليك: فوز الصعاليك وفوز المدينة، كما يراها الفائز والخاسر</h2>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+.wr{display:flex;flex-wrap:wrap;gap:22px 14px;justify-content:center;padding:.25rem 0;direction:rtl}
+.lbl{font-size:13px;color:var(--text-secondary);text-align:center;margin:0 0 8px;max-width:280px;line-height:1.6;min-height:42px}
+.lbl button{font:inherit;font-size:12px;margin-top:4px}
+.ph{position:relative;width:280px;height:610px;border-radius:32px;overflow:hidden;background:#000;direction:rtl;color:#f1ece2;font-family:"IBM Plex Sans Arabic",sans-serif;border:6px solid #1a1a1a;box-sizing:border-box;display:flex;flex-direction:column}
+.bg{position:absolute;left:0;right:0;top:-30px;width:100%;height:calc(100% + 30px);object-fit:cover;object-position:top}
+.sh{position:absolute;inset:0}
+.ph.bad .sh{background:linear-gradient(rgba(40,0,0,.45),rgba(0,0,0,.82) 60%)}
+.ph.good .sh{background:linear-gradient(rgba(40,25,0,.3),rgba(0,0,0,.8) 60%)}
+.col{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column;padding:16px 14px 14px;box-sizing:border-box}
+.sp{flex:1;min-height:4px}
+.me{flex:none;align-self:center;display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:4px 14px;font:800 14px "Noto Kufi Arabic",sans-serif;opacity:0;animation:pop .6s 1.6s cubic-bezier(.3,1.5,.5,1) forwards}
+.me.w{background:#2e9e5e;color:#fff}.me.l{background:#2a2623;color:#cfc6b9;border:1px solid #4a4540}
+.me svg{width:15px;height:15px}
+.fan{flex:none;position:relative;height:178px;margin-top:10px}
+.fan img{position:absolute;top:0;left:50%;width:100px;aspect-ratio:5/7;object-fit:cover;border-radius:10px;opacity:0;animation:deal .7s cubic-bezier(.2,.8,.3,1) forwards}
+.bad .fan img{outline:2px solid #d7261e;box-shadow:0 0 36px rgba(215,38,30,.55)}
+.good .fan img{outline:2px solid #e0a23a;box-shadow:0 0 36px rgba(224,162,58,.45)}
+.fan .a{--t:translate(-112%,14px) rotate(-12deg)}.fan .b{--t:translate(-50%,0);z-index:2}.fan .c{--t:translate(12%,14px) rotate(12deg)}
+.fan .two-a{--t:translate(-96%,8px) rotate(-8deg)}.fan .two-b{--t:translate(-4%,8px) rotate(8deg)}
+@keyframes deal{from{opacity:0;transform:translate(-50%,60px) scale(.7)}to{opacity:1;transform:var(--t)}}
+.ttl{flex:none;text-align:center;margin-top:10px}
+.ttl b{display:block;font:800 30px/1.3 "Noto Kufi Arabic",sans-serif;opacity:0;animation:up .7s .9s forwards}
+.bad .ttl b{color:#ff5247;text-shadow:0 0 24px rgba(215,38,30,.6)}
+.good .ttl b{color:#f0c987;text-shadow:0 0 24px rgba(224,162,58,.5)}
+.ttl small{display:block;font-size:13px;color:#e4ddd2;margin-top:3px;opacity:0;animation:up .6s 1.2s forwards}
+.lst{flex:none;margin-top:12px;opacity:0;animation:up .6s 2s forwards}
+.lst .h{display:flex;justify-content:space-between;font-size:11.5px;color:#a39c91;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.p{text-align:center;min-width:0}
+.p img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:6px;display:block}
+.p b{display:block;font:700 11px/1.4 "Noto Kufi Arabic",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.p.dead img{filter:grayscale(1) brightness(.55)}
+.p.dead b{color:#8a847b}
+.p.win img{outline:1.5px solid var(--wc)}
+.bad{--wc:#d7261e}.good{--wc:#e0a23a}
+.p.me b{color:#f0c987}
+.btn{flex:none;border-radius:14px;padding:11px;font:700 14.5px "Noto Kufi Arabic",sans-serif;text-align:center}
+.btn.ln{border:1.5px solid #5a544c;color:#f1ece2;display:flex;align-items:center;justify-content:center;gap:7px}
+.btn.ln svg{width:17px;height:17px;color:#f0c987}
+.btn.rd{background:#d7261e;color:#fff;margin-top:8px}
+.nt{flex:none;text-align:center;font-size:11.5px;color:#a39c91;margin-top:7px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+</style>
+<div class="wr" id="WE"></div>
+<script>
+(()=>{
+const B="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@3c015a4b56dfa9c8010e38430de8b7af3b6108db/saalik/img/";
+const sv=(p,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const TROPHY=sv('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3a3 3 0 0 1-3 4M7 5H4a3 3 0 0 0 3 4"/>');
+const BOOK=sv('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h7"/>');
+const ph=(l,c,h)=>`<div><p class="lbl">${l}</p><div class="ph ${c}">${h}</div></div>`;
+const P=[["أنت","asi",0,0],["سالم","saal",0,1],["مريم","cit",1,0],["أحمد","shsaal",0,1],["فاطمة","assas",1,0],["إبراهيم","cit",0,0],["عيشة","cit",1,0],["يحيى","cit",1,0]];
+const grid=(badWin,meRole)=>`<div class="lst"><div class="h"><span>كل الكروت</span><span>8 لاعبين · 3 ليالٍ</span></div><div class="grid">${P.map(([n,r,dead,bad],i)=>{const sw=meRole==="saal"&&i===1, name=i===0?"أنت":n, role=i===0?meRole:sw?"cit":r, isBad=i===0?(meRole==="saal"):sw?0:bad, win=badWin?isBad:!isBad, d=i===0?0:dead;return `<div class="p${d?" dead":""}${win?" win":""}${i===0?" me":""}"><img src="${B}c-${role}.webp" alt=""><b>${name}</b></div>`;}).join("")}</div></div>`;
+const end=(badWin,meWin,meRole)=>{
+ const fan=badWin?`<img class="two-a" src="${B}c-shsaal.webp" alt="" style="animation-delay:.1s"><img class="two-b" src="${B}c-saal.webp" alt="" style="animation-delay:.3s">`:`<img class="a" src="${B}c-assas.webp" alt="" style="animation-delay:.1s"><img class="b" src="${B}c-cit.webp" alt="" style="animation-delay:.25s"><img class="c" src="${B}c-asi.webp" alt="" style="animation-delay:.4s">`;
+ return `<img class="bg" src="${B}bg/${badWin?"night":"sunrise"}.webp" alt=""><div class="sh"></div><div class="col">
+<span class="me ${meWin?"w":"l"}">${meWin?TROPHY+"فزت!":"خسرت هذه المرة"}</span>
+<div class="fan">${fan}</div>
+<div class="ttl"><b>${badWin?"انتصر الصعاليك":"انتصرت المدينة"}</b><small>${badWin?"صار عدد الصعاليك مثل عدد الصالحين":"خرج كل الصعاليك من المدينة"}</small></div>
+${grid(badWin,meRole)}<div class="sp"></div>
+<div class="btn ln">${BOOK}ماذا حدث فعلاً؟</div><div class="btn rd">لعبة جديدة</div><div class="nt">المشرف يبدأ اللعبة الجديدة</div></div>`;};
+const W=document.getElementById("WE");
+const draw=()=>{W.innerHTML=ph("١ · فاز الصعاليك · ما يراه صعلوك","bad",end(true,true,"saal"))+ph("٢ · فاز الصعاليك · ما يراه مواطن","bad",end(true,false,"asi"))+ph("٣ · فازت المدينة · ما يراه مواطن","good",end(false,true,"asi"))+ph("٤ · فازت المدينة · ما يراه صعلوك","good",end(false,false,"saal"));};
+draw();
+const b=document.createElement("button");b.textContent="أعد الحركة";b.style.cssText="display:block;margin:10px auto 0;font:inherit;font-size:13px";b.onclick=draw;W.after(b);
+})();
+</script>
