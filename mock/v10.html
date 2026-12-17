@@ -1,0 +1,136 @@
+<h2 class="sr-only">شاشات مقترحة للعبة صعاليك: خبر الصباح العام للجميع، ثم كرت خاص لكل لاعب بنتيجة مهمته، وأرشيف المدينة</h2>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+.wr{display:flex;flex-wrap:wrap;gap:22px 14px;justify-content:center;padding:.5rem 0;direction:rtl}
+.lbl{font-size:13px;color:var(--text-secondary);text-align:center;margin:0 0 8px;max-width:270px;line-height:1.6;min-height:42px}
+.lbl button{font:inherit;font-size:12px;margin-top:4px}
+.ph{position:relative;width:270px;height:600px;border-radius:32px;overflow:hidden;background:#000;direction:rtl;color:#f1ece2;font-family:"IBM Plex Sans Arabic",sans-serif;border:6px solid #1a1a1a;box-sizing:border-box;display:flex;flex-direction:column}
+.bg{position:absolute;left:0;right:0;top:-40px;width:100%;height:calc(100% + 40px);object-fit:cover;object-position:top}
+.sh{position:absolute;inset:0;background:rgba(0,0,0,.5)}.sh.dk{background:rgba(0,0,0,.72)}
+.col{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 13px 13px;box-sizing:border-box}
+.sp{flex:1;min-height:4px}
+.top{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:28px}
+.rd{font-size:11px;color:#cfc6b9;justify-self:start}
+.mn{justify-self:end;width:28px;height:28px;border-radius:50%;border:1px solid #5a544c;box-sizing:border-box}
+.trk{display:flex;gap:2px;background:rgba(0,0,0,.6);border:1px solid #2a2623;border-radius:20px;padding:2px}
+.trk span{padding:1px 7px;border-radius:16px;color:#8a847b;font-size:11px}
+.trk .on{background:#c98a2b;color:#fff}
+.mh{flex:none;text-align:center;margin:10px 0 12px}
+.mh b{display:block;font:800 20px "Noto Kufi Arabic",sans-serif}
+.mh small{font-size:12px;color:#cfc6b9}
+.hero{flex:none;display:flex;align-items:center;gap:13px;border-radius:20px;padding:12px;background:rgba(215,38,30,.26);border:1.5px solid #d7261e;opacity:0;animation:up .6s .2s cubic-bezier(.2,.8,.3,1) forwards}
+.hero img{width:74px;aspect-ratio:5/7;object-fit:cover;border-radius:10px;flex:none;outline:1.5px solid rgba(255,255,255,.3)}
+.hero i{display:block;font-style:normal;font-size:12px;font-weight:600;color:#ff8a80}
+.hero b{display:block;font:800 24px/1.25 "Noto Kufi Arabic",sans-serif}
+.hero span{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;border-radius:8px;padding:1px 8px;background:#d7261e}
+.mu{flex:none;display:flex;align-items:center;gap:11px;margin-top:9px;border-radius:16px;padding:10px 12px;background:rgba(124,95,214,.22);border:1px solid #7c5fd6;opacity:0;animation:up .5s .7s cubic-bezier(.2,.8,.3,1) forwards}
+.mu .ic{width:38px;height:38px;border-radius:11px;background:#33256b;display:flex;align-items:center;justify-content:center;color:#d4c6ff;flex:none}
+.mu svg{width:20px;height:20px}
+.mu i{display:block;font-style:normal;font-size:11.5px;color:#c4b2fa;font-weight:600}
+.mu b{display:block;font:800 17px "Noto Kufi Arabic",sans-serif}
+.nx{flex:none;margin-top:10px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:#cfc6b9;justify-content:center;opacity:0;animation:up .5s 1.2s forwards}
+.nx svg{width:15px;height:15px;color:#f0c987}
+.btn{flex:none;border-radius:14px;padding:12px;font:700 15px "Noto Kufi Arabic",sans-serif;background:#d7261e;color:#fff;text-align:center}
+.btn.iv{background:#f1ece2;color:#111}
+.note{flex:none;text-align:center;font-size:12px;color:#a39c91;margin-top:7px;line-height:1.6}
+.pv{flex:none;position:relative;width:196px;height:274px;margin:0 auto;perspective:1000px;cursor:pointer}
+.pv .fl{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.3,1)}
+.pv.open .fl{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box;overflow:hidden}
+.back img{width:100%;height:100%;object-fit:cover;display:block}
+.back .tap{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 6px #000}
+.front{transform:rotateY(180deg);background:#0c0b0b;border:2px solid var(--k);display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 12px 12px}
+.front .lk{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#a39c91}
+.front .lk svg{width:12px;height:12px}
+.front .rl{margin-top:8px;width:58px;height:58px;border-radius:50%;background:var(--kb);display:flex;align-items:center;justify-content:center;color:var(--k2)}
+.front .rl svg{width:30px;height:30px}
+.front .tt{margin-top:8px;font-size:12px;font-weight:600;color:var(--k2)}
+.front b{display:block;margin-top:2px;font:800 21px/1.3 "Noto Kufi Arabic",sans-serif;color:#fff}
+.front .res{margin-top:10px;display:inline-flex;align-items:center;gap:5px;border-radius:10px;padding:3px 10px;font-size:13px;font-weight:600;background:var(--k);color:#fff}
+.front .res svg{width:14px;height:14px}
+.front small{margin-top:auto;font-size:11px;color:#a39c91;line-height:1.5}
+.bars{width:100%;display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.bar{display:grid;grid-template-columns:52px 1fr 22px;align-items:center;gap:6px;font-size:12px}
+.bar b{margin:0;font:700 13px "Noto Kufi Arabic",sans-serif;text-align:right;white-space:nowrap;overflow:hidden}
+.bar u{height:8px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;display:block}
+.bar u i{display:block;height:100%;border-radius:5px;background:#e0a23a}
+.bar em{font-style:normal;color:#f0c987;text-align:left}
+.k-b{--k:#3f8fd6;--kb:#16304a;--k2:#9ccbf5}.k-r{--k:#d7261e;--kb:#3a1512;--k2:#ff8a80}.k-g{--k:#3fae6c;--kb:#123a24;--k2:#8fe0b0}.k-y{--k:#c98a2b;--kb:#3d2a0d;--k2:#f0c987}.k-p{--k:#7c5fd6;--kb:#2a2056;--k2:#c4b2fa}
+.ph2 .hdr{flex:none;text-align:center;margin:12px 0 14px}
+.ph2 .hdr b{display:block;font:800 19px "Noto Kufi Arabic",sans-serif}
+.ph2 .hdr small{font-size:12px;color:#cfc6b9}
+.gal{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:6px 0 4px;direction:rtl}
+.gal .pv{width:150px;height:210px;cursor:default}
+.gal .front{padding:10px 8px}
+.gal .front .rl{width:44px;height:44px;margin-top:6px}.gal .front .rl svg{width:23px;height:23px}
+.gal .front b{font-size:16px}.gal .front .res{font-size:11.5px;margin-top:7px}
+.gl2{text-align:center;font-size:12px;color:var(--text-secondary);margin-top:6px}
+.sc{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:9px}
+.sc::-webkit-scrollbar{display:none}
+.sh2{display:flex;align-items:center;gap:7px;font:800 14px "Noto Kufi Arabic",sans-serif;color:#ff7d74}
+.sh2.d{color:#f0c987}
+.sh2::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
+.ac{display:flex;align-items:center;gap:11px;border-radius:15px;padding:8px 10px}
+.ac img{width:40px;aspect-ratio:5/7;object-fit:cover;border-radius:6px;flex:none}
+.ac .ic{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none}
+.ac .ic svg{width:20px;height:20px}
+.ac i{display:block;font-style:normal;font-size:11px;font-weight:600}
+.ac b{display:block;font:800 15px "Noto Kufi Arabic",sans-serif}
+.ac.r{background:rgba(215,38,30,.22);border:1px solid #d7261e}.ac.r i{color:#ff8a80}
+.ac.p{background:rgba(124,95,214,.2);border:1px solid #7c5fd6}.ac.p i{color:#c4b2fa}.ac.p .ic{background:#33256b;color:#d4c6ff}
+.ac.y{background:rgba(201,138,43,.18);border:1px solid #c98a2b}.ac.y i{color:#f0c987}
+.ac.me{background:rgba(63,143,214,.16);border:1px dashed #3f8fd6}.ac.me i{color:#9ccbf5}.ac.me .ic{background:#16304a;color:#9ccbf5}
+.ac .lk2{margin-right:auto;font-size:10.5px;color:#9ccbf5;display:flex;align-items:center;gap:3px}
+.ac .lk2 svg{width:11px;height:11px}
+.nav{position:relative;z-index:2;flex:none;display:grid;grid-template-columns:1fr 1fr 1fr;height:48px;border-top:1px solid rgba(255,255,255,.12);font:700 11px "Noto Kufi Arabic",sans-serif;color:#a39c91;text-align:center;line-height:48px}
+.nav .on{color:#fff}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+</style>
+<div class="wr" id="WA"></div>
+<div class="gal" id="GA"></div>
+<p class="gl2">كروت المهمات الأخرى: نفس الشكل والحجم، يختلف اللون والكلام فقط</p>
+<script>
+(()=>{
+const B="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@3c015a4b56dfa9c8010e38430de8b7af3b6108db/saalik/img/";
+const sv=(p,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.9}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const MUTE=sv('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/>');
+const LAMP=sv('<path d="M9 3h6l1 3H8z"/><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M12 10v4M10 21h4"/>');
+const EYE=sv('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
+const LOCK=sv('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>');
+const SHLD=sv('<path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/>');
+const KNIFE=sv('<path d="M14 4 4 14l3 3 10-10V4z"/><path d="m7 17-3 3"/>');
+const CHK=sv('<path d="m5 12 5 5 9-10"/>',2.6);
+const CARDI=sv('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/>');
+const top=`<div class="top"><span class="rd">الجولة 2</span><div class="trk"><span>الليل</span><span class="on">الصباح</span><span>النهار</span></div><span class="mn"></span></div>`;
+const bg=dk=>`<img class="bg" src="${B}bg/sunrise.webp" alt=""><div class="sh${dk?" dk":""}"></div>`;
+const ph=(l,h,c)=>`<div><p class="lbl">${l}</p><div class="ph ${c||""}">${h}</div></div>`;
+const card=(k,ic,tt,name,res,foot,open,id)=>`<div class="pv${open?" open":""}" ${id?`id="${id}"`:""}><div class="fl"><div class="face back"><img src="${B}c-back.webp" alt=""><div class="tap">اضغط لترى نتيجتك</div></div>
+<div class="face front k-${k}"><div class="lk">${LOCK}تراها أنت فقط</div><div class="rl">${ic}</div><div class="tt">${tt}</div><b>${name}</b>${res}<small>${foot}</small></div></div></div>`;
+const pub=`${bg(1)}<div class="col">${top}<div class="mh"><b>طلع الصباح</b><small>هذا يراه الجميع</small></div>
+<div class="hero"><img src="${B}c-cit.webp" alt=""><div><i>قُتل الليلة</i><b>مريم</b><span>كانت: مواطن صالح</span></div></div>
+<div class="mu"><span class="ic">${MUTE}</span><div><i>ممنوع من الكلام اليوم</i><b>إبراهيم</b></div></div>
+<div class="nx">${CARDI}بعده: كرت خاص لكل واحد بنتيجة مهمته</div><div class="sp"></div><div class="btn iv">التالي</div></div>`;
+const hid=`${bg(1)}<div class="col">${top}<div class="mh"><b>نتيجة مهمتك</b><small>نفس الكرت على كل الهواتف</small></div>
+${card("b",LAMP,"","","","",false,"pvA")}<div class="note">لا تُظهر هاتفك لأحد. يختفي الكرت وحده بعد 8 ثوانٍ</div><div class="sp"></div><div class="btn iv" style="opacity:.45">انتظر حتى ينتهي الجميع</div></div>`;
+const assas=`${bg(1)}<div class="col">${top}<div class="mh"><b>نتيجة مهمتك</b><small>اضغط الكرت ليختفي</small></div>
+${card("b",LAMP,"سألت عن","سالم",`<span class="res">${CHK}صعلوك</span>`,"احتفظ بالسرّ أو اكشفه في النهار",true)}<div class="sp"></div><div class="note">جاهز 5 من 7</div></div>`;
+const bars=`<div class="bars"><div class="bar"><b>سالم</b><u><i style="width:100%"></i></u><em>4</em></div><div class="bar"><b>فاطمة</b><u><i style="width:50%"></i></u><em>2</em></div></div>`;
+const cit=`${bg(1)}<div class="col">${top}<div class="mh"><b>نتيجة مهمتك</b><small>اضغط الكرت ليختفي</small></div>
+${card("y",EYE,"المدينة تشكّ في","",bars,"عدد من اختار كل اسم الليلة",true)}<div class="sp"></div><div class="note">جاهز 5 من 7</div></div>`;
+const city=`${bg(1)}<div class="col">${top}<div class="mh" style="margin-bottom:8px"><b>المدينة</b><small>العام للجميع، وما يخصّك تراه أنت فقط</small></div><div class="sc">
+<div class="sh2">الليلة 1</div>
+<div class="ac r"><img src="${B}c-cit.webp" alt=""><div><i>قُتل الليلة</i><b>مريم · مواطن صالح</b></div></div>
+<div class="ac p"><span class="ic">${MUTE}</span><div><i>ممنوع من الكلام</i><b>إبراهيم</b></div></div>
+<div class="ac me"><span class="ic">${LAMP}</span><div><i>نتيجتك</i><b>سالم · صعلوك</b></div><span class="lk2">${LOCK}لك فقط</span></div>
+<div class="sh2 d">النهار 2</div>
+<div class="ac y"><img src="${B}c-saal.webp" alt=""><div><i>خرج بالتصويت</i><b>سالم · صعلوك</b></div></div>
+</div></div><div class="nav"><span>كرتي</span><span>اللعبة</span><span class="on">المدينة</span></div>`;
+document.getElementById("WA").innerHTML=ph("١ · الخبر العام: يراه الجميع، لأن الكل يحتاجه للعب",pub)+ph(`٢ · ثم كرت مقلوب على كل الهواتف<br><button id="flA">اضغط لتقلبه</button>`,hid)+ph("٣ · ما يراه العسّاس",assas)+ph("٤ · ما يراه المواطن",cit)+ph("٥ · المدينة: العام، ونتيجتك الخاصة",city);
+document.getElementById("GA").innerHTML=
+card("g",SHLD,"حميت","فاطمة",`<span class="res">${CHK}أنقذتها</span>`,"",true)+
+card("r",KNIFE,"اختياركم","مريم",`<span class="res">ماتت</span>`,"",true)+
+card("p",MUTE,"منعت من الكلام","إبراهيم",`<span class="res">لا يتكلم اليوم</span>`,"",true)+
+card("p",MUTE,"أنت اليوم","بلا كلام",`<span class="res">تصوّت فقط</span>`,"",true);
+const a=document.getElementById("pvA");const t=()=>a.classList.toggle("open");a.onclick=t;document.getElementById("flA").onclick=t;
+})();
+</script>
