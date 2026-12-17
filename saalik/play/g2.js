@@ -160,7 +160,7 @@
       return {bg: "n", dk: "", html: top() + `<div class="sp2"></div>` + cardPanel(m.role, true, fresh) + SP + errH() + btn("ready", "جاهز")};
     }
     const all = rn === total;
-    return {bg: "n", dk: "dk", html: top() + SP + hd("ننتظر الباقين", `جاهز ${rn} من ${total}`) + `<div class="big"><div class="fl"><img class="fb" src="${BACK}" alt=""></div></div>` + SP + errH()
+    return {bg: "n", dk: "dk", html: top() + SP + hd(rn >= total ? "الكل جاهز" : "ننتظر الباقين", `جاهز ${rn} من ${total}`) + `<div class="big"><div class="fl"><img class="fb" src="${BACK}" alt=""></div></div>` + SP + errH()
       + (m.leader ? (all ? btn("begin", "ابدأ اللعبة") : btn("x", `ننتظر الجميع · ${rn} من ${total}`, "off")) : note(`${boss()} سيبدأ اللعبة`))};
   }
   function vDay(){
@@ -236,7 +236,21 @@
     const vic = nw.victim, day = S.pub.day;
     if (vic && vic.id === m.id) return {k: "bad", v: "قُتلت", vi: IXX, ic: "kill", h: "قتلك الصعاليك الليلة", p: "أنت خارج اللعبة. <b>تابع بصمت</b> ولا تكشف شيئاً."};
     if (!m.alive && !(vic && vic.id === m.id) && !nt.t && !nt.s) return {k: "neu", v: "خارج اللعبة", vi: IINF, ic: "city", h: "تابع الأخبار", p: "أنت خارج اللعبة. كل ما حدث في <b>«المدينة»</b>."};
-    if (nw.muted && nw.muted.id === m.id) return {k: "mut", v: "اليوم", vi: IINF, ic: "mute", h: "أنت ممنوع من الكلام", p: "شيخ الصعاليك منعك الليلة. <b>تستطيع التصويت فقط</b>."};
+    const muteR = {k: "mut", v: "اليوم", vi: IINF, ic: "mute", h: "أنت ممنوع من الكلام", p: "شيخ الصعاليك منعك الليلة. <b>تستطيع التصويت فقط</b>."};
+    if (nw.muted && nw.muted.id === m.id) {
+      // ممنوع من الكلام ولديه مهمة: يرى نتيجة مهمته، ومعها تنبيه المنع
+      const T = taskResult(m, nt, r, nw, vic, N);
+      if (!T) return muteR;
+      return {...T, p: T.p + `<span class="mx">${ICO("mute")}<b>وأنت ممنوع من الكلام اليوم.</b> تصوّت فقط.</span>`};
+    }
+    const T = taskResult(m, nt, r, nw, vic, N);
+    if (T) return T;
+    const ds = (nw.doubted || [])[0];
+    if (ds) return {k: "neu", v: "شكّ المدينة", vi: IINF, ic: "eye", h: `المدينة تشكّ في ${e(ds.id === m.id ? "أنت" : ds.name)}`, p: `اختاره <b>${nVotes(ds.n || 1)}</b>.${nt.t ? ` وأنت اخترت ${N(nt.t)}.` : ""}`};
+    return {k: "neu", v: "ليلة هادئة", vi: IINF, ic: "eye", h: "لم تتفق المدينة على أحد", p: "كل الأخبار في <b>«المدينة»</b>."};
+  }
+  // نتيجة مهمة العسّاس أو الآسي أو الصعاليك (أو لا شيء للمواطن)
+  function taskResult(m, nt, r, nw, vic, N){
     if (r === "assas") {
       const l = (m.log || []).filter(x => x.ans).slice(-1)[0];
       if (l) return l.ans === "صعلوك" ? {k: "ok", v: "أصبت", vi: ICHK, ic: "lamp", h: `${e(l.name)} من الصعاليك!`, p: "سألت عنه الليلة، والجواب: <b>من الصعاليك</b>."} : {k: "neu", v: "ليس صعلوكاً", vi: IINF, ic: "lamp", h: `${e(l.name)} من الصالحين`, p: "سألت عنه الليلة، والجواب: <b>ليس من الصعاليك</b>. جرّب غيره."};
@@ -253,9 +267,7 @@
       }
       if (nt.s) return {k: "ok", v: "تمّ", vi: ICHK, ic: "mute", h: `منعت ${N(nt.s)} من الكلام`, p: "اليوم <b>يصوّت فقط</b> ولا يتكلم."};
     }
-    const ds = (nw.doubted || [])[0];
-    if (ds) return {k: "neu", v: "شكّ المدينة", vi: IINF, ic: "eye", h: `المدينة تشكّ في ${e(ds.id === m.id ? "أنت" : ds.name)}`, p: `اختاره <b>${nVotes(ds.n || 1)}</b>.${nt.t ? ` وأنت اخترت ${N(nt.t)}.` : ""}`};
-    return {k: "neu", v: "ليلة هادئة", vi: IINF, ic: "eye", h: "لم تتفق المدينة على أحد", p: "كل الأخبار في <b>«المدينة»</b>."};
+    return null;
   }
   const rcard = (R, open) => `<div class="pv${open ? " open" : ""}" data-pv><div class="fl3"><div class="face back"><img src="${BACK}" alt=""><span class="tap">اضغط لترى نتيجتك</span></div>
     <div class="face front rc-${R.k}"><span class="lk">${ILOCK}تراها أنت فقط</span><span class="vd">${R.vi}${R.v}</span>${ICO(R.ic)}<h4>${R.h}</h4><p>${R.p}</p></div></div></div>`;
