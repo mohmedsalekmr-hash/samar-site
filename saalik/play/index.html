@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" href="/play/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/play/g2.css?v=5">
+<link rel="stylesheet" href="/play/g2.css?v=6">
 <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" onload="window.qrReady && qrReady()"></script>
 <style>
 :root{color-scheme:dark;--ink:#060606;--card:#0d0c0c;--chip:#151313;--line:#262321;--ivory:#f1ece2;--dust:#a39c91;--red:#d7261e;--display:"Noto Kufi Arabic",system-ui,sans-serif;--body:"IBM Plex Sans Arabic",system-ui,sans-serif}
@@ -393,6 +393,19 @@ h1{font:700 30px/1.3 var(--display);text-align:center}
 .c4 input{position:absolute;inset:0;opacity:0;font-size:16px}
 .serr{color:#ff6a5f;font-size:13.5px;text-align:center;min-height:0}.serr:empty{display:none}
 .shb{display:flex;gap:10px}.shb .btn{flex:1}
+.shl{font-size:14px;color:#cfc6b9;margin-bottom:-6px}
+.shor{display:flex;align-items:center;gap:10px;font-size:13px;color:#8a847b}.shor::before,.shor::after{content:"";flex:1;height:1px;background:#2a2623}
+.scanb{display:flex;align-items:center;justify-content:center;gap:9px}.scanb svg{color:#ff5247}
+.whoc{display:flex;align-items:center;gap:12px;border-radius:16px;background:#141111;box-shadow:inset 0 0 0 1px #2a2623;padding:10px 12px}.whoc img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:top}.whoc b{display:block;font-size:16px}.whoc small{display:block;font-size:12.5px;color:var(--dust)}
+.scan{position:fixed;inset:0;z-index:200;background:#000}.scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 20px);background:radial-gradient(circle at 50% 50%,transparent 120px,rgba(0,0,0,.55) 122px)}
+.scui .sp{flex:1}.scx{align-self:flex-start;width:42px;height:42px;border-radius:50%;border:1px solid #ffffff55;background:#0008;color:#fff;display:grid;place-items:center}
+.sct{font:800 20px var(--display);text-shadow:0 2px 10px #000}.scs{font-size:14px;color:#eee;text-shadow:0 1px 6px #000;margin-top:4px;text-align:center;line-height:1.6}
+.scf{position:relative;width:240px;height:240px;margin-top:14px}.scf i{position:absolute;width:44px;height:44px;border:0 solid #fff}
+.scf i:nth-child(1){top:0;right:0;border-top-width:4px;border-right-width:4px;border-top-right-radius:18px}.scf i:nth-child(2){top:0;left:0;border-top-width:4px;border-left-width:4px;border-top-left-radius:18px}
+.scf i:nth-child(3){bottom:0;right:0;border-bottom-width:4px;border-right-width:4px;border-bottom-right-radius:18px}.scf i:nth-child(4){bottom:0;left:0;border-bottom-width:4px;border-left-width:4px;border-bottom-left-radius:18px}
+.scf u{position:absolute;left:16px;right:16px;height:2px;background:#d7261e;animation:scn 1.8s ease-in-out infinite alternate}@keyframes scn{from{top:15%}to{top:85%}}
+.scb{width:100%;margin-top:12px;background:#0008}
 .gm{padding-top:calc(env(safe-area-inset-top) + 18px);gap:0}
 .ghero{position:relative;height:220px;margin:4px 0 0}
 .gm.jn .ghero{height:170px}.gm.jn .gc{width:100px}.gm.jn .gc.m{width:118px}.gm.jn .gt{font-size:28px}
@@ -592,6 +605,12 @@ body.testing .bar{bottom:calc(env(safe-area-inset-bottom) + 64px)}
 .phw{display:flex;align-items:center;gap:10px;height:58px;border-radius:18px;background:#111010;box-shadow:inset 0 0 0 1.5px #3a3633;padding:0 16px;direction:ltr}
 .phw span{color:var(--dust);font-weight:600;font-size:18px}
 .phw input{flex:1;min-width:0;border:0;background:none;color:var(--ivory);font:600 20px var(--body);letter-spacing:1px;outline:none;direction:ltr;text-align:left}
+.pinf{display:flex;align-items:center;gap:10px;height:58px;border-radius:18px;background:#111010;box-shadow:inset 0 0 0 1.5px #3a3633;padding:0 14px;direction:ltr}
+.pinf:focus-within,.phw:focus-within{box-shadow:inset 0 0 0 1.5px var(--ivory)}
+.pinf input{flex:1;min-width:0;border:0;background:none;color:var(--ivory);font:600 22px var(--body);letter-spacing:8px;outline:none}
+.pinf input::placeholder{color:#4a4540;letter-spacing:8px}
+.pinf span{font-size:13px;color:var(--dust);direction:rtl;white-space:nowrap}
+.pinf button{border:0;background:none;color:var(--dust);padding:4px;display:grid;place-items:center}
 .pinw{position:relative;align-self:center}
 .pinw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;caret-color:transparent}
 .pinb{display:flex;gap:8px;direction:ltr;pointer-events:none}
@@ -1050,31 +1069,70 @@ function vNewGame(){
     <div class="ngbar"><button class="lnk2 ngsolo" id="mSolo">${ic('<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/>', 17)} جرّب وحدك مع لاعبين آليين</button><div><button class="btn b-line" id="mJoin">ادخل غرفة</button><button class="btn b-red" id="mHost" ${pending ? "disabled" : ""}>${pending ? "لحظة…" : "أنشئ غرفة"}</button></div></div>
   </div>`;
 }
-// نافذة من الأسفل: رمز الغرفة و/أو الاسم، ثم الدخول
+// نافذة من الأسفل: إنشاء غرفة (اسم المدينة + اسمك)، أو دخول غرفة (مسح QR أو رقم الغرفة + اسمك)
+const CAM = () => ic('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', 20);
 function goSheet(mode){
-  const needName = !acct, join_ = mode === "join";
-  if (!join_ && !needName && mode !== "solo") { const name = acct.profile?.name || ""; const go = () => join(mode === "solo" ? {act: "solo", name} : {act: "create", name}); return go(); }
-  const T = {join: ["ادخل غرفة", "اكتب الرمز الظاهر في هاتف المضيف."], host: ["أنشئ غرفة", "اكتب اسمك كما يناديك أصحابك."], solo: ["جرّب وحدك", "كم لاعباً في المدينة؟ أنت والباقون آليون."]}[mode];
-  const d = sheet(`<form id="fSh" class="shf"><b class="sh-t">${T[0]}</b><p class="sub">${T[1]}</p>
-    ${join_ ? `<label class="c4">${[0, 1, 2, 3].map(i => `<span data-c4="${i}"></span>`).join("")}<input id="shCd" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" value="${window._typedCode || ""}"></label>` : ""}
+  const needName = !acct, join_ = mode === "join", host_ = mode === "host";
+  if (mode === "solo" && !needName) return join({act: "solo", name: acct.profile?.name || "", bots: (+ls("samar_solo_n") || 6) - 1});
+  const T = {join: ["ادخل غرفة صديقك", ""], host: ["أنشئ غرفة", "سمِّ مدينتكم، ثم ادخلوا بأسمائكم"], solo: ["جرّب وحدك", "كم لاعباً في المدينة؟ أنت والباقون آليون."]}[mode];
+  const who = acct ? `<div class="whoc"><img src="${AV(acct.profile?.avatar)}" alt=""><div><b>${esc(acct.profile?.name || "")}</b><small>اسم حسابك · يراه أصحابك</small></div></div>` : "";
+  const d = sheet(`<form id="fSh" class="shf"><b class="sh-t">${T[0]}</b>${T[1] ? `<p class="sub">${T[1]}</p>` : ""}
+    ${join_ ? `<button type="button" class="btn b-line scanb" id="shScan">${CAM()} امسح رمز QR</button><div class="shor">أو اكتب رقم الغرفة</div>
+      <label class="c4">${[0, 1, 2, 3].map(i => `<span data-c4="${i}"></span>`).join("")}<input id="shCd" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" value="${window._typedCode || ""}"></label>` : ""}
+    ${host_ ? `<label class="shl" for="shCity">اسم المدينة</label><input id="shCity" class="field" maxlength="22" autocomplete="off" placeholder="مدينة الأصدقاء" value="${esc(ls("samar_city") || "")}">` : ""}
     ${mode === "solo" ? `<div class="pcount">${[3, 4, 5, 6, 7, 8].map(n => `<button type="button" data-pc="${n}" class="${n === (+ls("samar_solo_n") || 6) ? "on" : ""}">${n}</button>`).join("")}</div>` : ""}
-    ${needName ? `<input id="shNm" class="field" maxlength="16" autocomplete="off" placeholder="اسمك في المدينة" value="${esc(ls("samar_play_name") || "")}">` : ""}
+    ${needName ? `<label class="shl" for="shNm">اسمك</label><input id="shNm" class="field" maxlength="16" autocomplete="off" placeholder="اسمك كما يناديك أصحابك" value="${esc(ls("samar_play_name") || "")}">` : (host_ || join_ ? `<label class="shl">تلعب باسمك</label>${who}` : "")}
     <p class="serr" id="shErr"></p>
-    <div class="shb">${join_ ? `<button type="button" class="btn b-line" id="shClr">امسح</button>` : ""}<button class="btn b-red" type="submit">${join_ ? "ادخل" : mode === "solo" ? "ابدأ" : "أنشئ الغرفة"}</button></div></form>`);
-  const cd = d.querySelector("#shCd"), nm = d.querySelector("#shNm"), E = m => { d.querySelector("#shErr").textContent = m; };
+    <button class="btn b-red" type="submit">${join_ ? "ادخل" : mode === "solo" ? "ابدأ" : "أنشئ الغرفة"}</button></form>`);
+  const cd = d.querySelector("#shCd"), nm = d.querySelector("#shNm"), city = d.querySelector("#shCity"), E = m => { d.querySelector("#shErr").textContent = m; };
   const paint = () => { const v = (cd.value || "").replace(/\D/g, "").slice(0, 4); cd.value = v; d.querySelectorAll("[data-c4]").forEach((b, i) => { b.textContent = v[i] || ""; b.classList.toggle("on", i === Math.min(v.length, 3) && document.activeElement === cd); }); };
-  if (cd) { cd.oninput = () => { paint(); if (cd.value.length === 4 && nm && !nm.value) nm.focus(); }; cd.onfocus = cd.onblur = paint; paint(); setTimeout(() => cd.focus(), 60); d.querySelector("#shClr").onclick = () => { cd.value = ""; paint(); cd.focus(); }; }
+  const submit = () => d.querySelector("#fSh").requestSubmit ? d.querySelector("#fSh").requestSubmit() : d.querySelector("#fSh").dispatchEvent(new Event("submit", {cancelable: true}));
+  if (cd) {
+    cd.oninput = () => { paint(); if (cd.value.length === 4 && nm && !nm.value) nm.focus(); }; cd.onfocus = cd.onblur = paint; paint();
+    d.querySelector("#shScan").onclick = () => scanQR(code => { cd.value = code; paint(); if (!nm || nm.value.trim().length >= 2) submit(); else nm.focus(); });
+  } else if (city) setTimeout(() => city.focus(), 60);
   else if (nm) setTimeout(() => nm.focus(), 60);
   d.querySelectorAll("[data-pc]").forEach(b => b.onclick = () => { ls("samar_solo_n", b.dataset.pc); d.querySelectorAll("[data-pc]").forEach(x => x.classList.toggle("on", x === b)); });
   d.querySelector("#fSh").onsubmit = e => {
     e.preventDefault(); unlockAudio();
-    const code = cd ? cd.value : "", name = nm ? nm.value.trim() : acct.profile?.name || "";
-    if (join_ && !/^\d{4}$/.test(code)) return E("الرمز من 4 أرقام");
+    const code = cd ? cd.value : "", name = nm ? nm.value.trim() : acct.profile?.name || "", cityName = city ? city.value.trim() : "";
+    if (join_ && !/^\d{4}$/.test(code)) return E("رقم الغرفة من 4 أرقام");
     if (name.length < 2) return E(MSG.name);
-    ls("samar_play_name", name); homeMode = mode === "join" ? "phones" : mode; closeSheet();
-    const go = () => join(join_ ? {act: "join", code, name} : mode === "solo" ? {act: "solo", name, bots: (+ls("samar_solo_n") || 6) - 1} : {act: "create", name});
-    go();
+    ls("samar_play_name", name); if (host_) ls("samar_city", cityName); homeMode = mode === "join" ? "phones" : mode; closeSheet();
+    join(join_ ? {act: "join", code, name} : mode === "solo" ? {act: "solo", name, bots: (+ls("samar_solo_n") || 6) - 1} : {act: "create", name, city: cityName});
   };
+}
+// مسح رمز QR بالكاميرا: يقرأ رابط الغرفة أو رقمها، ثم يدخل وحده
+let jsqrP = null;
+const loadJsQR = () => jsqrP || (jsqrP = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"; s.onload = () => ok(window.jsQR); s.onerror = no; document.head.appendChild(s); }));
+async function scanQR(done){
+  const o = document.createElement("div"); o.className = "scan";
+  o.innerHTML = `<video playsinline muted autoplay></video><div class="scui"><button class="scx" aria-label="إغلاق">${ic('<path d="M6 6l12 12M18 6 6 18"/>', 20, 2.2)}</button><div class="sp"></div>
+    <b class="sct">وجّه الكاميرا إلى الرمز</b><span class="scs">في هاتف المشرف</span><div class="scf"><i></i><i></i><i></i><i></i><u></u></div><div class="sp"></div>
+    <span class="scs" id="scMsg">تدخل الغرفة وحدك عند قراءة الرمز</span><button class="btn b-line scb">اكتب الرقم بدل ذلك</button></div>`;
+  document.body.appendChild(o);
+  const v = o.querySelector("video"); let stream = null, alive = true, det = null;
+  const stop = () => { alive = false; try { stream && stream.getTracks().forEach(t => t.stop()); } catch {} o.remove(); };
+  o.querySelector(".scx").onclick = o.querySelector(".scb").onclick = stop;
+  try { stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}, audio: false}); }
+  catch { o.querySelector("#scMsg").textContent = "لم نستطع فتح الكاميرا. اسمح للموقع باستخدامها من إعدادات الهاتف، أو اكتب الرقم."; return; }
+  if (!alive) { stream.getTracks().forEach(t => t.stop()); return; }
+  v.srcObject = stream; try { await v.play(); } catch {}
+  try { if ("BarcodeDetector" in window && (await BarcodeDetector.getSupportedFormats()).includes("qr_code")) det = new BarcodeDetector({formats: ["qr_code"]}); } catch {}
+  let jsQR = null; if (!det) { try { jsQR = await loadJsQR(); } catch { o.querySelector("#scMsg").textContent = "تعذّر تحميل القارئ. اكتب الرقم بدل ذلك."; return; } }
+  const cv = document.createElement("canvas"), cx = cv.getContext("2d", {willReadFrequently: true});
+  const found = txt => { const m = String(txt || "").match(/#(\d{4})|^\s*(\d{4})\s*$/); if (!m) return false; try { navigator.vibrate && navigator.vibrate(40); } catch {} stop(); done(m[1] || m[2]); return true; };
+  const tick = async () => {
+    if (!alive) return;
+    if (v.readyState >= 2 && v.videoWidth) {
+      try {
+        if (det) { const r = await det.detect(v); if (r.length && found(r[0].rawValue)) return; }
+        else { const w = 480, h = Math.round(v.videoHeight / v.videoWidth * w); cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h); const q = jsQR(cx.getImageData(0, 0, w, h).data, w, h, {inversionAttempts: "dontInvert"}); if (q && found(q.data)) return; }
+      } catch {}
+    }
+    setTimeout(tick, 180);
+  };
+  tick();
 }
 function vHome(){
   const code = (location.hash.match(/\d{4}/) || [])[0] || "";
@@ -1625,7 +1683,7 @@ function vLogin(){
       <label class="note" for="ph">رقم هاتفك</label>
       <div class="phw"><span>+222</span><input id="ph" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="XX XX XX XX" value="${esc(phoneV)}"></div>
       <label class="note" for="pin">رمزك السري (6 أرقام). أول مرة؟ اختره الآن</label>
-      <div class="pinw" id="pinw"><input id="pin" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="الرمز السري" value="${esc(pinV)}"><div class="pinb" id="pinb">${pinBoxes()}</div></div>
+      <div class="pinf"><input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" aria-label="الرمز السري" placeholder="••••••" value="${esc(pinV)}"><span id="pinc">${pinV.length} من 6</span><button type="button" id="pinEye" aria-label="أظهر الرمز">${ic('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', 20)}</button></div>
       ${err_()}
       <button class="btn b-red" type="submit" ${accBusy ? "disabled" : ""}>${accBusy ? "لحظة…" : "دخول"}</button>
     </form>
@@ -1841,8 +1899,8 @@ function wireAcct(){
   const fl = $("fLogin"); if (fl) fl.onsubmit = e => { e.preventDefault(); doLogin(); };
   const pin = $("pin");
   if (pin) {
-    const upd = () => { pinV = pin.value.replace(/\D/g, "").slice(0, 6); pin.value = pinV; $("pinb").innerHTML = pinBoxes(); if (pinV.length === 6 && /^(222)?[234]\d{7}$/.test(($("ph").value || "").replace(/\D/g, ""))) { pin.blur(); doLogin(); } };
-    pin.oninput = upd; pin.onfocus = () => $("pinw").classList.add("focus"); pin.onblur = () => $("pinw").classList.remove("focus");
+    const upd = () => { const v = pin.value.replace(/\D/g, "").slice(0, 6); if (v !== pin.value) pin.value = v; pinV = v; $("pinc").textContent = v.length + " من 6"; if (v.length === 6 && /^(222)?[234]\d{7}$/.test(($("ph").value || "").replace(/\D/g, ""))) { pin.blur(); doLogin(); } };
+    pin.oninput = upd; const eye = $("pinEye"); if (eye) eye.onclick = () => { pin.type = pin.type === "password" ? "tel" : "password"; pin.focus(); };
   }
   const ph = $("ph"); if (ph) ph.oninput = () => { phoneV = ph.value.replace(/\D/g, ""); if (phoneV.length === 8 && !pinV) pin?.focus(); };
   on("bLoginBack", () => { page = "home"; pinV = ""; err = ""; render(); });
@@ -1878,7 +1936,8 @@ function render(){
   const key = (S?.phase || "home" + homeMode + page + (loggedOut() ? "L" : "")) + (S?.pub?.day || "");
   // إذا لم يتغير شيء غير أرقام الوقت لا نعيد بناء الصفحة: فلا وميض، ولا ترجع الحركات والفيديو إلى البداية
   const norm = html.replace(/(data-(?:dl|cd|up|ring)="[^"]*"[^>]*>)[^<]*/g, "$1").replace(/--p:[^;"]*/g, "").replace(/animation-delay:[^;"]*/g, "").replace(/animation-duration:[^;"]*/g, "");
-  const same = key === lastKey && norm === lastNorm && !pending && !window._forceRender; window._forceRender = false;
+  const typing = document.activeElement && app.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+  const same = key === lastKey && (typing || (norm === lastNorm && !pending && !window._forceRender)); window._forceRender = false;
   if (same) { kickBar(); window.Stage && Stage.sync(); return; }
   lastNorm = norm;
   const openD = [...app.querySelectorAll("details")].map(d => d.open), y = scrollY;
@@ -2092,6 +2151,6 @@ const afterIntro = () => {};
 let introSeen = false; try { introSeen = !!sessionStorage.getItem("samar_intro"); } catch {}
 if (introSeen) { $("intro").remove(); afterIntro(); } else runIntro(afterIntro);
 </script>
-<script src="/play/g2.js?v=5"></script>
+<script src="/play/g2.js?v=6"></script>
 </body>
 </html>

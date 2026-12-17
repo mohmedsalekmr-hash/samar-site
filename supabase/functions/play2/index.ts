@@ -39,7 +39,7 @@ async function loadRoom(id: string) {
   ]);
   const ps = (players ?? []) as P[];
   // ثلاثة لاعبين: الليلة الأولى بلا اغتيال، الصعلوك يُسكت فقط (ويستطيع أن يُسكت نفسه)
-  (ps as any).nk = ps.length === 3 && ((room as Room)?.pub?.day ?? 0) <= 1;
+  (ps as any).nk = ((room as Room)?.pub?.day ?? 0) <= 1; // الليلة الأولى بلا قتل في كل الأعداد (للتوازن): الشيخ يمنع من الكلام فقط
   return { room: room as Room, players: ps };
 }
 const later = (p: PromiseLike<unknown>) => { const q = Promise.resolve(p); try { (globalThis as any).EdgeRuntime?.waitUntil(q); } catch { /* */ } };
@@ -51,11 +51,12 @@ async function saveRoom(room: Room, patch: Partial<Room>) {
 }
 
 function rolesFor(n: number) {
+  // توازن جديد: صعاليك أقل (6: واحد، 7-10: اثنان، 11-14: ثلاثة، 15: أربعة)
   if (n === 3) return ["saal", "cit", "cit"];
   if (n === 4) return ["saal", "asi", "cit", "cit"];
-  if (n === 5) return ["saal", "asi", "assas", "cit", "cit"];
-  const bad = n <= 8 ? 2 : n <= 12 ? 3 : 4;
-  const r = ["shsaal", ...Array(bad - 1).fill("saal"), "asi", "assas"]; // شيخ الصالحين أُلغي في النسخة البسيطة: مكانه مواطن
+  if (n <= 6) { const r = ["saal", "asi", "assas"]; while (r.length < n) r.push("cit"); return r; }
+  const bad = n <= 10 ? 2 : n <= 14 ? 3 : 4;
+  const r = ["shsaal", ...Array(bad - 1).fill("saal"), "asi", "assas"];
   while (r.length < n) r.push("cit");
   return r;
 }
@@ -87,7 +88,7 @@ function tasks(players: P[]) {
   const bad = alive.filter((p) => BAD(p.role)).sort((a, b) => a.seat - b.seat), sh = bad.find((p) => p.role === "shsaal");
   const silencer = bad.length <= 1 ? bad[0] : sh ?? bad[0];
   for (const p of alive) {
-    if (BAD(p.role)) t[p.id] = (players as any).nk ? "silence" : bad.length === 1 ? "both" : p.id === silencer?.id ? (sh ? "silence" : "both") : "kill";
+    if (BAD(p.role)) t[p.id] = (players as any).nk ? (p.id === silencer?.id ? "silence" : "doubt") : bad.length === 1 ? "both" : p.id === silencer?.id ? (sh ? "silence" : "both") : "kill";
     else t[p.id] = p.role === "asi" ? "save" : p.role === "assas" ? "check" : "doubt";
   }
   return t;
@@ -138,7 +139,7 @@ const DAWN_S = 3; // الصباح يُعرض على الهواتف، ثم يبد
 async function startCards(room: Room, players: P[]) {
   const roles = shuffle(rolesFor(players.length)), free = shuffle(roles.map((_, i) => i)), taken: number[] = [], got: Record<string, string> = {};
   if (!room.solo) for (const b of players.filter((p) => p.is_bot)) { const i = free.pop()!; taken.push(i); got[b.id] = roles[i]; } // في التجربة يختار اللاعب أولاً، ثم يأخذ الآليون الباقي
-  const base = { day: 0, game: (room.pub.game ?? 0) + 1, solo: room.solo, hist: [], ready: [], muted: [], cfg: room.pub.cfg ?? null, deckN: roles.length, taken };
+  const base = { day: 0, game: (room.pub.game ?? 0) + 1, solo: room.solo, hist: [], ready: [], muted: [], cfg: room.pub.cfg ?? null, city: room.pub.city ?? null, deckN: roles.length, taken };
   if (!(await saveRoom(room, { phase: "cards", pub: { ...base, dealing: true }, priv: { deck: roles } }))) return false;
   await Promise.all(players.map((p) => db.from("play_players").update({ role: got[p.id] ?? null, last_role: p.role ?? p.last_role, alive: true, ready: p.is_bot, night: null, vote: null, log: [] }).eq("id", p.id)));
   await db.from("play_rooms").update({ pub: base, version: room.version + 2 }).eq("id", room.id).eq("version", room.version + 1);
@@ -462,7 +463,7 @@ Deno.serve(async (req) => {
       later(db.from("play_rooms").delete().lt("updated_at", new Date(now() - 24 * 3600000).toISOString()));
       for (let i = 0; i < 8 && !room; i++) {
         const code = String(1000 + rand(9000));
-        const { data, error } = await db.from("play_rooms").insert({ code, phase: "lobby", solo: act === "solo", creator_ip: ip, pub: { day: 0, game: 0, solo: act === "solo" } }).select("id,code,version,phase,pub,priv,solo").single();
+        const { data, error } = await db.from("play_rooms").insert({ code, phase: "lobby", solo: act === "solo", creator_ip: ip, pub: { day: 0, game: 0, solo: act === "solo", city: String(b.city ?? "").replace(/[^\p{L}\p{M}\p{N} ]/gu, "").replace(/\s+/g, " ").trim().slice(0, 22) || null } }).select("id,code,version,phase,pub,priv,solo").single();
         if (!error) room = data as Room;
       }
       if (!room) return json({ error: "busy" }, 503);
