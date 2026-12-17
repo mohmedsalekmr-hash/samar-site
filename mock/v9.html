@@ -1,0 +1,98 @@
+<h2 class="sr-only">أربع شاشات مقترحة للعبة صعاليك: جملة الانتقال في وسط السماء، الكرت المختار كبيراً، وصفحة الصباح التي تلخّص ما حدث في الليل بحالتين: ضحية، ولا أحد مات</h2>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+.wr{display:flex;flex-wrap:wrap;gap:22px 14px;justify-content:center;padding:.5rem 0;direction:rtl}
+.lbl{font-size:13px;color:var(--text-secondary);text-align:center;margin:0 0 8px;max-width:290px;line-height:1.6;min-height:42px}
+.lbl button{font:inherit;font-size:12px;margin-top:4px}
+.ph{position:relative;width:290px;height:620px;border-radius:34px;overflow:hidden;background:#000;direction:rtl;color:#f1ece2;font-family:"IBM Plex Sans Arabic",sans-serif;border:6px solid #1a1a1a;box-sizing:border-box;display:flex;flex-direction:column}
+.bg{position:absolute;left:0;right:0;top:-40px;width:100%;height:calc(100% + 40px);object-fit:cover;object-position:top}
+.sh{position:absolute;inset:0;background:rgba(0,0,0,.45)}.sh.dk{background:rgba(0,0,0,.7)}
+.col{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 14px 14px;box-sizing:border-box}
+.sp{flex:1;min-height:4px}
+.top{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:30px}
+.rd{font-size:11px;color:#cfc6b9;justify-self:start}
+.mn{justify-self:end;width:30px;height:30px;border-radius:50%;border:1px solid #5a544c;background:rgba(0,0,0,.45);box-sizing:border-box}
+.trk{display:flex;gap:2px;background:rgba(0,0,0,.6);border:1px solid #2a2623;border-radius:20px;padding:2px}
+.trk span{padding:1px 7px;border-radius:16px;color:#8a847b;font-size:11px}
+.trk .on{background:#c98a2b;color:#fff}.trk .on.n{background:#d7261e}
+.tr{position:absolute;left:0;right:0;top:30%;z-index:2;text-align:center;padding:26px 0;background:radial-gradient(closest-side,rgba(0,0,0,.65),rgba(0,0,0,0))}
+.tr b{display:block;font:800 40px/1.25 "Noto Kufi Arabic",sans-serif;animation:tin .9s cubic-bezier(.2,.8,.3,1) both}
+.tr span{display:inline-block;margin-top:10px;font-size:15px;font-weight:600;color:#f0c987;border:1px solid rgba(240,201,135,.5);border-radius:20px;padding:3px 16px;animation:tin .9s .35s cubic-bezier(.2,.8,.3,1) both}
+@keyframes tin{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+.hd{flex:none;text-align:center}
+.hd b{display:block;font:800 24px/1.35 "Noto Kufi Arabic",sans-serif}
+.hd small{display:block;font-size:13px;color:#cfc6b9;margin-top:2px}
+.bigc{flex:none;position:relative;width:226px;height:316px;margin:16px auto 0}
+.bigc .gl{position:absolute;inset:-30px;background:radial-gradient(closest-side,rgba(215,38,30,.4),rgba(215,38,30,0));animation:pl 3s ease-in-out infinite}
+.bigc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:18px;outline:1.5px solid rgba(255,255,255,.35);animation:fl 4s ease-in-out infinite}
+@keyframes pl{50%{opacity:.55}}@keyframes fl{50%{translate:0 -6px}}
+.rn{flex:none;text-align:center;margin-top:14px}
+.rn b{display:block;font:800 22px "Noto Kufi Arabic",sans-serif}
+.rn p{margin:3px 10px 0;font-size:13px;line-height:1.7;color:#e4ddd2}
+.btn{flex:none;border-radius:14px;padding:12px;font:700 15px "Noto Kufi Arabic",sans-serif;background:#d7261e;color:#fff;text-align:center}
+.btn.iv{background:#f1ece2;color:#111}
+.mh{flex:none;text-align:center;margin:8px 0 10px}
+.mh b{display:block;font:800 21px "Noto Kufi Arabic",sans-serif}
+.mh small{font-size:12px;color:#cfc6b9}
+.hero{flex:none;position:relative;display:flex;align-items:center;gap:14px;border-radius:20px;padding:12px;opacity:0;animation:up .6s .2s cubic-bezier(.2,.8,.3,1) forwards}
+.hero img{width:78px;aspect-ratio:5/7;object-fit:cover;border-radius:10px;flex:none;outline:1.5px solid rgba(255,255,255,.3)}
+.hero i{display:block;font-style:normal;font-size:12px;font-weight:600}
+.hero b{display:block;font:800 26px/1.25 "Noto Kufi Arabic",sans-serif;color:#fff}
+.hero small{display:block;font-size:12.5px;color:#f1ece2;margin-top:2px}
+.hero .rt{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;border-radius:8px;padding:1px 8px}
+.hero.r{background:rgba(215,38,30,.26);border:1.5px solid #d7261e}.hero.r i{color:#ff8a80}.hero.r .rt{background:#d7261e;color:#fff}
+.hero.g{background:rgba(63,174,108,.22);border:1.5px solid #3fae6c}.hero.g i{color:#8fe0b0}.hero.g .rt{background:#3fae6c;color:#06200f}
+.grid{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.c{border-radius:16px;padding:9px 10px;opacity:0;animation:up .5s cubic-bezier(.2,.8,.3,1) forwards;min-width:0}
+.c .t{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600}
+.c .t svg{width:16px;height:16px;flex:none}
+.c b{display:block;font:800 17px/1.35 "Noto Kufi Arabic",sans-serif;color:#fff;margin-top:4px}
+.c small{display:block;font-size:11.5px;color:#e4ddd2}
+.c.p{background:rgba(124,95,214,.22);border:1px solid #7c5fd6}.c.p .t{color:#c4b2fa}
+.c.b{background:rgba(63,143,214,.22);border:1px solid #3f8fd6}.c.b .t{color:#9ccbf5}
+.c.y{grid-column:1/-1;background:rgba(201,138,43,.18);border:1px solid #c98a2b}.c.y .t{color:#f0c987}
+.ok{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border-radius:8px;padding:1px 7px;margin-top:4px}
+.ok svg{width:13px;height:13px}
+.ok.yes{background:#ff5247;color:#fff}.ok.no{background:#2a3b4d;color:#cfe6fb}
+.bars{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.bar{display:grid;grid-template-columns:62px 1fr 50px;align-items:center;gap:7px;font-size:12.5px}
+.bar b{font:700 13px "Noto Kufi Arabic",sans-serif;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar u{height:9px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;text-decoration:none;display:block}
+.bar u i{display:block;height:100%;border-radius:5px;background:#e0a23a;width:0;animation:grow .9s cubic-bezier(.2,.8,.3,1) forwards}
+.bar em{font-style:normal;font-size:11.5px;color:#f0c987;text-align:left}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes grow{to{width:var(--w)}}
+.nt{flex:none;text-align:center;font-size:12px;color:#a39c91;margin-top:7px}
+</style>
+<div class="wr" id="W9"></div>
+<script>
+(()=>{
+const B="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@3c015a4b56dfa9c8010e38430de8b7af3b6108db/saalik/img/";
+const sv=(p,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.9}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const MUTE=sv('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/>');
+const LAMP=sv('<path d="M9 3h6l1 3H8z"/><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M12 10v4M10 21h4"/>');
+const EYE=sv('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
+const CHK=sv('<path d="m5 12 5 5 9-10"/>',2.6);
+const XX=sv('<path d="M6 6l12 12M18 6 6 18"/>',2.6);
+const top=(t)=>`<div class="top"><span class="rd">الجولة 2</span><div class="trk"><span class="${t===0?"on n":""}">الليل</span><span class="${t===1?"on":""}">الصباح</span><span class="${t===2?"on":""}">النهار</span></div><span class="mn"></span></div>`;
+const ph=(l,h)=>`<div><p class="lbl">${l}</p><div class="ph">${h}</div></div>`;
+const bg=(f,dk)=>`<img class="bg" src="${B}bg/${f}.webp" alt=""><div class="sh${dk?" dk":""}"></div>`;
+const trans=`<img class="bg" src="${B}bg/sunrise.webp" alt="" style="top:0;height:100%"><div class="tr"><b>بدأت اللعبة</b><span>يوم التعارف</span></div>`;
+const card=`${bg("night",0)}<div class="col">${top()}<div class="sp"></div><div class="hd"><b>هذا كرتك</b><small>اضغط على الكرت لتخفيه</small></div>
+<div class="bigc"><div class="gl"></div><img src="${B}c-asi.webp" alt=""></div>
+<div class="rn"><b>الآسي</b><p>كل ليلة تحمي لاعباً من القتل.</p></div><div class="sp"></div><div class="btn">جاهز</div></div>`;
+const bars=`<div class="bars"><div class="bar"><b>سالم</b><u><i style="--w:100%;animation-delay:1.5s"></i></u><em>4 أصوات</em></div><div class="bar"><b>فاطمة</b><u><i style="--w:50%;animation-delay:1.7s"></i></u><em>صوتان</em></div></div>`;
+const morning=(hero,check)=>`${bg("sunrise",1)}<div class="col">${top(1)}<div class="mh"><b>ماذا حدث في الليل؟</b><small>الليلة 1 · قبل أن تبدؤوا الكلام</small></div>${hero}
+<div class="grid"><div class="c p" style="animation-delay:.8s"><div class="t">${MUTE}ممنوع من الكلام</div><b>إبراهيم</b><small>يصوّت فقط اليوم</small></div>
+<div class="c b" style="animation-delay:1s"><div class="t">${LAMP}العسّاس</div>${check}</div>
+<div class="c y" style="animation-delay:1.25s"><div class="t">${EYE}من تشكّ فيه المدينة؟</div>${bars}</div></div>
+<div class="sp"></div><div class="btn iv">ابدأ النهار</div><div class="nt">يظهر هذا على كل الهواتف معاً</div></div>`;
+const h1=`<div class="hero r"><img src="${B}c-cit.webp" alt=""><div><i>قُتل الليلة</i><b>مريم</b><small>خرجت من اللعبة</small><span class="rt">كانت: مواطن صالح</span></div></div>`;
+const h2=`<div class="hero g"><img src="${B}c-asi.webp" alt=""><div><i>لم يمت أحد</i><b>نجت الضحية</b><small>الآسي حمى من أراد الصعاليك قتله</small><span class="rt">الآسي أصاب</span></div></div>`;
+const c1=`<b>لم يجد صعلوكاً</b><span class="ok no">${XX}سأل عن بريء</span>`;
+const c2=`<b>كشف صعلوكاً</b><span class="ok yes">${CHK}أصاب</span>`;
+const W=document.getElementById("W9");
+W.innerHTML=ph("١ · جملة الانتقال: في وسط السماء، أكبر وأوضح",trans)+ph("٢ · الكرت الذي اخترته: كبير في الوسط",card)+ph(`٣ · الصباح: من قُتل أولاً، ثم الباقي تحته<br><button data-rp="2">أعد الحركة</button>`,morning(h1,c1))+ph(`٤ · الصباح نفسه حين لا يموت أحد<br><button data-rp="3">أعد الحركة</button>`,morning(h2,c2));
+W.querySelectorAll("[data-rp]").forEach(b=>b.onclick=()=>{W.querySelectorAll(".ph")[+b.dataset.rp].querySelectorAll(".hero,.c,.bar i").forEach(e=>{e.style.animationName="none";void e.offsetWidth;e.style.animationName="";});});
+})();
+</script>
