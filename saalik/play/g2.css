@@ -392,3 +392,4 @@ body.g2on .gnav,body.g2on .rulb{display:none!important}
 #g2 .warn{display:flex;align-items:center;gap:9px;border-radius:12px;background:rgba(215,38,30,.12);border:1px solid rgba(215,38,30,.45);padding:9px 11px;font-size:13px;color:#ffb3ad;text-align:right;width:100%;box-sizing:border-box}
 #g2 .warn img{width:28px;border-radius:4px}
 #g2 .front p .mx{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;padding:7px 10px;border-radius:12px;background:rgba(124,95,214,.16);border:1px solid rgba(124,95,214,.45);font-size:12.5px;color:#e4dcff}#g2 .front p .mx .ico{width:20px;height:20px;margin:0}
+#g2 .front:has(.mx) .ico{width:26%;margin-top:4px}#g2 .front:has(.mx) h4{font-size:17px;margin-top:2px}#g2 .front:has(.mx) p{font-size:12px;line-height:1.55;margin-top:3px}#g2 .front p .mx{margin-top:7px;padding:5px 8px;font-size:11.5px;line-height:1.45}
