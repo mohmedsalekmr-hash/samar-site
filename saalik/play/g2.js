@@ -99,8 +99,20 @@
   function tiles(list, f, moon, ro){
     const [c, w] = fit(list.length, moon);
     const fw = Math.floor(w); return `<div class="tg${w < 66 ? " sm" : ""}${ro ? " ro" : ""}" style="--tw:${fw}px;max-width:${c * fw + (c - 1) * 8}px">${list.map(p => { const o = f(p) || {};
-      return `<div class="t ${o.cls || ""}${p.id === S.me.id ? " me" : ""}${o.can ? " can" : ""}" ${o.can ? `data-p="${p.id}"` : ""}><b>${e(p.id === S.me.id ? "أنت" : p.name)}</b><div class="w"><img src="${o.img || BACK}" alt="">${o.mt ? `<span class="mt">${o.mt}</span>` : ""}</div></div>`; }).join("")}</div>`;
+      return `<div class="t ${o.cls || ""}${p.id === S.me.id ? " me" : ""}${o.can ? " can" : ""}" ${o.can ? `data-p="${p.id}"` : ""}><b>${e(p.id === S.me.id ? "أنت" : p.name)}</b><div class="w">${o.how ? `<span class="how">${ICO(o.how)}</span>` : ""}<img src="${o.img || BACK}" alt="">${o.stamp ? `<span class="stamp">${o.stamp}</span>` : ""}${o.rb ? `<span class="rb ${o.rbc || ""}">${o.rb}</span>` : ""}${o.mt ? `<span class="mt">${o.mt}</span>` : ""}</div></div>`; }).join("")}</div>`;
   }
+  // كرت من خرج: الصعلوك بلونه وإطار أحمر وختم «كُشف!»، والصالح رمادي وعليه ✕. الشريط باسم الدور، والزاوية: كيف خرج
+  const RB = {saal: "صعلوك", shsaal: "شيخ الصعاليك", cit: "مواطن", shsal: "مواطن", asi: "آسٍ", assas: "عسّاس"};
+  function outHow(p){
+    const hs = S.pub.hist || [];
+    for (let i = hs.length - 1; i >= 0; i--) { const h = hs[i];
+      if (h.kind === "night" && h.victim === p.name) return "kill";
+      if (h.kind === "out" && h.name === p.name) return "vote";
+      if ((h.kind === "left" || h.kind === "kicked") && h.name === p.name) return "door"; }
+    return "";
+  }
+  const outTile = p => BAD(p.role) ? {cls: "gone bad", img: IMG(p.role), how: outHow(p), stamp: "كُشف!", rb: RB[p.role] || ""}
+    : {cls: "gone o", img: IMG(p.role), how: outHow(p), rb: RB[p.role] || "", rbc: "r-" + (p.role === "shsal" ? "cit" : p.role)};
   function mates(){
     const t = (S.me.team || []).filter(x => x.alive);
     return BAD(S.me.role) && t.length ? `<span class="lg red">رفاقك: ${t.map(x => e(x.name)).join("، ")}</span>` : "";
@@ -174,7 +186,7 @@
     if (!m.alive) h2 = "أنت خارج اللعبة · تابع بصمت";
     else if (!first && muted === m.id) { h2 = "أنت ممنوع من الكلام اليوم · التصويت فقط"; cls = "red"; }
     const dbt = first ? [] : ((S.pub.news || {}).doubted || []).slice(0, 2).map(d => d.id);
-    const g = tiles(S.players, p => p.alive ? (p.id === muted ? {mt: "بلا كلام", cls: "mu"} : dbt.includes(p.id) ? {mt: "شكّ", cls: "db"} : {}) : {cls: "dead", img: IMG(p.role)}, false, true);
+    const g = tiles(S.players, p => p.alive ? (p.id === muted ? {mt: "بلا كلام", cls: "mu"} : dbt.includes(p.id) ? {mt: "شكّ", cls: "db"} : {}) : outTile(p), false, true);
     if (m.leader) return {bg: "d", nav: true, html: top(2) + SP + hd(h1, h2, cls) + g + SP + errH() + (first ? btn("sleep", "ابدأ الليل") : btn("vo", "اختر من خرج بالتصويت"))};
     return {bg: "d", nav: true, html: top(2) + SP + hd(h1, h2, cls) + g + note(first ? `${boss()} سيبدأ الليل` : `${boss()} يختار من خرج بالتصويت`) + SP};
   }
@@ -271,8 +283,13 @@
   }
   const rcard = (R, open) => `<div class="pv${open ? " open" : ""}" data-pv><div class="fl3"><div class="face back"><img src="${BACK}" alt=""><span class="tap">اضغط لترى نتيجتك</span></div>
     <div class="face front rc-${R.k}"><span class="lk">${ILOCK}تراها أنت فقط</span><span class="vd">${R.vi}${R.v}</span>${ICO(R.ic)}<h4>${R.h}</h4><p>${R.p}</p></div></div></div>`;
+  const hnKey = () => "hn" + S.code + ":" + S.pub.game + ":" + S.pub.day;
   function vDawn(){
-    const m = S.me, nw = S.pub.news || {}, R = nightRows(nw), k = "dawnfx" + S.code + ":" + S.pub.game + ":" + S.pub.day, anim = !seen.has(k);
+    const m = S.me, nw = S.pub.news || {};
+    // المشرف يرى نتيجة مهمته أولاً (مثل الجميع)، ثم يضغط «التالي» فتظهر أخبار الليل ليقرأها
+    if (m.leader && !seen.has(hnKey())) return {bg: "d", dk: "dk", nav: true, html: top(1) + `<div class="mh"><b>نتيجة مهمتك</b><small>لا تُظهر هاتفك لأحد</small></div>` + rcard(myResult(nw), false)
+      + `<div class="dots2"><i class="on"></i><i></i></div>` + note("أنت المشرف: انظر نتيجتك أولاً، ثم <b>اعرض أخبار الليل</b> واقرأها على الجميع") + SP + errH() + btn("hnews", "التالي: أخبار الليل", "iv")};
+    const R = nightRows(nw), k = "dawnfx" + S.code + ":" + S.pub.game + ":" + S.pub.day, anim = !seen.has(k);
     if (anim) { mark(k); setTimeout(() => { last = ""; }, 2600); }
     if (m.leader) {
       const hero = R[0], rest = R.slice(1);
@@ -424,6 +441,7 @@
       case "story": return sheetStory();
       case "kicklist": return sheetKick();
       case "myres": return sheetMyRes();
+      case "hnews": mark(hnKey()); return paint(true);
       case "close": return closeSheet();
       case "leave": return sheetLeave();
       case "leaveyes": return leaveNow();

@@ -393,3 +393,21 @@ body.g2on .gnav,body.g2on .rulb{display:none!important}
 #g2 .warn img{width:28px;border-radius:4px}
 #g2 .front p .mx{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;padding:7px 10px;border-radius:12px;background:rgba(124,95,214,.16);border:1px solid rgba(124,95,214,.45);font-size:12.5px;color:#e4dcff}#g2 .front p .mx .ico{width:20px;height:20px;margin:0}
 #g2 .front:has(.mx) .ico{width:26%;margin-top:4px}#g2 .front:has(.mx) h4{font-size:17px;margin-top:2px}#g2 .front:has(.mx) p{font-size:12px;line-height:1.55;margin-top:3px}#g2 .front p .mx{margin-top:7px;padding:5px 8px;font-size:11.5px;line-height:1.45}
+/* من خرج من اللعبة */
+#g2 .t.o{border-color:rgba(255,255,255,.12)}#g2 .t.o b{color:#8a847b}#g2 .t.o b::after{background:#4a4540}
+#g2 .t.o .w>img{filter:grayscale(1) brightness(.45)}
+#g2 .t.o .w::before,#g2 .t.o .w::after{content:"";position:absolute;left:50%;top:50%;width:118%;height:4px;border-radius:3px;background:rgba(230,225,215,.82);box-shadow:0 0 6px rgba(0,0,0,.8);z-index:1;pointer-events:none}
+#g2 .t.o .w::before{transform:translate(-50%,-50%) rotate(54deg)}#g2 .t.o .w::after{transform:translate(-50%,-50%) rotate(-54deg)}
+#g2 .t.bad{border-color:#ff5247;background:rgba(215,38,30,.18);box-shadow:0 0 14px rgba(215,38,30,.55)}
+#g2 .t.bad b{color:#ff8077}#g2 .t.bad b::after{background:#ff5247;width:70%}
+#g2 .t .rb{position:absolute;left:-1px;right:-1px;bottom:6px;z-index:2;font:800 10.5px/1.75 "Noto Kufi Arabic",sans-serif;color:#fff;border-radius:4px;background:#d7261e;white-space:nowrap;overflow:hidden}
+#g2 .t .rb.r-cit{background:#5b5650}#g2 .t .rb.r-assas{background:#2f6fd6}#g2 .t .rb.r-asi{background:#2e9e5e}
+#g2 .tg.sm .t .rb{font-size:9px;bottom:4px}
+#g2 .t .how{position:absolute;top:-5px;left:-5px;z-index:3;width:24px;height:24px;border-radius:50%;background:#111;border:1px solid #555;display:flex;align-items:center;justify-content:center}
+#g2 .t .how .ico{width:17px;height:17px;aspect-ratio:auto;border-radius:0;margin:0;opacity:1;filter:none}
+#g2 .tg.sm .t .how{width:20px;height:20px}#g2 .tg.sm .t .how .ico{width:14px;height:14px}
+#g2 .t .stamp{position:absolute;top:60%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);z-index:2;border:2px solid #ff5247;color:#ff5247;background:rgba(0,0,0,.55);font:800 11px/1.4 "Noto Kufi Arabic",sans-serif;padding:1px 6px;border-radius:5px;white-space:nowrap}
+#g2 .tg.sm .t .stamp{font-size:9px;padding:0 4px}
+#g2 .tg.ro .t.gone img{opacity:1}#g2 .tg.ro .t.bad{border-color:#ff5247;background:rgba(215,38,30,.18)}
+#g2 .note b{color:#f0c987}
+#g2 .dots2{flex:none;display:flex;gap:6px;justify-content:center;margin:10px 0 2px}#g2 .dots2 i{width:7px;height:7px;border-radius:50%;background:#4a4540}#g2 .dots2 i.on{background:#e0a23a;width:18px;border-radius:4px}
