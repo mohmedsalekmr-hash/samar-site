@@ -414,8 +414,8 @@ async function game(){
   const order = P.slice().sort((a, b) => a.seat - b.seat); order.push(order.shift());
   for (const p of order) {
     await maybeReveal();
-    if (p.user) { const s = await userTalk(45, "عرّف بنفسك"); if (s) G.log.push(`التعارف - ${p.name} قال: ${s}`); }
-    else { await aiSay(p, INTRO[p.id], Promise.resolve(`../sfx/ai/i-${p.id}.mp3`), "يعرّف بنفسه"); G.log.push(`التعارف - ${p.name} قال: ${INTRO[p.id]}`); }
+    if (p.user) { const s = await userTalk(45, "عرّف بنفسك"); if (s) G.log.push(`التعارف - ${p.name} قال: «${s}»`); }
+    else { await aiSay(p, INTRO[p.id], Promise.resolve(`../sfx/ai/i-${p.id}.mp3`), "يعرّف بنفسه"); G.log.push(`التعارف - ${p.name} ${said(p)}: «${INTRO[p.id]}»`); }
   }
   G.log.push("انتهى التعارف. الجولة الثانية من اليوم الأول: اتهامات أولى، ولا تصويت في اليوم الأول.");
   // الجولة الثانية: اتهامات، بلا تصويت في اليوم الأول
@@ -512,7 +512,7 @@ async function discuss(key){
     if (!p.alive || p.muted) continue;
     if (p.user) {
       const s = await userTalk(45, "دورك: تكلّم");
-      G.log.push(`النهار ${G.n} - ${p.name} ${s ? "قال: " + s : "سكت ولم يقل شيئاً"}`);
+      G.log.push(`النهار ${G.n} - ${p.name} ${s ? `قال: «${s}»` : "سكت ولم يقل شيئاً"}`);
       next = order[i + 1] && !order[i + 1].user ? prep(order[i + 1]) : null;
       continue;
     }
@@ -520,7 +520,7 @@ async function discuss(key){
     talkOn(p.id); bot(`<div class="box sub"><div class="who">${esc(p.name)}<span>يفكّر…</span></div><span class="dots2">…</span></div>`);
     const cur = await next; next = null;
     if (!cur) { talkOn(null); continue; }
-    G.log.push(`النهار ${G.n} - ${p.name} ${said(p)}: ${cur.text}`);
+    G.log.push(`النهار ${G.n} - ${p.name} ${said(p)}: «${cur.text}»`);
     // التالي يبدأ الآن (يرى كلام الحالي)، ويجهز قبل أن ينتهي الحالي من الكلام
     if (order[i + 1] && !order[i + 1].user) next = prep(order[i + 1]);
     await aiSay(p, cur.text, cur.src);
@@ -585,10 +585,10 @@ async function voteRound(){
   for (const id of top) {
     const p = byId(id);
     await narrateN("d", id);
-    if (p.user) { const s = await userTalk(30, "دافع عن نفسك"); G.log.push(`دفاع ${G.n} - ${p.name} ${s ? "قال: " + s : "لم يدافع"}`); }
+    if (p.user) { const s = await userTalk(30, "دافع عن نفسك"); G.log.push(`دفاع ${G.n} - ${p.name} ${s ? `قال: «${s}»` : "لم يدافع"}`); }
     else {
       const l = await prep(p, "defend");
-      if (l) { G.log.push(`دفاع ${G.n} - ${p.name} ${said(p)}: ${l.text}`); await aiSay(p, l.text, l.src, "يدافع عن نفسه"); }
+      if (l) { G.log.push(`دفاع ${G.n} - ${p.name} ${said(p)}: «${l.text}»`); await aiSay(p, l.text, l.src, "يدافع عن نفسه"); }
     }
   }
   G.log.push(`انتهى الدفاع. التصويت الأخير الآن: كل شخصية تعيد التفكير بعد سماع الدفاع.`);
