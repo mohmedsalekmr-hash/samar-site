@@ -194,7 +194,10 @@ const nm = id => { const p = byId(id); return p ? (p.user ? p.name + " (أنت)"
 const pn = id => byId(id)?.name || "";
 
 /* ---------- القياس ---------- */
-function fit(){ const ph = $("ph"), w = ph.clientWidth, s = Math.min(w / 290, ph.clientHeight / 640); $("stage").style.transform = `translateX(${(w - 290 * s) / 2}px) scale(${s})`; }
+// الطاولة كلها (من أسماء الكراسي العلوية إلى الكرسي الأمامي) تظهر دائماً بين الشريط العلوي ولوحة الأسفل، مهما كان طول الشاشة
+function fit(){ const ph = $("ph"), w = ph.clientWidth, h = ph.clientHeight, TOP = 56, BOT = 210, Y0 = 160, Y1 = 445;
+  const s = Math.min(w / 290, (h - TOP - BOT) / (Y1 - Y0)), tx = (w - 290 * s) / 2, ty = TOP - Y0 * s + Math.max(0, (h - TOP - BOT) - (Y1 - Y0) * s) / 2;
+  $("stage").style.transform = `translate(${tx}px,${ty}px) scale(${s})`; }
 addEventListener("resize", fit);
 
 /* ---------- الصوت ---------- */
