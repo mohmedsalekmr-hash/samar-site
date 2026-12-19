@@ -21,18 +21,20 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .s b{position:absolute;bottom:3px;left:0;transform:translateX(-50%);text-align:center;font-family:"Aref Ruqaa",serif;font-weight:700;font-size:15px;line-height:1.1;color:#fff;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.9)}
 .s b::after{content:"";display:block;width:70%;height:2px;margin:2px auto 3px;border-radius:2px;background:#e0261e;box-shadow:0 1px 2px #000}
 /* إضاءة على الكرسي نفسه (لا على الكرت): أخضر لمن يتكلم، ذهبي للاختيار، أحمر للمختار، بنفسجي للمُسكت، ظلام لمن خرج */
-.gl{position:absolute;border-radius:50%;opacity:0;transition:opacity .35s,border-color .35s;pointer-events:auto;border:2.5px solid #3ddc84;box-shadow:0 0 12px #3ddc84,inset 0 0 10px rgba(61,220,132,.6);background:radial-gradient(closest-side,rgba(61,220,132,.28),rgba(61,220,132,0))}
-.s.mute .gl{opacity:1;border-color:#9a8cff;box-shadow:0 0 12px #9a8cff,inset 0 0 10px rgba(154,140,255,.6);background:radial-gradient(closest-side,rgba(154,140,255,.25),rgba(154,140,255,0))}
-.s.shk .gl{opacity:1;border-color:#f0c987;box-shadow:0 0 12px #f0c987,inset 0 0 10px rgba(240,201,135,.6);background:radial-gradient(closest-side,rgba(240,201,135,.25),rgba(240,201,135,0))}
-.s.bad .gl{opacity:1;border-color:#ff5247;box-shadow:0 0 12px #ff5247,inset 0 0 10px rgba(255,82,71,.5);background:radial-gradient(closest-side,rgba(255,82,71,.22),rgba(255,82,71,0))}
-.s.dead .gl{opacity:1;border-color:#b9b4ad;box-shadow:0 0 10px rgba(200,195,188,.8),inset 0 0 10px rgba(200,195,188,.5);background:radial-gradient(closest-side,rgba(190,185,178,.35),rgba(190,185,178,0))}
-.s.can{cursor:pointer}.s.can .gl{opacity:1;cursor:pointer;border-color:#f0c987;border-style:dashed;box-shadow:0 0 8px rgba(240,201,135,.7);background:radial-gradient(closest-side,rgba(240,201,135,.2),rgba(240,201,135,0))}
-.s.pick .gl{opacity:1;border-style:solid;border-color:#ff5247;box-shadow:0 0 14px #ff5247,inset 0 0 10px rgba(255,82,71,.6);background:radial-gradient(closest-side,rgba(255,82,71,.3),rgba(255,82,71,0))}
-.s.talk .gl{opacity:1;border-style:solid;border-color:#3ddc84;box-shadow:0 0 16px #3ddc84,inset 0 0 12px rgba(61,220,132,.7);background:radial-gradient(closest-side,rgba(61,220,132,.35),rgba(61,220,132,0));animation:gp 1.3s ease-in-out infinite}
+/* لون الكرسي نفسه يتغير: قناع بشكل الكرسي بالضبط، مقصوص من الصورة */
+.gw{position:absolute;display:block;pointer-events:auto;transition:filter .35s}
+.gl{position:absolute;inset:0;display:block;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;background:transparent;opacity:0;transition:opacity .35s,background-color .35s}
+.s.bad .gl{opacity:1;background:rgba(255,82,71,.32)}
+.s.shk .gl{opacity:1;background:rgba(240,201,135,.45)}.s.shk .gw{filter:drop-shadow(0 0 5px rgba(240,201,135,.9))}
+.s.mute .gl{opacity:1;background:rgba(130,110,255,.55)}.s.mute .gw{filter:drop-shadow(0 0 6px rgba(130,110,255,.9))}
+.s.dead .gl{opacity:1;background:rgba(150,146,140,.68)}.s.dead .gw{filter:none}
+.s.can{cursor:pointer}.s.can .gw{cursor:pointer}.s.can .gl{opacity:1;background:rgba(240,201,135,.38)}
+.s.pick .gl{opacity:1;background:rgba(255,82,71,.58)}.s.pick .gw{filter:drop-shadow(0 0 7px rgba(255,82,71,.95))}
+.s.talk .gl{opacity:1;background:rgba(61,220,132,.55);animation:gp 1.3s ease-in-out infinite}.s.talk .gw{filter:drop-shadow(0 0 8px rgba(61,220,132,.95))}
 .s.dead b{color:#d8d2c8}.s.dead b::after{background:#8a847c}
 .s .rt{display:none;font:700 11px/1 "Noto Kufi Arabic";color:#ddd6cc;margin-bottom:3px;text-shadow:0 1px 3px #000}
-.s.open .rt{display:block}.s.open.bad .rt{color:#ff7a70}
-@keyframes gp{50%{opacity:.55;transform:scale(1.06)}}
+.s.open .rt{display:block}.s.open.bad .rt,.s.open .rt.r{color:#ff7a70}
+@keyframes gp{50%{opacity:.6}}
 .wv{position:absolute;top:2px;left:0;transform:translateX(-50%);height:14px;display:none;gap:2px;align-items:flex-end;z-index:3}
 .s.talk .wv{display:flex}
 .wv u{display:block;width:3px;background:#3ddc84;border-radius:2px;animation:w .8s ease-in-out infinite;box-shadow:0 0 4px #000}
@@ -189,8 +191,9 @@ const VT = {c1: n => `أصوّت على ${n}، والله!`, c2: n => `صوتي 
 const REV = {c1: "إيه، أنا شيخ الصالحين! وصوتي بصوتين... فاسمعوني زين قبل لا تغلطون.", c2: "نعم، أنا شيخ الصالحين. سكتّ كثير، بس الحين جا وقتي.", c3: "أنا شيخة الصالحين، وترى صوتي بصوتين. اللي يكذب بيطيح.", c4: "أيوه يا جماعة، أنا شيخ الصالحين! مكنتش عايز أقول، بس خلاص.", c5: "أيوه أنا الشيخ... واللعب بقى على المكشوف.", c6: "أنا شيخة الصالحين! ومش هسيب الصعاليك يضحكوا علينا تاني.", c7: "بصوا، أنا شيخ الصالحين... يعني كلامي دلوقتي ليه وزن."};
 // مكان كل كرت مرسوم في صورة الطاولة: [وسط الكرت x، أعلاه y، عرضه، طوله، ميله] بمقاس الصورة 900×1600
 // لكل كرسي: [مكان الاسم x، y (فوق الكرت المرسوم)، وسط الكرسي x، y، عرضه، طوله] بمقاس الصورة 900×1600
-const CHAIRS = [[450, 1043, 450, 1272, 175, 48], [180, 930, 205, 1122, 230, 64], [97, 775, 130, 962, 185, 56], [230, 648, 240, 818, 150, 44], [451, 610, 452, 738, 130, 36], [672, 645, 665, 818, 150, 44], [808, 775, 770, 962, 185, 56], [725, 930, 705, 1122, 230, 64]];
-const SEATS = CHAIRS.map(v => v.map((n, i) => i % 2 ? (i > 3 ? n * .4 : n * .4 - 60) : (i > 3 ? n * .4 : n * .4 - 35))); // [x, y, ميلان] كل كرت في وسط كرسيه ووجهه نحو وسط الطاولة
+// لكل كرسي: مكان الاسم (فوق الكرت المرسوم) وقناع شكل الكرسي بالضبط [x, y, عرض, طول] بمقاس الصورة 900×1600
+const CHAIRS = [[450, 1043, 368, 1033, 167, 240], [180, 930, 89, 925, 232, 227], [97, 775, 41, 771, 183, 230], [230, 648, 163, 644, 154, 201], [451, 610, 388, 602, 126, 140], [672, 645, 582, 641, 158, 199], [808, 775, 680, 768, 182, 233], [725, 930, 584, 921, 218, 236]];
+const SEATS = CHAIRS.map(([nx, ny, x, y, w, h]) => [nx * .4 - 35, ny * .4 - 60, x * .4 - 35, y * .4 - 60, w * .4, h * .4]);
 const BAD = r => r === "saal" || r === "shsaal";
 const IMG = r => `../img/c-${r}.webp?v=2`, BACK = "../img/c-back.webp?v=2";
 const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -250,8 +253,8 @@ function toast(t){ const el = $("toast"); el.textContent = t; el.style.display =
 
 /* ---------- الرسم ---------- */
 function drawSeats(){
-  $("seats").innerHTML = P.map(p => { const [x, y, gx, gy, gw, gh] = SEATS[p.seat];
-    return `<div class="s${p.user ? " me" : ""}" id="s_${p.id}" style="left:${x}px;top:${y}px" data-id="${p.id}"><i class="gl" style="left:${gx - x - gw / 2}px;top:${gy - y - gh / 2}px;width:${gw}px;height:${gh}px"></i><b><span class="rt"></span><span class="vc"></span><span class="x2">×2</span>${esc(p.user ? "أنت" : p.name)}<img class="ic" alt=""></b><span class="wv"><u></u><u></u><u></u><u></u><u></u></span></div>`; }).join("");
+  $("seats").innerHTML = P.map(p => { const [x, y, gx, gy, gw, gh] = SEATS[p.seat], mk = `url(../img/ai/ch/${p.seat}.png)`;
+    return `<div class="s${p.user ? " me" : ""}" id="s_${p.id}" style="left:${x}px;top:${y}px" data-id="${p.id}"><i class="gw" style="left:${gx - x}px;top:${gy - y}px;width:${gw}px;height:${gh}px"><i class="gl" style="-webkit-mask-image:${mk};mask-image:${mk}"></i></i><b><span class="rt"></span><span class="vc"></span><span class="x2">×2</span>${esc(p.user ? "أنت" : p.name)}<img class="ic" alt=""></b><span class="wv"><u></u><u></u><u></u><u></u><u></u></span></div>`; }).join("");
   P.forEach(seatState);
 }
 function seatState(p){
@@ -259,7 +262,7 @@ function seatState(p){
   el.classList.toggle("dead", !p.alive);
   el.classList.toggle("mute", !!p.muted && p.alive);
   el.classList.toggle("bad", !!(p.open || p.known) && BAD(p.role));
-  el.classList.toggle("open", !!p.open); el.querySelector(".rt").textContent = p.open ? RN[p.role] : "";
+  el.classList.toggle("open", !!p.open); const rt = el.querySelector(".rt"); rt.textContent = p.open ? RN[p.role] : ""; rt.classList.toggle("r", BAD(p.role));
   const ic = !p.alive ? (p.how === "vote" ? "door" : "kill") : p.muted ? "mute" : "";
   el.classList.toggle("hasic", !!ic && p.alive); if (ic) el.querySelector(".ic").src = `../img/ic/${ic}.webp`;
   el.classList.toggle("shk", !!p.revealed && p.alive);
