@@ -180,8 +180,8 @@ const VT = {c1: n => `أصوّت على ${n}، والله!`, c2: n => `صوتي 
 // تعليق الشخصية حين تكشف أنها شيخ الصالحين
 const REV = {c1: "إيه، أنا شيخ الصالحين! وصوتي بصوتين... فاسمعوني زين قبل لا تغلطون.", c2: "نعم، أنا شيخ الصالحين. سكتّ كثير، بس الحين جا وقتي.", c3: "أنا شيخة الصالحين، وترى صوتي بصوتين. اللي يكذب بيطيح.", c4: "أيوه يا جماعة، أنا شيخ الصالحين! مكنتش عايز أقول، بس خلاص.", c5: "أيوه أنا الشيخ... واللعب بقى على المكشوف.", c6: "أنا شيخة الصالحين! ومش هسيب الصعاليك يضحكوا علينا تاني.", c7: "بصوا، أنا شيخ الصالحين... يعني كلامي دلوقتي ليه وزن."};
 // مكان كل كرت مرسوم في صورة الطاولة: [وسط الكرت x، أعلاه y، عرضه، طوله، ميله] بمقاس الصورة 900×1600
-const CARDS = [[450, 1045, 115, 55, 0], [180, 927, 100, 166, 30], [97, 777, 67, 123, 55], [230, 650, 80, 117, 25], [451, 612, 72, 90, 0], [672, 647, 77, 116, -25], [808, 777, 70, 120, -55], [725, 927, 96, 166, -30]];
-const SEATS = CARDS.map(([x, t, w, h, ry]) => [x * .4 - 35, t * .4 - 60, w * .4, h * .4, ry]); // [x, y, ميلان] كل كرت في وسط كرسيه ووجهه نحو وسط الطاولة
+const CARDS = [[450, 1045, 115, 55, 0, 0], [180, 927, 100, 166, 30, 22], [97, 777, 67, 123, 55, 0], [230, 650, 80, 117, 25, 0], [451, 612, 72, 90, 0, 0], [672, 647, 77, 116, -25, 0], [808, 777, 70, 120, -55, 0], [725, 927, 96, 166, -30, -22]];
+const SEATS = CARDS.map(([x, t, w, h, ry, dx]) => [x * .4 - 35, t * .4 - 60, w * .4, h * .4, ry, dx]); // [x, y, ميلان] كل كرت في وسط كرسيه ووجهه نحو وسط الطاولة
 const BAD = r => r === "saal" || r === "shsaal";
 const IMG = r => `../img/c-${r}.webp?v=2`, BACK = "../img/c-back.webp?v=2";
 const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -241,8 +241,8 @@ function toast(t){ const el = $("toast"); el.textContent = t; el.style.display =
 
 /* ---------- الرسم ---------- */
 function drawSeats(){
-  $("seats").innerHTML = P.map(p => { const [x, y, w, h, ry] = SEATS[p.seat];
-    return `<div class="s${p.user ? " me" : ""}" id="s_${p.id}" style="left:${x}px;top:${y}px;--w:${w}px;--h:${h}px;--ry:${ry}deg" data-id="${p.id}"><b>${esc(p.user ? "أنت" : p.name)}</b><div class="c"><img class="rl" alt=""><span class="wv"><u></u><u></u><u></u><u></u><u></u></span><span class="vc"></span><img class="ic" alt=""><span class="x2">×2</span></div></div>`; }).join("");
+  $("seats").innerHTML = P.map(p => { const [x, y, w, h, ry, dx] = SEATS[p.seat];
+    return `<div class="s${p.user ? " me" : ""}" id="s_${p.id}" style="left:${x}px;top:${y}px;--w:${w}px;--h:${h}px;--ry:${ry}deg" data-id="${p.id}"><b style="margin-left:${dx}px">${esc(p.user ? "أنت" : p.name)}</b><div class="c"><img class="rl" alt=""><span class="wv"><u></u><u></u><u></u><u></u><u></u></span><span class="vc"></span><img class="ic" alt=""><span class="x2">×2</span></div></div>`; }).join("");
   P.forEach(seatState);
 }
 function seatState(p){
