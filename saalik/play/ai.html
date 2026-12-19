@@ -25,8 +25,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .gw{position:absolute;display:block;pointer-events:auto;transition:filter .35s}
 .gl{position:absolute;inset:0;display:block;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;background:transparent;opacity:0;transition:opacity .35s,background-color .35s}
 .s.mute .gl{opacity:1;background:rgba(130,110,255,.55)}.s.mute .gw{filter:drop-shadow(0 0 6px rgba(130,110,255,.9))}
-/* الخارج من اللعبة: كرته تنقلب على الكرسي فيظهر دوره، بلا أي لون */
-.fc{position:absolute;display:block;pointer-events:none;opacity:0;transform:scaleX(0);transition:opacity .25s,transform .55s cubic-bezier(.3,1.3,.5,1)}
 .s.dead .gl{opacity:1;background:rgba(8,6,4,.62)}
 .s.can{cursor:pointer}.s.can .gw{cursor:pointer}.s.can b{color:#f6d08f}
 
@@ -193,7 +191,6 @@ const REV = {c1: "إيه، أنا شيخ الصالحين! وصوتي بصوتي
 // لكل كرسي: [مكان الاسم x، y (فوق الكرت المرسوم)، وسط الكرسي x، y، عرضه، طوله] بمقاس الصورة 900×1600
 // لكل كرسي: مكان الاسم (فوق الكرت المرسوم) وقناع شكل الكرسي بالضبط [x, y, عرض, طول] بمقاس الصورة 900×1600
 const CHAIRS = [[450, 1043, 368, 1033, 167, 240], [180, 930, 89, 925, 232, 227], [97, 775, 41, 771, 183, 230], [230, 648, 163, 644, 154, 201], [451, 610, 388, 602, 126, 140], [672, 645, 582, 641, 158, 199], [808, 775, 680, 768, 182, 233], [725, 930, 584, 921, 218, 236]];
-const FACE = [[392, 1036, 121, 64], [128, 929, 105, 162], [62, 776, 72, 141], [190, 650, 83, 121], [410, 613, 93, 97], [630, 646, 88, 121], [770, 776, 71, 139], [671, 928, 103, 167]].map(([x, y, w, h]) => [x * .4 - 35, y * .4 - 60, w * .4, h * .4]);
 const SEATS = CHAIRS.map(([nx, ny, x, y, w, h]) => [nx * .4 - 35, ny * .4 - 60, x * .4 - 35, y * .4 - 60, w * .4, h * .4]);
 const BAD = r => r === "saal" || r === "shsaal";
 const IMG = r => `../img/c-${r}.webp?v=2`, BACK = "../img/c-back.webp?v=2";
@@ -254,8 +251,8 @@ function toast(t){ const el = $("toast"); el.textContent = t; el.style.display =
 
 /* ---------- الرسم ---------- */
 function drawSeats(){
-  $("seats").innerHTML = P.map(p => { const [x, y, gx, gy, gw, gh] = SEATS[p.seat], mk = `url(../img/ai/ch/${p.seat}.png)`, [fx, fy, fw, fh] = FACE[p.seat];
-    return `<div class="s${p.user ? " me" : ""}" id="s_${p.id}" style="left:${x}px;top:${y}px" data-id="${p.id}"><i class="gw" style="left:${gx - x}px;top:${gy - y}px;width:${gw}px;height:${gh}px"><i class="gl" style="-webkit-mask-image:${mk};mask-image:${mk}"></i></i><img class="fc" alt="" style="left:${fx - x}px;top:${fy - y}px;width:${fw}px;height:${fh}px"><span class="rt"></span><b><span class="vc"></span><span class="x2">×2</span>${esc(p.user ? "أنت" : p.name)}<img class="ic" alt=""></b><span class="wv"><u></u><u></u><u></u><u></u><u></u></span></div>`; }).join("");
+  $("seats").innerHTML = P.map(p => { const [x, y, gx, gy, gw, gh] = SEATS[p.seat], mk = `url(../img/ai/ch/${p.seat}.png)`;
+    return `<div class="s${p.user ? " me" : ""}" id="s_${p.id}" style="left:${x}px;top:${y}px" data-id="${p.id}"><i class="gw" style="left:${gx - x}px;top:${gy - y}px;width:${gw}px;height:${gh}px"><i class="gl" style="-webkit-mask-image:${mk};mask-image:${mk}"></i></i><span class="rt"></span><b><span class="vc"></span><span class="x2">×2</span>${esc(p.user ? "أنت" : p.name)}<img class="ic" alt=""></b><span class="wv"><u></u><u></u><u></u><u></u><u></u></span></div>`; }).join("");
   P.forEach(seatState);
 }
 function seatState(p){
@@ -263,7 +260,7 @@ function seatState(p){
   el.classList.toggle("dead", !p.alive);
   el.classList.toggle("mute", !!p.muted && p.alive);
   el.classList.toggle("bad", !!(p.open || p.known) && BAD(p.role));
-  el.classList.toggle("open", !!p.open); if (p.open) { const f = el.querySelector(".fc"), src = `../img/ai/face/${p.seat}-${p.role}.webp`; if (!f.src.endsWith(src.slice(2))) f.src = src; } const rt = el.querySelector(".rt"); rt.textContent = p.open ? RN[p.role] : ""; rt.classList.toggle("r", BAD(p.role));
+  el.classList.toggle("open", !!p.open); const rt = el.querySelector(".rt"); rt.textContent = p.open ? RN[p.role] : ""; rt.classList.toggle("r", BAD(p.role));
   const ic = !p.alive ? (p.how === "vote" ? "door" : "kill") : p.muted ? "mute" : "";
   el.classList.toggle("hasic", !!ic && p.alive); if (ic) el.querySelector(".ic").src = `../img/ic/${ic}.webp`;
   el.classList.toggle("shk", !!p.revealed && p.alive);
