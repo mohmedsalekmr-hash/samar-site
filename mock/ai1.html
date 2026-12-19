@@ -1,0 +1,74 @@
+<style>
+.mk{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;direction:rtl;font-family:"Noto Kufi Arabic","IBM Plex Sans Arabic",sans-serif;padding:14px 0;background:var(--bg-neutral,#eee);border-radius:12px}
+.col{display:flex;flex-direction:column;gap:8px;align-items:center}
+.cap{width:290px;text-align:center;font-size:12px;color:var(--text-secondary,#666)}
+.ph{width:290px;height:600px;border-radius:30px;border:1px solid #333;overflow:hidden;position:relative;background:#0b0a0a;color:#f1ece2;box-sizing:border-box}
+.ph.day{background:#17130f}.ph.nt{background:#07080c}
+.tb{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#a39c91;z-index:5}
+.st{display:flex;gap:2px;background:rgba(255,255,255,.06);border-radius:14px;padding:2px}.st span{padding:2px 8px;border-radius:12px;font-size:11px}.st .on{background:#e0a23a;color:#111;font-weight:500}.st .onn{background:#5b4fd6;color:#fff;font-weight:500}
+.ring{position:absolute;left:50%;top:205px;width:250px;height:250px;transform:translate(-50%,-50%)}
+.tbl{position:absolute;left:50%;top:50%;width:118px;height:118px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 40% 35%,#5a3a1c,#2a190b 70%);border:2px solid #6b4a22;box-shadow:0 0 30px rgba(224,162,58,.18) inset;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;color:#e9c98f;line-height:1.5}
+.ph.nt .tbl{background:radial-gradient(circle at 40% 35%,#23264a,#0d0f22 70%);border-color:#2e3366;color:#b9bdf0}
+.s{position:absolute;width:56px;transform:translate(-50%,-50%);text-align:center}
+.s .c{width:46px;height:64px;margin:0 auto;border-radius:7px;overflow:hidden;border:1.5px solid rgba(255,255,255,.25);background:#000;position:relative}
+.s .c img{width:100%;height:100%;object-fit:cover;display:block}
+.s b{display:block;font-size:11px;font-weight:500;margin-top:3px;white-space:nowrap}
+.s i{display:block;font-style:normal;font-size:11px;color:#a39c91;line-height:1.2}
+.s.me .c{border-color:#e0a23a}.s.me b{color:#f0c987}
+.s.talk .c{border-color:#3ddc84;box-shadow:0 0 0 3px rgba(61,220,132,.25),0 0 18px rgba(61,220,132,.5)}
+.s.talk b{color:#7ef0a8}
+.wv{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);display:flex;gap:2px;align-items:flex-end;height:14px;background:#0b0a0a;border:1px solid #3ddc84;border-radius:8px;padding:2px 5px}
+.wv u{display:block;width:3px;background:#3ddc84;border-radius:2px;animation:w .9s ease-in-out infinite}
+.wv u:nth-child(2){animation-delay:.15s}.wv u:nth-child(3){animation-delay:.3s}.wv u:nth-child(4){animation-delay:.45s}
+@keyframes w{0%,100%{height:3px}50%{height:10px}}
+.s.dead .c img{filter:grayscale(1) brightness(.4)}.s.dead b{color:#777;text-decoration:line-through}
+.s.pick .c{border-color:#5b8cff;box-shadow:0 0 0 3px rgba(91,140,255,.3)}
+.sub{position:absolute;left:12px;right:12px;top:400px;background:rgba(0,0,0,.6);border:1px solid rgba(61,220,132,.45);border-radius:14px;padding:8px 10px;font-size:12px;line-height:1.7}
+.sub .who{display:flex;justify-content:space-between;font-size:11px;color:#7ef0a8;margin-bottom:2px}.sub .who span{color:#a39c91}
+.log{position:absolute;left:12px;top:44px;font-size:11px;color:#cfc6b9;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:3px 9px}
+.mic{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);width:66px;height:66px;border-radius:50%;background:#2a2623;border:2px solid #4a4540;display:flex;align-items:center;justify-content:center}
+.mic svg{width:28px;height:28px;fill:#8a847b}
+.mic.on{background:#d7261e;border-color:#ff5247;box-shadow:0 0 0 8px rgba(215,38,30,.18),0 0 0 16px rgba(215,38,30,.08)}.mic.on svg{fill:#fff}
+.mt{position:absolute;left:0;right:0;bottom:28px;text-align:center;font-size:11px;color:#a39c91}.mt b{color:#f0c987;font-weight:500}
+.typ{position:absolute;left:12px;right:12px;top:400px;background:rgba(215,38,30,.12);border:1px dashed #ff5247;border-radius:14px;padding:8px 10px;font-size:12px;line-height:1.7;color:#ffd9d6}
+.typ small{display:block;font-size:11px;color:#ff8077}
+.nar{position:absolute;left:12px;right:12px;top:44px;display:flex;gap:8px;align-items:center;background:rgba(91,79,214,.14);border:1px solid rgba(124,111,240,.5);border-radius:14px;padding:8px 10px}
+.nar .av{flex:none;width:34px;height:34px;border-radius:50%;background:#1b1d3a;border:1px solid #7c6ff0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#c9c3ff}
+.nar p{margin:0;font-size:12px;line-height:1.6;color:#e4dcff}.nar p small{display:block;font-size:11px;color:#a59ef5}
+.act{position:absolute;left:12px;right:12px;top:400px;text-align:center}
+.act b{display:block;font-size:17px;font-weight:500}.act small{display:block;font-size:11px;color:#a39c91;margin-top:2px}
+.btn{position:absolute;left:12px;right:12px;bottom:40px;border-radius:14px;padding:12px;text-align:center;font-size:14px;font-weight:500;background:#2f6fd6;color:#fff}
+</style>
+<div class="mk">
+ <div class="col"><div class="ph day">
+  <div class="tb"><span>الجولة 2</span><div class="st"><span>الليل</span><span>الصباح</span><span class="on">النهار</span></div><span>&#9776;</span></div>
+  <div class="log">كل الكلام</div>
+  <div class="ring"><div class="tbl">النقاش<br>3 من 7 تكلّموا</div>
+   <div class="s me" style="left:125px;top:228px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-back.webp" alt=""></div><b>أنت</b><i>&nbsp;</i></div><div class="s  dead" style="left:44px;top:189px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-cit.webp" alt=""></div><b>سلطان</b><i>سعودي</i></div><div class="s " style="left:25px;top:102px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-back.webp" alt=""></div><b>أسماء</b><i>مصرية</i></div><div class="s " style="left:80px;top:32px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-back.webp" alt=""></div><b>مشعل</b><i>سعودي</i></div><div class="s  talk" style="left:170px;top:32px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-back.webp" alt=""><span class="wv"><u></u><u></u><u></u><u></u></span></div><b>نسمة</b><i>مصرية</i></div><div class="s " style="left:225px;top:102px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-back.webp" alt=""></div><b>نورة</b><i>سعودية</i></div><div class="s " style="left:206px;top:189px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-back.webp" alt=""></div><b>سطّار</b><i>مصري</i></div>
+  </div>
+  <div class="sub"><div class="who">نسمة · مصرية <span>تتكلم الآن</span></div>يا جماعة أنا؟ أنا صعلوكة؟ ده أنا اللي قلت لكم امبارح خلوا بالكم من سلطان!</div>
+  <div class="mic"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12z"/></svg></div>
+  <div class="mt">دورك بعد <b>مشعل</b></div>
+ </div><div class="cap">1 · النقاش: الطاولة دائرة، والمتكلم يضيء بالأخضر وتحته موجة صوت</div></div>
+
+ <div class="col"><div class="ph day">
+  <div class="tb"><span>الجولة 2</span><div class="st"><span>الليل</span><span>الصباح</span><span class="on">النهار</span></div><span>&#9776;</span></div>
+  <div class="log">كل الكلام</div>
+  <div class="ring"><div class="tbl">دورك<br>تكلّم الآن</div>
+   <div class="s me talk" style="left:125px;top:228px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-back.webp" alt=""><span class="wv"><u></u><u></u><u></u><u></u></span></div><b>أنت</b><i>&nbsp;</i></div><div class="s  dead" style="left:44px;top:189px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-cit.webp" alt=""></div><b>سلطان</b><i>سعودي</i></div><div class="s " style="left:25px;top:102px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-back.webp" alt=""></div><b>أسماء</b><i>مصرية</i></div><div class="s " style="left:80px;top:32px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-back.webp" alt=""></div><b>مشعل</b><i>سعودي</i></div><div class="s " style="left:170px;top:32px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-back.webp" alt=""></div><b>نسمة</b><i>مصرية</i></div><div class="s " style="left:225px;top:102px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-back.webp" alt=""></div><b>نورة</b><i>سعودية</i></div><div class="s " style="left:206px;top:189px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-back.webp" alt=""></div><b>سطّار</b><i>مصري</i></div>
+  </div>
+  <div class="typ"><small>أنت تتكلم... (ما تقوله يظهر هنا)</small>أنا شاك في مشعل، دافع عن نفسه قبل ما أحد يتهمه</div>
+  <div class="mic on"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12z"/></svg></div>
+  <div class="mt">اضغط مرة ثانية <b>لتنهي كلامك</b></div>
+ </div><div class="cap">2 · دورك: تضغط الميكروفون وتتكلم، فيظهر كلامك مكتوباً ويسمعه الجميع</div></div>
+
+ <div class="col"><div class="ph nt">
+  <div class="tb"><span>الجولة 3</span><div class="st"><span class="onn">الليل</span><span>الصباح</span><span>النهار</span></div><span>&#9776;</span></div>
+  <div class="nar"><div class="av">الراوي</div><p><small>الراوي يتكلم</small>حلّ الليل على المدينة... الجميع يغمض عينيه. العسّاس يستيقظ ويسأل عن واحد.</p></div>
+  <div class="ring"><div class="tbl">الليل<br>المدينة نائمة</div>
+   <div class="s me" style="left:125px;top:228px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-assas.webp" alt=""></div><b>أنت</b><i>&nbsp;</i></div><div class="s  dead" style="left:44px;top:189px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-cit.webp" alt=""></div><b>سلطان</b><i>سعودي</i></div><div class="s " style="left:25px;top:102px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-back.webp" alt=""></div><b>أسماء</b><i>مصرية</i></div><div class="s  pick" style="left:80px;top:32px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-back.webp" alt=""></div><b>مشعل</b><i>سعودي</i></div><div class="s  dead" style="left:170px;top:32px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-asi.webp" alt=""></div><b>نسمة</b><i>مصرية</i></div><div class="s " style="left:225px;top:102px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-back.webp" alt=""></div><b>نورة</b><i>سعودية</i></div><div class="s " style="left:206px;top:189px"><div class="c"><img src="https://cdn.jsdelivr.net/gh/mohmedsalekmr-hash/samar-site@f5d438bef0e20b21c0a307a54b6b3ead8edd7790/saalik/img/c-back.webp" alt=""></div><b>سطّار</b><i>مصري</i></div>
+  </div>
+  <div class="act"><b>أنت العسّاس: عمّن تسأل؟</b><small>اضغط على كرت في الدائرة</small></div>
+  <div class="btn">تأكيد: مشعل</div>
+ </div><div class="cap">3 · الليل: الراوي يقرأ الخطوات بصوته، وأنت تختار من الدائرة</div></div>
+</div>
