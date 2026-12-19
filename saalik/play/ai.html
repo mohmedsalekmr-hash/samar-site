@@ -573,7 +573,7 @@ async function votesOf(title){
     const t = V[p.id];
     if (p.user) { bot(`<div class="box info">أنت صوّتّ على <b>${esc(pn(t))}</b></div>`); add(p.id, t); await sleep(900); continue; }
     const line = VT[p.id](t === "u" ? me().name : pn(t));
-    talkOn(p.id); bot(`<div class="box sub"><div class="who">${esc(p.name)}<span>يصوّت</span></div>${esc(line)}</div>`);
+    talkOn(p.id); bot(`<div class="box sub"><div class="who">${esc(p.name)}<span>${p.sex === "f" ? "تصوّت" : "يصوّت"}</span></div>${esc(line)}</div>`);
     await play(await src[p.id]); add(p.id, t); talkOn(null); await sleep(150);
   }
   const max = Math.max(...Object.values(cnt)), top = Object.keys(cnt).filter(k => cnt[k] === max);
