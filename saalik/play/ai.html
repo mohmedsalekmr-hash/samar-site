@@ -174,6 +174,8 @@ const TX = {
   d: p => p.sex === "f" ? `${p.name}... أمامكِ ثلاثون ثانية. دافعي عن نفسك.` : `${p.name}... أمامك ثلاثون ثانية. دافع عن نفسك.`,
   o: p => `قالت المدينة كلمتها... ${p.name}، سلّم كرتك.`,
   s: p => p.sex === "f" ? `توقفوا! ${p.name} تكشف كرتها... إنها شيخ الصالحين! صوتها الآن بصوتين.` : `توقفوا! ${p.name} يكشف كرته... إنه شيخ الصالحين! صوته الآن بصوتين.`};
+// جملة التصويت لكل شخصية (مسجلة لكل اسم، وتُولَّد لاسمك أنت)
+const VT = {c1: n => `أصوّت على ${n}، والله!`, c2: n => `صوتي على ${n}.`, c3: n => `أنا أصوّت على ${n}.`, c4: n => `هصوّت على ${n}... يارب صح!`, c5: n => `صوتي على ${n}.`, c6: n => `أنا هصوّت على ${n}!`, c7: n => `أنا... هصوّت على ${n}.`};
 // تعليق الشخصية حين تكشف أنها شيخ الصالحين
 const REV = {c1: "إيه، أنا شيخ الصالحين! وصوتي بصوتين... فاسمعوني زين قبل لا تغلطون.", c2: "نعم، أنا شيخ الصالحين. سكتّ كثير، بس الحين جا وقتي.", c3: "أنا شيخة الصالحين، وترى صوتي بصوتين. اللي يكذب بيطيح.", c4: "أيوه يا جماعة، أنا شيخ الصالحين! مكنتش عايز أقول، بس خلاص.", c5: "أيوه أنا الشيخ... واللعب بقى على المكشوف.", c6: "أنا شيخة الصالحين! ومش هسيب الصعاليك يضحكوا علينا تاني.", c7: "بصوا، أنا شيخ الصالحين... يعني كلامي دلوقتي ليه وزن."};
 const SEATS = [[146, 408, 0], [30, 373, 28], [25, 304, 30], [60, 250, 22], [145, 228, 0], [230, 250, -22], [267, 305, -30], [261, 373, -28]]; // [x, y, ميلان] كل كرت في وسط كرسيه ووجهه نحو وسط الطاولة
@@ -562,13 +564,17 @@ async function votesOf(title){
   const ai = await aiP, V = {};
   voters.forEach(p => { const v = ai.find(x => x.id === p.id); V[p.id] = v && v.target && byId(v.target)?.alive && v.target !== p.id ? v.target : pickR(a.filter(q => q !== p)).id; });
   if (mine) V.u = mine;
-  // الأصوات تظهر على الكروت واحداً بعد واحد
-  bot(`<div class="box info">فرز الأصوات…</div>`);
-  const cnt = {};
-  for (const [v, t] of shuffle(Object.entries(V))) {
-    cnt[t] = (cnt[t] || 0) + weight(v);
-    const el = $("s_" + t); el.classList.add("hasv"); el.querySelector(".vc").textContent = cnt[t]; fx("flip", .3);
-    await sleep(380);
+  // كل شخصية تقول صوتها بلهجتها، والرقم يكبر على كرت من صُوِّت عليه
+  const cnt = {}, add = (v, t) => { cnt[t] = (cnt[t] || 0) + weight(v); const el = $("s_" + t); el.classList.add("hasv"); el.querySelector(".vc").textContent = cnt[t]; fx("flip", .3); };
+  const order = a.slice().sort((x, y) => x.seat - y.seat).filter(p => V[p.id]);
+  // الأصوات التي فيها اسمك تُولَّد الآن، والباقي مسجّل مسبقاً
+  const src = {}; order.forEach(p => { if (!p.user) { const t = V[p.id]; src[p.id] = t === "u" ? tts(p.voice, VT[p.id](me().name)) : Promise.resolve(`../sfx/ai/v-${p.id}-${t}.mp3`); } });
+  for (const p of order) {
+    const t = V[p.id];
+    if (p.user) { bot(`<div class="box info">أنت صوّتّ على <b>${esc(pn(t))}</b></div>`); add(p.id, t); await sleep(900); continue; }
+    const line = VT[p.id](t === "u" ? me().name : pn(t));
+    talkOn(p.id); bot(`<div class="box sub"><div class="who">${esc(p.name)}<span>يصوّت</span></div>${esc(line)}</div>`);
+    await play(await src[p.id]); add(p.id, t); talkOn(null); await sleep(150);
   }
   const max = Math.max(...Object.values(cnt)), top = Object.keys(cnt).filter(k => cnt[k] === max);
   G.log.push(`التصويت ${G.n}: ${Object.entries(V).map(([v, t]) => `${pn(v)} صوّت على ${pn(t)}`).join("، ")}`);
