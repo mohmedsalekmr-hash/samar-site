@@ -217,12 +217,18 @@ addEventListener("resize", fit);
 // كل الأصوات تُحمَّل وتُفكّ مسبقاً في الذاكرة (Web Audio)، فتبدأ فوراً بلا تأخير ولا تقطيع
 let AC = null; const BUF = {};
 function unlock(){
-  try { AC = new (window.AudioContext || window.webkitAudioContext)(); const b = AC.createBuffer(1, 1, 22050), s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination); s.start(0); AC.resume(); } catch { AC = null; }
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); const b = AC.createBuffer(1, 1, 22050), s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination); s.start(0); AC.resume(); const L = AC.createDynamicsCompressor(); L.threshold.value = -4; L.knee.value = 2; L.ratio.value = 20; L.attack.value = .002; L.release.value = .15; L.connect(AC.destination); AC.out = L; } catch { AC = null; }
 }
 function load(src){
   if (!src || !AC) return Promise.resolve(null);
-  if (!BUF[src]) BUF[src] = fetch(src).then(r => r.arrayBuffer()).then(ab => new Promise((ok, no) => AC.decodeAudioData(ab, ok, no))).catch(() => null);
+  if (!BUF[src]) BUF[src] = fetch(src).then(r => r.arrayBuffer()).then(ab => new Promise((ok, no) => AC.decodeAudioData(ab, ok, no))).then(b => { if (b && /^data:|\/sfx\/ai\//.test(src)) b._g = level(b); return b; }).catch(() => null);
   return BUF[src];
+}
+// كل الأصوات بنفس الارتفاع: نقيس قوة الكلام في المقطع ونعدّله إلى مستوى واحد (0.136 = مستوى مقاطع الراوي المعايَرة)
+function level(b){
+  const d = b.getChannelData(0), n = Math.max(1, Math.round(b.sampleRate / 50)); let sum = 0, cnt = 0;
+  for (let i = 0; i + n <= d.length; i += n) { let e = 0; for (let j = i; j < i + n; j++) e += d[j] * d[j]; e /= n; if (e > 1e-4) { sum += e; cnt++; } }
+  return cnt ? Math.min(6, Math.max(.3, .136 / Math.sqrt(sum / cnt))) : 1;
 }
 function play(src, vol){
   return new Promise(async res => {
@@ -230,7 +236,7 @@ function play(src, vol){
     if (AC.state !== "running") { try { await AC.resume(); } catch {} }
     const b = await load(src); if (!b) return res();
     let done = false; const fin = () => { if (!done) { done = true; res(); } };
-    const s = AC.createBufferSource(), g = AC.createGain(); g.gain.value = vol || 1; s.buffer = b; s.connect(g).connect(AC.destination); s.onended = fin; s.start(0);
+    const s = AC.createBufferSource(), g = AC.createGain(); g.gain.value = (vol || 1) * (b._g || 1); s.buffer = b; s.connect(g).connect(AC.out || AC.destination); s.onended = fin; s.start(0);
     setTimeout(fin, b.duration * 1000 + 800);
   });
 }
