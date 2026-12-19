@@ -147,7 +147,7 @@ textarea{width:100%;background:rgba(0,0,0,.5);border:1px solid #4a4540;border-ra
   <div class="full moon" id="startW"><img class="mbg" src="../img/bg/night.webp" alt=""><div class="mgr"></div>
     <img src="../img/logo-alpha.webp" alt="" style="width:170px;margin-bottom:4px">
     <h1 style="font-size:24px">العب مع الذكاء الاصطناعي</h1>
-    <p>أنت و7 شخصيات حول طاولة واحدة. سعوديون ومصريون، وبينهم صعلوكان يكذبان. تكلّم بصوتك، واكشفهم قبل أن يكشفوك.</p>
+    <p>أنت و5 شخصيات حول طاولة واحدة. سعوديون ومصريون، وبينهم صعلوكان يكذبان. تكلّم بصوتك، واكشفهم قبل أن يكشفوك.</p>
     <input id="nm" maxlength="14" placeholder="اسمك">
     <button class="btn" id="go">ابدأ</button>
     <a class="lnk" href="/play/" style="margin-top:14px">رجوع</a>
@@ -162,9 +162,7 @@ const CHARS = [
   {id: "c2", name: "مشعل", dial: "sa", sex: "m", voice: "lLAGDpHCJG1AyUKY02Kp", trait: "هادئ وذكي جداً، قليل الكلام، يلاحظ التفاصيل الصغيرة (من صوّت لمن، من دافع عن من) ويقولها بجملة قصيرة قاطعة"},
   {id: "c3", name: "نورة", dial: "sa", sex: "f", voice: "rW7uwwRaxyvZHzBOTZYF", trait: "واثقة جداً حد الغرور، تحب القيادة وتوجيه التصويت، ساخرة، ونادراً ما تعترف بخطئها"},
   {id: "c4", name: "سطّار", dial: "eg", sex: "m", voice: "Y65Dz2XsznJl6gZHkXPi", trait: "مبتدئ في اللعبة، مرح يحب الهزار، يفهم متأخراً، يتهم أحياناً لسبب تافه ثم يغيّر رأيه"},
-  {id: "c5", name: "أسماء", dial: "eg", sex: "f", voice: "NwMzeQCEU9Ecy3zXYTkV", trait: "محللة منطقية باردة، ترتب الأحداث وتربطها ببعض، وتذكر أدلة محددة بالأسماء"},
   {id: "c6", name: "نسمة", dial: "eg", sex: "f", voice: "7tYlydnhbYm2mbNNKJYT", trait: "عاطفية جداً، تنفعل وتتأثر بسرعة، تدافع عمن تحبه وتنقلب على من جرحها"},
-  {id: "c7", name: "جواد", dial: "eg", sex: "m", voice: "YVWzUKUr8v6AdgOcPJYr", trait: "يظن نفسه منطقياً لكنه ساذج وبطيء الفهم، يصدّق أي كلام مقنع ويكرر رأي آخر من تكلم ويسأل أسئلة بسيطة"},
 ];
 const INTRO = {c1: "أنا سلطان، هلا والله فيكم. بس خلوني أقولكم من أولها: عيني على الكل الليلة.", c2: "مشعل معكم، يا هلا. أنا رجال هادي، وأحب أسمع أكثر من ما أتكلم.", c3: "أنا نورة، وترى اللي يكذب علي أعرفه من نبرة صوته.", c4: "أنا سطّار يا جماعة، أهلاً بيكم. بصراحة الجو هنا مريب شوية.", c5: "أسماء، أهلاً. أنا هنا عشان أكشف الصعاليك، مش عشان أتفرج.", c6: "أنا نسمة! متحمسة جداً، ومش هسيب حد يضحك علينا.", c7: "جواد. أنا بتاع منطق، واللي كلامه مش راكب هيبان على طول."};
 const NAR = {"n-intro": "هذه المدينة... ليست كما تبدو. بينكم صعاليك. يبتسمون في النهار... ويقتلون في الليل. في المدينة عسّاس يسهر ويراقب... وآسٍ يحرس الأرواح. وأنتم... سلاحكم كلامكم، وأصواتكم. انظروا حولكم جيداً... فقد يكون القاتل جالساً بجانبك الآن.", "n-meet": "قبل أن يحلّ الليل... عرّفونا بأنفسكم.", "n-round2": "سمعنا الجميع... والآن، بدأ الشك. الجولة الثانية: من تتهمون؟", "n-night": "غابت الشمس... وأُغلقت الأبواب. نامت المدينة، لكن ليس الجميع.", "n-bad": "يا صعاليك... اختاروا ضحيتكم.", "n-shsaal": "يا شيخ الصعاليك... من تُسكت غداً؟", "n-asi": "يا آسي... من تحمي الليلة؟", "n-assas": "يا عسّاس... عمّن تسأل؟", "n-dawn": "طلع الصباح... ومعه خبر.", "n-saved": "جاءت السكين في الظلام... لكن الآسي كان أسرع! لم يمت أحد.", "n-assas-yes": "والعسّاس... وجد صعلوكاً!", "n-assas-no": "والعسّاس... سأل عن بريء. ضاعت ليلته.", "n-talk": "الوقت يمضي... والصعاليك ما زالوا بينكم. من يبدأ؟", "n-timeup": "انتهى وقتك.", "n-vote": "كفى كلاماً... بصمت، أشيروا إلى من تتهمون.", "n-revote": "سمعتم الدفاع... التصويت الأخير.", "n-tie": "تساوت الأصوات... لا يخرج أحد اليوم.", "n-was-bad": "وكان... صعلوكاً! أحسنتم.", "n-was-good": "وكان... بريئاً. والصعاليك يبتسمون.", "n-good": "خرج آخر صعلوك... وعاد الأمان. انتصر أهل المدينة!", "n-badwin": "كانوا بينكم من أول ليلة... ولم تعرفوهم. فاز الصعاليك.", "n-kill": "للأسف... لم ينجُ الجميع."};
@@ -382,8 +380,8 @@ $("go").onclick = async () => {
   unlock();
   Object.keys(NAR).forEach(k => load(`../sfx/ai/${k}.mp3`)); CHARS.forEach(c => load(`../sfx/ai/i-${c.id}.mp3`)); ["dusk", "dawn", "deal", "flip", "kill", "out"].forEach(k => load(`../sfx/${k}.mp3`));
   $("startW").remove(); fit();
-  const roles = shuffle(["shsaal", "saal", "shsal", "asi", "assas", "cit", "cit", "cit"]);
-  const seats = shuffle([1, 2, 3, 4, 5, 6, 7]);
+  const roles = shuffle(["shsaal", "shsal", "asi", "assas", "cit", "cit"]); // صعلوك واحد: شيخ الصعاليك يقتل ويُسكت
+  const seats = shuffle(CHAIRS.map((_, i) => i).slice(1)).slice(0, CHARS.length);
   P = [{id: "u", name, sex: "m", user: true, seat: 0, alive: true}].concat(CHARS.map((c, i) => Object.assign({}, c, {seat: seats[i], alive: true})));
   await dealCards(roles);
 };
@@ -524,10 +522,10 @@ const DIAL = {eg: [["ليش", "ليه"], ["وش", "إيه"], ["مو", "مش"], [
 function fixDial(p, t){ for (const [a, b] of DIAL[p.dial] || []) t = t.replace(new RegExp(`(^|[^\\u0621-\\u065F\\u0670])${a}(?=$|[^\\u0621-\\u065F\\u0670])`, "g"), `$1${b}`); return t; }
 function prep(p, mode){
   const pr = call(ctx({act: "say", mode: mode || "talk", chars: charsFor([p]), others: others(p), sample: INTRO[p.id]})).then(j => j.text ? j : null).catch(e => { if (e.code === "limit") toast("انتهى حد الاستعمال اليومي"); return null; });
-  return pr.then(j => { if (!j) return null; const text = fixDial(p, j.text); ((G.mine = G.mine || {})[p.id] = G.mine[p.id] || []).push(text); return {p, text, src: tts(p.voice, text)}; });
+  return pr.then(j => { if (!j) return null; const text = fixDial(p, j.text); ((G.mine = G.mine || {})[p.id] = G.mine[p.id] || []).push(text); return {p, text, rev: !!j.reveal, src: tts(p.voice, text)}; });
 }
 async function discuss(key){
-  const st = (G.n * 3) % 8, a = alive().slice().sort((x, y) => ((x.seat - st + 8) % 8) - ((y.seat - st + 8) % 8)); // يبدأ من كرسي مختلف كل يوم
+  const N = CHAIRS.length, st = (G.n * 3) % N, a = alive().slice().sort((x, y) => ((x.seat - st + N) % N) - ((y.seat - st + N) % N)); // يبدأ من كرسي مختلف كل يوم
   const order = a.filter(p => !p.muted);
   let next = order[0] && !order[0].user ? prep(order[0]) : null;
   await narrate(key);
@@ -547,6 +545,7 @@ async function discuss(key){
     G.log.push(`النهار ${G.n} - ${p.name} ${said(p)}: «${cur.text}»`);
     // التالي يبدأ الآن (يرى كلام الحالي)، ويجهز قبل أن ينتهي الحالي من الكلام
     if (order[i + 1] && !order[i + 1].user) next = prep(order[i + 1]);
+    if (cur.rev && p.role === "shsal" && !p.revealed && p.alive) await reveal(p.id); // شيخ الصالحين الآلي يكشف نفسه حين يرى ذلك مفيداً
     await aiSay(p, cur.text, cur.src);
   }
 }
