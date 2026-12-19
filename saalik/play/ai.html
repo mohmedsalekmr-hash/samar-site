@@ -17,7 +17,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #stage{position:absolute;left:0;top:0;width:290px;height:600px;transform-origin:0 0}
 #stage .bg{position:absolute;left:-35px;top:-60px;width:360px;height:640px;transition:opacity 1.6s ease}
 #bgN{opacity:0}.night #bgN{opacity:1}
-.s{position:absolute;transform:translate(-50%,-100%);perspective:260px;text-align:center;z-index:2;display:flex;flex-direction:column;align-items:center;transition:opacity .4s}
+.s{position:absolute;transform:translate(-50%,-100%);perspective:400px;text-align:center;z-index:2;display:flex;flex-direction:column;align-items:center;transition:opacity .4s}
 .s b{font-family:"Aref Ruqaa",serif;font-weight:700;font-size:15px;line-height:1.1;color:#fff;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.9)}
 .s b::after{content:"";display:block;width:70%;height:2px;margin:2px auto 3px;border-radius:2px;background:#e0261e;box-shadow:0 1px 2px #000}
 .s .c{transform:rotateY(var(--ry,0deg));width:31px;height:44px;border-radius:5px;overflow:hidden;border:1.5px solid rgba(255,255,255,.85);background:#000;position:relative;box-shadow:0 6px 10px rgba(0,0,0,.7);transition:transform .5s}
@@ -176,7 +176,7 @@ const TX = {
   s: p => p.sex === "f" ? `توقفوا! ${p.name} تكشف كرتها... إنها شيخ الصالحين! صوتها الآن بصوتين.` : `توقفوا! ${p.name} يكشف كرته... إنه شيخ الصالحين! صوته الآن بصوتين.`};
 // تعليق الشخصية حين تكشف أنها شيخ الصالحين
 const REV = {c1: "إيه، أنا شيخ الصالحين! وصوتي بصوتين... فاسمعوني زين قبل لا تغلطون.", c2: "نعم، أنا شيخ الصالحين. سكتّ كثير، بس الحين جا وقتي.", c3: "أنا شيخة الصالحين، وترى صوتي بصوتين. اللي يكذب بيطيح.", c4: "أيوه يا جماعة، أنا شيخ الصالحين! مكنتش عايز أقول، بس خلاص.", c5: "أيوه أنا الشيخ... واللعب بقى على المكشوف.", c6: "أنا شيخة الصالحين! ومش هسيب الصعاليك يضحكوا علينا تاني.", c7: "بصوا، أنا شيخ الصالحين... يعني كلامي دلوقتي ليه وزن."};
-const SEATS = [[146, 410, 0], [67, 374, 25], [27, 310, 35], [61, 264, 25], [145, 246, 0], [229, 264, -25], [263, 314, -35], [225, 374, -25]]; // [x, y, ميلان] كل كرت في وسط كرسيه ووجهه نحو وسط الطاولة
+const SEATS = [[146, 408, 0], [63, 374, 22], [25, 304, 30], [60, 250, 22], [145, 228, 0], [230, 250, -22], [267, 305, -30], [227, 374, -22]]; // [x, y, ميلان] كل كرت في وسط كرسيه ووجهه نحو وسط الطاولة
 const BAD = r => r === "saal" || r === "shsaal";
 const IMG = r => `../img/c-${r}.webp?v=2`, BACK = "../img/c-back.webp?v=2";
 const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
