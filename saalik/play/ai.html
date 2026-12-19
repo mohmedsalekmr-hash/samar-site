@@ -74,12 +74,20 @@ textarea{width:100%;background:rgba(0,0,0,.5);border:1px solid #4a4540;border-ra
 .full p{color:#cfc6b9;font-size:15px;max-width:330px}
 .full input{width:100%;max-width:300px;margin:18px 0 10px;background:rgba(0,0,0,.5);border:1.5px solid #4a4540;border-radius:14px;color:#fff;font:600 18px "IBM Plex Sans Arabic";padding:12px;text-align:center;user-select:text;-webkit-user-select:text}
 .full .btn{flex:none;width:100%;max-width:300px;margin-top:8px}
-.deck{display:grid;grid-template-columns:repeat(4,64px);gap:12px;margin:22px 0}
-.deck button{width:64px;height:90px;border-radius:8px;overflow:hidden;border:1.5px solid rgba(255,255,255,.7);transition:transform .2s,opacity .3s}
-.deck button img{width:100%;height:100%;object-fit:cover;display:block}
-.deck button:active{transform:scale(.95)}
-.big{width:190px;height:270px;border-radius:14px;overflow:hidden;border:2px solid #f0c987;box-shadow:0 0 30px rgba(240,201,135,.35);margin:14px 0 10px}
-.big img{width:100%;height:100%;object-fit:cover}
+.moon{background:#000;justify-content:flex-end;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.moon>.mbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;z-index:-1}
+.moon::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 55%,rgba(0,0,0,.92) 85%);z-index:-1}
+.moon{isolation:isolate}
+.dk{position:relative;width:300px;height:220px;margin:14px 0 6px;flex:none}
+.dc{position:absolute;left:50%;top:50%;width:62px;height:87px;margin:-43px 0 0 -31px;perspective:700px;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .45s}
+.dc .fc{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s ease}
+.dc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 4px 12px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.25)}
+.dc .rv{transform:rotateY(180deg)}
+.dc.flip .fc{transform:rotateY(180deg)}
+.dc.on img{box-shadow:0 0 0 2px #f0c987,0 0 28px rgba(240,201,135,.55)}
+.dinfo{min-height:150px;display:flex;flex-direction:column;align-items:center;width:100%}
+.dinfo>*{animation:fi .5s ease both}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .rname{font:800 26px "Noto Kufi Arabic"}
 .mates{margin-top:6px;color:#ff8077;font-weight:600}
 .end.good{background:radial-gradient(circle at 50% 30%,#4a3510,#0a0806 70%)}.end.bad{background:radial-gradient(circle at 50% 30%,#4a0e0b,#0a0806 70%)}
@@ -89,6 +97,13 @@ textarea{width:100%;background:rgba(0,0,0,.5);border:1px solid #4a4540;border-ra
 .story h4{color:#f0c987;font:700 14px "Noto Kufi Arabic";margin-top:6px}
 .toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#2a2623;border:1px solid #4a4540;border-radius:12px;padding:8px 14px;z-index:30;font-size:13px;display:none}
 .hide{display:none!important}
+.ov{position:absolute;inset:0;z-index:15;background:#000;display:none;opacity:0;transition:opacity .5s}
+.ov.on{display:block}.ov.vis{opacity:1}
+.ov video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ov .ot{position:absolute;left:0;right:0;top:28%;text-align:center;padding:28px 0;background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,0));opacity:0;transform:translateY(14px) scale(.97);transition:opacity .7s,transform .7s}
+.ov .ot.in{opacity:1;transform:none}
+.ov .h1{font:800 42px "Noto Kufi Arabic"}
+.ov .h2{display:inline-block;margin-top:10px;font-size:16px;font-weight:600;color:#f0c987;border:1px solid rgba(240,201,135,.5);border-radius:20px;padding:3px 18px}
 .logw{position:absolute;inset:0;z-index:25;background:rgba(5,4,3,.96);padding:calc(56px + env(safe-area-inset-top)) 16px 16px;overflow:auto;font-size:14px}
 .logw p{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)}
 .logw .x{position:fixed;top:calc(12px + env(safe-area-inset-top))}
@@ -101,8 +116,9 @@ textarea{width:100%;background:rgba(0,0,0,.5);border:1px solid #4a4540;border-ra
   <div class="tb"><span id="rnd">الجولة 1</span><div class="st"><span id="stN">الليل</span><span id="stD">الصباح</span><span id="stS">النهار</span></div><button class="x" id="menuB" aria-label="القائمة">&#9776;</button></div>
   <div id="bot"></div>
   <div class="toast" id="toast"></div>
-  <div class="full" id="startW">
-    <img src="../img/logo-alpha.webp" alt="" style="width:150px;margin-bottom:6px">
+  <div class="ov" id="ov"><video muted playsinline preload="auto"></video><div class="ot"><div class="h1"></div><div class="h2"></div></div></div>
+  <div class="full moon" id="startW"><img class="mbg" src="../img/bg/night.webp" alt="">
+    <img src="../img/logo-alpha.webp" alt="" style="width:170px;margin-bottom:4px">
     <h1>العب مع الذكاء الاصطناعي</h1>
     <p>أنت و7 شخصيات حول طاولة واحدة. سعوديون ومصريون، وبينهم صعلوكان يكذبان. تكلّم بصوتك، واكشفهم قبل أن يكشفوك.</p>
     <input id="nm" maxlength="14" placeholder="اسمك">
@@ -147,21 +163,31 @@ function fit(){ const ph = $("ph"), w = ph.clientWidth, s = Math.min(w / 290, ph
 addEventListener("resize", fit);
 
 /* ---------- الصوت ---------- */
-const au = new Audio(); au.preload = "auto";
-let audioOK = false;
-function play(src){
-  return new Promise(res => {
-    if (!src) return res();
+// كل الأصوات تُحمَّل وتُفكّ مسبقاً في الذاكرة (Web Audio)، فتبدأ فوراً بلا تأخير ولا تقطيع
+let AC = null; const BUF = {};
+function unlock(){
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); const b = AC.createBuffer(1, 1, 22050), s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination); s.start(0); AC.resume(); } catch { AC = null; }
+}
+function load(src){
+  if (!src || !AC) return Promise.resolve(null);
+  if (!BUF[src]) BUF[src] = fetch(src).then(r => r.arrayBuffer()).then(ab => new Promise((ok, no) => AC.decodeAudioData(ab, ok, no))).catch(() => null);
+  return BUF[src];
+}
+function play(src, vol){
+  return new Promise(async res => {
+    if (!src || !AC) return res();
+    if (AC.state !== "running") { try { await AC.resume(); } catch {} }
+    const b = await load(src); if (!b) return res();
     let done = false; const fin = () => { if (!done) { done = true; res(); } };
-    au.onended = fin; au.onerror = fin; au.src = src;
-    const t = setTimeout(fin, 40000);
-    au.play().then(() => {}).catch(() => { clearTimeout(t); setTimeout(fin, 1200); });
+    const s = AC.createBufferSource(), g = AC.createGain(); g.gain.value = vol || 1; s.buffer = b; s.connect(g).connect(AC.destination); s.onended = fin; s.start(0);
+    setTimeout(fin, b.duration * 1000 + 800);
   });
 }
+const fx = (k, v) => { play(`../sfx/${k}.mp3`, v || .7); };
 const ttsCache = {};
 function tts(voice, text){
   const k = voice + "|" + text;
-  if (!ttsCache[k]) ttsCache[k] = call({act: "tts", voice, text}).then(j => j.audio).catch(() => null);
+  if (!ttsCache[k]) ttsCache[k] = call({act: "tts", voice, text}).then(j => { load(j.audio); return j.audio; }).catch(() => null);
   return ttsCache[k];
 }
 async function call(body){
@@ -192,6 +218,20 @@ function phase(name){ // night | dawn | day
   $("stN").classList.toggle("on", name === "night"); $("stD").classList.toggle("on", name === "dawn"); $("stS").classList.toggle("on", name === "day");
   $("rnd").textContent = "الجولة " + Math.max(1, G.n);
 }
+const VID = {};
+["sunrise", "nightfall"].forEach(k => fetch(`../img/bg/${k}.mp4`).then(r => r.blob()).then(b => VID[k] = URL.createObjectURL(b)).catch(() => {}));
+// الانتقال: فيديو الغروب أو الشروق بصوته، ثم جملة كبيرة، ثم تتبدّل الطاولة تحته
+function trans(vid, t1, t2, swap){
+  return new Promise(done => {
+    const o = $("ov"), v = o.querySelector("video"), ot = o.querySelector(".ot");
+    ot.querySelector(".h1").textContent = t1; ot.querySelector(".h2").textContent = t2 || ""; ot.classList.remove("in");
+    o.classList.add("on"); requestAnimationFrame(() => o.classList.add("vis"));
+    fx(vid === "nightfall" ? "dusk" : "dawn");
+    let fired = false;
+    const show = () => { if (fired) return; fired = true; ot.classList.add("in"); if (swap) swap(); setTimeout(() => { o.classList.remove("vis"); setTimeout(() => { o.classList.remove("on"); v.removeAttribute("src"); done(); }, 520); }, 1700); };
+    if (VID[vid]) { v.src = VID[vid]; v.currentTime = 0; v.onended = show; v.play().catch(show); setTimeout(show, 7000); } else show();
+  });
+}
 async function narrate(key, extra){
   bot(`<div class="box nar"><div class="n">الراوي</div><p><small>الراوي يتكلم</small>${esc(NAR[key])}${extra ? `<br><b>${extra}</b>` : ""}</p></div>`);
   await play(`../sfx/ai/${key}.mp3`);
@@ -201,7 +241,7 @@ async function aiSay(p, text, audioP, label){
   bot(`<div class="box sub"><div class="who">${esc(p.name)} · ${p.dial === "sa" ? "سعودي" : "مصري"}${p.sex === "f" ? "ة" : ""}<span>${label || "يتكلم الآن"}</span></div>${esc(text)}</div>`);
   const src = await audioP;
   if (src) await play(src); else await sleep(Math.min(9000, 1500 + text.length * 55));
-  talkOn(null); await sleep(250);
+  talkOn(null); await sleep(90);
 }
 
 /* ---------- كلامك أنت: المايك لا يُغلق إلا بانتهاء الوقت أو بضغطك «انتهيت» ---------- */
@@ -272,7 +312,8 @@ $("go").onclick = async () => {
   if (name.length < 2) { toast("اكتب اسمك"); return; }
   localStorage.setItem("samar_ai_name", name);
   // فتح الصوت بلمسة المستخدم
-  au.src = "../sfx/ai/n-talk.mp3"; au.volume = 0; au.play().then(() => { au.pause(); au.volume = 1; }).catch(() => { au.volume = 1; });
+  unlock();
+  Object.keys(NAR).forEach(k => load(`../sfx/ai/${k}.mp3`)); CHARS.forEach(c => load(`../sfx/ai/i-${c.id}.mp3`)); ["dusk", "dawn", "deal", "flip", "kill", "out"].forEach(k => load(`../sfx/${k}.mp3`));
   $("startW").remove(); fit();
   const roles = shuffle(["shsaal", "saal", "asi", "assas", "cit", "cit", "cit", "cit"]);
   const seats = shuffle([1, 2, 3, 4, 5, 6, 7]);
@@ -281,14 +322,32 @@ $("go").onclick = async () => {
 };
 function dealCards(roles){
   return new Promise(res => {
-    const w = document.createElement("div"); w.className = "full"; w.id = "dealW";
-    w.innerHTML = `<h1>اختر كرتك</h1><p>كل كرت فيه دور سرّي. اختر واحداً.</p><div class="deck">${roles.map((_, i) => `<button data-i="${i}"><img src="${BACK}" alt=""></button>`).join("")}</div>`;
+    const w = document.createElement("div"); w.className = "full moon"; w.id = "dealW";
+    w.innerHTML = `<img class="mbg" src="../img/bg/night.webp" alt=""><h1 id="dt" style="font-size:24px">نفنّط الكروت…</h1><p id="dp">لحظة</p><div class="dk" id="dk"></div><div class="dinfo" id="di"></div>`;
     $("ph").appendChild(w);
-    w.querySelectorAll(".deck button").forEach(b => b.onclick = () => {
-      const i = +b.dataset.i, mine = roles[i], rest = roles.filter((_, k) => k !== i);
+    const dk = $("dk"), cs = roles.map((r, i) => { const d = document.createElement("div"); d.className = "dc"; d.innerHTML = `<div class="fc"><img src="${BACK}" alt=""><img class="rv" src="${IMG(r)}" alt=""></div>`; d.style.zIndex = i; dk.appendChild(d); return d; });
+    const stack = () => cs.forEach((c, i) => c.style.transform = `translate(${i * .7}px,${-i * .7}px)`);
+    let ready = false, picked = false;
+    (async () => {
+      stack(); await sleep(500); fx("deal", .6);
+      for (let r = 0; r < 3; r++) { // تفنيط: نصفان يتباعدان ثم يتداخلان
+        cs.forEach((c, i) => { const s = (i + r) % 2 ? 1 : -1; c.style.transform = `translate(${s * 58}px,${((i % 4) - 1.5) * 5}px) rotate(${s * 9}deg)`; });
+        await sleep(340);
+        cs.forEach((c, i) => c.style.zIndex = (i * 5 + r * 3) % 8); stack(); await sleep(340);
+      }
+      cs.forEach((c, i) => { const col = i % 4, row = Math.floor(i / 4); c.style.transform = `translate(${(1.5 - col) * 72}px,${(row - .5) * 100}px)`; });
+      await sleep(450); $("dt").textContent = "اختر كرتك"; $("dp").textContent = "كل كرت فيه دور سرّي"; ready = true;
+    })();
+    cs.forEach((c, i) => c.onclick = async () => {
+      if (!ready || picked) return; picked = true;
+      const mine = roles[i], rest = roles.filter((_, k) => k !== i);
       me().role = mine; P.slice(1).forEach((p, k) => p.role = rest[k]);
       const mate = P.find(q => q !== me() && BAD(q.role));
-      w.innerHTML = `<p>دورك السري</p><div class="big"><img src="${IMG(mine)}" alt=""></div><div class="rname">${RN[mine]}</div><p style="margin-top:6px">${RD[mine]}</p>${BAD(mine) ? `<div class="mates">رفيقك الصعلوك: ${esc(mate.name)}</div>` : ""}<button class="btn" id="sit" style="margin-top:18px">اجلس على الطاولة</button>`;
+      cs.forEach(o => { if (o !== c) { o.style.opacity = 0; o.style.transform += " scale(.8)"; } });
+      c.style.zIndex = 20; c.classList.add("on"); c.style.transform = "translate(0,0) scale(2.3)";
+      $("dt").textContent = "دورك السري"; $("dp").textContent = "";
+      await sleep(600); fx("flip"); c.classList.add("flip"); await sleep(650);
+      $("di").innerHTML = `<div class="rname">${RN[mine]}</div><p style="margin-top:4px">${RD[mine]}</p>${BAD(mine) ? `<div class="mates">رفيقك الصعلوك: ${esc(mate.name)}</div>` : ""}<button class="btn" id="sit" style="margin-top:14px">اجلس على الطاولة</button>`;
       $("sit").onclick = () => { w.remove(); drawSeats(); if (BAD(mine)) $("s_" + mate.id).classList.add("bad"); res(); game(); };
     });
   });
@@ -320,7 +379,7 @@ function winCheck(){
 }
 
 async function night(){
-  phase("night"); P.forEach(p => { p.muted = false; seatState(p); });
+  await trans("nightfall", "حلّ الليل", "الليلة " + G.n, () => phase("night")); P.forEach(p => { p.muted = false; seatState(p); });
   await narrate("n-night");
   const n = G.n, a = alive(), bads = a.filter(p => BAD(p.role)), sh = bads.find(p => p.role === "shsaal");
   const silencer = bads.length > 1 ? sh : bads[0], killer = n > 1 ? (bads.length > 1 ? bads.find(p => p.role === "saal") : bads[0]) : null;
@@ -353,8 +412,8 @@ async function night(){
   if (pick.silence) G.silenced.push(pick.silence);
   G.story.push({h: `الليلة ${n}`, l: [pick.kill ? `الصعاليك اختاروا اغتيال ${pn(pick.kill)}${victim ? "" : " (أنقذه الآسي)"}` : "لا اغتيال في الليلة الأولى", pick.silence ? `شيخ الصعاليك منع ${pn(pick.silence)} من الكلام` : "", pick.save ? `الآسي حمى ${pn(pick.save)}` : "", pick.check ? `العسّاس سأل عن ${pn(pick.check)}: ${BAD(byId(pick.check).role) ? "صعلوك" : "ليس صعلوكاً"}` : ""].filter(Boolean)});
   // الصباح
-  phase("dawn");
-  if (victim) { const v = byId(victim); v.alive = false; v.open = true; seatState(v); }
+  await trans("sunrise", "طلع الصباح", "اليوم " + G.n, () => phase("dawn"));
+  if (victim) { const v = byId(victim); v.alive = false; v.open = true; seatState(v); fx("kill"); }
   if (muted) { byId(muted).muted = true; seatState(byId(muted)); }
   await narrate(victim ? "n-dawn-kill" : "n-dawn-safe", victim ? `${esc(nm(victim))} · كرته: ${RN[byId(victim).role]}` : "");
   G.log.push(`الليلة ${n}: ${victim ? `قُتل ${pn(victim)} وكان ${RN[byId(victim).role]}` : "لم يُقتل أحد"}.${muted ? ` ${pn(muted)} ممنوع من الكلام اليوم.` : ""}`);
@@ -425,7 +484,7 @@ async function voteRound(){
   await narrate("n-revote");
   const top2 = await votesOf("التصويت الأخير: من يخرج؟");
   if (top2.length !== 1) { await narrate("n-tie"); G.story.push({h: `النهار ${G.n}`, l: ["تعادلت الأصوات ولم يخرج أحد"]}); return; }
-  const o = byId(top2[0]); o.alive = false; o.open = true; seatState(o);
+  const o = byId(top2[0]); o.alive = false; o.open = true; seatState(o); fx("out");
   await narrate("n-out", `خرج ${esc(nm(o.id))} · كرته: ${RN[o.role]}`);
   G.log.push(`النهار ${G.n}: خرج ${o.name} بالتصويت وكان ${RN[o.role]}`);
   G.story.push({h: `النهار ${G.n}`, l: [`خرج ${o.name} بالتصويت، وكان ${RN[o.role]}`]});
