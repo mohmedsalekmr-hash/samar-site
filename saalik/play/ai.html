@@ -138,7 +138,7 @@ textarea{width:100%;background:rgba(0,0,0,.5);border:1px solid #4a4540;border-ra
 </head>
 <body>
 <div id="app"><div id="ph">
-  <div id="stage"><img class="bg" id="bgD" src="../img/ai/day.webp?v=2" alt=""><img class="bg" id="bgN" src="../img/ai/night.webp?v=2" alt=""><div id="seats"></div></div>
+  <div id="stage"><img class="bg" id="bgD" src="../img/ai/day.webp?v=3" alt=""><img class="bg" id="bgN" src="../img/ai/night.webp?v=3" alt=""><div id="seats"></div></div>
   <div class="shade2"></div><div class="shade"></div>
   <div class="tb"><span id="rnd">الجولة 1</span><div class="st"><span id="stN">الليل</span><span id="stD">الصباح</span><span id="stS">النهار</span></div><button class="x" id="menuB" aria-label="القائمة">&#9776;</button></div>
   <div id="bot"></div>
@@ -188,7 +188,7 @@ const REV = {c1: "إيه، أنا شيخ الصالحين! وصوتي بصوتي
 // مكان كل كرت مرسوم في صورة الطاولة: [وسط الكرت x، أعلاه y، عرضه، طوله، ميله] بمقاس الصورة 900×1600
 // لكل كرسي: [مكان الاسم x، y (فوق الكرت المرسوم)، وسط الكرسي x، y، عرضه، طوله] بمقاس الصورة 900×1600
 // لكل كرسي: مكان الاسم (فوق الكرت المرسوم) وقناع شكل الكرسي بالضبط [x, y, عرض, طول] بمقاس الصورة 900×1600
-const CHAIRS = [[450, 1043, 368, 1033, 167, 240], [180, 930, 89, 925, 232, 227], [97, 775, 41, 771, 183, 230], [230, 648, 163, 644, 154, 201], [451, 610, 388, 602, 126, 140], [672, 645, 582, 641, 158, 199], [808, 775, 680, 768, 182, 233], [725, 930, 584, 921, 218, 236]];
+const CHAIRS = [[450, 1043, 368, 1033, 167, 240], [180, 930, 89, 925, 232, 227], [230, 648, 163, 644, 154, 201], [451, 610, 388, 602, 126, 140], [672, 645, 582, 641, 158, 199], [725, 930, 584, 921, 218, 236]]; // 6 كراسي
 const SEATS = CHAIRS.map(([nx, ny, x, y, w, h]) => [nx * .4 - 35, ny * .4 - 60, x * .4 - 35, y * .4 - 60, w * .4, h * .4]);
 const BAD = r => r === "saal" || r === "shsaal";
 const IMG = r => `../img/c-${r}.webp?v=2`, BACK = "../img/c-back.webp?v=2";
