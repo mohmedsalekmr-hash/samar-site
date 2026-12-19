@@ -21,14 +21,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .s b{position:absolute;bottom:3px;left:0;transform:translateX(-50%);text-align:center;font-family:"Aref Ruqaa",serif;font-weight:700;font-size:15px;line-height:1.1;color:#fff;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.9)}
 .s b::after{content:"";display:block;width:70%;height:2px;margin:2px auto 3px;border-radius:2px;background:#e0261e;box-shadow:0 1px 2px #000}
 /* إضاءة على الكرسي نفسه (لا على الكرت): أخضر لمن يتكلم، ذهبي للاختيار، أحمر للمختار، بنفسجي للمُسكت، ظلام لمن خرج */
-.gl{position:absolute;border-radius:50%;opacity:0;transition:opacity .35s;mix-blend-mode:screen;pointer-events:auto;background:radial-gradient(closest-side,rgba(61,220,132,.8),rgba(61,220,132,.38) 52%,rgba(61,220,132,0))}
-.s.bad .gl{opacity:.75;background:radial-gradient(closest-side,rgba(255,70,60,.6),rgba(255,70,60,.25) 52%,rgba(255,70,60,0))}
-.s.shk .gl{opacity:.85;background:radial-gradient(closest-side,rgba(240,201,135,.75),rgba(240,201,135,.3) 52%,rgba(240,201,135,0))}
-.s.mute .gl{opacity:.9;background:radial-gradient(closest-side,rgba(140,120,255,.75),rgba(140,120,255,.3) 52%,rgba(140,120,255,0))}
-.s.dead .gl{opacity:1;mix-blend-mode:multiply;background:radial-gradient(closest-side,rgba(0,0,0,.8),rgba(0,0,0,.45) 55%,rgba(0,0,0,0))}
-.s.can{cursor:pointer}.s.can .gl{opacity:.9;cursor:pointer;mix-blend-mode:screen;background:radial-gradient(closest-side,rgba(240,201,135,.65),rgba(240,201,135,.25) 52%,rgba(240,201,135,0))}
-.s.pick .gl{opacity:1;mix-blend-mode:screen;background:radial-gradient(closest-side,rgba(255,82,71,.9),rgba(255,82,71,.4) 52%,rgba(255,82,71,0))}
-.s.talk .gl{opacity:1;mix-blend-mode:screen;background:radial-gradient(closest-side,rgba(61,220,132,.85),rgba(61,220,132,.4) 52%,rgba(61,220,132,0));animation:gp 1.3s ease-in-out infinite}
+.gl{position:absolute;border-radius:50%;opacity:0;transition:opacity .35s;pointer-events:auto;background:radial-gradient(closest-side,rgba(61,220,132,.7),rgba(61,220,132,.35) 55%,rgba(61,220,132,0))}
+.s.bad .gl{opacity:1;background:radial-gradient(closest-side,rgba(255,70,60,.45),rgba(255,70,60,.2) 55%,rgba(255,70,60,0))}
+.s.shk .gl{opacity:1;background:radial-gradient(closest-side,rgba(240,201,135,.6),rgba(240,201,135,.28) 55%,rgba(240,201,135,0))}
+.s.mute .gl{opacity:1;background:radial-gradient(closest-side,rgba(130,110,255,.65),rgba(130,110,255,.3) 55%,rgba(130,110,255,0))}
+.s.dead .gl{opacity:1;background:radial-gradient(closest-side,rgba(0,0,0,.72),rgba(0,0,0,.45) 60%,rgba(0,0,0,0))}
+.s.can{cursor:pointer}.s.can .gl{opacity:1;cursor:pointer;background:radial-gradient(closest-side,rgba(240,201,135,.55),rgba(240,201,135,.25) 55%,rgba(240,201,135,0))}
+.s.pick .gl{opacity:1;background:radial-gradient(closest-side,rgba(255,82,71,.75),rgba(255,82,71,.35) 55%,rgba(255,82,71,0))}
+.s.talk .gl{opacity:1;background:radial-gradient(closest-side,rgba(61,220,132,.75),rgba(61,220,132,.38) 55%,rgba(61,220,132,0));animation:gp 1.3s ease-in-out infinite}
+.s.dead b{color:#b8b0a6;text-decoration:line-through}.s.dead b::after{background:#6a645e}
 @keyframes gp{50%{opacity:.5}}
 .wv{position:absolute;top:2px;left:0;transform:translateX(-50%);height:14px;display:none;gap:2px;align-items:flex-end;z-index:3}
 .s.talk .wv{display:flex}
@@ -186,7 +187,7 @@ const VT = {c1: n => `أصوّت على ${n}، والله!`, c2: n => `صوتي 
 const REV = {c1: "إيه، أنا شيخ الصالحين! وصوتي بصوتين... فاسمعوني زين قبل لا تغلطون.", c2: "نعم، أنا شيخ الصالحين. سكتّ كثير، بس الحين جا وقتي.", c3: "أنا شيخة الصالحين، وترى صوتي بصوتين. اللي يكذب بيطيح.", c4: "أيوه يا جماعة، أنا شيخ الصالحين! مكنتش عايز أقول، بس خلاص.", c5: "أيوه أنا الشيخ... واللعب بقى على المكشوف.", c6: "أنا شيخة الصالحين! ومش هسيب الصعاليك يضحكوا علينا تاني.", c7: "بصوا، أنا شيخ الصالحين... يعني كلامي دلوقتي ليه وزن."};
 // مكان كل كرت مرسوم في صورة الطاولة: [وسط الكرت x، أعلاه y، عرضه، طوله، ميله] بمقاس الصورة 900×1600
 // لكل كرسي: [مكان الاسم x، y (فوق الكرت المرسوم)، وسط الكرسي x، y، عرضه، طوله] بمقاس الصورة 900×1600
-const CHAIRS = [[450, 1045, 450, 1165, 200, 250], [165, 925, 200, 1035, 250, 240], [97, 777, 125, 880, 175, 230], [230, 650, 235, 740, 150, 190], [451, 612, 452, 672, 130, 160], [672, 647, 665, 740, 150, 190], [808, 777, 772, 880, 175, 230], [740, 925, 707, 1040, 250, 240]];
+const CHAIRS = [[450, 1045, 450, 1165, 200, 250], [80, 1010, 200, 1035, 250, 240], [97, 777, 125, 880, 175, 230], [230, 650, 235, 740, 150, 190], [451, 612, 452, 672, 130, 160], [672, 647, 665, 740, 150, 190], [808, 777, 772, 880, 175, 230], [822, 1010, 707, 1040, 250, 240]];
 const SEATS = CHAIRS.map(v => v.map((n, i) => i % 2 ? (i > 3 ? n * .4 : n * .4 - 60) : (i > 3 ? n * .4 : n * .4 - 35))); // [x, y, ميلان] كل كرت في وسط كرسيه ووجهه نحو وسط الطاولة
 const BAD = r => r === "saal" || r === "shsaal";
 const IMG = r => `../img/c-${r}.webp?v=2`, BACK = "../img/c-back.webp?v=2";
