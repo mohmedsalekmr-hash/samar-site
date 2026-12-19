@@ -37,7 +37,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .s.pick .c{border-color:#ff5247;box-shadow:0 0 0 3px rgba(255,82,71,.5),0 0 16px rgba(255,82,71,.8);transform:scale(1.12)}
 .s.pick b{color:#ff8077}.s.pick b::after{background:#ff5247;width:100%}
 .s.mute b{color:#c9b8ff}.s.mute b::after{background:#7c6ff0}
-.vc{position:absolute;top:-6px;left:-12px;min-width:20px;height:20px;border-radius:10px;background:#e0a23a;color:#111;font:800 11px/20px "Noto Kufi Arabic";display:none}
+.vc{position:absolute;bottom:-8px;left:-12px;z-index:3;box-shadow:0 1px 4px #000;min-width:20px;height:20px;border-radius:10px;background:#e0a23a;color:#111;font:800 11px/20px "Noto Kufi Arabic";display:none}
 .s.hasv .vc{display:block}
 .shade{position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(to top,#0a0806 52%,rgba(10,8,6,0));pointer-events:none;z-index:3}
 .night .shade{background:linear-gradient(to top,#05060c 52%,rgba(5,6,12,0))}
@@ -129,7 +129,7 @@ const RN = {saal: "صعلوك", shsaal: "شيخ الصعاليك", cit: "موا�
 const RD = {saal: "كل ليلة تختار مع رفيقك من يُغتال. في النهار اكذب ودافع عن نفسك.", shsaal: "كل ليلة تمنع واحداً من الكلام، ومع رفيقك تختارون من يُغتال. لا تنكشف.", cit: "لا مهمة لك في الليل. في النهار حلّل الكلام واكشف الصعاليك.", asi: "كل ليلة تحمي واحداً من الاغتيال (ولا تحمي نفس الشخص ليلتين).", assas: "كل ليلة تسأل عن واحد، فتعرف في الصباح هل هو صعلوك."};
 const SEATS = [[146, 397], [62, 396], [38, 326], [68, 246], [146, 219], [229, 246], [254, 326], [230, 396]];
 const BAD = r => r === "saal" || r === "shsaal";
-const IMG = r => `../img/c-${r}.webp`, BACK = "../img/c-back.webp";
+const IMG = r => `../img/c-${r}.webp?v=2`, BACK = "../img/c-back.webp?v=2";
 const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -143,7 +143,7 @@ const nm = id => { const p = byId(id); return p ? (p.user ? p.name + " (أنت)"
 const pn = id => byId(id)?.name || "";
 
 /* ---------- القياس ---------- */
-function fit(){ const ph = $("ph"), s = ph.clientWidth / 290; $("stage").style.transform = `scale(${s})`; }
+function fit(){ const ph = $("ph"), w = ph.clientWidth, s = Math.min(w / 290, ph.clientHeight / 640); $("stage").style.transform = `translateX(${(w - 290 * s) / 2}px) scale(${s})`; }
 addEventListener("resize", fit);
 
 /* ---------- الصوت ---------- */
@@ -299,7 +299,7 @@ async function game(){
   G.n = 1; phase("day");
   await narrate("n-start");
   // التعارف: جمل مسجلة مسبقاً (بلا تكلفة) بترتيب الجلوس
-  const order = P.slice().sort((a, b) => a.seat - b.seat);
+  const order = P.slice().sort((a, b) => a.seat - b.seat); order.push(order.shift()); // أنت آخر من يعرّف بنفسه
   for (const p of order) {
     if (p.user) { const s = await userTalk(45, "عرّف بنفسك"); if (s) G.log.push(`التعارف - ${p.name} (اللاعب الحقيقي) قال: ${s}`); }
     else { await aiSay(p, INTRO[p.id], Promise.resolve(`../sfx/ai/i-${p.id}.mp3`), "يعرّف بنفسه"); G.log.push(`التعارف - ${p.name} قال: ${INTRO[p.id]}`); }
@@ -307,8 +307,8 @@ async function game(){
   while (!G.over) {
     await night();
     if (G.over) break;
-    G.n++;
     await day();
+    G.n++;
   }
 }
 
@@ -356,10 +356,10 @@ async function night(){
   phase("dawn");
   if (victim) { const v = byId(victim); v.alive = false; v.open = true; seatState(v); }
   if (muted) { byId(muted).muted = true; seatState(byId(muted)); }
-  await narrate(victim ? "n-dawn-kill" : "n-dawn-safe", victim ? `${esc(nm(victim))}، وكان كرته: ${RN[byId(victim).role]}` : "");
+  await narrate(victim ? "n-dawn-kill" : "n-dawn-safe", victim ? `${esc(nm(victim))} · كرته: ${RN[byId(victim).role]}` : "");
   G.log.push(`الليلة ${n}: ${victim ? `قُتل ${pn(victim)} وكان ${RN[byId(victim).role]}` : "لم يُقتل أحد"}.${muted ? ` ${pn(muted)} ممنوع من الكلام اليوم.` : ""}`);
   const lines = [];
-  if (muted) lines.push(`<span style="color:#c9b8ff">${esc(nm(muted))} ممنوع من الكلام اليوم، ويصوّت فقط</span>`);
+  if (muted) lines.push(`<span style="color:#c9b8ff">${esc(nm(muted))} ${byId(muted).sex === "f" ? "ممنوعة" : "ممنوع"} من الكلام اليوم${byId(muted).sex === "f" || muted === "u" ? "، وتصوّت فقط" : "، ويصوّت فقط"}</span>`);
   if (assas && assas.user && pick.check) lines.push(`أنت العسّاس: <b>${esc(pn(pick.check))}</b> ${BAD(byId(pick.check).role) ? `<span class="r">صعلوك!</span>` : `<span class="g">ليس صعلوكاً</span>`}`);
   if (lines.length) { bot(`<div class="box info">${lines.join("<br>")}</div><button class="btn iv" id="okD">متابعة</button>`); await new Promise(r => $("okD").onclick = r); }
   const w = winCheck(); if (w) return end(w);
@@ -368,7 +368,7 @@ async function night(){
 async function day(){
   phase("day");
   await narrate("n-talk");
-  const a = alive().slice().sort((x, y) => x.seat - y.seat);
+  const st = (G.n * 3) % 8, a = alive().slice().sort((x, y) => ((x.seat - st + 8) % 8) - ((y.seat - st + 8) % 8)); // يبدأ النقاش من كرسي مختلف كل يوم
   const last = G.log.length; // بداية كلام هذا اليوم
   const talkers = a.filter(p => !p.muted);
   const ui = talkers.findIndex(p => p.user);
@@ -378,7 +378,7 @@ async function day(){
     let j = {}; try { j = await call(ctx({act: "talk", chars: charsFor(alive().filter(p => !p.user)), ask: grp.map(p => p.id)})); } catch (e) { if (e.code === "limit") toast("انتهى حد الاستعمال اليومي"); }
     const lines = (j.lines || []).filter(l => l.text);
     const aud = lines.map(l => tts(byId(l.id).voice, l.text));
-    for (let i = 0; i < lines.length; i++) { const p = byId(lines[i].id); await aiSay(p, lines[i].text, aud[i]); G.log.push(`النهار ${G.n} - ${p.name} قال: ${lines[i].text}`); }
+    for (let i = 0; i < lines.length; i++) { const p = byId(lines[i].id); await aiSay(p, lines[i].text, aud[i]); G.log.push(`النهار ${G.n} - ${p.name} ${p.sex === "f" ? "قالت" : "قال"}: ${lines[i].text}`); }
   };
   await run(before);
   if (ui >= 0) { const s = await userTalk(45, "دورك: تكلّم"); G.log.push(`النهار ${G.n} - ${me().name} (اللاعب الحقيقي) ${s ? "قال: " + s : "سكت ولم يقل شيئاً"}`); }
@@ -421,11 +421,12 @@ async function voteRound(){
       if (l && l.text) { await aiSay(p, l.text, tts(p.voice, l.text), "يدافع عن نفسه"); G.log.push(`دفاع ${G.n} - ${p.name} قال: ${l.text}`); }
     }
   }
+  G.log.push(`انتهى الدفاع. التصويت الأخير الآن: كل شخصية تعيد التفكير بعد سماع الدفاع.`);
   await narrate("n-revote");
   const top2 = await votesOf("التصويت الأخير: من يخرج؟");
   if (top2.length !== 1) { await narrate("n-tie"); G.story.push({h: `النهار ${G.n}`, l: ["تعادلت الأصوات ولم يخرج أحد"]}); return; }
   const o = byId(top2[0]); o.alive = false; o.open = true; seatState(o);
-  await narrate("n-out", `خرج ${esc(nm(o.id))}، وكان كرته: ${RN[o.role]}`);
+  await narrate("n-out", `خرج ${esc(nm(o.id))} · كرته: ${RN[o.role]}`);
   G.log.push(`النهار ${G.n}: خرج ${o.name} بالتصويت وكان ${RN[o.role]}`);
   G.story.push({h: `النهار ${G.n}`, l: [`خرج ${o.name} بالتصويت، وكان ${RN[o.role]}`]});
   await sleep(1200);
