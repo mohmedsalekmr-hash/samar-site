@@ -78,14 +78,32 @@ textarea{width:100%;background:rgba(0,0,0,.5);border:1px solid #4a4540;border-ra
 .moon>.mbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;z-index:-1}
 .moon>.mgr{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 38%,rgba(0,0,0,.6) 60%,rgba(0,0,0,.94) 82%);z-index:-1;pointer-events:none}
 .moon{isolation:isolate}
-.dk{position:relative;width:300px;height:220px;margin:14px 0 22px;flex:none}
-.dc{position:absolute;left:50%;top:50%;width:62px;height:87px;margin:-43px 0 0 -31px;perspective:700px;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .45s}
-.dc .fc{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s ease}
-.dc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 4px 12px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.25)}
-.dc .rv{transform:rotateY(180deg)}
-.dc.flip .fc{transform:rotateY(180deg)}
-.dc.on img{box-shadow:0 0 0 2px #f0c987,0 0 28px rgba(240,201,135,.55)}
-.dinfo{min-height:150px;display:flex;flex-direction:column;align-items:center;width:100%}
+.gdeal{justify-content:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom))}
+.gdeal>.mbg{object-position:top}
+.gdeal>.mgr{background:linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 16%,rgba(0,0,0,.4) 30%,rgba(0,0,0,.74) 48%,rgba(0,0,0,.86) 100%)}
+.ghd{text-align:center;margin-bottom:16px}.ghd b{display:block;font:800 26px/1.35 "Noto Kufi Arabic";text-shadow:0 2px 14px #000}.ghd span{display:block;font-size:14.5px;color:#cfc6b9;margin-top:3px;text-shadow:0 1px 8px #000}
+.gdeck{display:grid;gap:12px;justify-content:center;grid-template-columns:repeat(4,var(--w))}
+.gdeck.busy{pointer-events:none}
+.gk{position:relative;width:var(--w);aspect-ratio:5/7;border-radius:9px;transition:transform .18s}
+.gk img{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block;box-shadow:0 0 0 1px #ffffff1f,0 6px 18px #000}
+.gk.can{cursor:pointer}.gk.can:active{transform:scale(.94)}
+.gk.bye{animation:gbye .6s ease forwards;pointer-events:none}
+.gk.mine{z-index:3;animation:gmine .5s cubic-bezier(.3,1.4,.5,1) forwards}.gk.mine img{box-shadow:0 0 0 2px #d7261e,0 0 30px #d7261e88}
+@keyframes gbye{0%{opacity:1;transform:none}35%{opacity:1;transform:translateY(-14px) scale(1.06)}100%{opacity:0;transform:translateY(-60px) scale(.7) rotate(8deg)}}
+@keyframes gmine{to{transform:translateY(-10px) scale(1.12)}}
+.gst{position:relative;width:min(200px,52vw,34vh);aspect-ratio:5/7;margin:0 auto;perspective:1000px}
+.gst .glow{position:absolute;inset:-28px;border-radius:40px;background:radial-gradient(closest-side,rgba(215,38,30,.38),rgba(215,38,30,0));animation:gpulse 3s ease-in-out infinite;pointer-events:none}
+.gst .fl3{position:absolute;inset:0;transform-style:preserve-3d;animation:greveal 1s cubic-bezier(.3,.7,.3,1) .25s both,gfloat 4s ease-in-out 1.3s infinite}
+.gst .fl3>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 1.5px rgba(255,255,255,.35),0 14px 40px #000}
+.gst .fl3 .bk{transform:rotateY(180deg)}
+@keyframes greveal{0%{transform:rotateY(180deg) scale(.9)}55%{transform:rotateY(90deg) scale(1.06)}100%{transform:rotateY(0) scale(1)}}
+@keyframes gfloat{50%{translate:0 -6px}}@keyframes gpulse{50%{opacity:.5}}
+.grn{text-align:center;margin-top:18px}.grn b{display:block;font:800 25px "Noto Kufi Arabic";text-shadow:0 2px 12px #000}.grn p{margin:4px 14px 0;font-size:14px;line-height:1.75;color:#e4ddd2;text-shadow:0 1px 8px #000}
+.s .ic{position:absolute;top:-2px;right:-15px;width:22px;height:22px;display:none;z-index:3;filter:drop-shadow(0 1px 3px #000)}
+.s.hasic .ic{display:block}
+.s .x2{position:absolute;bottom:-7px;right:-12px;background:#f0c987;color:#111;font:800 11px/18px "Noto Kufi Arabic";border-radius:9px;padding:0 5px;display:none;z-index:3}
+.s.shk .x2{display:block}.s.shk .c{border-color:#f0c987;box-shadow:0 0 14px rgba(240,201,135,.7)}
+.revb{position:absolute;top:calc(52px + env(safe-area-inset-top));left:12px;z-index:6;background:#f0c987;color:#111;font:700 13px "Noto Kufi Arabic";border-radius:16px;padding:6px 12px;box-shadow:0 2px 10px rgba(0,0,0,.6)}
 .dinfo>*{animation:fi .5s ease both}
 @keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .rname{font:800 26px "Noto Kufi Arabic"}
@@ -140,9 +158,24 @@ const CHARS = [
   {id: "c7", name: "جواد", dial: "eg", sex: "m", voice: "YVWzUKUr8v6AdgOcPJYr", trait: "منطقي ويحب التحليل"},
 ];
 const INTRO = {c1: "أنا سلطان، هلا والله فيكم. بس خلوني أقولكم من أولها: عيني على الكل الليلة.", c2: "مشعل معكم، يا هلا. أنا رجال هادي، وأحب أسمع أكثر من ما أتكلم.", c3: "أنا نورة، وترى اللي يكذب علي أعرفه من نبرة صوته.", c4: "أنا سطّار يا جماعة، أهلاً بيكم. بصراحة الجو هنا مريب شوية.", c5: "أسماء، أهلاً. أنا هنا عشان أكشف الصعاليك، مش عشان أتفرج.", c6: "أنا نسمة! متحمسة جداً، ومش هسيب حد يضحك علينا.", c7: "جواد. أنا بتاع منطق، واللي كلامه مش راكب هيبان على طول."};
-const NAR = {"n-start": "أهلاً بكم في مدينة الصعاليك... تعرّفوا على بعضكم أولاً.", "n-night": "حلّ الليل على المدينة... الجميع يغمض عينيه.", "n-bad": "الصعاليك يستيقظون... ويختارون.", "n-assas": "العسّاس يستيقظ... ويسأل عن واحد.", "n-asi": "الآسي يستيقظ... ويختار من يحمي.", "n-dawn-kill": "طلع الصباح... وللأسف، قُتل الليلة واحدٌ منّا.", "n-dawn-safe": "طلع الصباح... ولم يُقتل أحد الليلة.", "n-talk": "ابدأوا النقاش.", "n-vote": "انتهى النقاش... حان وقت التصويت.", "n-defend": "المدينة تشكّ فيه... أمامه ثلاثون ثانية ليدافع عن نفسه.", "n-revote": "صوّتوا مرة أخيرة.", "n-out": "قالت المدينة كلمتها.", "n-tie": "تعادلت الأصوات... لا يخرج أحد اليوم.", "n-timeup": "انتهى الوقت.", "n-good": "خرج آخر صعلوك... انتصرت المدينة!", "n-badwin": "سيطر الصعاليك على المدينة... فاز الصعاليك."};
-const RN = {saal: "صعلوك", shsaal: "شيخ الصعاليك", cit: "مواطن صالح", asi: "الآسي", assas: "العسّاس"};
-const RD = {saal: "كل ليلة تختار مع رفيقك من يُغتال. في النهار اكذب ودافع عن نفسك.", shsaal: "كل ليلة تمنع واحداً من الكلام، ومع رفيقك تختارون من يُغتال. لا تنكشف.", cit: "لا مهمة لك في الليل. في النهار حلّل الكلام واكشف الصعاليك.", asi: "كل ليلة تحمي واحداً من الاغتيال (ولا تحمي نفس الشخص ليلتين).", assas: "كل ليلة تسأل عن واحد، فتعرف في الصباح هل هو صعلوك."};
+const NAR = {"n-intro": "هذه المدينة... ليست كما تبدو. بينكم صعاليك. يبتسمون في النهار... ويقتلون في الليل. في المدينة عسّاس يسهر ويراقب... وآسٍ يحرس الأرواح. وأنتم... سلاحكم كلامكم، وأصواتكم. انظروا حولكم جيداً... فقد يكون القاتل جالساً بجانبك الآن.", "n-meet": "قبل أن يحلّ الليل... عرّفونا بأنفسكم.", "n-round2": "سمعنا الجميع... والآن، بدأ الشك. الجولة الثانية: من تتهمون؟", "n-night": "غابت الشمس... وأُغلقت الأبواب. نامت المدينة، لكن ليس الجميع.", "n-bad": "يا صعاليك... اختاروا ضحيتكم.", "n-shsaal": "يا شيخ الصعاليك... من تُسكت غداً؟", "n-asi": "يا آسي... من تحمي الليلة؟", "n-assas": "يا عسّاس... عمّن تسأل؟", "n-dawn": "طلع الصباح... ومعه خبر.", "n-saved": "جاءت السكين في الظلام... لكن الآسي كان أسرع! لم يمت أحد.", "n-assas-yes": "والعسّاس... وجد صعلوكاً!", "n-assas-no": "والعسّاس... سأل عن بريء. ضاعت ليلته.", "n-talk": "الوقت يمضي... والصعاليك ما زالوا بينكم. من يبدأ؟", "n-timeup": "انتهى وقتك.", "n-vote": "كفى كلاماً... بصمت، أشيروا إلى من تتهمون.", "n-revote": "سمعتم الدفاع... التصويت الأخير.", "n-tie": "تساوت الأصوات... لا يخرج أحد اليوم.", "n-was-bad": "وكان... صعلوكاً! أحسنتم.", "n-was-good": "وكان... بريئاً. والصعاليك يبتسمون.", "n-good": "خرج آخر صعلوك... وعاد الأمان. انتصر أهل المدينة!", "n-badwin": "كانوا بينكم من أول ليلة... ولم تعرفوهم. فاز الصعاليك.", "n-kill": "للأسف... لم ينجُ الجميع."};
+const RN = {saal: "صعلوك", shsaal: "شيخ الصعاليك", cit: "مواطن صالح", shsal: "شيخ الصالحين", asi: "الآسي", assas: "العسّاس"};
+const RD = {
+  cit: "لا مهمة لك في الليل. في النهار اسمع واسأل، واكشف الصعاليك بصوتك.",
+  shsal: "أنت من أهل المدينة. تستطيع في النهار أن تكشف كرتك للجميع، فيصبح صوتك بصوتين.",
+  saal: "أنت من الصعاليك. كل ليلة تختار مع رفيقك من تقتلون. في النهار لا تكشف نفسك.",
+  shsaal: "أنت رئيس الصعاليك. كل ليلة تُسكت لاعباً، ومع رفيقك تختارون من يُقتل. العسّاس يراك صعلوكاً.",
+  asi: "كل ليلة تحمي لاعباً من القتل. لا تحمي نفس الاسم ليلتين.",
+  assas: "كل ليلة تختار لاعباً، وفي الصباح تعرف: هل هو من الصعاليك أم لا."};
+// جمل الراوي التي فيها اسم: مسجّلة لكل شخصية، وتُولَّد لاسمك أنت وقت الحاجة
+const TX = {
+  k: p => `للأسف... لم ينجُ الجميع. ${p.name}... سلّم كرتك.`,
+  m: p => p.sex === "f" ? `${p.name}... الصعاليك أسكتوكِ. اليوم تصوّتين فقط.` : `${p.name}... الصعاليك أسكتوك. اليوم تصوّت فقط.`,
+  d: p => p.sex === "f" ? `${p.name}... أمامكِ ثلاثون ثانية. دافعي عن نفسك.` : `${p.name}... أمامك ثلاثون ثانية. دافع عن نفسك.`,
+  o: p => `قالت المدينة كلمتها... ${p.name}، سلّم كرتك.`,
+  s: p => p.sex === "f" ? `توقفوا! ${p.name} تكشف كرتها... إنها شيخ الصالحين! صوتها الآن بصوتين.` : `توقفوا! ${p.name} يكشف كرته... إنه شيخ الصالحين! صوته الآن بصوتين.`};
+// تعليق الشخصية حين تكشف أنها شيخ الصالحين
+const REV = {c1: "إيه، أنا شيخ الصالحين! وصوتي بصوتين... فاسمعوني زين قبل لا تغلطون.", c2: "نعم، أنا شيخ الصالحين. سكتّ كثير، بس الحين جا وقتي.", c3: "أنا شيخة الصالحين، وترى صوتي بصوتين. اللي يكذب بيطيح.", c4: "أيوه يا جماعة، أنا شيخ الصالحين! مكنتش عايز أقول، بس خلاص.", c5: "أيوه أنا الشيخ... واللعب بقى على المكشوف.", c6: "أنا شيخة الصالحين! ومش هسيب الصعاليك يضحكوا علينا تاني.", c7: "بصوا، أنا شيخ الصالحين... يعني كلامي دلوقتي ليه وزن."};
 const SEATS = [[146, 397], [62, 396], [38, 326], [68, 246], [146, 219], [229, 246], [254, 326], [230, 396]];
 const BAD = r => r === "saal" || r === "shsaal";
 const IMG = r => `../img/c-${r}.webp?v=2`, BACK = "../img/c-back.webp?v=2";
@@ -201,7 +234,7 @@ function toast(t){ const el = $("toast"); el.textContent = t; el.style.display =
 /* ---------- الرسم ---------- */
 function drawSeats(){
   $("seats").innerHTML = P.map(p => { const [x, y] = SEATS[p.seat];
-    return `<div class="s${p.user ? " me" : ""}" id="s_${p.id}" style="left:${x}px;top:${y}px" data-id="${p.id}"><span class="vc"></span><b>${esc(p.user ? "أنت" : p.name)}</b><div class="c"><img src="${p.open ? IMG(p.role) : BACK}" alt=""><span class="wv"><u></u><u></u><u></u><u></u><u></u></span></div></div>`; }).join("");
+    return `<div class="s${p.user ? " me" : ""}" id="s_${p.id}" style="left:${x}px;top:${y}px" data-id="${p.id}"><span class="vc"></span><img class="ic" alt=""><span class="x2">×2</span><b>${esc(p.user ? "أنت" : p.name)}</b><div class="c"><img src="${p.open ? IMG(p.role) : BACK}" alt=""><span class="wv"><u></u><u></u><u></u><u></u><u></u></span></div></div>`; }).join("");
   P.forEach(seatState);
 }
 function seatState(p){
@@ -209,7 +242,10 @@ function seatState(p){
   el.classList.toggle("dead", !p.alive);
   el.classList.toggle("mute", !!p.muted && p.alive);
   el.classList.toggle("bad", !!p.open && BAD(p.role));
-  el.querySelector("img").src = p.open ? IMG(p.role) : BACK;
+  el.querySelector(".c img").src = p.open ? IMG(p.role) : BACK;
+  const ic = !p.alive ? (p.how === "vote" ? "door" : "kill") : p.muted ? "mute" : "";
+  el.classList.toggle("hasic", !!ic); if (ic) el.querySelector(".ic").src = `../img/ic/${ic}.webp`;
+  el.classList.toggle("shk", !!p.revealed && p.alive);
 }
 function talkOn(id){ document.querySelectorAll(".s.talk").forEach(e => e.classList.remove("talk")); if (id) $("s_" + id)?.classList.add("talk"); }
 function bot(html){ $("bot").innerHTML = html; }
@@ -232,10 +268,11 @@ function trans(vid, t1, t2, swap){
     if (VID[vid]) { v.src = VID[vid]; v.currentTime = 0; v.onended = show; v.play().catch(show); setTimeout(show, 7000); } else show();
   });
 }
-async function narrate(key, extra){
-  bot(`<div class="box nar"><div class="n">الراوي</div><p><small>الراوي يتكلم</small>${esc(NAR[key])}${extra ? `<br><b>${extra}</b>` : ""}</p></div>`);
-  await play(`../sfx/ai/${key}.mp3`);
-}
+function narBox(t){ bot(`<div class="box nar"><div class="n">الراوي</div><p><small>الراوي يتكلم</small>${esc(t)}</p></div>`); }
+async function narrate(key){ narBox(NAR[key]); await play(`../sfx/ai/${key}.mp3`); }
+// جملة فيها اسم: ملف جاهز للشخصيات، وصوت يُولَّد لاسمك (ويبدأ تحميله مبكراً)
+function named(kind, id){ const p = byId(id), t = TX[kind](p); return {t, src: p.user ? tts(NV, t) : Promise.resolve(`../sfx/ai/${kind}-${id}.mp3`)}; }
+async function narrateN(kind, id, pre){ const n = pre || named(kind, id); narBox(n.t); await play(await n.src); }
 async function aiSay(p, text, audioP, label){
   talkOn(p.id);
   bot(`<div class="box sub"><div class="who">${esc(p.name)} · ${p.dial === "sa" ? "سعودي" : "مصري"}${p.sex === "f" ? "ة" : ""}<span>${label || "يتكلم الآن"}</span></div>${esc(text)}</div>`);
@@ -298,6 +335,7 @@ function know(p){
   const k = [];
   if (BAD(p.role)) { const m = P.find(q => q !== p && BAD(q.role)); if (m) k.push(`رفيقك الصعلوك: ${m.name} (${m.id})${m.alive ? "" : " وقد خرج"}`); }
   if (p.role === "assas") G.checks.filter(c => c.by === p.id).forEach(c => k.push(`سألت ليلة ${c.n} عن ${pn(c.t)}: ${c.bad ? "صعلوك" : "ليس صعلوكاً"}`));
+  if (p.role === "shsal") k.push(p.revealed ? "كشفت أنك شيخ الصالحين وصوتك بصوتين" : "أنت شيخ الصالحين ولم تكشف نفسك بعد");
   if (p.role === "asi") G.saves.filter(c => c.by === p.id).forEach(c => k.push(`حميت ليلة ${c.n} ${pn(c.t)}`));
   return k.join(". ");
 }
@@ -311,63 +349,76 @@ $("go").onclick = async () => {
   const name = $("nm").value.replace(/[^\p{L}\p{N} ]/gu, "").trim().slice(0, 14);
   if (name.length < 2) { toast("اكتب اسمك"); return; }
   localStorage.setItem("samar_ai_name", name);
-  // فتح الصوت بلمسة المستخدم
+  // فتح الصوت بلمسة المستخدم، وتحميل الأصوات الثابتة مسبقاً
   unlock();
   Object.keys(NAR).forEach(k => load(`../sfx/ai/${k}.mp3`)); CHARS.forEach(c => load(`../sfx/ai/i-${c.id}.mp3`)); ["dusk", "dawn", "deal", "flip", "kill", "out"].forEach(k => load(`../sfx/${k}.mp3`));
   $("startW").remove(); fit();
-  const roles = shuffle(["shsaal", "saal", "asi", "assas", "cit", "cit", "cit", "cit"]);
+  const roles = shuffle(["shsaal", "saal", "shsal", "asi", "assas", "cit", "cit", "cit"]);
   const seats = shuffle([1, 2, 3, 4, 5, 6, 7]);
   P = [{id: "u", name, user: true, seat: 0, alive: true}].concat(CHARS.map((c, i) => Object.assign({}, c, {seat: seats[i], alive: true})));
   await dealCards(roles);
 };
+
+/* ---------- اختيار الكرت: نفس وضع الآليين (تفنيط، ثم تختار، وما يأخذه غيرك يطير) ---------- */
 function dealCards(roles){
   return new Promise(res => {
-    const w = document.createElement("div"); w.className = "full moon"; w.id = "dealW";
-    w.innerHTML = `<img class="mbg" src="../img/bg/night.webp" alt=""><div class="mgr"></div><h1 id="dt" style="font-size:24px">نفنّط الكروت…</h1><p id="dp">لحظة</p><div class="dk" id="dk"></div><div class="dinfo" id="di"></div>`;
+    const w = document.createElement("div"); w.className = "full moon gdeal"; w.id = "dealW";
+    const cw = Math.min(70, Math.floor(($("ph").clientWidth - 32 - 36) / 4));
+    w.innerHTML = `<img class="mbg" src="../img/bg/night.webp" alt=""><div class="mgr"></div><div class="ghd"><b>اختر كرتك</b><span>كل كرت فيه دور سرّي</span></div>
+      <div class="gdeck busy" id="gdk" style="--w:${cw}px">${roles.map((_, i) => `<div class="gk can" data-i="${i}"><img src="${BACK}" alt=""></div>`).join("")}</div>`;
     $("ph").appendChild(w);
-    const dk = $("dk"), cs = roles.map((r, i) => { const d = document.createElement("div"); d.className = "dc"; d.innerHTML = `<div class="fc"><img src="${BACK}" alt=""><img class="rv" src="${IMG(r)}" alt=""></div>`; d.style.zIndex = i; dk.appendChild(d); return d; });
-    const stack = () => cs.forEach((c, i) => c.style.transform = `translate(${i * .7}px,${-i * .7}px)`);
-    let ready = false, picked = false;
-    (async () => {
-      stack(); await sleep(500); fx("deal", .6);
-      for (let r = 0; r < 3; r++) { // تفنيط: نصفان يتباعدان ثم يتداخلان
-        cs.forEach((c, i) => { const s = (i + r) % 2 ? 1 : -1; c.style.transform = `translate(${s * 58}px,${((i % 4) - 1.5) * 5}px) rotate(${s * 9}deg)`; });
-        await sleep(340);
-        cs.forEach((c, i) => c.style.zIndex = (i * 5 + r * 3) % 8); stack(); await sleep(340);
-      }
-      cs.forEach((c, i) => { const col = i % 4, row = Math.floor(i / 4); c.style.transform = `translate(${(1.5 - col) * 72}px,${(row - .5) * 100}px)`; });
-      await sleep(450); $("dt").textContent = "اختر كرتك"; $("dp").textContent = "كل كرت فيه دور سرّي"; ready = true;
-    })();
-    cs.forEach((c, i) => c.onclick = async () => {
-      if (!ready || picked) return; picked = true;
-      const mine = roles[i], rest = roles.filter((_, k) => k !== i);
+    const deck = $("gdk"), cards = [...deck.querySelectorAll(".gk")];
+    requestAnimationFrame(() => shuffleDeal(deck, cards));
+    let picked = false;
+    cards.forEach(c => c.onclick = async () => {
+      if (picked || deck.classList.contains("busy")) return; picked = true;
+      const i = +c.dataset.i, mine = roles[i], rest = roles.filter((_, k) => k !== i);
       me().role = mine; P.slice(1).forEach((p, k) => p.role = rest[k]);
       const mate = P.find(q => q !== me() && BAD(q.role));
-      cs.forEach(o => { if (o !== c) { o.style.opacity = 0; o.style.transform += " scale(.8)"; } });
-      c.style.zIndex = 20; c.classList.add("on"); c.style.transform = "translate(0,-6px) scale(2.15)";
-      $("dt").textContent = "دورك السري"; $("dp").textContent = "";
-      await sleep(600); fx("flip"); c.classList.add("flip"); await sleep(650);
-      $("di").innerHTML = `<div class="rname">${RN[mine]}</div><p style="margin-top:4px">${RD[mine]}</p>${BAD(mine) ? `<div class="mates">رفيقك الصعلوك: ${esc(mate.name)}</div>` : ""}<button class="btn" id="sit" style="margin-top:14px">اجلس على الطاولة</button>`;
-      $("sit").onclick = () => { w.remove(); drawSeats(); if (BAD(mine)) $("s_" + mate.id).classList.add("bad"); res(); game(); };
+      c.classList.add("mine"); fx("flip", .5); w.querySelector(".ghd span").textContent = "أخذت كرتك";
+      // الشخصيات تأخذ كروتها واحداً بعد واحد
+      const others = shuffle(cards.filter(x => x !== c));
+      for (const o of others) { await sleep(140); o.classList.add("bye"); }
+      await sleep(700);
+      w.innerHTML = `<img class="mbg" src="../img/bg/night.webp" alt=""><div class="mgr"></div><div class="gst"><div class="glow"></div><div class="fl3"><img src="${IMG(mine)}" alt=""><img class="bk" src="${BACK}" alt=""></div></div>
+        <div class="grn"><b>${RN[mine]}</b><p>${RD[mine]}</p>${BAD(mine) ? `<p class="mates">رفيقك الصعلوك: ${esc(mate.name)}</p>` : ""}</div><button class="btn" id="sit" style="margin-top:18px">جاهز</button>`;
+      setTimeout(() => fx("flip"), 450);
+      $("sit").onclick = () => { w.remove(); drawSeats(); if (BAD(mine)) { mate.known = true; $("s_" + mate.id).classList.add("bad"); } res(); game(); };
     });
   });
+}
+function shuffleDeal(deck, cards){
+  if (!deck.animate) { deck.classList.remove("busy"); return; }
+  const D = deck.getBoundingClientRect(), cx = D.left + D.width / 2, cy = D.top + D.height / 2;
+  const SH = 1500, GAP = 70, FLY = 420, total = SH + cards.length * GAP + FLY;
+  cards.forEach((c, i) => { const r = c.getBoundingClientRect(), dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2), s = (i % 2 ? 1 : -1) * r.width * .62, rot = (i % 2 ? 1 : -1) * 7;
+    const T = SH + i * GAP + FLY, at = x => x / T, home = `translate(${dx}px,${dy - i * .6}px)`, out = `translate(${dx + s}px,${dy}px) rotate(${rot}deg)`;
+    c.style.zIndex = String(i % 2 ? 40 - i : 20 + i);
+    c.animate([{transform: home, offset: 0}, {transform: out, offset: at(220)}, {transform: home, offset: at(480)}, {transform: out, offset: at(720)}, {transform: home, offset: at(980)}, {transform: out, offset: at(1200)}, {transform: home, offset: at(SH)}, {transform: home, offset: at(SH + i * GAP)}, {transform: "none", offset: 1}],
+      {duration: T, easing: "ease-in-out", fill: "backwards"}).onfinish = () => { c.style.zIndex = ""; }; });
+  [200, 700, 1200].forEach(ms => setTimeout(() => fx("flip", .35), ms));
+  setTimeout(() => deck.classList.remove("busy"), total);
 }
 
 /* ---------- اللعبة ---------- */
 async function game(){
-  G.n = 1; phase("day");
-  await narrate("n-start");
-  // التعارف: جمل مسجلة مسبقاً (بلا تكلفة) بترتيب الجلوس
-  const order = P.slice().sort((a, b) => a.seat - b.seat); order.push(order.shift()); // أنت آخر من يعرّف بنفسه
+  G.n = 1; phase("day"); revBtn();
+  await narrate("n-intro");
+  await narrate("n-meet");
+  // جولة التعارف: جمل مسجلة مسبقاً، وأنت آخر من يعرّف بنفسه
+  const order = P.slice().sort((a, b) => a.seat - b.seat); order.push(order.shift());
   for (const p of order) {
+    await maybeReveal();
     if (p.user) { const s = await userTalk(45, "عرّف بنفسك"); if (s) G.log.push(`التعارف - ${p.name} (اللاعب الحقيقي) قال: ${s}`); }
     else { await aiSay(p, INTRO[p.id], Promise.resolve(`../sfx/ai/i-${p.id}.mp3`), "يعرّف بنفسه"); G.log.push(`التعارف - ${p.name} قال: ${INTRO[p.id]}`); }
   }
+  // الجولة الثانية: اتهامات، بلا تصويت في اليوم الأول
+  await discuss("n-round2");
   while (!G.over) {
     await night();
     if (G.over) break;
-    await day();
     G.n++;
+    await day();
   }
 }
 
@@ -379,72 +430,106 @@ function winCheck(){
 }
 
 async function night(){
-  await trans("nightfall", "حلّ الليل", "الليلة " + G.n, () => phase("night")); P.forEach(p => { p.muted = false; seatState(p); });
-  await narrate("n-night");
-  const n = G.n, a = alive(), bads = a.filter(p => BAD(p.role)), sh = bads.find(p => p.role === "shsaal");
-  const silencer = bads.length > 1 ? sh : bads[0], killer = n > 1 ? (bads.length > 1 ? bads.find(p => p.role === "saal") : bads[0]) : null;
+  hideRev();
+  await trans("nightfall", "حلّ الليل", "الليلة " + G.n, () => phase("night"));
+  P.forEach(p => { p.muted = false; seatState(p); });
+  const n = G.n, a = alive(), bads = a.filter(p => BAD(p.role));
+  const sh = bads.find(p => p.role === "shsaal"), sa = bads.find(p => p.role === "saal");
+  const killer = sa || sh, silencer = sh;
   const asi = a.find(p => p.role === "asi"), assas = a.find(p => p.role === "assas");
   const want = {}; if (killer && !killer.user) want.kill = killer.id; if (silencer && !silencer.user) want.silence = silencer.id;
-  if (n > 1 && asi && !asi.user) want.save = asi.id; if (assas && !assas.user) want.check = assas.id;
-  const rules = `ممنوع إسكات من أُسكت من قبل: ${G.silenced.map(pn).join("، ") || "لا أحد"}. الآسي لا يحمي ${G.lastSave ? pn(G.lastSave) : "—"} مرة ثانية.${n === 1 ? " الليلة الأولى بلا اغتيال." : ""}`;
-  const aiP = Object.keys(want).length ? call(Object.assign(ctx({act: "night", chars: charsFor(a.filter(p => !p.user)), ask: [], want, rules}))).then(j => j.pick || {}).catch(() => ({})) : Promise.resolve({});
+  if (asi && !asi.user) want.save = asi.id; if (assas && !assas.user) want.check = assas.id;
+  const rules = `ممنوع إسكات من أُسكت من قبل: ${G.silenced.map(pn).join("، ") || "لا أحد"}. الآسي لا يحمي ${G.lastSave ? pn(G.lastSave) : "—"} مرة ثانية.`;
+  // قرارات الشخصيات تُطلب الآن، وتصل أثناء كلام الراوي
+  const aiP = Object.keys(want).length ? call(ctx({act: "night", chars: charsFor(a.filter(p => !p.user)), ask: [], want, rules})).then(j => j.pick || {}).catch(() => ({})) : Promise.resolve({});
   const pick = {};
+  await narrate("n-night");
   await narrate("n-bad");
-  if (killer && killer.user) pick.kill = await pickSeat("من تغتالون الليلة؟", "اختر من الجالسين (ليس رفيقك)", p => !BAD(p.role), "اغتيال");
-  if (silencer && silencer.user) pick.silence = await pickSeat("من تمنع من الكلام غداً؟", n === 1 ? "الليلة الأولى بلا اغتيال" : "لا يتكلم غداً، ويصوّت فقط", p => !BAD(p.role) && p.id !== pick.kill && !G.silenced.includes(p.id), "منع من الكلام", "bl");
-  if (n > 1) { await narrate("n-asi"); if (asi && asi.user) pick.save = await pickSeat("من تحمي الليلة؟", "تستطيع حماية نفسك، ولا تحمِ نفس الشخص ليلتين", p => p.id !== G.lastSave, "حماية", "bl"); }
+  if (killer && killer.user) pick.kill = await pickSeat("من تقتلون الليلة؟", bads.length > 1 ? "اختر من الجالسين (ليس رفيقك)" : "اختر من الجالسين", p => !BAD(p.role), "اغتيال");
+  await narrate("n-shsaal");
+  if (silencer && silencer.user) pick.silence = await pickSeat("من تُسكت غداً؟", "لا يتكلم غداً، ويصوّت فقط", p => !BAD(p.role) && p.id !== pick.kill && !G.silenced.includes(p.id), "إسكات", "bl");
+  await narrate("n-asi");
+  if (asi && asi.user) pick.save = await pickSeat("من تحمي الليلة؟", "تستطيع حماية نفسك، ولا تحمِ نفس الشخص ليلتين", p => p.id !== G.lastSave, "حماية", "bl");
   await narrate("n-assas");
   if (assas && assas.user) pick.check = await pickSeat("عمّن تسأل الليلة؟", "تعرف الجواب في الصباح", p => !p.user, "سؤال", "bl");
-  if (!Object.keys(pick).length || me().alive === false || (me().role === "cit")) { bot(`<div class="box info">المدينة نائمة…</div>`); }
+  bot(`<div class="box info">المدينة نائمة…</div>`);
   const ai = await aiP;
-  // التحقق من اختيارات الشخصيات، وإلا اختيار عشوائي صحيح
+  // التحقق من اختيارات الشخصيات، وإلا اختيار صحيح عشوائي
   const okKill = id => byId(id)?.alive && !BAD(byId(id).role);
   if (want.kill) pick.kill = okKill(ai.kill) ? ai.kill : pickR(a.filter(p => !BAD(p.role))).id;
-  if (want.silence) { const okS = id => byId(id)?.alive && !BAD(byId(id).role) && id !== pick.kill && !G.silenced.includes(id); pick.silence = okS(ai.silence) ? ai.silence : (a.filter(p => okS(p.id)).length ? pickR(a.filter(p => okS(p.id))).id : null); }
+  if (want.silence) { const okS = id => byId(id)?.alive && !BAD(byId(id).role) && id !== pick.kill && !G.silenced.includes(id); const c = a.filter(p => okS(p.id)); pick.silence = okS(ai.silence) ? ai.silence : (c.length ? pickR(c).id : null); }
   if (want.save) pick.save = (byId(ai.save)?.alive && ai.save !== G.lastSave) ? ai.save : pickR(a.filter(p => p.id !== G.lastSave)).id;
   if (want.check) pick.check = (byId(ai.check)?.alive && ai.check !== assas.id) ? ai.check : pickR(a.filter(p => p !== assas)).id;
-  await sleep(900);
   // النتيجة
   const victim = pick.kill && pick.kill !== pick.save ? pick.kill : null;
   const muted = pick.silence && pick.silence !== victim ? pick.silence : null;
   if (pick.save) { G.lastSave = pick.save; G.saves.push({by: asi.id, t: pick.save, n}); }
-  if (pick.check) G.checks.push({by: assas.id, t: pick.check, n, bad: BAD(byId(pick.check).role)});
+  const chk = pick.check ? {by: assas.id, t: pick.check, n, bad: BAD(byId(pick.check).role)} : null;
+  if (chk) G.checks.push(chk);
   if (pick.silence) G.silenced.push(pick.silence);
-  G.story.push({h: `الليلة ${n}`, l: [pick.kill ? `الصعاليك اختاروا اغتيال ${pn(pick.kill)}${victim ? "" : " (أنقذه الآسي)"}` : "لا اغتيال في الليلة الأولى", pick.silence ? `شيخ الصعاليك منع ${pn(pick.silence)} من الكلام` : "", pick.save ? `الآسي حمى ${pn(pick.save)}` : "", pick.check ? `العسّاس سأل عن ${pn(pick.check)}: ${BAD(byId(pick.check).role) ? "صعلوك" : "ليس صعلوكاً"}` : ""].filter(Boolean)});
-  // الصباح
-  await trans("sunrise", "طلع الصباح", "اليوم " + G.n, () => phase("dawn"));
-  if (victim) { const v = byId(victim); v.alive = false; v.open = true; seatState(v); fx("kill"); }
-  if (muted) { byId(muted).muted = true; seatState(byId(muted)); }
-  await narrate(victim ? "n-dawn-kill" : "n-dawn-safe", victim ? `${esc(nm(victim))} · كرته: ${RN[byId(victim).role]}` : "");
-  G.log.push(`الليلة ${n}: ${victim ? `قُتل ${pn(victim)} وكان ${RN[byId(victim).role]}` : "لم يُقتل أحد"}.${muted ? ` ${pn(muted)} ممنوع من الكلام اليوم.` : ""}`);
-  const lines = [];
-  if (muted) lines.push(`<span style="color:#c9b8ff">${esc(nm(muted))} ${byId(muted).sex === "f" ? "ممنوعة" : "ممنوع"} من الكلام اليوم${byId(muted).sex === "f" || muted === "u" ? "، وتصوّت فقط" : "، ويصوّت فقط"}</span>`);
-  if (assas && assas.user && pick.check) lines.push(`أنت العسّاس: <b>${esc(pn(pick.check))}</b> ${BAD(byId(pick.check).role) ? `<span class="r">صعلوك!</span>` : `<span class="g">ليس صعلوكاً</span>`}`);
-  if (lines.length) { bot(`<div class="box info">${lines.join("<br>")}</div><button class="btn iv" id="okD">متابعة</button>`); await new Promise(r => $("okD").onclick = r); }
+  // جمل الصباح التي فيها اسمك تبدأ بالتحميل الآن
+  const kN = victim ? named("k", victim) : null, mN = muted ? named("m", muted) : null;
+  G.story.push({h: `الليلة ${n}`, l: [pick.kill ? `الصعاليك اختاروا اغتيال ${pn(pick.kill)}${victim ? "" : " (أنقذه الآسي)"}` : "", pick.silence ? `شيخ الصعاليك أسكت ${pn(pick.silence)}` : "", pick.save ? `الآسي حمى ${pn(pick.save)}` : "", chk ? `العسّاس سأل عن ${pn(chk.t)}: ${chk.bad ? "صعلوك" : "بريء"}` : ""].filter(Boolean)});
+  await sleep(700);
+  // نشرة الصباح
+  await trans("sunrise", "طلع الصباح", "اليوم " + (n + 1), () => phase("dawn"));
+  await narrate("n-dawn");
+  if (victim) { const v = byId(victim); v.alive = false; v.open = true; v.how = "kill"; seatState(v); fx("kill"); await narrateN("k", victim, kN); }
+  else if (pick.kill) await narrate("n-saved");
+  if (muted) { byId(muted).muted = true; seatState(byId(muted)); await narrateN("m", muted, mN); }
+  if (chk) await narrate(chk.bad ? "n-assas-yes" : "n-assas-no");
+  G.log.push(`الليلة ${n}: ${victim ? `قُتل ${pn(victim)} وكان ${RN[byId(victim).role]}` : pick.kill ? "حاول الصعاليك القتل لكن الآسي أنقذ الضحية" : "لم يُقتل أحد"}.${muted ? ` ${pn(muted)} ممنوع من الكلام اليوم.` : ""}${chk ? ` العسّاس أعلن أنه ${chk.bad ? "وجد صعلوكاً" : "سأل عن بريء"} (دون ذكر الاسم).` : ""}`);
+  if (chk && chk.by === "u") { bot(`<div class="box info">أنت العسّاس: <b>${esc(pn(chk.t))}</b> ${chk.bad ? `<span class="r">صعلوك!</span>` : `<span class="g">بريء</span>`}</div><button class="btn iv" id="okD">متابعة</button>`); await new Promise(r => $("okD").onclick = r); }
   const w = winCheck(); if (w) return end(w);
 }
 
-async function day(){
-  phase("day");
-  await narrate("n-talk");
-  const st = (G.n * 3) % 8, a = alive().slice().sort((x, y) => ((x.seat - st + 8) % 8) - ((y.seat - st + 8) % 8)); // يبدأ النقاش من كرسي مختلف كل يوم
-  const last = G.log.length; // بداية كلام هذا اليوم
-  const talkers = a.filter(p => !p.muted);
-  const ui = talkers.findIndex(p => p.user);
+/* ---------- النقاش: كلام الشخصيات يُطلب مسبقاً، فلا انتظار بين متكلم وآخر ---------- */
+const fetchTalk = grp => grp.length ? call(ctx({act: "talk", chars: charsFor(alive().filter(p => !p.user)), ask: grp.map(p => p.id)})).then(j => (j.lines || []).filter(l => l.text && byId(l.id))).catch(e => { if (e.code === "limit") toast("انتهى حد الاستعمال اليومي"); return []; }) : Promise.resolve([]);
+async function speak(lines){
+  const aud = lines.map(l => tts(byId(l.id).voice, l.text));
+  for (let i = 0; i < lines.length; i++) {
+    await maybeReveal();
+    const p = byId(lines[i].id); if (!p.alive || p.muted) continue;
+    await aiSay(p, lines[i].text, aud[i]); G.log.push(`النهار ${G.n} - ${p.name} ${p.sex === "f" ? "قالت" : "قال"}: ${lines[i].text}`);
+  }
+}
+async function discuss(key){
+  const st = (G.n * 3) % 8, a = alive().slice().sort((x, y) => ((x.seat - st + 8) % 8) - ((y.seat - st + 8) % 8)); // يبدأ من كرسي مختلف كل يوم
+  const talkers = a.filter(p => !p.muted), ui = talkers.findIndex(p => p.user);
   const before = ui < 0 ? talkers : talkers.slice(0, ui), after = ui < 0 ? [] : talkers.slice(ui + 1);
-  const run = async grp => {
-    if (!grp.length) return;
-    let j = {}; try { j = await call(ctx({act: "talk", chars: charsFor(alive().filter(p => !p.user)), ask: grp.map(p => p.id)})); } catch (e) { if (e.code === "limit") toast("انتهى حد الاستعمال اليومي"); }
-    const lines = (j.lines || []).filter(l => l.text);
-    const aud = lines.map(l => tts(byId(l.id).voice, l.text));
-    for (let i = 0; i < lines.length; i++) { const p = byId(lines[i].id); await aiSay(p, lines[i].text, aud[i]); G.log.push(`النهار ${G.n} - ${p.name} ${p.sex === "f" ? "قالت" : "قال"}: ${lines[i].text}`); }
-  };
-  await run(before);
-  if (ui >= 0) { const s = await userTalk(45, "دورك: تكلّم"); G.log.push(`النهار ${G.n} - ${me().name} (اللاعب الحقيقي) ${s ? "قال: " + s : "سكت ولم يقل شيئاً"}`); }
-  await run(after);
+  const pB = fetchTalk(before);
+  await narrate(key);
+  await speak(await pB);
+  if (ui >= 0) { await maybeReveal(); const s = await userTalk(45, "دورك: تكلّم"); G.log.push(`النهار ${G.n} - ${me().name} (اللاعب الحقيقي) ${s ? "قال: " + s : "سكت ولم يقل شيئاً"}`); }
+  if (after.length) await speak(await fetchTalk(after));
+}
+
+async function day(){
+  phase("day"); revBtn();
+  await discuss("n-talk");
   await voteRound();
 }
 
+/* ---------- شيخ الصالحين يكشف نفسه ---------- */
+function revBtn(){
+  hideRev();
+  const m = me(); if (m.role !== "shsal" || !m.alive || m.revealed) return;
+  const b = document.createElement("button"); b.className = "revb"; b.id = "revB"; b.textContent = "اكشف أنك شيخ الصالحين";
+  b.onclick = () => { if (b.dataset.ok) { G.wantRev = true; b.textContent = "ستُكشف بعد المتكلم الحالي"; b.disabled = true; } else { b.dataset.ok = 1; b.textContent = "متأكد؟ اضغط مرة أخرى"; setTimeout(() => { if (!G.wantRev && $("revB")) { delete b.dataset.ok; b.textContent = "اكشف أنك شيخ الصالحين"; } }, 3500); } };
+  $("ph").appendChild(b);
+}
+function hideRev(){ $("revB")?.remove(); }
+async function maybeReveal(){ if (G.wantRev && !me().revealed && me().alive) { G.wantRev = false; hideRev(); await reveal("u"); } }
+async function reveal(id){
+  const p = byId(id); p.revealed = true; p.open = true; seatState(p); fx("flip");
+  await narrateN("s", id);
+  if (!p.user) await aiSay(p, REV[p.id], tts(p.voice, REV[p.id]), "يكشف نفسه");
+  G.log.push(`${p.name} كشف أنه شيخ الصالحين، وصوته الآن بصوتين.`);
+  G.story.push({h: `النهار ${G.n}`, l: [`${p.name} كشف أنه شيخ الصالحين`]});
+}
+
+/* ---------- التصويت ---------- */
+const weight = id => byId(id)?.revealed ? 2 : 1;
 async function votesOf(title){
   const a = alive(), voters = a.filter(p => !p.user);
   const aiP = call(ctx({act: "vote", chars: charsFor(voters), ask: voters.map(p => p.id)})).then(j => j.votes || []).catch(() => []);
@@ -452,27 +537,31 @@ async function votesOf(title){
   if (me().alive) mine = await pickSeat(title, "التصويت بلا كلام", p => !p.user, "صوّت على", "");
   else bot(`<div class="box info">الشخصيات تصوّت…</div>`);
   const ai = await aiP, V = {};
-  voters.forEach(p => { const v = ai.find(x => x.id === p.id); let t = v && byId(v.target)?.alive && v.target !== p.id ? v.target : pickR(a.filter(q => q !== p)).id; V[p.id] = t; });
+  voters.forEach(p => { const v = ai.find(x => x.id === p.id); V[p.id] = v && byId(v.target)?.alive && v.target !== p.id ? v.target : pickR(a.filter(q => q !== p)).id; });
   if (mine) V.u = mine;
-  // عرض الأصوات على الكروت
-  const cnt = {}; Object.values(V).forEach(t => cnt[t] = (cnt[t] || 0) + 1);
-  P.forEach(p => { const el = $("s_" + p.id); if (!el) return; el.classList.toggle("hasv", !!cnt[p.id]); el.querySelector(".vc").textContent = cnt[p.id] || ""; });
+  // الأصوات تظهر على الكروت واحداً بعد واحد
+  bot(`<div class="box info">فرز الأصوات…</div>`);
+  const cnt = {};
+  for (const [v, t] of shuffle(Object.entries(V))) {
+    cnt[t] = (cnt[t] || 0) + weight(v);
+    const el = $("s_" + t); el.classList.add("hasv"); el.querySelector(".vc").textContent = cnt[t]; fx("flip", .3);
+    await sleep(380);
+  }
   const max = Math.max(...Object.values(cnt)), top = Object.keys(cnt).filter(k => cnt[k] === max);
-  const list = Object.entries(V).map(([v, t]) => `${esc(v === "u" ? "أنت" : pn(v))} ← ${esc(t === "u" ? "أنت" : pn(t))}`).join(" · ");
   G.log.push(`التصويت ${G.n}: ${Object.entries(V).map(([v, t]) => `${pn(v)} صوّت على ${pn(t)}`).join("، ")}`);
-  bot(`<div class="box info" style="font-size:13px">${list}</div><button class="btn iv" id="okV">متابعة</button>`);
-  await new Promise(r => $("okV").onclick = r);
+  await sleep(1300);
   P.forEach(p => $("s_" + p.id)?.classList.remove("hasv"));
   return top;
 }
-
 async function voteRound(){
+  await maybeReveal(); hideRev();
   await narrate("n-vote");
-  const top = await votesOf("من تريد إخراجه؟");
-  // الدفاع: 30 ثانية لمن نال أكثر الأصوات (وكل المتعادلين)
+  const top = await votesOf("من تتهم؟");
+  // شيخ الصالحين الآلي يكشف نفسه إن صارت الشكوك عليه
+  for (const id of top) { const p = byId(id); if (!p.user && p.role === "shsal" && !p.revealed) await reveal(id); }
   for (const id of top) {
     const p = byId(id);
-    await narrate("n-defend", esc(nm(id)));
+    await narrateN("d", id);
     if (p.user) { const s = await userTalk(30, "دافع عن نفسك"); G.log.push(`دفاع ${G.n} - ${p.name} (اللاعب الحقيقي) ${s ? "قال: " + s : "لم يدافع"}`); }
     else {
       let j = {}; try { j = await call(ctx({act: "defend", chars: charsFor(alive().filter(q => !q.user)), ask: [id]})); } catch {}
@@ -483,21 +572,22 @@ async function voteRound(){
   G.log.push(`انتهى الدفاع. التصويت الأخير الآن: كل شخصية تعيد التفكير بعد سماع الدفاع.`);
   await narrate("n-revote");
   const top2 = await votesOf("التصويت الأخير: من يخرج؟");
-  if (top2.length !== 1) { await narrate("n-tie"); G.story.push({h: `النهار ${G.n}`, l: ["تعادلت الأصوات ولم يخرج أحد"]}); return; }
-  const o = byId(top2[0]); o.alive = false; o.open = true; seatState(o); fx("out");
-  await narrate("n-out", `خرج ${esc(nm(o.id))} · كرته: ${RN[o.role]}`);
+  if (top2.length !== 1) { await narrate("n-tie"); G.story.push({h: `النهار ${G.n}`, l: ["تساوت الأصوات ولم يخرج أحد"]}); return; }
+  const o = byId(top2[0]), oN = named("o", o.id);
+  await narrateN("o", o.id, oN);
+  o.alive = false; o.open = true; o.how = "vote"; seatState(o); fx("out");
+  await narrate(BAD(o.role) ? "n-was-bad" : "n-was-good");
   G.log.push(`النهار ${G.n}: خرج ${o.name} بالتصويت وكان ${RN[o.role]}`);
   G.story.push({h: `النهار ${G.n}`, l: [`خرج ${o.name} بالتصويت، وكان ${RN[o.role]}`]});
-  await sleep(1200);
   const w = winCheck(); if (w) return end(w);
 }
 
 async function end(w){
-  G.over = true; P.forEach(p => { p.open = true; seatState(p); });
+  G.over = true; hideRev(); P.forEach(p => { p.open = true; seatState(p); });
   await narrate(w === "good" ? "n-good" : "n-badwin");
   const won = w === "good" ? !BAD(me().role) : BAD(me().role);
   const el = document.createElement("div"); el.className = "full end " + (w === "good" ? "good" : "bad");
-  el.innerHTML = `<h1>${won ? "فزت!" : "خسرت هذه المرة"}</h1><p>${w === "good" ? "انتصرت المدينة: خرج كل الصعاليك" : "فاز الصعاليك وسيطروا على المدينة"}</p>
+  el.innerHTML = `<h1>${won ? "فزت!" : "خسرت هذه المرة"}</h1><p>${w === "good" ? "انتصر أهل المدينة: خرج كل الصعاليك" : "فاز الصعاليك وسيطروا على المدينة"}</p>
     <div class="eg">${P.map(p => `<div class="${p.alive ? "" : "d"}"><img src="${IMG(p.role)}" alt="">${esc(p.user ? "أنت" : p.name)}</div>`).join("")}</div>
     <button class="btn ln" id="st">ماذا حدث فعلاً؟</button><div class="story hide" id="sty">${G.story.map(s => `<h4>${esc(s.h)}</h4>${s.l.map(x => `<div>${esc(x)}</div>`).join("")}`).join("")}</div>
     <button class="btn" onclick="location.reload()">لعبة جديدة</button><a class="lnk" href="/play/" style="margin-top:10px">الرئيسية</a>`;
