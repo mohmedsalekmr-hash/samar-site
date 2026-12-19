@@ -76,9 +76,9 @@ textarea{width:100%;background:rgba(0,0,0,.5);border:1px solid #4a4540;border-ra
 .full .btn{flex:none;width:100%;max-width:300px;margin-top:8px}
 .moon{background:#000;justify-content:flex-end;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .moon>.mbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;z-index:-1}
-.moon::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 55%,rgba(0,0,0,.92) 85%);z-index:-1}
+.moon>.mgr{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 38%,rgba(0,0,0,.6) 60%,rgba(0,0,0,.94) 82%);z-index:-1;pointer-events:none}
 .moon{isolation:isolate}
-.dk{position:relative;width:300px;height:220px;margin:14px 0 6px;flex:none}
+.dk{position:relative;width:300px;height:220px;margin:14px 0 22px;flex:none}
 .dc{position:absolute;left:50%;top:50%;width:62px;height:87px;margin:-43px 0 0 -31px;perspective:700px;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .45s}
 .dc .fc{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s ease}
 .dc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 4px 12px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.25)}
@@ -117,9 +117,9 @@ textarea{width:100%;background:rgba(0,0,0,.5);border:1px solid #4a4540;border-ra
   <div id="bot"></div>
   <div class="toast" id="toast"></div>
   <div class="ov" id="ov"><video muted playsinline preload="auto"></video><div class="ot"><div class="h1"></div><div class="h2"></div></div></div>
-  <div class="full moon" id="startW"><img class="mbg" src="../img/bg/night.webp" alt="">
+  <div class="full moon" id="startW"><img class="mbg" src="../img/bg/night.webp" alt=""><div class="mgr"></div>
     <img src="../img/logo-alpha.webp" alt="" style="width:170px;margin-bottom:4px">
-    <h1>العب مع الذكاء الاصطناعي</h1>
+    <h1 style="font-size:24px">العب مع الذكاء الاصطناعي</h1>
     <p>أنت و7 شخصيات حول طاولة واحدة. سعوديون ومصريون، وبينهم صعلوكان يكذبان. تكلّم بصوتك، واكشفهم قبل أن يكشفوك.</p>
     <input id="nm" maxlength="14" placeholder="اسمك">
     <button class="btn" id="go">ابدأ</button>
@@ -323,7 +323,7 @@ $("go").onclick = async () => {
 function dealCards(roles){
   return new Promise(res => {
     const w = document.createElement("div"); w.className = "full moon"; w.id = "dealW";
-    w.innerHTML = `<img class="mbg" src="../img/bg/night.webp" alt=""><h1 id="dt" style="font-size:24px">نفنّط الكروت…</h1><p id="dp">لحظة</p><div class="dk" id="dk"></div><div class="dinfo" id="di"></div>`;
+    w.innerHTML = `<img class="mbg" src="../img/bg/night.webp" alt=""><div class="mgr"></div><h1 id="dt" style="font-size:24px">نفنّط الكروت…</h1><p id="dp">لحظة</p><div class="dk" id="dk"></div><div class="dinfo" id="di"></div>`;
     $("ph").appendChild(w);
     const dk = $("dk"), cs = roles.map((r, i) => { const d = document.createElement("div"); d.className = "dc"; d.innerHTML = `<div class="fc"><img src="${BACK}" alt=""><img class="rv" src="${IMG(r)}" alt=""></div>`; d.style.zIndex = i; dk.appendChild(d); return d; });
     const stack = () => cs.forEach((c, i) => c.style.transform = `translate(${i * .7}px,${-i * .7}px)`);
@@ -344,7 +344,7 @@ function dealCards(roles){
       me().role = mine; P.slice(1).forEach((p, k) => p.role = rest[k]);
       const mate = P.find(q => q !== me() && BAD(q.role));
       cs.forEach(o => { if (o !== c) { o.style.opacity = 0; o.style.transform += " scale(.8)"; } });
-      c.style.zIndex = 20; c.classList.add("on"); c.style.transform = "translate(0,0) scale(2.3)";
+      c.style.zIndex = 20; c.classList.add("on"); c.style.transform = "translate(0,-6px) scale(2.15)";
       $("dt").textContent = "دورك السري"; $("dp").textContent = "";
       await sleep(600); fx("flip"); c.classList.add("flip"); await sleep(650);
       $("di").innerHTML = `<div class="rname">${RN[mine]}</div><p style="margin-top:4px">${RD[mine]}</p>${BAD(mine) ? `<div class="mates">رفيقك الصعلوك: ${esc(mate.name)}</div>` : ""}<button class="btn" id="sit" style="margin-top:14px">اجلس على الطاولة</button>`;
