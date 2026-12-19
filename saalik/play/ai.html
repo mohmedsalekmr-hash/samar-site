@@ -149,13 +149,13 @@ textarea{width:100%;background:rgba(0,0,0,.5);border:1px solid #4a4540;border-ra
 const FN = "https://tpmxnxtyhhsrgoyoajyk.supabase.co/functions/v1/aiplay", PK = "sb_publishable_VSGiA5iz1YCKkkUBDlEUqg_yhnJV68h";
 const NV = "HTa3O9G0JFDrJougVHOv";
 const CHARS = [
-  {id: "c1", name: "سلطان", dial: "sa", sex: "m", voice: "UF91E28OCq9e1PjZKjWd", trait: "حاد ومتشكك ويحب المواجهة"},
-  {id: "c2", name: "مشعل", dial: "sa", sex: "m", voice: "lLAGDpHCJG1AyUKY02Kp", trait: "هادئ وقليل الكلام ويراقب"},
-  {id: "c3", name: "نورة", dial: "sa", sex: "f", voice: "rW7uwwRaxyvZHzBOTZYF", trait: "ذكية وواثقة وتقرأ النبرة"},
-  {id: "c4", name: "سطّار", dial: "eg", sex: "m", voice: "Y65Dz2XsznJl6gZHkXPi", trait: "مرح ويحب الهزار لكنه يلاحظ"},
-  {id: "c5", name: "أسماء", dial: "eg", sex: "f", voice: "NwMzeQCEU9Ecy3zXYTkV", trait: "جادة وحاسمة"},
-  {id: "c6", name: "نسمة", dial: "eg", sex: "f", voice: "7tYlydnhbYm2mbNNKJYT", trait: "متحمسة وسريعة الكلام"},
-  {id: "c7", name: "جواد", dial: "eg", sex: "m", voice: "YVWzUKUr8v6AdgOcPJYr", trait: "منطقي ويحب التحليل"},
+  {id: "c1", name: "سلطان", dial: "sa", sex: "m", voice: "UF91E28OCq9e1PjZKjWd", trait: "منفعل وحاد، يرفع صوته ويتهم بسرعة، يتعصب إذا اتُّهم ويحلف كثيراً، لكنه صادق في مشاعره"},
+  {id: "c2", name: "مشعل", dial: "sa", sex: "m", voice: "lLAGDpHCJG1AyUKY02Kp", trait: "هادئ وذكي جداً، قليل الكلام، يلاحظ التفاصيل الصغيرة (من صوّت لمن، من دافع عن من) ويقولها بجملة قصيرة قاطعة"},
+  {id: "c3", name: "نورة", dial: "sa", sex: "f", voice: "rW7uwwRaxyvZHzBOTZYF", trait: "واثقة جداً حد الغرور، تحب القيادة وتوجيه التصويت، ساخرة، ونادراً ما تعترف بخطئها"},
+  {id: "c4", name: "سطّار", dial: "eg", sex: "m", voice: "Y65Dz2XsznJl6gZHkXPi", trait: "مبتدئ في اللعبة، مرح يحب الهزار، يفهم متأخراً، يتهم أحياناً لسبب تافه ثم يغيّر رأيه"},
+  {id: "c5", name: "أسماء", dial: "eg", sex: "f", voice: "NwMzeQCEU9Ecy3zXYTkV", trait: "محللة منطقية باردة، ترتب الأحداث وتربطها ببعض، وتذكر أدلة محددة بالأسماء"},
+  {id: "c6", name: "نسمة", dial: "eg", sex: "f", voice: "7tYlydnhbYm2mbNNKJYT", trait: "عاطفية جداً، تنفعل وتتأثر بسرعة، تدافع عمن تحبه وتنقلب على من جرحها"},
+  {id: "c7", name: "جواد", dial: "eg", sex: "m", voice: "YVWzUKUr8v6AdgOcPJYr", trait: "يظن نفسه منطقياً لكنه ساذج وبطيء الفهم، يصدّق أي كلام مقنع ويكرر رأي آخر من تكلم ويسأل أسئلة بسيطة"},
 ];
 const INTRO = {c1: "أنا سلطان، هلا والله فيكم. بس خلوني أقولكم من أولها: عيني على الكل الليلة.", c2: "مشعل معكم، يا هلا. أنا رجال هادي، وأحب أسمع أكثر من ما أتكلم.", c3: "أنا نورة، وترى اللي يكذب علي أعرفه من نبرة صوته.", c4: "أنا سطّار يا جماعة، أهلاً بيكم. بصراحة الجو هنا مريب شوية.", c5: "أسماء، أهلاً. أنا هنا عشان أكشف الصعاليك، مش عشان أتفرج.", c6: "أنا نسمة! متحمسة جداً، ومش هسيب حد يضحك علينا.", c7: "جواد. أنا بتاع منطق، واللي كلامه مش راكب هيبان على طول."};
 const NAR = {"n-intro": "هذه المدينة... ليست كما تبدو. بينكم صعاليك. يبتسمون في النهار... ويقتلون في الليل. في المدينة عسّاس يسهر ويراقب... وآسٍ يحرس الأرواح. وأنتم... سلاحكم كلامكم، وأصواتكم. انظروا حولكم جيداً... فقد يكون القاتل جالساً بجانبك الآن.", "n-meet": "قبل أن يحلّ الليل... عرّفونا بأنفسكم.", "n-round2": "سمعنا الجميع... والآن، بدأ الشك. الجولة الثانية: من تتهمون؟", "n-night": "غابت الشمس... وأُغلقت الأبواب. نامت المدينة، لكن ليس الجميع.", "n-bad": "يا صعاليك... اختاروا ضحيتكم.", "n-shsaal": "يا شيخ الصعاليك... من تُسكت غداً؟", "n-asi": "يا آسي... من تحمي الليلة؟", "n-assas": "يا عسّاس... عمّن تسأل؟", "n-dawn": "طلع الصباح... ومعه خبر.", "n-saved": "جاءت السكين في الظلام... لكن الآسي كان أسرع! لم يمت أحد.", "n-assas-yes": "والعسّاس... وجد صعلوكاً!", "n-assas-no": "والعسّاس... سأل عن بريء. ضاعت ليلته.", "n-talk": "الوقت يمضي... والصعاليك ما زالوا بينكم. من يبدأ؟", "n-timeup": "انتهى وقتك.", "n-vote": "كفى كلاماً... بصمت، أشيروا إلى من تتهمون.", "n-revote": "سمعتم الدفاع... التصويت الأخير.", "n-tie": "تساوت الأصوات... لا يخرج أحد اليوم.", "n-was-bad": "وكان... صعلوكاً! أحسنتم.", "n-was-good": "وكان... بريئاً. والصعاليك يبتسمون.", "n-good": "خرج آخر صعلوك... وعاد الأمان. انتصر أهل المدينة!", "n-badwin": "كانوا بينكم من أول ليلة... ولم تعرفوهم. فاز الصعاليك.", "n-kill": "للأسف... لم ينجُ الجميع."};
@@ -335,13 +335,18 @@ function know(p){
   const k = [];
   if (BAD(p.role)) { const m = P.find(q => q !== p && BAD(q.role)); if (m) k.push(`رفيقك الصعلوك: ${m.name} (${m.id})${m.alive ? "" : " وقد خرج"}`); }
   if (p.role === "assas") G.checks.filter(c => c.by === p.id).forEach(c => k.push(`سألت ليلة ${c.n} عن ${pn(c.t)}: ${c.bad ? "صعلوك" : "ليس صعلوكاً"}`));
+  const mine = (G.mine || {})[p.id] || [];
+  if (mine.length) k.push(`كلامك السابق، لا تكرره بنفس المعنى: «${mine.slice(-2).join("» «")}»`);
   if (p.role === "shsal") k.push(p.revealed ? "كشفت أنك شيخ الصالحين وصوتك بصوتين" : "أنت شيخ الصالحين ولم تكشف نفسك بعد");
   if (p.role === "asi") G.saves.filter(c => c.by === p.id).forEach(c => k.push(`حميت ليلة ${c.n} ${pn(c.t)}`));
   return k.join(". ");
 }
+const others = p => alive().filter(q => q !== p).map(q => ({id: q.id, name: q.name, trait: q.user ? "لاعب حقيقي" : q.trait}));
+const said = p => p.sex === "f" ? "قالت" : "قال";
 const charsFor = list => list.map(p => ({id: p.id, name: p.name, dial: p.dial, sex: p.sex, trait: p.trait, role: p.role, know: know(p)}));
-const namesStr = () => alive().map(p => `${p.id}: ${p.user ? p.name + " (اللاعب الحقيقي)" : p.name}`).join("، ");
-const ctx = extra => Object.assign({alive: alive().map(p => p.id), names: namesStr(), log: G.log}, extra);
+const namesStr = () => alive().map(p => `${p.id}: ${p.name}${p.revealed ? " (شيخ الصالحين المكشوف، صوته بصوتين)" : ""}`).join("، ");
+const deadStr = () => P.filter(p => !p.alive).map(p => `${p.name} (${RN[p.role]}، ${p.how === "vote" ? "خرج بالتصويت" : "قُتل"})`).join("، ");
+const ctx = extra => Object.assign({alive: alive().map(p => p.id), names: namesStr(), dead: deadStr(), muted: P.filter(p => p.alive && p.muted).map(p => p.name).join("، "), log: G.log}, extra);
 
 /* ---------- البداية ---------- */
 $("nm").value = localStorage.getItem("samar_ai_name") || "";
@@ -355,7 +360,7 @@ $("go").onclick = async () => {
   $("startW").remove(); fit();
   const roles = shuffle(["shsaal", "saal", "shsal", "asi", "assas", "cit", "cit", "cit"]);
   const seats = shuffle([1, 2, 3, 4, 5, 6, 7]);
-  P = [{id: "u", name, user: true, seat: 0, alive: true}].concat(CHARS.map((c, i) => Object.assign({}, c, {seat: seats[i], alive: true})));
+  P = [{id: "u", name, sex: "m", user: true, seat: 0, alive: true}].concat(CHARS.map((c, i) => Object.assign({}, c, {seat: seats[i], alive: true})));
   await dealCards(roles);
 };
 
@@ -409,9 +414,10 @@ async function game(){
   const order = P.slice().sort((a, b) => a.seat - b.seat); order.push(order.shift());
   for (const p of order) {
     await maybeReveal();
-    if (p.user) { const s = await userTalk(45, "عرّف بنفسك"); if (s) G.log.push(`التعارف - ${p.name} (اللاعب الحقيقي) قال: ${s}`); }
+    if (p.user) { const s = await userTalk(45, "عرّف بنفسك"); if (s) G.log.push(`التعارف - ${p.name} قال: ${s}`); }
     else { await aiSay(p, INTRO[p.id], Promise.resolve(`../sfx/ai/i-${p.id}.mp3`), "يعرّف بنفسه"); G.log.push(`التعارف - ${p.name} قال: ${INTRO[p.id]}`); }
   }
+  G.log.push("انتهى التعارف. الجولة الثانية من اليوم الأول: اتهامات أولى، ولا تصويت في اليوم الأول.");
   // الجولة الثانية: اتهامات، بلا تصويت في اليوم الأول
   await discuss("n-round2");
   while (!G.over) {
@@ -441,7 +447,10 @@ async function night(){
   if (asi && !asi.user) want.save = asi.id; if (assas && !assas.user) want.check = assas.id;
   const rules = `ممنوع إسكات من أُسكت من قبل: ${G.silenced.map(pn).join("، ") || "لا أحد"}. الآسي لا يحمي ${G.lastSave ? pn(G.lastSave) : "—"} مرة ثانية.`;
   // قرارات الشخصيات تُطلب الآن، وتصل أثناء كلام الراوي
-  const aiP = Object.keys(want).length ? call(ctx({act: "night", chars: charsFor(a.filter(p => !p.user)), ask: [], want, rules})).then(j => j.pick || {}).catch(() => ({})) : Promise.resolve({});
+  const rules2 = rules + ` العسّاس سأل من قبل عن: ${G.checks.map(c => pn(c.t)).join("، ") || "لا أحد"}.`;
+  const team = (list, w) => Object.keys(w).length ? call(ctx({act: "night", chars: charsFor(list.filter(p => !p.user)), others: [], want: w, rules: rules2})).then(j => j.pick || {}).catch(() => ({})) : Promise.resolve({});
+  const bw = {}; if (want.kill) bw.kill = want.kill; if (want.silence) bw.silence = want.silence;
+  const aiP = Promise.all([team(bads, bw), team(asi ? [asi] : [], want.save ? {save: want.save} : {}), team(assas ? [assas] : [], want.check ? {check: want.check} : {})]).then(r => Object.assign({}, ...r));
   const pick = {};
   await narrate("n-night");
   await narrate("n-bad");
@@ -451,7 +460,7 @@ async function night(){
   await narrate("n-asi");
   if (asi && asi.user) pick.save = await pickSeat("من تحمي الليلة؟", "تستطيع حماية نفسك، ولا تحمِ نفس الشخص ليلتين", p => p.id !== G.lastSave, "حماية", "bl");
   await narrate("n-assas");
-  if (assas && assas.user) pick.check = await pickSeat("عمّن تسأل الليلة؟", "تعرف الجواب في الصباح", p => !p.user, "سؤال", "bl");
+  if (assas && assas.user) pick.check = await pickSeat("عمّن تسأل الليلة؟", "تعرف الجواب في الصباح", p => !p.user && !G.checks.some(c => c.t === p.id), "سؤال", "bl");
   bot(`<div class="box info">المدينة نائمة…</div>`);
   const ai = await aiP;
   // التحقق من اختيارات الشخصيات، وإلا اختيار صحيح عشوائي
@@ -459,7 +468,8 @@ async function night(){
   if (want.kill) pick.kill = okKill(ai.kill) ? ai.kill : pickR(a.filter(p => !BAD(p.role))).id;
   if (want.silence) { const okS = id => byId(id)?.alive && !BAD(byId(id).role) && id !== pick.kill && !G.silenced.includes(id); const c = a.filter(p => okS(p.id)); pick.silence = okS(ai.silence) ? ai.silence : (c.length ? pickR(c).id : null); }
   if (want.save) pick.save = (byId(ai.save)?.alive && ai.save !== G.lastSave) ? ai.save : pickR(a.filter(p => p.id !== G.lastSave)).id;
-  if (want.check) pick.check = (byId(ai.check)?.alive && ai.check !== assas.id) ? ai.check : pickR(a.filter(p => p !== assas)).id;
+  const done = G.checks.map(c => c.t), fresh = a.filter(p => p !== assas && !done.includes(p.id));
+  if (want.check) pick.check = (byId(ai.check)?.alive && ai.check !== assas.id && !done.includes(ai.check)) ? ai.check : pickR(fresh.length ? fresh : a.filter(p => p !== assas)).id;
   // النتيجة
   const victim = pick.kill && pick.kill !== pick.save ? pick.kill : null;
   const muted = pick.silence && pick.silence !== victim ? pick.silence : null;
@@ -478,30 +488,43 @@ async function night(){
   else if (pick.kill) await narrate("n-saved");
   if (muted) { byId(muted).muted = true; seatState(byId(muted)); await narrateN("m", muted, mN); }
   if (chk) await narrate(chk.bad ? "n-assas-yes" : "n-assas-no");
-  G.log.push(`الليلة ${n}: ${victim ? `قُتل ${pn(victim)} وكان ${RN[byId(victim).role]}` : pick.kill ? "حاول الصعاليك القتل لكن الآسي أنقذ الضحية" : "لم يُقتل أحد"}.${muted ? ` ${pn(muted)} ممنوع من الكلام اليوم.` : ""}${chk ? ` العسّاس أعلن أنه ${chk.bad ? "وجد صعلوكاً" : "سأل عن بريء"} (دون ذكر الاسم).` : ""}`);
+  G.log.push(`الليلة ${n}: ${victim ? `${byId(victim).sex === "f" ? "قُتلت" : "قُتل"} ${pn(victim)} ${byId(victim).sex === "f" ? "وكانت" : "وكان"} ${RN[byId(victim).role]}` : pick.kill ? "حاول الصعاليك القتل لكن الآسي أنقذ الضحية" : "لم يُقتل أحد"}.${muted ? ` ${pn(muted)} ممنوع من الكلام اليوم.` : ""}${chk ? ` العسّاس أعلن أنه ${chk.bad ? "وجد صعلوكاً" : "سأل عن بريء"} (دون ذكر الاسم).` : ""}`);
   if (chk && chk.by === "u") { bot(`<div class="box info">أنت العسّاس: <b>${esc(pn(chk.t))}</b> ${chk.bad ? `<span class="r">صعلوك!</span>` : `<span class="g">بريء</span>`}</div><button class="btn iv" id="okD">متابعة</button>`); await new Promise(r => $("okD").onclick = r); }
   const w = winCheck(); if (w) return end(w);
 }
 
-/* ---------- النقاش: كلام الشخصيات يُطلب مسبقاً، فلا انتظار بين متكلم وآخر ---------- */
-const fetchTalk = grp => grp.length ? call(ctx({act: "talk", chars: charsFor(alive().filter(p => !p.user)), ask: grp.map(p => p.id)})).then(j => (j.lines || []).filter(l => l.text && byId(l.id))).catch(e => { if (e.code === "limit") toast("انتهى حد الاستعمال اليومي"); return []; }) : Promise.resolve([]);
-async function speak(lines){
-  const aud = lines.map(l => tts(byId(l.id).voice, l.text));
-  for (let i = 0; i < lines.length; i++) {
-    await maybeReveal();
-    const p = byId(lines[i].id); if (!p.alive || p.muted) continue;
-    await aiSay(p, lines[i].text, aud[i]); G.log.push(`النهار ${G.n} - ${p.name} ${p.sex === "f" ? "قالت" : "قال"}: ${lines[i].text}`);
-  }
+/* ---------- النقاش: كل شخصية تُكتب وحدها (لا ترى إلا أسرارها)، والتالي يُجهَّز أثناء كلام الحالي ---------- */
+// تصحيح الكلمات التي تتسرب من لهجة إلى أخرى
+const DIAL = {eg: [["ليش", "ليه"], ["وش", "إيه"], ["مو", "مش"], ["أبي", "عايز"], ["أبغى", "عايز"], ["الحين", "دلوقتي"], ["كذا", "كده"], ["ترى", "بص"], ["شي", "حاجة"]],
+  sa: [["ليه", "ليش"], ["مش", "مو"], ["عايز", "أبي"], ["عايزة", "أبي"], ["دلوقتي", "الحين"], ["كده", "كذا"], ["بص", "ترى"], ["حاجة", "شي"]]};
+function fixDial(p, t){ for (const [a, b] of DIAL[p.dial] || []) t = t.replace(new RegExp(`(^|[^\\u0621-\\u065F\\u0670])${a}(?=$|[^\\u0621-\\u065F\\u0670])`, "g"), `$1${b}`); return t; }
+function prep(p, mode){
+  const pr = call(ctx({act: "say", mode: mode || "talk", chars: charsFor([p]), others: others(p), sample: INTRO[p.id]})).then(j => j.text ? j : null).catch(e => { if (e.code === "limit") toast("انتهى حد الاستعمال اليومي"); return null; });
+  return pr.then(j => { if (!j) return null; const text = fixDial(p, j.text); ((G.mine = G.mine || {})[p.id] = G.mine[p.id] || []).push(text); return {p, text, src: tts(p.voice, text)}; });
 }
 async function discuss(key){
   const st = (G.n * 3) % 8, a = alive().slice().sort((x, y) => ((x.seat - st + 8) % 8) - ((y.seat - st + 8) % 8)); // يبدأ من كرسي مختلف كل يوم
-  const talkers = a.filter(p => !p.muted), ui = talkers.findIndex(p => p.user);
-  const before = ui < 0 ? talkers : talkers.slice(0, ui), after = ui < 0 ? [] : talkers.slice(ui + 1);
-  const pB = fetchTalk(before);
+  const order = a.filter(p => !p.muted);
+  let next = order[0] && !order[0].user ? prep(order[0]) : null;
   await narrate(key);
-  await speak(await pB);
-  if (ui >= 0) { await maybeReveal(); const s = await userTalk(45, "دورك: تكلّم"); G.log.push(`النهار ${G.n} - ${me().name} (اللاعب الحقيقي) ${s ? "قال: " + s : "سكت ولم يقل شيئاً"}`); }
-  if (after.length) await speak(await fetchTalk(after));
+  for (let i = 0; i < order.length; i++) {
+    const p = order[i]; await maybeReveal();
+    if (!p.alive || p.muted) continue;
+    if (p.user) {
+      const s = await userTalk(45, "دورك: تكلّم");
+      G.log.push(`النهار ${G.n} - ${p.name} ${s ? "قال: " + s : "سكت ولم يقل شيئاً"}`);
+      next = order[i + 1] && !order[i + 1].user ? prep(order[i + 1]) : null;
+      continue;
+    }
+    if (!next) next = prep(p);
+    talkOn(p.id); bot(`<div class="box sub"><div class="who">${esc(p.name)}<span>يفكّر…</span></div><span class="dots2">…</span></div>`);
+    const cur = await next; next = null;
+    if (!cur) { talkOn(null); continue; }
+    G.log.push(`النهار ${G.n} - ${p.name} ${said(p)}: ${cur.text}`);
+    // التالي يبدأ الآن (يرى كلام الحالي)، ويجهز قبل أن ينتهي الحالي من الكلام
+    if (order[i + 1] && !order[i + 1].user) next = prep(order[i + 1]);
+    await aiSay(p, cur.text, cur.src);
+  }
 }
 
 async function day(){
@@ -532,12 +555,12 @@ async function reveal(id){
 const weight = id => byId(id)?.revealed ? 2 : 1;
 async function votesOf(title){
   const a = alive(), voters = a.filter(p => !p.user);
-  const aiP = call(ctx({act: "vote", chars: charsFor(voters), ask: voters.map(p => p.id)})).then(j => j.votes || []).catch(() => []);
+  const aiP = Promise.all(voters.map(p => call(ctx({act: "vote", chars: charsFor([p]), others: others(p)})).then(j => ({id: p.id, target: j.target})).catch(() => ({id: p.id}))));
   let mine = null;
   if (me().alive) mine = await pickSeat(title, "التصويت بلا كلام", p => !p.user, "صوّت على", "");
   else bot(`<div class="box info">الشخصيات تصوّت…</div>`);
   const ai = await aiP, V = {};
-  voters.forEach(p => { const v = ai.find(x => x.id === p.id); V[p.id] = v && byId(v.target)?.alive && v.target !== p.id ? v.target : pickR(a.filter(q => q !== p)).id; });
+  voters.forEach(p => { const v = ai.find(x => x.id === p.id); V[p.id] = v && v.target && byId(v.target)?.alive && v.target !== p.id ? v.target : pickR(a.filter(q => q !== p)).id; });
   if (mine) V.u = mine;
   // الأصوات تظهر على الكروت واحداً بعد واحد
   bot(`<div class="box info">فرز الأصوات…</div>`);
@@ -562,11 +585,10 @@ async function voteRound(){
   for (const id of top) {
     const p = byId(id);
     await narrateN("d", id);
-    if (p.user) { const s = await userTalk(30, "دافع عن نفسك"); G.log.push(`دفاع ${G.n} - ${p.name} (اللاعب الحقيقي) ${s ? "قال: " + s : "لم يدافع"}`); }
+    if (p.user) { const s = await userTalk(30, "دافع عن نفسك"); G.log.push(`دفاع ${G.n} - ${p.name} ${s ? "قال: " + s : "لم يدافع"}`); }
     else {
-      let j = {}; try { j = await call(ctx({act: "defend", chars: charsFor(alive().filter(q => !q.user)), ask: [id]})); } catch {}
-      const l = (j.lines || [])[0];
-      if (l && l.text) { await aiSay(p, l.text, tts(p.voice, l.text), "يدافع عن نفسه"); G.log.push(`دفاع ${G.n} - ${p.name} قال: ${l.text}`); }
+      const l = await prep(p, "defend");
+      if (l) { G.log.push(`دفاع ${G.n} - ${p.name} ${said(p)}: ${l.text}`); await aiSay(p, l.text, l.src, "يدافع عن نفسه"); }
     }
   }
   G.log.push(`انتهى الدفاع. التصويت الأخير الآن: كل شخصية تعيد التفكير بعد سماع الدفاع.`);
@@ -577,7 +599,7 @@ async function voteRound(){
   await narrateN("o", o.id, oN);
   o.alive = false; o.open = true; o.how = "vote"; seatState(o); fx("out");
   await narrate(BAD(o.role) ? "n-was-bad" : "n-was-good");
-  G.log.push(`النهار ${G.n}: خرج ${o.name} بالتصويت وكان ${RN[o.role]}`);
+  G.log.push(`النهار ${G.n}: ${o.sex === "f" ? "خرجت" : "خرج"} ${o.name} بالتصويت ${o.sex === "f" ? "وكانت" : "وكان"} ${RN[o.role]}`);
   G.story.push({h: `النهار ${G.n}`, l: [`خرج ${o.name} بالتصويت، وكان ${RN[o.role]}`]});
   const w = winCheck(); if (w) return end(w);
 }

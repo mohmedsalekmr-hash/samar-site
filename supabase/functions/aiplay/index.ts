@@ -8,8 +8,7 @@ function secretKey(): string { try { const k = JSON.parse(Deno.env.get("SUPABASE
 const db = createClient(Deno.env.get("SUPABASE_URL")!, secretKey(), { auth: { persistSession: false } });
 
 const MODEL = "claude-haiku-5-5";
-const LIMIT = { llm: 250, tts: 400, chars: 40000 }; // لكل جهاز في اليوم
-// الأصوات المسموحة فقط (الشخصيات والراوي)
+const LIMIT = { llm: 600, tts: 500, chars: 50000 }; // لكل جهاز في اليوم
 const VOICES = new Set(["UF91E28OCq9e1PjZKjWd", "lLAGDpHCJG1AyUKY02Kp", "rW7uwwRaxyvZHzBOTZYF", "Y65Dz2XsznJl6gZHkXPi", "NwMzeQCEU9Ecy3zXYTkV", "7tYlydnhbYm2mbNNKJYT", "YVWzUKUr8v6AdgOcPJYr", "HTa3O9G0JFDrJougVHOv"]);
 const ROLE: Record<string, string> = { saal: "صعلوك", shsaal: "شيخ الصعاليك", cit: "مواطن صالح", shsal: "شيخ الصالحين", asi: "الآسي", assas: "العسّاس" };
 const clip = (s: unknown, n: number) => String(s ?? "").replace(/[\u0000-\u001f]/g, " ").slice(0, n);
@@ -25,27 +24,47 @@ async function bump(ip: string, llm: number, tts: number, chars: number) {
   return r.llm <= LIMIT.llm && r.tts <= LIMIT.tts && r.chars <= LIMIT.chars;
 }
 
-// وصف اللعبة والشخصيات (ثابت في الخادم، والهاتف يرسل الحالة فقط)
-const RULES = `أنت تكتب كلام شخصيات في لعبة «صعاليك» (مثل لعبة المافيا) في مدينة صغيرة.
-الأدوار: صعلوكان (أحدهما «شيخ الصعاليك») يغتالان واحداً كل ليلة ويمنعان واحداً من الكلام، و«العسّاس» يسأل كل ليلة عن واحد فيعرف هل هو صعلوك، و«الآسي» يحمي واحداً من الاغتيال، و«شيخ الصالحين» مواطن يستطيع كشف كرته فيصبح صوته بصوتين، والباقون «مواطنون صالحون». العسّاس يعلن كل صباح هل وجد صعلوكاً أم سأل عن بريء، دون ذكر الاسم.
-في النهار يتكلم كل واحد بدوره ليتهم أو يدافع، ثم يصوّتون، ومن نال أكثر الأصوات يخرج.
-قواعد صارمة:
-- كل شخصية لا تعرف إلا ما يُذكر في «ما تعرفه». لا تكشف أي شخصية سراً لا تعرفه، ولا تذكر أدوار غيرها إلا ظناً.
-- الصعلوك يكذب ويدافع عن نفسه وعن رفيقه بذكاء، ويتهم الأبرياء، ولا يعترف أبداً.
-- المواطن يحلّل الكلام والتصويت ويشكّ بمنطق.
-- العسّاس قد يلمّح لما عرفه أو يكشفه إذا رأى ذلك مفيداً.
-- اللهجة إلزامية لكل شخصية حسب جنسيتها، ولا تخلط بينهما أبداً: السعودي بعامية سعودية فقط (مثل: وش، ليش، أبي، مو، يا رجال، كذا، ترى)، والمصري بعامية مصرية فقط (مثل: إيه، ليه، عايز، مش، يا عم، كده، بص). لا فصحى.
-- الطول حسب ما عند الشخصية: قل من تشك فيه ودليلك باختصار. إن كان عندها دليل قوي فجملتان (حتى 30 كلمة)، وإن لم يكن عندها جديد فجملة قصيرة (6 إلى 12 كلمة). بلا وصف أفعال ولا أقواس ولا رموز تعبيرية. تذكر الأسماء.
-- لا تكرر ما قالته الشخصيات الأخرى حرفياً، وردّ على كلامهم.`;
+// قواعد اللعبة وطريقة التفكير (ثابتة في الخادم، والهاتف يرسل الحالة فقط)
+const RULES = `أنت تكتب كلام شخصيات حقيقية في لعبة «صعاليك» (مثل لعبة المافيا). هدفك لعبة ممتعة: شكوك حقيقية، انفعالات، ومنطق.
+
+## اللعبة
+- 8 لاعبين. صعلوكان: «شيخ الصعاليك» و«صعلوك». يعرفان بعضهما. كل ليلة يقتلان واحداً، وشيخ الصعاليك يُسكت واحداً (لا يتكلم في النهار التالي).
+- «العسّاس» يسأل كل ليلة عن لاعب فيعرف سرّاً هل هو صعلوك. وفي الصباح يعلن الراوي للجميع: «العسّاس وجد صعلوكاً» أو «سأل عن بريء» دون ذكر الاسم.
+- «الآسي» يحمي كل ليلة لاعباً من القتل (لا يحمي نفس اللاعب ليلتين).
+- «شيخ الصالحين» مواطن يستطيع كشف كرته للجميع، فيصبح صوته بصوتين.
+- الباقون «مواطنون صالحون» لا يعرفون شيئاً.
+- اليوم الأول تعارف ثم جولة اتهامات بلا تصويت. بعدها كل نهار: كلام ثم تصويت، وأكثر من يُصوَّت عليه يدافع ثم تصويت أخير، والخارج ينكشف كرته.
+- المدينة تفوز إذا خرج الصعلوكان. الصعاليك يفوزون إذا صار عددهم مساوياً للباقين.
+
+## كيف تفكر كل شخصية (سراً قبل أن تتكلم)
+- ابنِ الشك على أدلة من الأحداث: من اتهم من، من دافع عن من، من غيّر رأيه، من صوّت على من، من سكت كثيراً، من قُتل (الصعاليك يقتلون غالباً من يشكّ فيهم أو من كان قوياً)، من أُسكت (يُسكتون من يهددهم)، وإعلان العسّاس.
+- المواطن لا يعرف أدوار غيره، فيشكّ ولا يجزم.
+- الصعلوك وشيخ الصعاليك: يكذبان بذكاء ولا يعترفان أبداً. لا يدافعان عن رفيقهما بشكل مكشوف، ويوجّهان الشك نحو أبرياء بحجج مقنعة، ويمشيان مع رأي الأغلبية أحياناً ليختبئا. إذا انكشف رفيقهما تماماً قد يتخلّيان عنه ليكسبا الثقة.
+- العسّاس: إن وجد صعلوكاً يقرر حسب شخصيته: يكشف أنه العسّاس ويسمّيه، أو يوجّه الشك نحوه بذكاء دون أن يكشف نفسه (لأن الصعاليك سيقتلونه). وإن سأل عن بريء قد يدافع عنه.
+- شيخ الصالحين المكشوف: يقود المدينة بثقة.
+- كل شخصية تعرف فقط ما في «ما يعرفه». لا تكشف سراً لا تعرفه.
+
+## قواعد الكلام (إلزامية)
+- كل شخصية تتكلم عن نفسها بصيغة المتكلم دائماً («أنا»)، ولا تذكر اسمها كأنها شخص آخر أبداً.
+- لا تخاطب ولا تتهم ولا تطلب كلاماً من لاعب خرج من اللعبة. يمكن ذكره كحدث مضى فقط.
+- الممنوع من الكلام اليوم لا يتكلم، فلا تطلب منه الرد.
+- كل جملة تحمل شيئاً جديداً: اتهام بدليل، أو ردّ مباشر على كلام لاعب بالاسم، أو سؤال محدد. لا كلام عام مثل «لازم نفكر» أو «نحتاج دليل».
+- الطباع تظهر بقوة: المنفعل يرفع صوته، والهادئ يختصر، والواثق يقود، والساذج يصدّق ويخطئ، والعاطفي ينفعل.
+- اللهجة إلزامية ولا تتأثر بلهجة من تكلم قبلك: السعودي يقول (وش، ليش، أبي، مو، شي، ترى، كذا، الحين) ولا يقول أبداً (إيه، ليه، عايز، مش، كده، بص، دلوقتي). والمصري يقول (إيه، ليه، عايز، مش، حاجة، كده، بص، دلوقتي) ولا يقول أبداً (وش، ليش، أبي، مو، شي، الحين، ترى). لا فصحى.
+- الطول: جملة أو جملتان قصيرتان حسب الشخصية وما عندها. بلا أقواس ولا وصف أفعال ولا رموز تعبيرية.
+- لا تكرر حجة قالها غيرك أو قلتها أنت من قبل. إن وافقت أحداً فقل ذلك بكلمتين ثم أضف دليلاً جديداً أو شكاً في شخص آخر. تنوّع الاتهامات أفضل من أن يردد الجميع نفس الجملة.
+- انتبه للأسماء: لا تنسب كلاماً لغير قائله، وراجع «ما حدث» قبل أن تقول من قال ماذا.
+- لا تخترع أحداثاً: لا تصويت ولا كلام ولا ليلة إلا ما هو مكتوب في «ما حدث».`;
 
 type Ch = { id: string; name: string; dial: string; sex: string; trait: string; role: string; know: string };
 function cast(chars: Ch[]) {
-  return chars.map((c) => `- ${c.id}: ${c.name} (${c.dial === "sa" ? "سعودي" : "مصري"}${c.sex === "f" ? "ة" : ""}، ${c.trait}). دوره السري: ${ROLE[c.role] ?? "مواطن صالح"}. ما تعرفه: ${c.know || "لا شيء إضافي"}.`).join("\n");
+  return chars.map((c) => `- ${c.id}: ${c.name} (${c.dial === "sa" ? "سعودي" : "مصري"}${c.sex === "f" ? "ة" : ""}). طبعه: ${c.trait}. دوره السري: ${ROLE[c.role] ?? "مواطن صالح"}. ما يعرفه: ${c.know || "لا شيء إضافي"}.`).join("\n");
 }
 function chars(b: any): Ch[] {
-  return (Array.isArray(b.chars) ? b.chars : []).slice(0, 8).map((c: any) => ({ id: clip(c.id, 4), name: clip(c.name, 16), dial: c.dial === "sa" ? "sa" : "eg", sex: c.sex === "f" ? "f" : "m", trait: clip(c.trait, 60), role: ROLE[c.role] ? c.role : "cit", know: clip(c.know, 300) }));
+  return (Array.isArray(b.chars) ? b.chars : []).slice(0, 8).map((c: any) => ({ id: clip(c.id, 4), name: clip(c.name, 16), dial: c.dial === "sa" ? "sa" : "eg", sex: c.sex === "f" ? "f" : "m", trait: clip(c.trait, 220), role: ROLE[c.role] ? c.role : "cit", know: clip(c.know, 400) }));
 }
-const logText = (b: any) => (Array.isArray(b.log) ? b.log : []).slice(-60).map((l: unknown) => "- " + clip(l, 260)).join("\n");
+const logText = (b: any) => (Array.isArray(b.log) ? b.log : []).slice(-70).map((l: unknown) => "- " + clip(l, 280)).join("\n");
+const dialect = (c: Ch) => c.dial === "sa" ? "بالسعودي فقط" : "بالمصري فقط";
 
 async function claude(system: string, user: string, maxTokens: number) {
   const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
@@ -55,7 +74,7 @@ async function claude(system: string, user: string, maxTokens: number) {
   if (!r.ok) throw new Error("llm:" + (j?.error?.message ?? r.status));
   const t = (j.content ?? []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("");
   const m = t.match(/\{[\s\S]*\}/);
-  if (!m) throw new Error("llm:nojson stop=" + j.stop_reason + " types=" + (j.content ?? []).map((c: any) => c.type).join("/") + " text=" + t.slice(0, 120) + " usage=" + JSON.stringify(j.usage));
+  if (!m) throw new Error("llm:nojson stop=" + j.stop_reason);
   return { out: JSON.parse(m[0]), usage: j.usage };
 }
 
@@ -81,40 +100,48 @@ Deno.serve(async (req) => {
       let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
       return json({ audio: "data:audio/mpeg;base64," + btoa(s) });
     }
-    if (act === "talk" || act === "vote" || act === "night" || act === "defend") {
+    if (act === "say" || act === "vote" || act === "night") {
       if (!(await bump(ip, 1, 0, 0))) return json({ error: "limit" }, 429);
-      const cs = chars(b), ids = (Array.isArray(b.ask) ? b.ask : []).map((x: unknown) => clip(x, 4)).filter((x: string) => cs.some((c) => c.id === x));
+      const cs = chars(b); // say/vote: شخصية واحدة فقط. night: أصحاب القرار فقط (الصعلوكان معاً، أو الآسي، أو العسّاس)
+      if (!cs.length) return json({ error: "bad" }, 400);
       const alive = (Array.isArray(b.alive) ? b.alive : []).map((x: unknown) => clip(x, 4));
-      const names = clip(b.names, 400); // «id: الاسم» لكل الأحياء (مع اللاعب الحقيقي)
-      const head = `${RULES}\n\nالشخصيات (يكتب لها الذكاء الاصطناعي):\n${cast(cs)}\n\nكل الأحياء الآن (المعرّف: الاسم): ${names}\n\nما حدث في اللعبة حتى الآن:\n${logText(b) || "- بداية اللعبة"}`;
-      if (act === "talk" || act === "defend") {
-        const task = act === "defend"
-          ? `الآن المدينة تشكّ في هذه الشخصية وقد تُخرجها. اكتب دفاعها عن نفسها (من 15 إلى 30 كلمة)، بلهجتها، وتحاول أن تقنع الجميع ببراءتها.`
-          : `الآن دور هذه الشخصيات في النقاش بهذا الترتيب. كل واحدة تقول جملتها، وتردّ على ما قيل قبلها (ومنه كلام اللاعب الحقيقي إن وُجد).`;
-        const who = ids.map((id: string) => { const c = cs.find((x) => x.id === id)!; return `- ${id} ${c.name}: يتكلم ${c.dial === "sa" ? "بالسعودي فقط (وش، ليش، أبي، مو، ترى، كذا)" : "بالمصري فقط (إيه، ليه، عايز، مش، كده، بص)"}`; }).join("\n");
-        const { out } = await claude(head, `${task}\nالترتيب واللهجة (إلزامي، راجع لهجة كل سطر قبل الإجابة):\n${who}\nأجب بـ JSON فقط بهذا الشكل: {"lines":[{"id":"…","text":"…"}]}`, 1500);
-        const lines = (out.lines ?? []).filter((l: any) => ids.includes(l.id)).map((l: any) => ({ id: l.id, text: clip(l.text, 300) }));
-        return json({ lines });
+      const others = (Array.isArray(b.others) ? b.others : []).slice(0, 8).map((o: any) => `- ${clip(o.id, 4)}: ${clip(o.name, 16)} (${clip(o.trait, 120)})`).join("\n");
+      const names = clip(b.names, 500), dead = clip(b.dead, 500), muted = clip(b.muted, 60);
+      // كل طلب لا يرى إلا أسرار الشخصية التي يكتب لها، فلا تتسرب الأدوار
+      const head = `${RULES}\n\n## الشخصية التي تكتب لها الآن (وأسرارها لها وحدها)\n${cast(cs)}\n\n## بقية اللاعبين (لا تعرف أدوارهم)\n${others || "-"}\n\n## الحالة الآن\n- الأحياء (المعرّف: الاسم): ${names}\n- خرجوا من اللعبة، لا يسمعون ولا يُخاطَبون: ${dead || "لا أحد"}\n- ممنوع من الكلام اليوم: ${muted || "لا أحد"}\n\n## ما حدث حتى الآن (بالترتيب، وآخره أحدثه)\n${logText(b) || "- بداية اللعبة"}`;
+      const c = cs[0];
+      if (act === "say") {
+        const mode = String(b.mode ?? "talk");
+        const task = mode === "defend"
+          ? `المدينة صوّتت على ${c.name} وقد تُخرجه. اكتب دفاعه: من 12 إلى 30 كلمة، بانفعال يناسب طبعه، يردّ على من اتهمه بالاسم، ويوجّه الشك نحو لاعب حيّ آخر بحجة من الأحداث.`
+          : `الآن دور ${c.name} في الكلام. يردّ على آخر ما قيل (خصوصاً من تكلم قبله مباشرة)، ويذكر دليلاً محدداً من الأحداث: كلاماً قاله لاعب بالاسم، أو تصويتاً، أو من قُتل ومن أُسكت. من 8 إلى 28 كلمة حسب طبعه.`;
+        const sample = clip(b.sample, 200);
+        const { out } = await claude(head, `${task}\nأنت الآن ${c.name} نفسه: تكلّم بصيغة «أنا»، ولا تذكر اسم ${c.name} أبداً.\nاللهجة: ${dialect(c)}، مهما كانت لهجة من تكلم قبلك.${sample ? ` مثال من كلامك: «${sample}»` : ""}\nخاطب الأحياء فقط: ${names}.\nأجب بـ JSON فقط: {"think":"تفكيرك السري بصيغة أنا، حتى 25 كلمة","text":"ما تقوله بصوت عالٍ"}`, 600);
+        return json({ text: clip(out?.text, 300), think: clip(out?.think, 200) });
       }
       if (act === "vote") {
-        const allowed = (Array.isArray(b.targets) ? b.targets : alive).map((x: unknown) => clip(x, 4));
-        const { out } = await claude(head, `الآن التصويت بلا كلام. كل شخصية من هذه تختار واحداً تريد إخراجه من بين: ${allowed.join("، ")} (ولا تختار نفسها، والصعلوك لا يصوّت على رفيقه إلا للتمويه النادر).\nالشخصيات: ${ids.join("، ")}\nأجب بـ JSON فقط: {"votes":[{"id":"…","target":"…"}]}`, 800);
-        const votes = (out.votes ?? []).filter((v: any) => ids.includes(v.id) && allowed.includes(v.target) && v.target !== v.id).map((v: any) => ({ id: v.id, target: v.target }));
-        return json({ votes });
+        const allowed = (Array.isArray(b.targets) ? b.targets : alive).map((x: unknown) => clip(x, 4)).filter((x: string) => x !== c.id);
+        const { out } = await claude(head, `الآن التصويت بلا كلام. ${c.name} يختار من يريد إخراجه من بين: ${allowed.join("، ")}. يصوّت بما يتسق مع ما قاله وما يشك فيه. الصعلوك لا يصوّت على رفيقه إلا إذا كان رفيقه سيخرج على أي حال.\nأجب بـ JSON فقط: {"think":"سبب قصير","target":"المعرّف"}`, 300);
+        const t = clip(out?.target, 4);
+        return json({ target: allowed.includes(t) ? t : null, think: clip(out?.think, 160) });
       }
       // night: قرارات الأدوار الليلية للشخصيات الآلية
-      const want = (b.want ?? {}) as Record<string, string>; // مثال: {kill:"c3", silence:"c5", save:"c2", check:"c6"} = من يقرر كل مهمة
-      const tasks = Object.entries(want).filter(([k, v]) => ["kill", "silence", "save", "check"].includes(k) && cs.some((c) => c.id === v));
+      const want = (b.want ?? {}) as Record<string, string>;
+      const tasks = Object.entries(want).filter(([k, v]) => ["kill", "silence", "save", "check"].includes(k) && cs.some((x) => x.id === v));
       if (!tasks.length) return json({ pick: {} });
-      const desc: Record<string, string> = { kill: "يختار من يُغتال (ليس صعلوكاً)", silence: "يختار من يُمنع من الكلام غداً (ليس رفيقه، ولا نفس ضحية الاغتيال)", save: "يختار من يحميه من الاغتيال (يمكنه حماية نفسه)", check: "يختار من يسأل عنه (ليس نفسه، ويفضّل من لم يسأل عنه)" };
+      const desc: Record<string, string> = {
+        kill: "يختار من يُقتل: غالباً من يشكّ في الصعاليك بقوة، أو شيخ الصالحين المكشوف، أو من يبدو أنه العسّاس. ليس صعلوكاً",
+        silence: "يختار من يُسكت غداً: أخطر متكلم على الصعاليك. ليس صعلوكاً ولا نفس من سيُقتل",
+        save: "يختار من يحميه: من يتوقع أن الصعاليك سيقتلونه (المتكلم القوي، أو من كشف نفسه). يمكنه حماية نفسه",
+        check: "يختار من يسأل عنه: أكثر لاعب يشكّ فيه ولم يسأل عنه من قبل. ليس نفسه" };
       const rules = clip(b.rules, 300);
-      const { out } = await claude(head, `الليل الآن. القرارات المطلوبة:\n${tasks.map(([k, v]) => `- ${k}: الشخصية ${v} ${desc[k]}`).join("\n")}\n${rules}\nاختر بذكاء حسب دور كل شخصية وما تعرفه. أجب بـ JSON فقط: {"pick":{${tasks.map(([k]) => `"${k}":"المعرّف"`).join(",")}}}`, 600);
+      const { out } = await claude(head, `الليل الآن. القرارات المطلوبة:\n${tasks.map(([k, v]) => `- ${k}: الشخصية ${v} ${desc[k]}`).join("\n")}\n${rules}\nاختر بذكاء حسب ما جرى. أجب بـ JSON فقط: {"pick":{${tasks.map(([k]) => `"${k}":"المعرّف"`).join(",")}},"why":"سبب قصير"}`, 500);
       const pick: Record<string, string> = {};
       for (const [k] of tasks) if (alive.includes(out?.pick?.[k])) pick[k] = out.pick[k];
-      return json({ pick });
+      return json({ pick, why: clip(out?.why, 200) });
     }
     return json({ error: "act" }, 400);
   } catch (e) {
-    return json({ error: "server", msg: String(e).slice(0, 400) }, 500);
+    return json({ error: "server", msg: String(e).slice(0, 200) }, 500);
   }
 });
