@@ -6,5 +6,10 @@
       "destination": "/play/",
       "permanent": false
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "saalik-test": false
+    }
+  }
 }
