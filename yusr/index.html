@@ -735,7 +735,7 @@ function shop(cat){const c=CATS[cat];$("shopT").textContent=c?c[0]:"كل الم�
 // صفحة المنتج العامة (للمنتجات التي ليس لها صفحة خاصة)
 let loaded=false;
 function prod(slug){if(!loaded){$("prod").className="";$("prod").style.cssText="";$("prod").innerHTML='<section class="wrap page"><p style="color:var(--mut)">جارٍ التحميل…</p></section>';return}
-  const p=P.find(x=>x.slug===slug&&x.status==="published");if(!p){$("prod").innerHTML='<section class="wrap page"><h1>المنتج غير موجود</h1><p style="margin:10px 0 20px;color:var(--mut)">ربما حُذف أو لم يُنشر بعد.</p><a class="cta" href="#/shop">كل المنتجات</a></section>';return}
+  const prev=/\/preview$/.test(location.hash),p=P.find(x=>x.slug===slug&&(x.status==="published"||(prev&&x.status==="soon")));if(!p){$("prod").innerHTML='<section class="wrap page"><h1>المنتج غير موجود</h1><p style="margin:10px 0 20px;color:var(--mut)">ربما حُذف أو لم يُنشر بعد.</p><a class="cta" href="#/shop">كل المنتجات</a></section>';return}
   if(p.page_url){open(fixOld(p.page_url),"_blank","noopener");location.replace("#/shop/play");return}
   if(p.game){gamePage(p);return}
   $("prod").style.cssText="";
