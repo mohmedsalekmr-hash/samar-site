@@ -322,9 +322,9 @@ section,section.wrap{padding-top:56px}
 /* تكبير الكرت: الوجه والظهر، يُقلب بالضغط */
 #lb{position:fixed;inset:0;z-index:60;background:#1f1637e6;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;place-items:center;align-content:center;gap:18px;padding:20px;cursor:zoom-out}
 #lb.on{display:grid;animation:in .25s}
-#lb .fl{position:relative;width:min(78vw,400px,calc((100dvh - 150px) * .716));aspect-ratio:520/726;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1);cursor:pointer}
+#lb .fl{position:relative;width:min(78vw,400px,calc((100dvh - 150px) * .716));aspect-ratio:var(--ar,520/726);transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1);cursor:pointer}
 #lb .fl.b{transform:rotateY(180deg)}
-#lb .fl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:5%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 40px 80px -20px #000c}
+#lb .fl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:var(--br,5%);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 40px 80px -20px #000c}
 #lb .fl img.bk{transform:rotateY(180deg)}
 #lb .lbbar{display:flex;gap:10px;justify-content:center}
 #lb .lbbar button{height:44px;padding:0 20px;border-radius:999px;border:0;font:700 14px var(--hd);cursor:pointer;background:#fff;color:var(--blue)}
@@ -379,8 +379,8 @@ section,section.wrap{padding-top:56px}
 .belt{--cw:clamp(130px,17vw,220px);position:relative;height:calc(var(--cw) * 2.1 + 30px);perspective:1700px;perspective-origin:50% 42%;margin:10px auto 0;width:min(1120px,calc(100% - 32px));border-radius:36px;background:radial-gradient(120% 90% at 80% 10%,#7c3aed,var(--blue) 55%,var(--blueD));touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}
 .belt.drag{cursor:grabbing}
 .ring{position:absolute;inset:0;transform-style:preserve-3d}
-.belt .card{position:absolute;top:50%;left:50%;width:var(--cw);aspect-ratio:520/726;margin:0;translate:-50% -50%;transform-style:preserve-3d;background:none;border:0;padding:0;cursor:pointer;will-change:transform}
-.belt .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:5%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 30px 50px -26px #000,0 0 0 1px #ffffff1c;pointer-events:none;-webkit-user-drag:none}
+.belt .card{position:absolute;top:50%;left:50%;width:var(--cw);aspect-ratio:var(--ar,520/726);margin:0;translate:-50% -50%;transform-style:preserve-3d;background:none;border:0;padding:0;cursor:pointer;will-change:transform}
+.belt .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:var(--br,5%);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 30px 50px -26px #000,0 0 0 1px #ffffff1c;pointer-events:none;-webkit-user-drag:none}
 .belt .card img.b{transform:rotateY(180deg)}
 .beltbar{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 .gp .ghostb{height:54px;padding:0 26px;border-radius:999px;background:#fff;color:var(--blue);box-shadow:inset 0 0 0 2px var(--sky);font:700 15px var(--hd);border:0;cursor:pointer}
@@ -777,11 +777,14 @@ function gamePage(p){const g=p.game,th=g.theme||{},cat=p.categories[0],shots=(g.
   el.querySelectorAll(".thumbs button").forEach(b=>b.onclick=()=>{im.src=b.dataset.u;el.querySelectorAll(".thumbs button").forEach(o=>o.classList.toggle("on",o===b))});
   const zoom=(src,back)=>openCard(src,back);
   el.querySelectorAll(".cgrid figure").forEach(f=>f.onclick=()=>zoom(f.dataset.src,f.dataset.back));
+  // مقاس الكرت وزواياه من صورته نفسها: الكروت القصيرة (63×68) لها زوايا أوسع
+  for(const e of [$("belt"),$("lb")])if(e){e.style.removeProperty("--ar");e.style.removeProperty("--br")}
+  if(g.cards.length){const t=new Image();t.onload=()=>{const a=t.naturalWidth/t.naturalHeight;if(a>.85&&a<1.2)for(const e of [$("belt"),$("lb")])if(e){e.style.setProperty("--ar",a.toFixed(4));e.style.setProperty("--br","11% / "+(11*a).toFixed(1)+"%")}};t.src=g.cards[0].img}
   if(ring)initRing($("belt"),$("gShuffle"),$("gHide"),zoom)}
 /* حلقة الكروت: تدور وحدها، تُسحب، تُخلط، وتُقلب (منقولة من يُسر) */
 function initRing(belt,shuffleBtn,hideBtn,zoom){
   const my=++ringRun,calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const bc=[...belt.querySelectorAll(".card")],N=bc.length,STEP=360/N,BASE=calm?0:-(N>12?6.5:13);
+  const bc=[...belt.querySelectorAll(".card")],N=bc.length,STEP=360/N,BIG=N>20,BASE=calm?0:-(BIG?150/N:N>12?6.5:13),DRAG=BIG?.22*12/N:.22,TILT=BIG?-(45/N).toFixed(2):-5;
   let order=bc.map((_,i)=>i),rot=0,vel=0,g=0,gTarget=0,last=0,allTurn=0,allCur=0,hold=false,px=0,moved=0,lastT=0;
   function frame(now){if(my!==ringRun||!belt.isConnected)return;
     const dt=Math.min(.05,(now-last)/1000||0);last=now;
@@ -789,14 +792,16 @@ function initRing(belt,shuffleBtn,hideBtn,zoom){
     if(!hold){vel+=(want-vel)*Math.min(1,dt*1.6);rot+=vel*dt}
     g+=(gTarget-g)*Math.min(1,dt*6);allCur+=(allTurn-allCur)*Math.min(1,dt*7);
     const cw=bc[0].offsetWidth,R=Math.max(cw*N/5.2,Math.min(belt.clientWidth*.42,cw*N/4.5)),k=now/1000;
-    bc.forEach((el,i)=>{const ang=order.indexOf(i)*STEP+rot,depth=Math.cos(ang*Math.PI/180),jit=Math.sin(k*24+i*1.9)*g;
+    bc.forEach((el,i)=>{const ang=order.indexOf(i)*STEP+rot,depth=Math.cos(ang*Math.PI/180);
+      if(BIG){const off=depth<.3&&g<.02;if(off){if(el.style.visibility!=="hidden")el.style.visibility="hidden";return}el.style.visibility=""} // مجموعة كبيرة: نرسم الأمامي فقط
+      const jit=Math.sin(k*24+i*1.9)*g;
       const r=R*(1-g)+jit*14,bob=calm?0:Math.sin(k*1.1+i*.9)*7*(1-g);
-      el.style.transform="translateZ("+(-(R-cw*.6)*(1-g)).toFixed(1)+"px) rotateX(-5deg) rotateY("+ang.toFixed(2)+"deg) translateZ("+r.toFixed(1)+"px) translateY("+(bob-g*i*1.5).toFixed(1)+"px) rotateZ("+(jit*7).toFixed(2)+"deg) rotateY("+allCur.toFixed(2)+"deg)";
+      el.style.transform="translateZ("+(-(R-cw*.6)*(1-g)).toFixed(1)+"px) rotateX("+TILT+"deg) rotateY("+ang.toFixed(2)+"deg) translateZ("+r.toFixed(1)+"px) translateY("+(bob-g*i*1.5).toFixed(1)+"px) rotateZ("+(jit*7).toFixed(2)+"deg) rotateY("+allCur.toFixed(2)+"deg)";
       const o=Math.min(1,.3+.7*(depth+1)/2+g*.6).toFixed(2);el.firstElementChild.style.opacity=o;el.lastElementChild.style.opacity=o});
     requestAnimationFrame(frame)}
   requestAnimationFrame(frame);
   belt.addEventListener("pointerdown",e=>{hold=true;moved=0;px=e.clientX;lastT=performance.now();belt.classList.add("drag")});
-  const mv=e=>{if(!hold)return;const dx=e.clientX-px,now=performance.now(),dt=Math.max(1,now-lastT)/1000;px=e.clientX;lastT=now;moved+=Math.abs(dx);rot+=dx*.22;vel=vel*.6+(dx*.22/dt)*.4};
+  const mv=e=>{if(!hold)return;const dx=e.clientX-px,now=performance.now(),dt=Math.max(1,now-lastT)/1000;px=e.clientX;lastT=now;moved+=Math.abs(dx);rot+=dx*DRAG;vel=vel*.6+(dx*DRAG/dt)*.4};
   const up=()=>{if(!hold)return;hold=false;belt.classList.remove("drag");vel=Math.max(-260,Math.min(260,vel))};
   addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up);
   bc.forEach(el=>el.addEventListener("click",()=>{if(moved<8)zoom(el.dataset.src,el.dataset.back)}));
